@@ -467,5 +467,42 @@
   "notif_mention_wall": "{actor} mentioned you on a wall",
   "notif_mention_comment": "{actor} mentioned you in a comment",
   "notif_mention_shout": "{actor} mentioned you in the shoutbox",
-  "shoutbox_open": "Open the shoutbox"
+  "shoutbox_open": "Open the shoutbox",
+  "nav_leaderboard": "Leaderboard",
+  "leaderboard_title": "Leaderboard",
+  "leaderboard_intro": "Points for everything you do here: posts, comments, reactions, photos, friends and visits.",
+  "leaderboard_rank": "Rank",
+  "leaderboard_member": "Member",
+  "leaderboard_level": "Level",
+  "leaderboard_points": "Points",
+  "leaderboard_levels": "All levels",
+  "level_line": "Level {number}: {title}",
+  "points_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 point",
+        "countPlural=other": "{count} points"
+      }
+    }
+  ],
+  "level_progress_label": "On the way to {title}",
+  "level_to_next": [
+    {
+      "declarations": [
+        "input count",
+        "input title",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 point to {title}",
+        "countPlural=other": "{count} points to {title}"
+      }
+    }
+  ],
+  "visitors_title": "Recent visitors",
+  "visitors_none": "No visits yet.",
+  "event_level_up": "{actor} reached level {level}: {title}"
 }

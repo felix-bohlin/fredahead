@@ -88,6 +88,14 @@ export type FeedItem =
     }
   | {
       id: number
+      kind: "level_up"
+      createdAt: number
+      actor: FeedUser
+      /** The level number reached; its title comes from the config when shown. */
+      level: number
+    }
+  | {
+      id: number
       kind: "bf_new" | "bf_regained"
       createdAt: number
       actor: FeedUser
@@ -315,9 +323,12 @@ export async function feedPage(
           actor,
           text,
         })
+    } else if (row.kind === "level_up" && actor) {
+      const level = (row.data as { level?: unknown } | null)?.level
+      if (typeof level === "number")
+        items.push({ ...base, kind: "level_up", actor, level })
     }
-    // Other kinds (friends, best friends, status, birthdays, polls) arrive
-    // with their features.
+    // Other kinds (birthdays, polls) arrive with their features.
   }
   return { items, next }
 }

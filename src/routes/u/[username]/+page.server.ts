@@ -1,5 +1,5 @@
 import { error, fail } from "@sveltejs/kit"
-import { can, canPostOnWall } from "#lib/domain/permissions.ts"
+import { can, canPostOnWall, isActive } from "#lib/domain/permissions.ts"
 import { db } from "#lib/server/db/index.ts"
 import {
   deletePost,
@@ -23,6 +23,8 @@ import {
   bfRequest,
   bfStatus,
 } from "#lib/server/services/best-friends.ts"
+import { pointsOf } from "#lib/server/services/points.ts"
+import { recentVisitors, recordVisit } from "#lib/server/services/visits.ts"
 import type { Actions, PageServerLoad } from "./$types"
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
@@ -30,12 +32,14 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
   if (!profile) error(404)
   const me = locals.user!
   const before = Number(url.searchParams.get("before")) || undefined
-  const [wall, albums, friends, rel, bf] = await Promise.all([
+  const [wall, albums, friends, rel, bf, visitors, points] = await Promise.all([
     wallPosts(db(), profile.id, before),
     userAlbums(db(), profile.id),
     friendsOf(db(), profile.id),
     relation(db(), me.id, profile.id),
     bfStatus(db(), me.id, profile.id),
+    recentVisitors(db(), profile.id),
+    pointsOf(db(), profile.id),
   ])
   const extras = await interactionsFor(
     db(),
@@ -51,6 +55,14 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
       .filter((friend) => friend.status !== "deleted")
       .slice(0, 12),
     friendCount: friends.length,
+    visitors,
+    points: {
+      points: points.points,
+      number: points.number,
+      level: points.level,
+      next: points.next,
+      progress: points.progress,
+    },
     relation: rel,
     bf,
     isMe: profile.id === me.id,
@@ -96,6 +108,19 @@ const FRIEND_ACTIONS = new Set<FriendAction>([
 ])
 
 export const actions: Actions = {
+  // Posted by the page once it's shown (not from load: hovering a link
+  // preloads the page, and that isn't a visit).
+  visit: async ({ params, locals }) => {
+    const profile = await profileByUsername(db(), params.username)
+    if (!profile) error(404)
+    if (isActive(locals.user) && profile.status !== "deleted")
+      await recordVisit(db(), {
+        profileId: profile.id,
+        visitorId: locals.user.id,
+        now: Date.now(),
+      })
+    return { visited: true }
+  },
   friend: async ({ params, locals, request }) => {
     const profile = await profileByUsername(db(), params.username)
     if (!profile) error(404)

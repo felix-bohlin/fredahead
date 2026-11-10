@@ -544,6 +544,33 @@
     padding: 0;
   }
 
+  /* Level on the profile, and the visitor log */
+  .fh-level {
+    display: grid;
+    gap: var(--ui-space-1, 0.25rem);
+    margin-block: var(--ui-space-3, 0.75rem);
+    max-inline-size: 24rem;
+  }
+
+  .fh-level p {
+    margin: 0;
+  }
+
+  .fh-visitors {
+    display: grid;
+    gap: var(--ui-space-2, 0.5rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .fh-visitors li {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2, 0.5rem);
+  }
+
   /* The "Friendship ended with Mudasir" card */
   .fh-meme {
     display: grid;

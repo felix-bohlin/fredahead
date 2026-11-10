@@ -7,9 +7,11 @@
     Card,
     CardContent,
     CardHeader,
+    Progress,
     Textarea,
     TextField,
   } from "opui-css/svelte"
+  import { onMount } from "svelte"
   import { enhance } from "$app/forms"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
   import { withToast } from "#lib/client/toast.ts"
@@ -45,6 +47,18 @@
     gone: m.wall_problem_not_allowed,
   }
   const lastId = $derived(data.wall.posts.at(-1)?.id)
+  const level = $derived(data.points)
+
+  // A visit counts once the page is actually shown (not when a link
+  // preloads it). Without JavaScript nobody is logged, which is fine.
+  onMount(() => {
+    if (data.isMe) return
+    void fetch("?/visit", {
+      method: "POST",
+      body: new FormData(),
+      headers: { "x-sveltekit-action": "true" },
+    })
+  })
 </script>
 
 <svelte:head>
@@ -70,6 +84,22 @@
         <Callout severity="info"><CalloutContent><p>{m.profile_placeholder({ name: p.displayName })}</p></CalloutContent></Callout>
       {/if}
       {#if p.presentation}<RichText text={p.presentation} />{/if}
+      {#if !placeholder}
+        <div class="fh-level">
+          <p>
+            <a href="/leaderboard"><strong>{m.level_line({ number: level.number, title: level.level[getLocale()] })}</strong></a>
+            <span class="fh-muted">· {m.points_count({ count: level.points })}</span>
+          </p>
+          {#if level.next}
+            <Progress
+              value={Math.round(level.progress * 100)}
+              max={100}
+              aria-label={m.level_progress_label({ title: level.next[getLocale()] })}
+            />
+            <p class="fh-muted">{m.level_to_next({ count: level.next.min - level.points, title: level.next[getLocale()] })}</p>
+          {/if}
+        </div>
+      {/if}
       <p class="fh-muted fh-facts">
         {#if !placeholder}<span>{m.profile_member_since({ date: since })}</span>{/if}
         {#if birthday}<span>{m.profile_birthday({ date: birthday })}</span>{/if}
@@ -117,6 +147,23 @@
       {/if}
     {:else}
       <p class="fh-muted">{m.friends_none()}</p>
+    {/if}
+  </section>
+
+  <section class="ui-layout-column" aria-labelledby="visitors-title">
+    <h2 id="visitors-title">{m.visitors_title()}</h2>
+    {#if data.visitors.length}
+      <ol class="fh-visitors">
+        {#each data.visitors as visitor (visitor.username)}
+          <li>
+            <UserAvatar name={visitor.displayName} size="small" avatarKey={visitor.avatarKey} />
+            <a href="/u/{visitor.username}">{visitor.displayName}</a>
+            <span class="fh-muted"><RelativeTime time={visitor.visitedAt} now={data.now} /></span>
+          </li>
+        {/each}
+      </ol>
+    {:else}
+      <p class="fh-muted">{m.visitors_none()}</p>
     {/if}
   </section>
 
