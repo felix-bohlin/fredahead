@@ -29,6 +29,9 @@ afterAll(() => env.dispose())
 
 const hour = 60 * 60 * 1000
 const t0 = Date.UTC(2026, 10, 22, 12)
+// Ids are time-based (ms × 1024 + random), so every write gets its own ms.
+let clock = t0 + 10 * 60 * 1000
+const tick = () => (clock += 1)
 const viewer = (id: number, role: "member" | "admin" = "member"): Viewer => ({
   id,
   role,
@@ -56,7 +59,7 @@ describe("albums", () => {
       viewer: anna,
       title: "  Sommar\n2009 ",
       shared: false,
-      now: t0,
+      now: tick(),
     })
     expect(mine.ok).toBe(true)
     expect(
@@ -64,7 +67,7 @@ describe("albums", () => {
         viewer: anna,
         title: "X",
         shared: true,
-        now: t0,
+        now: tick(),
       }),
     ).toEqual({ ok: false, problem: "not_allowed" })
     expect(
@@ -72,14 +75,14 @@ describe("albums", () => {
         viewer: anna,
         title: " ",
         shared: false,
-        now: t0,
+        now: tick(),
       }),
     ).toEqual({ ok: false, problem: "title" })
     const shared = await createAlbum(env.db, {
       viewer: admin,
       title: "Födelsedag 2026",
       shared: true,
-      now: t0 + 1,
+      now: tick(),
     })
     if (!mine.ok || !shared.ok) throw new Error("albums")
 
@@ -118,23 +121,26 @@ describe("photos", () => {
       viewer: anna,
       title: "Anna",
       shared: false,
-      now: t0,
+      now: tick(),
     })
     const shared = await createAlbum(env.db, {
       viewer: admin,
       title: "Alla",
       shared: true,
-      now: t0,
+      now: tick(),
     })
     if (!annas.ok || !shared.ok) throw new Error("albums")
 
-    expect((await photo(anna, annas.id, t0)).ok).toBe(true)
-    expect(await photo(erik, annas.id, t0)).toEqual({
+    expect((await photo(anna, annas.id, tick())).ok).toBe(true)
+    expect(await photo(erik, annas.id, tick())).toEqual({
       ok: false,
       problem: "not_allowed",
     })
-    expect((await photo(erik, shared.id, t0)).ok).toBe(true)
-    expect(await photo(erik, 999, t0)).toEqual({ ok: false, problem: "gone" })
+    expect((await photo(erik, shared.id, tick())).ok).toBe(true)
+    expect(await photo(erik, 999, tick())).toEqual({
+      ok: false,
+      problem: "gone",
+    })
 
     expect((await stats(env.db, anna.id)).photos).toBe(1)
     expect((await stats(env.db, erik.id)).photos).toBe(1)
@@ -149,7 +155,7 @@ describe("photos", () => {
       viewer: anna,
       title: "Fest",
       shared: false,
-      now: t0,
+      now: tick(),
     })
     if (!album.ok) throw new Error("album")
     const first = await photo(anna, album.id, t0 + 1000)
@@ -186,12 +192,12 @@ describe("photos", () => {
       viewer: anna,
       title: "Många",
       shared: false,
-      now: t0,
+      now: tick(),
     })
     if (!album.ok) throw new Error("album")
     const ids: number[] = []
     for (let i = 0; i < 3; i++) {
-      const added = await photo(anna, album.id, t0 + i)
+      const added = await photo(anna, album.id, tick())
       if (added.ok) ids.push(added.id)
     }
     const page = await albumPhotos(env.db, album.id)
@@ -223,10 +229,10 @@ describe("photos", () => {
       viewer: admin,
       title: "Delad",
       shared: true,
-      now: t0,
+      now: tick(),
     })
     if (!shared.ok) throw new Error("album")
-    const eriks = await photo(erik, shared.id, t0)
+    const eriks = await photo(erik, shared.id, tick())
     if (!eriks.ok) throw new Error("photo")
 
     expect(await deletePhoto(env.db, olle, eriks.id)).toEqual({
@@ -256,10 +262,10 @@ describe("photos", () => {
       viewer: anna,
       title: "Bort",
       shared: false,
-      now: t0,
+      now: tick(),
     })
     if (!annas.ok) throw new Error("album")
-    const inside = await photo(anna, annas.id, t0)
+    const inside = await photo(anna, annas.id, tick())
     if (!inside.ok) throw new Error("photo")
     expect(await deleteAlbum(env.db, erik, annas.id)).toBe("not_allowed")
     expect(await deleteAlbum(env.db, anna, annas.id)).toBe("deleted")

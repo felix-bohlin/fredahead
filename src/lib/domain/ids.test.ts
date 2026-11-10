@@ -19,6 +19,16 @@ describe("ids", () => {
     expect(Number.isSafeInteger(newId(farFuture, () => 0.999))).toBe(true)
   })
 
+  it("never repeats an id within an isolate, even with a frozen clock", () => {
+    const at = Date.UTC(2026, 11, 3, 13, 0, 0)
+    const ids = Array.from({ length: 2000 }, () => newId(at))
+    expect(new Set(ids).size).toBe(2000)
+    expect(ids.every((id, i) => i === 0 || id > ids[i - 1])).toBe(true)
+    // A long run borrows the next few milliseconds, never more.
+    expect(idTime(ids[0])).toBe(at)
+    expect(idTime(ids.at(-1)!)).toBeLessThanOrEqual(at + 2)
+  })
+
   it("idFloor is the lowest id at a time", () => {
     expect(idFloor(now)).toBe(newId(now, () => 0))
   })
