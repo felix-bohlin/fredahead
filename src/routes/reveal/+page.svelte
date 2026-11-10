@@ -17,10 +17,11 @@
     duration: 4 + ((i * 3) % 5),
   }))
   const first = $derived(data.bp.displayName.split(/\s+/)[0])
+  const title = $derived(data.birthday ? m.reveal_title({ name: first }) : m.reveal_title_belated({ name: first }))
 </script>
 
 <svelte:head>
-  <title>🎂 {m.reveal_title({ name: first })} · {m.site_name()}</title>
+  <title>🎂 {title} · {m.site_name()}</title>
 </svelte:head>
 
 <div class="fh-confetti" aria-hidden="true">
@@ -31,7 +32,7 @@
 
 <main class="fh-main ui-layout-column fh-reveal">
   <p class="fh-claim-cake" aria-hidden="true">🎂</p>
-  <h1>{m.reveal_title({ name: first })}</h1>
+  <h1>{title}</h1>
   <p class="fh-reveal-lead">{m.reveal_lead()}</p>
   <!-- Only what there is: no "0 photos" on a big day. -->
   <ul class="fh-reveal-stats">

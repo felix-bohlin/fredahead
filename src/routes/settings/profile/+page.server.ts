@@ -1,6 +1,7 @@
 import { fail } from "@sveltejs/kit"
 import { env } from "cloudflare:workers"
 import { eq } from "drizzle-orm"
+import { parseDayMonth } from "#lib/domain/birthdays.ts"
 import { cleanBody } from "#lib/domain/text.ts"
 import { normalizeDisplayName } from "#lib/domain/usernames.ts"
 import { db } from "#lib/server/db/index.ts"
@@ -30,18 +31,6 @@ export const load: PageServerLoad = async ({ locals }) => {
   return { me }
 }
 
-function dayMonth(day: string, month: string) {
-  const d = Number(day)
-  const m = Number(month)
-  if (!d || !m) return { birthdayDay: null, birthdayMonth: null }
-  const valid =
-    m >= 1 &&
-    m <= 12 &&
-    d >= 1 &&
-    d <= new Date(Date.UTC(2000, m, 0)).getUTCDate()
-  return valid ? { birthdayDay: d, birthdayMonth: m } : null
-}
-
 export const actions: Actions = {
   removeAvatar: async ({ locals }) => {
     await setAvatar(db(), locals.user!.id, null)
@@ -61,7 +50,7 @@ export const actions: Actions = {
       : ""
     if (presentation === null)
       return fail(400, { problem: "presentation" as const })
-    const birthday = dayMonth(
+    const birthday = parseDayMonth(
       String(form.get("birthdayDay") ?? ""),
       String(form.get("birthdayMonth") ?? ""),
     )

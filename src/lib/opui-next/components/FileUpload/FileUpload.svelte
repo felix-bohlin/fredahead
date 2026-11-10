@@ -19,6 +19,7 @@
     items = [],
     removeLabel = "Remove {name}",
     progressLabel = "Uploading {name}",
+    status = "",
     onselect,
     onremove,
     class: className,
@@ -101,11 +102,9 @@
             </div>
           {/if}
           {#if item.message}
-            <span class="ui-file-upload-message" role={item.state === "error" ? "alert" : undefined}>
-              {item.message}
-            </span>
+            <span class="ui-file-upload-message">{item.message}</span>
           {/if}
-          {#if onremove && item.state !== "uploading"}
+          {#if onremove}
             <button
               type="button"
               class="ui-button ui-transparent ui-x-small ui-file-upload-remove"
@@ -121,4 +120,7 @@
       {/each}
     </ul>
   {/if}
+  <!-- One polite region for the whole list (e.g. "2 files failed"), always
+       present so changes are announced. -->
+  <span class="ui-sr-only" role="status">{status}</span>
 </div>

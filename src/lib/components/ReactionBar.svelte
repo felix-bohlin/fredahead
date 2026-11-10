@@ -5,6 +5,7 @@
   data refreshes in place (no optimistic counts) and the change is announced.
 -->
 <script lang="ts">
+  import { tick } from "svelte"
   import { fromAction } from "svelte/attachments"
   import { enhance } from "$app/forms"
   import { invalidateAll } from "$app/navigation"
@@ -67,6 +68,8 @@
       return
     }
     pending = true
+    // Was the keyboard here? Then keep it here, even if this pill goes away.
+    const hadFocus = formElement.contains(document.activeElement)
     formElement.setAttribute("aria-busy", "true")
     formElement.querySelector<HTMLElement>(":popover-open")?.hidePopover()
     const choice = parseReactionChoice((submitter as HTMLButtonElement | null)?.value)
@@ -80,6 +83,9 @@
       }
       pending = false
       formElement.removeAttribute("aria-busy")
+      await tick()
+      if (hadFocus && !formElement.contains(document.activeElement))
+        formElement.querySelector<HTMLElement>(".ui-reactions-add")?.focus()
     }
   }
 </script>
@@ -90,6 +96,7 @@
     action="/s/{subjectId}?/react"
     {items}
     {choices}
+    label={m.reaction_group()}
     addLabel={m.reaction_add()}
     {status}
     {@attach fromAction(enhance, () => submit)}

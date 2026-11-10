@@ -22,6 +22,7 @@
   import Icon from "#lib/components/Icon.svelte"
   import { mediaUrl } from "#lib/domain/images.ts"
   import { possessive } from "#lib/domain/names.ts"
+  import { formatDay } from "#lib/format.ts"
   import { isCurrent, NAV } from "#lib/nav.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
@@ -43,6 +44,7 @@
       bp: { username: string; displayName: string }
       wallPosts: number
       members: number
+      revealDate: string | null
     } | null
     pulseData: {
       unread: number
@@ -51,8 +53,8 @@
       shoutHead: number | null
       minMs: number
     } | null
-    /** On 3 Dec (Stockholm): the birthday person, for the site-wide banner. */
-    revealDay?: { username: string; displayName: string } | null
+    /** On launch day (Stockholm): the birthday person, for the site-wide banner. */
+    revealDay?: { username: string; displayName: string; birthday: boolean } | null
     children: Snippet
   } = $props()
 
@@ -177,12 +179,16 @@
     <div class="fh-shell-main">
       {#if revealDay}
         <aside class="fh-party-banner" aria-label={m.party_banner_label()}>
-          <p>🎉 {m.party_banner({ name: revealDay.displayName })} <a href="/u/{revealDay.username}">{m.party_banner_wall({ owner: possessive(revealDay.displayName, getLocale()) })} →</a></p>
+          <p>🎉 {revealDay.birthday ? m.party_banner({ name: revealDay.displayName }) : m.party_banner_belated({ name: revealDay.displayName })} <a href="/u/{revealDay.username}">{m.party_banner_wall({ owner: possessive(revealDay.displayName, getLocale()) })} →</a></p>
         </aside>
       {/if}
       {#if seeding}
         <aside class="fh-seeding" aria-label={m.birthday_crown()}>
-          <p>🤫 {m.seeding_banner({ name: seeding.bp.displayName })}</p>
+          <p>
+            🤫 {seeding.revealDate
+              ? m.seeding_banner({ name: seeding.bp.displayName, date: formatDay(seeding.revealDate, getLocale()) })
+              : m.seeding_banner_soon({ name: seeding.bp.displayName })}
+          </p>
           <p class="fh-seeding-meter">
             <strong>{m.seeding_meter({ posts: seeding.wallPosts, members: seeding.members })}</strong>
             <a href="/u/{seeding.bp.username}">{m.seeding_to_wall({ owner: possessive(seeding.bp.displayName, getLocale()) })} →</a>

@@ -6,9 +6,9 @@
   import type { Props } from "./types.svelte"
 
   let {
-    title,
+    label,
     description,
-    titleAs = "p",
+    labelAs = "p",
     dense = false,
     icon,
     actions,
@@ -21,7 +21,7 @@
   {#if icon}
     <div class="ui-empty-state-icon" aria-hidden="true">{@render icon()}</div>
   {/if}
-  <svelte:element this={titleAs} class="ui-empty-state-title">{title}</svelte:element>
+  <svelte:element this={labelAs} class="ui-empty-state-label">{label}</svelte:element>
   {#if description}
     <p class="ui-empty-state-description">{description}</p>
   {/if}

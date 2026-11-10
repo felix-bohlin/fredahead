@@ -237,6 +237,32 @@ describe("feed", () => {
       "wall_post",
     ])
     expect(second.next).toBeNull()
+    // Fewer than a page above it: "newer" is the top.
+    expect(first.newer).toBeNull()
+    expect(second.newer).toBeNull()
+
+    // With JavaScript, "show older" grows the newest page instead.
+    const grown = await feedPage(db(), { viewer: anna, tab: "all", pages: 2 })
+    expect(grown.items.map((item) => item.id)).toEqual(
+      [...first.items, ...second.items].map((item) => item.id),
+    )
+    expect(grown.next).toBeNull()
+
+    // A page further down links to the full page right above it.
+    const third = await feedPage(db(), {
+      viewer: anna,
+      tab: "all",
+      before: second.items[1].id,
+    })
+    expect(third.newer).not.toBeNull()
+    const back = await feedPage(db(), {
+      viewer: anna,
+      tab: "all",
+      before: third.newer!,
+    })
+    expect(back.items).toHaveLength(16)
+    // It ends right above the page it was linked from.
+    expect(back.items.at(-1)!.id).toBe(second.items[1].id)
     expect(second.items[2]).toMatchObject({
       kind: "wall_post",
       actor: { id: erik.id },

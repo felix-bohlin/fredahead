@@ -37,7 +37,7 @@
       {/each}
     </List>
   {:else}
-    <EmptyState title={m.messages_empty()} description={m.messages_empty_hint()}>
+    <EmptyState label={m.messages_empty()} description={m.messages_empty_hint()}>
       {#snippet icon()}💬{/snippet}
     </EmptyState>
   {/if}

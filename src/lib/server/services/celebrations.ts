@@ -6,6 +6,7 @@
 import { and, eq, or } from "drizzle-orm"
 import {
   birthdayKeysToday,
+  isBirthday,
   isRevealDay,
   stockholmDay,
 } from "#lib/domain/birthdays.ts"
@@ -13,7 +14,7 @@ import { newId } from "#lib/domain/ids.ts"
 import { MINUTE } from "#lib/domain/time.ts"
 import type { Db } from "../db/client.ts"
 import { activities, users } from "../db/schema.ts"
-import { birthdayPerson } from "./birthday.ts"
+import { birthdayPerson, revealDate } from "./birthday.ts"
 
 export type BirthdayPerson = {
   id: number
@@ -60,16 +61,24 @@ export async function birthdaysToday(
 
 /** What the layout shows today: birthdays, and the birthday person on the reveal day. */
 export async function celebrations(db: Db, now: number) {
-  const reveal = isRevealDay(now)
-  const [birthdays, bp] = await Promise.all([
+  const [birthdays, date] = await Promise.all([
     birthdaysToday(db, now),
-    reveal ? birthdayPerson(db) : null,
+    revealDate(db),
   ])
+  const bp = isRevealDay(now, date) ? await birthdayPerson(db) : null
   return {
     birthdays,
-    /** On 3 Dec: the site-wide banner for the birthday person. */
+    /** On launch day: the site-wide banner for the birthday person. */
     revealDay: bp
-      ? { username: bp.username, displayName: bp.displayName }
+      ? {
+          username: bp.username,
+          displayName: bp.displayName,
+          /** Launch day is also their birthday (else it's a belated present). */
+          birthday: isBirthday(
+            { day: bp.birthdayDay, month: bp.birthdayMonth },
+            now,
+          ),
+        }
       : null,
   }
 }

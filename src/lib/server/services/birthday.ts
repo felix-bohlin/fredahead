@@ -14,6 +14,7 @@ import {
 } from "../db/guard.ts"
 import {
   activities,
+  appSettings,
   credentials,
   notifications,
   userStats,
@@ -30,10 +31,51 @@ export async function birthdayPerson(db: Db) {
       status: users.status,
       claimedAt: users.claimedAt,
       avatarKey: users.avatarKey,
+      birthdayDay: users.birthdayDay,
+      birthdayMonth: users.birthdayMonth,
     })
     .from(users)
     .where(eq(users.isBirthdayPerson, true))
   return row ?? null
+}
+
+// ─── The reveal date (launch day) ───────────────────────────────────────────
+
+const REVEAL_KEY = "reveal_date"
+let revealCached: { at: number; value: string | null } | undefined
+
+/**
+ * The day the birthday person gets the card ("YYYY-MM-DD", Stockholm), or
+ * null until an admin sets it. Read on every page, so cached for 30 s.
+ */
+export async function revealDate(
+  db: Db,
+  now = Date.now(),
+  cacheMs = 30_000,
+): Promise<string | null> {
+  if (revealCached && now - revealCached.at < cacheMs) return revealCached.value
+  const [row] = await db
+    .select({ value: appSettings.value })
+    .from(appSettings)
+    .where(eq(appSettings.key, REVEAL_KEY))
+  // Stored as JSON, like every setting; anything but a date string is "unset".
+  const value = typeof row?.value === "string" ? row.value : null
+  revealCached = { at: now, value }
+  return value
+}
+
+/** Sets (or, with null, clears) the reveal date. */
+export async function saveRevealDate(db: Db, date: string | null) {
+  revealCached = undefined
+  cached = undefined
+  if (!date) {
+    await db.delete(appSettings).where(eq(appSettings.key, REVEAL_KEY))
+    return
+  }
+  await db
+    .insert(appSettings)
+    .values({ key: REVEAL_KEY, value: date })
+    .onConflictDoUpdate({ target: appSettings.key, set: { value: date } })
 }
 
 type Progress = Awaited<ReturnType<typeof readSeedingProgress>>
@@ -42,7 +84,13 @@ let cached: { at: number; value: Progress } | undefined
 /** Creates the placeholder, or renames it while it's still unclaimed. */
 export async function saveBirthdayPerson(
   db: Db,
-  input: { displayName: string; username: string; now: number },
+  input: {
+    displayName: string
+    username: string
+    /** Their own birthday (for the crown, and the splash's wording). */
+    birthday?: { birthdayDay: number | null; birthdayMonth: number | null }
+    now: number
+  },
 ): Promise<"created" | "updated" | "claimed" | "username_taken"> {
   // The banner reads this; don't let this isolate show stale state after a save.
   cached = undefined
@@ -57,13 +105,18 @@ export async function saveBirthdayPerson(
         isBirthdayPerson: true,
         webauthnHandle: randomToken(16),
         createdAt: input.now,
+        ...input.birthday,
       })
       return "created"
     }
     if (existing.status !== "placeholder") return "claimed"
     await db
       .update(users)
-      .set({ username: input.username, displayName: input.displayName })
+      .set({
+        username: input.username,
+        displayName: input.displayName,
+        ...input.birthday,
+      })
       .where(eq(users.id, existing.id))
     return "updated"
   } catch (error) {
@@ -90,7 +143,7 @@ export async function seedingProgress(
 async function readSeedingProgress(db: Db) {
   const bp = await birthdayPerson(db)
   if (!bp || bp.status !== "placeholder") return null
-  const [[stats], [people]] = await Promise.all([
+  const [[stats], [people], date] = await Promise.all([
     db
       .select({ wallPosts: userStats.wallPostsReceived })
       .from(userStats)
@@ -99,11 +152,14 @@ async function readSeedingProgress(db: Db) {
       .select({ n: count() })
       .from(users)
       .where(and(eq(users.status, "active"), ne(users.id, bp.id))),
+    revealDate(db),
   ])
   return {
     bp: { username: bp.username, displayName: bp.displayName },
     wallPosts: stats?.wallPosts ?? 0,
     members: people?.n ?? 0,
+    /** Launch day, or null while it isn't set ("soon"). */
+    revealDate: date,
   }
 }
 

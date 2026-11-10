@@ -1,5 +1,10 @@
 import { fail } from "@sveltejs/kit"
-import { parseCursor, parsePhotoIds, parseTab } from "#lib/domain/feed.ts"
+import {
+  parseCursor,
+  parsePages,
+  parsePhotoIds,
+  parseTab,
+} from "#lib/domain/feed.ts"
 import { db } from "#lib/server/db/index.ts"
 import { feedPage } from "#lib/server/services/feed.ts"
 import { createPost } from "#lib/server/services/posts.ts"
@@ -12,9 +17,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   if (!locals.user) return { feed: null }
   const tab = parseTab(url.searchParams.get("tab"))
   const before = parseCursor(url.searchParams.get("before"))
-  const page = await feedPage(db(), { viewer: locals.user, tab, before })
+  const pages = before ? 1 : parsePages(url.searchParams.get("pages"))
+  const page = await feedPage(db(), { viewer: locals.user, tab, before, pages })
   return {
-    feed: { ...page, tab, older: before !== undefined },
+    feed: { ...page, tab, pages, older: before !== undefined },
     now: Date.now(),
   }
 }

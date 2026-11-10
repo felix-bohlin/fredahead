@@ -2,8 +2,10 @@
  * Birthdays and the big day, in Stockholm time (everyone's in Sweden). A
  * birthday is a day and month (no year: nobody's age is shown). People born
  * on 29 February celebrate on the 28th in other years.
+ *
+ * The reveal (the day the birthday person gets the card) is launch day: an
+ * admin setting, a calendar date like "2027-05-14", or null until it's set.
  */
-import { REVEAL_DATE } from "#lib/config/reveal.ts"
 import { TIME_ZONE } from "./time.ts"
 
 export interface CalendarDay {
@@ -57,9 +59,51 @@ export function birthdayKeysToday(
   return keys
 }
 
-/** Is it the day of the reveal (3 Dec) in Stockholm? */
-export function isRevealDay(now: number, revealDate = REVEAL_DATE): boolean {
+const pad = (n: number) => String(n).padStart(2, "0")
+
+/** Is it the reveal day in Stockholm? Never while no date is set. */
+export function isRevealDay(now: number, revealDate: string | null): boolean {
+  if (!revealDate) return false
   const { year, month, day } = stockholmDay(now)
-  const pad = (n: number) => String(n).padStart(2, "0")
   return `${year}-${pad(month)}-${pad(day)}` === revealDate
+}
+
+/** A reveal date from a form ("YYYY-MM-DD", a real day), or null. */
+export function parseRevealDate(raw: string | null | undefined): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw?.trim() ?? "")
+  if (!match) return null
+  const [year, month, day] = match.slice(1).map(Number)
+  const date = new Date(Date.UTC(year, month - 1, day))
+  const real =
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  return real && year >= 2000 && year < 2100 ? match[0] : null
+}
+
+/** Is a "YYYY-MM-DD" date before today in Stockholm? */
+export function isPastDay(date: string, now: number): boolean {
+  const { year, month, day } = stockholmDay(now)
+  return date < `${year}-${pad(month)}-${pad(day)}`
+}
+
+/**
+ * A birthday from a form's day and month selects. Both empty means "none";
+ * an impossible day (31 April) is null.
+ */
+export function parseDayMonth(
+  day: string,
+  month: string,
+): { birthdayDay: number | null; birthdayMonth: number | null } | null {
+  const d = Number(day)
+  const m = Number(month)
+  if (!d && !m) return { birthdayDay: null, birthdayMonth: null }
+  const valid =
+    Number.isInteger(d) &&
+    Number.isInteger(m) &&
+    m >= 1 &&
+    m <= 12 &&
+    d >= 1 &&
+    d <= new Date(Date.UTC(2000, m, 0)).getUTCDate()
+  return valid ? { birthdayDay: d, birthdayMonth: m } : null
 }

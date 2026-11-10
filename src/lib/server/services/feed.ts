@@ -2,7 +2,7 @@
  * The home feed: one page of activities, then everything they point at in a
  * handful of queries (users, posts, photos, albums).
  */
-import { and, desc, eq, inArray, lt } from "drizzle-orm"
+import { and, asc, desc, eq, gte, inArray, lt } from "drizzle-orm"
 import {
   FEED_PAGE,
   type FeedTab,
@@ -148,22 +148,51 @@ const userColumns = {
 
 export async function feedPage(
   db: Db,
-  input: { viewer: Viewer; tab: FeedTab; before?: number },
-): Promise<{ items: FeedItem[]; next: number | null }> {
+  input: {
+    viewer: Viewer
+    tab: FeedTab
+    before?: number
+    /** How many pages' worth of the newest items (see FEED_MAX_PAGES). */
+    pages?: number
+  },
+): Promise<{
+  items: FeedItem[]
+  next: number | null
+  /** On a `before` page: the cursor of the page above it, or null for the top. */
+  newer: number | null
+}> {
   const feedClass = feedClassFor(input.tab)
-  const rows = await db
-    .select()
-    .from(activities)
-    .where(
-      and(
-        feedClass ? eq(activities.feedClass, feedClass) : undefined,
-        input.before ? lt(activities.id, input.before) : undefined,
-      ),
-    )
-    .orderBy(desc(activities.id))
-    .limit(FEED_PAGE + 1)
-  const page = rows.slice(0, FEED_PAGE)
-  const next = rows.length > FEED_PAGE ? page.at(-1)!.id : null
+  const size = FEED_PAGE * (input.before ? 1 : (input.pages ?? 1))
+  const [rows, above] = await Promise.all([
+    db
+      .select()
+      .from(activities)
+      .where(
+        and(
+          feedClass ? eq(activities.feedClass, feedClass) : undefined,
+          input.before ? lt(activities.id, input.before) : undefined,
+        ),
+      )
+      .orderBy(desc(activities.id))
+      .limit(size + 1),
+    // The page above a `before` page: the next FEED_PAGE items up.
+    input.before
+      ? db
+          .select({ id: activities.id })
+          .from(activities)
+          .where(
+            and(
+              feedClass ? eq(activities.feedClass, feedClass) : undefined,
+              gte(activities.id, input.before),
+            ),
+          )
+          .orderBy(asc(activities.id))
+          .limit(FEED_PAGE + 1)
+      : [],
+  ])
+  const page = rows.slice(0, size)
+  const next = rows.length > size ? page.at(-1)!.id : null
+  const newer = above.length > FEED_PAGE ? above[FEED_PAGE - 1].id + 1 : null
 
   const userIds = new Set<number>()
   const postIds = new Set<number>()
@@ -380,5 +409,5 @@ export async function feedPage(
       items.push({ ...base, kind: "birthday", actor })
     }
   }
-  return { items, next }
+  return { items, next, newer }
 }

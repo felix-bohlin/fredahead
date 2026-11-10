@@ -23,6 +23,20 @@ export function feedClassFor(tab: FeedTab): "post" | "event" | null {
   return null
 }
 
+/**
+ * With JavaScript, "show older" grows the newest page instead of moving to
+ * the next one: `?pages=3` is the newest 48 items. Kept in the URL so a
+ * refresh, Back, or a reaction's reload keeps what was loaded. Capped, so a
+ * long scroll can't turn one page view into thousands of reads; after that,
+ * plain `?before=` pages take over.
+ */
+export const FEED_MAX_PAGES = 10
+
+export function parsePages(raw: string | null): number {
+  if (!raw || !/^\d{1,2}$/.test(raw)) return 1
+  return Math.min(Math.max(Number(raw), 1), FEED_MAX_PAGES)
+}
+
 /** A `before` cursor: an activity id, or undefined for the newest page. */
 export function parseCursor(raw: string | null): number | undefined {
   if (!raw || !/^\d{1,19}$/.test(raw)) return undefined

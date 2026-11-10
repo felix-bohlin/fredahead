@@ -5,7 +5,7 @@ import {
   type Page,
   test,
 } from "@playwright/test"
-import { adminLink, toast } from "./helpers.ts"
+import { adminLink, toast, visit } from "./helpers.ts"
 
 test.describe.configure({ mode: "serial" })
 
@@ -54,15 +54,34 @@ test("react and comment with JavaScript; who reacted; owners tidy up", async ({
   await expect(cake).toHaveAttribute("aria-pressed", "true")
   await expect(bar.getByRole("status")).toHaveText("Du reagerade med Tårta.")
 
-  // Pressing the pill again takes it back.
-  await cake.click()
+  // Pressing the pill again (keyboard) takes it back; focus stays in the bar.
+  await cake.focus()
+  await erik.page.keyboard.press("Enter")
   await expect(bar.getByRole("button", { name: /^Tårta/ })).toHaveCount(0)
+  await expect(bar.getByRole("button", { name: "Reagera" })).toBeFocused()
+  await expect(bar.getByRole("group", { name: "Reaktioner" })).toBeVisible()
   await bar.getByRole("button", { name: "Reagera" }).click()
   await bar.getByRole("button", { name: "Gilla", exact: true }).click()
   await expect(bar.getByRole("button", { name: "Gilla, 1" })).toHaveAttribute(
     "aria-pressed",
     "true",
   )
+
+  // Toggling a pill with the keyboard keeps focus on it.
+  await visit(anna.page, "/")
+  const annaBar = postWith(anna.page, "Kalas på lördag!")
+    .locator("form.ui-reactions")
+    .first()
+  await annaBar.getByRole("button", { name: "Gilla, 1" }).focus()
+  await anna.page.keyboard.press("Enter")
+  const liked = annaBar.getByRole("button", { name: "Gilla, 2" })
+  await expect(liked).toHaveAttribute("aria-pressed", "true")
+  await expect(liked).toBeFocused()
+  // And back: Erik's like keeps the pill, and focus stays on it.
+  await anna.page.keyboard.press("Enter")
+  const unliked = annaBar.getByRole("button", { name: "Gilla, 1" })
+  await expect(unliked).toHaveAttribute("aria-pressed", "false")
+  await expect(unliked).toBeFocused()
 
   // A comment, and a reaction on the comment.
   await post
