@@ -1,6 +1,6 @@
 import type { Handle } from "@sveltejs/kit/hooks"
 import { sequence } from "@sveltejs/kit/hooks"
-import { env } from "cloudflare:workers"
+import { env, waitUntil } from "cloudflare:workers"
 import { isPublicPath, loginRedirect } from "#lib/domain/access.ts"
 import { LOCALE_COOKIE, localeCookieOptions } from "#lib/domain/locale.ts"
 import { canonicalRedirect } from "#lib/domain/origins.ts"
@@ -8,6 +8,8 @@ import { sessionCookie } from "#lib/domain/sessions.ts"
 import { paraglideMiddleware } from "#lib/paraglide/server.js"
 import { checkSession } from "#lib/server/auth/session.ts"
 import { db } from "#lib/server/db/index.ts"
+import { collectPushes } from "#lib/server/push/queue.ts"
+import { sendPushes } from "#lib/server/push/send.ts"
 
 /** Production answers on fredahead.party only; workers.dev redirects there. */
 const canonicalHost: Handle = ({ event, resolve }) => {
@@ -52,6 +54,28 @@ const session: Handle = async ({ event, resolve }) => {
     }
   }
   return resolve(event)
+}
+
+/**
+ * Web Push: services name who should hear about what this request did
+ * (wantPush); once the response is ready, those people's devices get an
+ * empty push, after the response (waitUntil), never to the one who did it.
+ * Only writes notify, so GETs skip the bookkeeping.
+ */
+const push: Handle = async ({ event, resolve }) => {
+  if (event.request.method === "GET" || event.request.method === "HEAD")
+    return resolve(event)
+  const { value: response, recipients } = await collectPushes(() =>
+    resolve(event),
+  )
+  const others = recipients.filter((id) => id !== event.locals.user?.id)
+  if (others.length)
+    waitUntil(
+      sendPushes(db(), others)
+        .then((result) => console.log("push", JSON.stringify(result)))
+        .catch((error: unknown) => console.error("push failed", error)),
+    )
+  return response
 }
 
 /**
@@ -118,6 +142,7 @@ export const handle = sequence(
   canonicalHost,
   securityHeaders,
   session,
+  push,
   guard,
   i18n,
 )

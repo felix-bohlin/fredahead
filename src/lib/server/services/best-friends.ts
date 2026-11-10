@@ -26,6 +26,7 @@ import {
   notifications,
   users,
 } from "../db/schema.ts"
+import { wantPush } from "../push/queue.ts"
 
 type Person = PersonState & {
   status: string
@@ -214,6 +215,8 @@ async function applyPairing(db: Db, plan: PairPlan, now: number) {
           }),
         ]),
   ])
+  // The one who asked hears it's mutual; anyone dropped hears that too.
+  wantPush([plan.a, ...plan.endings.map(({ ex }) => ex)])
 }
 
 export type BfResult =
@@ -270,6 +273,7 @@ export async function bfRequest(
         set: { readAt: null, updatedAt: now },
       }),
   ])
+  wantPush([otherId])
   return "requested"
 }
 

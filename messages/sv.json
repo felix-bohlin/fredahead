@@ -11,6 +11,52 @@
   "nav_home": "Hem",
   "nav_security": "Inloggning",
   "nav_account": "Ditt konto",
+  "nav_push": "Aviseringar",
+  "push_title": "Aviseringar",
+  "push_lead": "Få en avisering på telefonen eller datorn när någon skriver till dig, skriver på din vägg, kommenterar, nämner dig eller vill bli vän. Aviseringen säger bara hur mycket som är nytt, aldrig vad, så inget avslöjas på låsskärmen.",
+  "push_this_device": "Den här enheten",
+  "push_js_required": "Aviseringar kräver JavaScript.",
+  "push_unsupported": "Den här webbläsaren kan inte visa aviseringar från Fredahead.",
+  "push_install_first": "På iPhone och iPad fungerar aviseringar när Fredahead ligger på hemskärmen: tryck på Dela och sedan Lägg till på hemskärmen, öppna Fredahead därifrån och kom tillbaka hit.",
+  "push_denied": "Aviseringar är blockerade för Fredahead i webbläsarens inställningar. Tillåt dem där först.",
+  "push_off": "Aviseringar är avstängda på den här enheten.",
+  "push_on": "Aviseringar är på för den här enheten.",
+  "push_turn_on": "Slå på aviseringar",
+  "push_turn_off": "Stäng av aviseringar",
+  "push_turned_on": "Aviseringar är på!",
+  "push_turned_off": "Aviseringar är avstängda.",
+  "push_failed": "Det gick inte att slå på aviseringar. Försök igen om en stund.",
+  "push_devices": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Aviseringar är på för {count} enhet.",
+        "countPlural=other": "Aviseringar är på för {count} enheter."
+      }
+    }
+  ],
+  "push_notifications": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} ny notis",
+        "countPlural=other": "{count} nya notiser"
+      }
+    }
+  ],
+  "push_messages": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} oläst konversation",
+        "countPlural=other": "{count} olästa konversationer"
+      }
+    }
+  ],
+  "push_nothing": "Inget nytt just nu",
   "account_title": "Ditt konto",
   "account_export_title": "Dina data",
   "account_export_lead": "Ladda ner allt du har gjort här: din profil, inlägg, kommentarer, meddelanden, gruppchattar, det du skrivit i shoutboxen och dina foton. Du får en zip-fil med en JSON-fil och bilderna.",
@@ -772,5 +818,29 @@
   "card_text": "Dina vänner har byggt något åt dig.",
   "card_qr_label": "QR-kod till din inbjudan",
   "card_how": "Skanna koden med telefonens kamera.",
-  "card_from": "Från alla dina vänner 💖"
+  "card_from": "Från alla dina vänner 💖",
+  "book_link": "Väggboken",
+  "book_title": "{owner} vägg",
+  "book_lead": "Hela väggen som en bok: varje hälsning från början, med foton och kommentarer. Välj ett album att ha med på slutet om du vill, och skriv ut eller spara som PDF från utskriftsdialogen.",
+  "book_album": "Album på slutet",
+  "book_no_album": "Inget album",
+  "book_album_show": "Visa",
+  "book_print": "Skriv ut eller spara som PDF",
+  "book_span": "{from} – {to}",
+  "book_counts": [
+    {
+      "declarations": [
+        "input posts",
+        "input photos",
+        "local postsPlural = posts: plural"
+      ],
+      "selectors": ["postsPlural"],
+      "match": {
+        "postsPlural=one": "{posts} hälsning · {photos} foton",
+        "postsPlural=other": "{posts} hälsningar · {photos} foton"
+      }
+    }
+  ],
+  "book_wall": "Väggen",
+  "book_empty": "Väggen är tom än så länge."
 }

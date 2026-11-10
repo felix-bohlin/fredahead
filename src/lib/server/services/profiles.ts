@@ -22,6 +22,7 @@ import {
   userStats,
   users,
 } from "../db/schema.ts"
+import { wantPush } from "../push/queue.ts"
 
 export const WALL_POST_MAX = 2000
 export const PRESENTATION_MAX = 1000
@@ -162,6 +163,7 @@ export async function writeOnWall(
           updatedAt: now,
         }),
       ])
+      wantPush([input.wallOwnerId])
     } else {
       await db.batch([...statements])
     }

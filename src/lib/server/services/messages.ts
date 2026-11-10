@@ -11,6 +11,7 @@ import { checkMessage, isUnread, THREAD_PAGE } from "#lib/domain/messages.ts"
 import { isActive, type Viewer } from "#lib/domain/permissions.ts"
 import type { Db } from "../db/client.ts"
 import { pmConversations, pmMessages, subjects, users } from "../db/schema.ts"
+import { wantPush } from "../push/queue.ts"
 
 const other = alias(users, "other")
 
@@ -82,6 +83,7 @@ export async function sendMessage(
       })
       .where(eq(pmConversations.id, conversation.id)),
   ])
+  wantPush([toId])
   return { ok: true, id }
 }
 

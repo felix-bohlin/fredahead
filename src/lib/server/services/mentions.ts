@@ -7,6 +7,7 @@ import { newId } from "#lib/domain/ids.ts"
 import { mentionTargets } from "#lib/domain/text.ts"
 import type { Db } from "../db/client.ts"
 import { notifications, users } from "../db/schema.ts"
+import { wantPush } from "../push/queue.ts"
 
 /**
  * Active members mentioned in `text`. `skip` is for people who already get a
@@ -59,6 +60,8 @@ export function mentionNotifications(
         subjectId: input.subjectId!,
         data: null,
       }
+  // Part of the caller's batch; a failed batch only means an empty push.
+  wantPush(recipients)
   return recipients.map((recipientId) =>
     db
       .insert(notifications)

@@ -85,7 +85,10 @@
         </form>
       {/if}
       {#if data.bp}
-        <Button href="/u/{data.bp.username}" variant="outlined">{m.admin_bp_open()}</Button>
+        <div class="ui-layout-row">
+          <Button href="/u/{data.bp.username}" variant="outlined">{m.admin_bp_open()}</Button>
+          <Button href="/u/{data.bp.username}/book" variant="outlined">📖 {m.book_link()}</Button>
+        </div>
       {/if}
     </CardContent>
   </Card>

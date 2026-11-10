@@ -669,6 +669,25 @@ export const groupMessages = sqliteTable(
   (t) => [index("group_messages_group").on(t.groupId, t.id)],
 )
 
+/**
+ * Web Push: one row per device that said yes. Pushes carry no payload, so
+ * the endpoint is all that's needed to send; the keys are kept in case
+ * payloads are ever worth their CPU.
+ */
+export const pushSubscriptions = sqliteTable(
+  "push_subscriptions",
+  {
+    endpoint: text("endpoint").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    p256dh: text("p256dh"),
+    auth: text("auth"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [index("push_subscriptions_user").on(t.userId)],
+)
+
 export const shouts = sqliteTable("shouts", {
   id: integer("id").primaryKey(),
   authorId: integer("author_id")

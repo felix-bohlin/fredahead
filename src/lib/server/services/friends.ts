@@ -23,6 +23,7 @@ import {
   notifications,
   users,
 } from "../db/schema.ts"
+import { wantPush } from "../push/queue.ts"
 
 /** Status events merge per person and hour, so tinkering doesn't flood the feed. */
 const STATUS_COALESCE_MS = 60 * 60 * 1000
@@ -92,6 +93,7 @@ export async function friendAction(
             set: { readAt: null, updatedAt: now },
           }),
       ])
+      wantPush([otherId])
     } else if (step === "befriend") {
       // The other person asked: accepting is mutual.
       await db.batch([
@@ -145,6 +147,7 @@ export async function friendAction(
           updatedAt: now,
         }),
       ])
+      wantPush([otherId])
     } else if (step === "delete_request") {
       const [from, to] =
         input.action === "cancel" ? [viewer.id, otherId] : [otherId, viewer.id]

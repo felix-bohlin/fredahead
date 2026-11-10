@@ -261,6 +261,23 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
     - "Visa äldre" doesn't focus the first new post.
     - The shout input could be a real `combobox`.
     - A pass with VoiceOver and NVDA on real devices.
+- **Day 24 notes (Web Push, on the free plan):**
+  - **Empty pushes:** pushes carry no payload. An encrypted payload (RFC 8291) costs an ECDH key agreement and AES-GCM per device, so a group message to 29 people would be about 15 ms of CPU, over the free plan's 10 ms. An empty push needs only the VAPID header (one ES256 signature per push service per hour, reused per isolate).
+  - **The service worker** then fetches `/api/push/summary` and shows one notification ("2 nya notiser · 1 oläst konversation") that each push replaces (`tag: "fredahead"`). It never says _what_ is new: lock screens are public, and the birthday person's phone is one too.
+  - **VAPID key:** a P-256 pair generated on first use and kept in `app_settings` (`vapid_key`), like the cookie key, so there's nothing to provision.
+  - **Who gets one:** services call `wantPush(userIds)` after writing a notification or a message, and `hooks.server.ts` sends after the response (`waitUntil`), never to the person who acted.
+    - `AsyncLocalStorage` (with `nodejs_compat`) scopes the queue to the request. Outside a request (tests, the cron Worker) `wantPush` does nothing.
+    - At most 30 recipients per request: Workers free allows 50 subrequests.
+  - **What pushes:** wall posts, comments, mentions, friend and best-friend requests and answers, being added to a group, invitees joining, and private and group messages. Reactions don't (too chatty), and neither do cron events (polls ending, birthdays).
+  - **Subscriptions:** `push_subscriptions` (migration 0007), one row per device. A device that switches member moves over. A push service's 404/410 deletes the row. A logged-out device's service worker gets 401 from the summary and unsubscribes. Deleting your account removes them.
+  - **Settings:** `/settings/notifications` (account menu → Aviseringar) turns it on or off for this device. On an iPhone or iPad tab, it explains Add to Home Screen first (iOS only allows push for installed web apps).
+  - **Icons:** PNG app icons (192, 512, maskable 512, apple-touch-icon 180), rendered from the favicon's design, for home screens and notifications.
+- **Day 25 notes (the keepsake book):**
+  - `/u/<username>/book`, for the wall's owner and for admins (so the book of the birthday person's wall can be made before the big day). It's linked from your own profile ("📖 Väggboken") and from `/admin/bp`.
+  - It shows every wall greeting, oldest first, with photos, reactions and comments, and optionally one album at the end (your own or a shared one, picked with `?album=`).
+  - It's a cover page, then the greetings, then the album, each part starting a new page. A greeting never splits over two pages, and the app's frame and the book's tools are hidden in print.
+  - "Skriv ut eller spara som PDF" opens the browser's print dialog, so the PDF costs the server nothing but one page load and the photos.
+  - Capped at 1000 greetings and 300 album photos.
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)

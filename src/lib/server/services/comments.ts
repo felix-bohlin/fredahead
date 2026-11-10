@@ -10,6 +10,7 @@ import { cleanBody } from "#lib/domain/text.ts"
 import type { Db } from "../db/client.ts"
 import { assertInBatch, isGuardFailure } from "../db/guard.ts"
 import { comments, notifications, subjects, users } from "../db/schema.ts"
+import { wantPush } from "../push/queue.ts"
 import { mentionNotifications, mentionRecipients } from "./mentions.ts"
 import { myReactions } from "./reactions.ts"
 
@@ -110,6 +111,7 @@ export async function addComment(
             },
           }),
       ])
+      wantPush([parent.ownerId!])
     } else {
       await db.batch([...statements])
     }

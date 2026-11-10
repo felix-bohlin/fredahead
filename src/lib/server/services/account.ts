@@ -28,6 +28,7 @@ import {
   pollVotes,
   posts,
   profileVisits,
+  pushSubscriptions,
   reactions,
   sessions,
   shouts,
@@ -108,6 +109,7 @@ export async function deleteAccount(
       : []),
     ...erase,
     db.delete(sessions).where(eq(sessions.userId, me)),
+    db.delete(pushSubscriptions).where(eq(pushSubscriptions.userId, me)),
     db.delete(adminLoginLinks).where(eq(adminLoginLinks.userId, me)),
     db.delete(deviceLinks).where(eq(deviceLinks.approvedBy, me)),
     // Ties to other people.

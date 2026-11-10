@@ -17,6 +17,11 @@ const PUBLIC_EXACT = new Set([
   "/service-worker.js",
   "/offline.html",
   "/offline",
+  // App icons (home screen, notifications).
+  "/icon-192.png",
+  "/icon-512.png",
+  "/icon-maskable-512.png",
+  "/apple-touch-icon.png",
 ])
 
 const PUBLIC_PREFIXES = [

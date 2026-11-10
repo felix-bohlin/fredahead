@@ -129,6 +129,7 @@
         </form>
         <Button href="/settings/profile" size="small" variant="outlined">{m.nav_edit_profile()}</Button>
         <Button href="/settings/theme" size="small" variant="outlined">🎨 {m.nav_theme()}</Button>
+        <Button href="/u/{p.username}/book" size="small" variant="outlined">📖 {m.book_link()}</Button>
       {:else if !placeholder && p.status === "active"}
         <FriendButtons relation={data.relation} name={p.displayName} />
         <Button href="/messages/{p.username}" size="small" variant="outlined">💬 {m.profile_message()}</Button>

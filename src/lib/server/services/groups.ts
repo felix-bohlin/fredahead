@@ -24,6 +24,7 @@ import {
   subjects,
   users,
 } from "../db/schema.ts"
+import { wantPush } from "../push/queue.ts"
 import { mentionNotifications, mentionRecipients } from "./mentions.ts"
 
 type LineKind = "created" | "added" | "left" | "renamed"
@@ -106,6 +107,7 @@ function addedNotifications(
     now: number
   },
 ) {
+  wantPush(input.userIds)
   return input.userIds.map((recipientId) =>
     db
       .insert(notifications)
@@ -366,6 +368,7 @@ export async function sendGroupMessage(
       now,
     }),
   ])
+  wantPush([...inGroup].filter((userId) => userId !== sender.id))
   return { ok: true, id }
 }
 
