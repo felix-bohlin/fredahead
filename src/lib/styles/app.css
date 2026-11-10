@@ -612,6 +612,39 @@
     text-decoration: underline;
   }
 
+  /* The bell's popover: wide enough for a sentence, never wider than the screen. */
+  .fh-notif-menu {
+    --_min-inline-size: min(
+      24rem,
+      calc(100vi - 2 * var(--ui-space-3, 0.75rem))
+    );
+    --_max-block-size: min(32rem, 70dvb);
+
+    max-inline-size: var(--_min-inline-size);
+
+    & a[data-unread] {
+      background: var(--ui-surface-tonal);
+      box-shadow: inset 4px 0 0 var(--ui-primary);
+    }
+
+    & .ui-text p {
+      margin: 0;
+      white-space: normal;
+    }
+
+    /* On a phone the bell is too close to the edge to hang a popover off:
+       centre it under the header instead, with the page's gutter. */
+    @media (width < 30rem) {
+      --ui-anchor-position-area: block-end span-all;
+
+      justify-self: center;
+    }
+  }
+
+  .fh-notif-menu-note {
+    padding: var(--ui-space-2, 0.5rem) var(--_item-padding-inline);
+  }
+
   .fh-error-code {
     color: var(--ui-primary);
     font-family: var(--ui-font-heading);

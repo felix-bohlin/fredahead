@@ -421,6 +421,8 @@
   "notifications_mark_read": "Mark all as read",
   "notifications_more": "Show older",
   "notifications_unread": "Unread",
+  "notifications_see_all": "See all notifications",
+  "notifications_failed": "Couldn’t load your notifications. Try again.",
   "notif_wall_post": "{actor} wrote on your wall",
   "notif_reaction_post": "{actor} reacted {emoji} to your post",
   "notif_reaction_wall": "{actor} reacted {emoji} to your wall post",

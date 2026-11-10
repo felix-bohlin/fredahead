@@ -421,6 +421,8 @@
   "notifications_mark_read": "Markera alla som lästa",
   "notifications_more": "Visa äldre",
   "notifications_unread": "Oläst",
+  "notifications_see_all": "Visa alla notiser",
+  "notifications_failed": "Kunde inte hämta notiserna. Försök igen.",
   "notif_wall_post": "{actor} skrev på din vägg",
   "notif_reaction_post": "{actor} reagerade med {emoji} på ditt inlägg",
   "notif_reaction_wall": "{actor} reagerade med {emoji} på ditt vägginlägg",
