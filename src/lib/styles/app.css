@@ -628,6 +628,45 @@
     font-size: 1.75rem;
   }
 
+  /* Messages */
+  .fh-thread-title {
+    align-items: center;
+    display: flex;
+    gap: var(--ui-space-2, 0.5rem);
+  }
+
+  .fh-thread-list {
+    display: contents;
+  }
+
+  .fh-message-tools {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-1, 0.25rem);
+  }
+
+  .fh-message-tools .ui-reactions-add {
+    opacity: 0.6;
+  }
+
+  .fh-seen {
+    font-size: var(--ui-font-size-caption, 0.75rem);
+  }
+
+  .fh-dot {
+    background: var(--ui-critical);
+    border-radius: 50%;
+    block-size: 0.6rem;
+    display: inline-block;
+    inline-size: 0.6rem;
+    margin-inline-start: var(--ui-space-2, 0.5rem);
+  }
+
+  .fh-unread {
+    font-weight: 700;
+  }
+
   .fh-facts {
     display: flex;
     flex-wrap: wrap;

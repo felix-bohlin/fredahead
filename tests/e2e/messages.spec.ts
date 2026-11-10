@@ -1,0 +1,84 @@
+import { type Browser, expect, type Page, test } from "@playwright/test"
+import { adminLink, visit } from "./helpers.ts"
+
+test.describe.configure({ mode: "serial" })
+
+async function loginAs(browser: Browser, username: string, name: string) {
+  const context = await browser.newContext({ locale: "sv-SE" })
+  const page = await context.newPage()
+  await page.goto(adminLink(username, name))
+  await page.getByRole("button", { name: `Logga in som ${name}` }).click()
+  await expect(page).toHaveURL(/\/settings\/security/)
+  return { context, page }
+}
+
+async function pollNow(page: Page) {
+  await page.bringToFront()
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("visibilitychange")),
+  )
+}
+
+test("a private conversation: unread badge, reply, seen, a reaction", async ({
+  browser,
+}) => {
+  const anna = await loginAs(browser, "pm_anna", "Anna Brev")
+  const bo = await loginAs(browser, "pm_bo", "Bo Brev")
+  await visit(bo.page, "/")
+
+  await visit(anna.page, "/u/pm_bo")
+  await anna.page.getByRole("link", { name: /Skicka meddelande/ }).click()
+  await expect(anna.page).toHaveURL("/messages/pm_bo")
+  await anna.page.locator("html[data-hydrated]").waitFor({ state: "attached" })
+  await anna.page
+    .getByRole("textbox", { name: "Skriv till Bo Brev" })
+    .fill("Hej Bo! Fika på fredag?")
+  await anna.page.getByRole("button", { name: "Skicka" }).click()
+  await expect(anna.page.getByText("Hej Bo! Fika på fredag?")).toBeVisible()
+  await expect(
+    anna.page.getByRole("textbox", { name: "Skriv till Bo Brev" }),
+  ).toHaveValue("")
+
+  // Bo's nav shows an unread conversation.
+  await pollNow(bo.page)
+  const messagesLink = bo.page
+    .getByRole("navigation", { name: "Huvudmeny" })
+    .getByRole("link", { name: /Meddelanden/ })
+  await expect(messagesLink).toContainText("1 olästa")
+  await messagesLink.click()
+  await expect(bo.page.locator(".fh-unread")).toContainText("Anna Brev")
+  await bo.page.getByRole("link", { name: /Anna Brev/ }).click()
+  await expect(bo.page.getByText("Hej Bo! Fika på fredag?")).toBeVisible()
+  await bo.page.locator("html[data-hydrated]").waitFor({ state: "attached" })
+  // Reading clears the badge.
+  await expect(messagesLink).not.toContainText("olästa")
+
+  // Bo reacts and replies; Anna's open thread picks it up and shows "Sett".
+  const bubble = bo.page
+    .locator('[id^="s-"]')
+    .filter({ hasText: "Fika på fredag?" })
+  await bubble.getByRole("button", { name: "Reagera" }).click()
+  await bubble.getByRole("button", { name: "Hjärta", exact: true }).click()
+  await expect(bubble.getByRole("button", { name: "Hjärta, 1" })).toBeVisible()
+  await bo.page
+    .getByRole("textbox", { name: "Skriv till Anna Brev" })
+    .fill("Gärna! ☕")
+  await bo.page.getByRole("button", { name: "Skicka" }).click()
+  await expect(bo.page.getByText("Gärna! ☕")).toBeVisible()
+
+  await anna.page.bringToFront()
+  await expect(anna.page.getByText("Gärna! ☕")).toBeVisible({
+    timeout: 15_000,
+  })
+  await expect(
+    anna.page
+      .locator('[id^="s-"]')
+      .filter({ hasText: "Fika på fredag?" })
+      .getByRole("button", { name: "Hjärta, 1" }),
+  ).toBeVisible()
+  await anna.page.reload()
+  await expect(anna.page.getByText("Sett ✓")).toBeVisible()
+
+  await anna.context.close()
+  await bo.context.close()
+})

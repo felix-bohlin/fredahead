@@ -1,0 +1,236 @@
+/**
+ * Private messages, one conversation per pair (rules in domain/messages.ts).
+ * Messages are subjects, so they take reactions (only from the two people
+ * in the conversation; see reactions.ts).
+ */
+import { and, desc, eq, lt, or, sql } from "drizzle-orm"
+import { alias } from "drizzle-orm/sqlite-core"
+import { friendPair } from "#lib/domain/friends.ts"
+import { newId } from "#lib/domain/ids.ts"
+import { checkMessage, isUnread, THREAD_PAGE } from "#lib/domain/messages.ts"
+import { isActive, type Viewer } from "#lib/domain/permissions.ts"
+import type { Db } from "../db/client.ts"
+import { pmConversations, pmMessages, subjects, users } from "../db/schema.ts"
+
+const other = alias(users, "other")
+
+async function conversationOf(db: Db, a: number, b: number) {
+  const pair = friendPair(a, b)
+  const [row] = await db
+    .select()
+    .from(pmConversations)
+    .where(
+      and(
+        eq(pmConversations.userLow, pair.userLow),
+        eq(pmConversations.userHigh, pair.userHigh),
+      ),
+    )
+  return row ?? null
+}
+
+export async function sendMessage(
+  db: Db,
+  input: { sender: Viewer; toId: number; body: string; now: number },
+): Promise<
+  | { ok: true; id: number }
+  | { ok: false; problem: "empty" | "too_long" | "not_allowed" | "not_found" }
+> {
+  const { sender, toId, now } = input
+  if (!isActive(sender)) return { ok: false, problem: "not_allowed" }
+  if (toId === sender.id) return { ok: false, problem: "not_found" }
+  const checked = checkMessage(input.body)
+  if (!checked.ok) return checked
+  const [recipient] = await db
+    .select({ status: users.status })
+    .from(users)
+    .where(eq(users.id, toId))
+  if (!recipient || recipient.status !== "active")
+    return { ok: false, problem: "not_found" }
+
+  const pair = friendPair(sender.id, toId)
+  let conversation = await conversationOf(db, sender.id, toId)
+  if (!conversation) {
+    await db
+      .insert(pmConversations)
+      .values({ id: newId(now), ...pair, updatedAt: now })
+      .onConflictDoNothing()
+    conversation = await conversationOf(db, sender.id, toId)
+    if (!conversation) throw new Error("Couldn't open the conversation")
+  }
+  const id = newId(now)
+  const mine =
+    sender.id === pair.userLow ? { lowLastReadId: id } : { highLastReadId: id }
+  await db.batch([
+    db
+      .insert(subjects)
+      .values({ id, kind: "message", ownerId: sender.id, createdAt: now }),
+    db.insert(pmMessages).values({
+      id,
+      conversationId: conversation.id,
+      senderId: sender.id,
+      body: checked.body,
+      createdAt: now,
+    }),
+    // The sender has obviously read their own message.
+    db
+      .update(pmConversations)
+      .set({
+        lastMessageId: id,
+        lastSenderId: sender.id,
+        updatedAt: now,
+        ...mine,
+      })
+      .where(eq(pmConversations.id, conversation.id)),
+  ])
+  return { ok: true, id }
+}
+
+/** The inbox: newest conversation first, with the last message and unread state. */
+export async function inbox(db: Db, userId: number) {
+  const last = alias(pmMessages, "last")
+  const rows = await db
+    .select({
+      id: pmConversations.id,
+      userLow: pmConversations.userLow,
+      userHigh: pmConversations.userHigh,
+      lastMessageId: pmConversations.lastMessageId,
+      lastSenderId: pmConversations.lastSenderId,
+      lowLastReadId: pmConversations.lowLastReadId,
+      highLastReadId: pmConversations.highLastReadId,
+      updatedAt: pmConversations.updatedAt,
+      otherUsername: other.username,
+      otherName: other.displayName,
+      otherStatus: other.status,
+      otherAvatar: other.avatarKey,
+      lastBody: last.body,
+    })
+    .from(pmConversations)
+    .innerJoin(
+      other,
+      sql`${other.id} = CASE WHEN ${pmConversations.userLow} = ${userId} THEN ${pmConversations.userHigh} ELSE ${pmConversations.userLow} END`,
+    )
+    .leftJoin(last, eq(last.id, pmConversations.lastMessageId))
+    .where(
+      or(
+        eq(pmConversations.userLow, userId),
+        eq(pmConversations.userHigh, userId),
+      ),
+    )
+    .orderBy(desc(pmConversations.updatedAt))
+  return rows
+    .filter((row) => row.lastMessageId !== null)
+    .map((row) => ({
+      id: row.id,
+      updatedAt: row.updatedAt,
+      other: {
+        username: row.otherUsername,
+        displayName: row.otherName,
+        status: row.otherStatus,
+        avatarKey: row.otherAvatar,
+      },
+      lastBody: row.lastBody ?? "",
+      lastFromMe: row.lastSenderId === userId,
+      unread: isUnread(row, userId),
+    }))
+}
+
+/** A thread with someone: the latest page of messages, oldest first. */
+export async function thread(
+  db: Db,
+  input: { viewerId: number; otherId: number; before?: number },
+) {
+  const conversation = await conversationOf(db, input.viewerId, input.otherId)
+  if (!conversation) return { conversation: null, messages: [], more: false }
+  const rows = await db
+    .select({
+      id: pmMessages.id,
+      senderId: pmMessages.senderId,
+      body: pmMessages.body,
+      createdAt: pmMessages.createdAt,
+      reactionCounts: subjects.reactionCounts,
+    })
+    .from(pmMessages)
+    .innerJoin(subjects, eq(subjects.id, pmMessages.id))
+    .where(
+      and(
+        eq(pmMessages.conversationId, conversation.id),
+        input.before ? lt(pmMessages.id, input.before) : undefined,
+      ),
+    )
+    .orderBy(desc(pmMessages.id))
+    .limit(THREAD_PAGE + 1)
+  return {
+    conversation,
+    messages: rows.slice(0, THREAD_PAGE).reverse(),
+    more: rows.length > THREAD_PAGE,
+  }
+}
+
+/** Moves the viewer's read pointer up to `upTo` (never back). */
+export async function markThreadRead(
+  db: Db,
+  viewerId: number,
+  otherId: number,
+  upTo: number,
+) {
+  const pair = friendPair(viewerId, otherId)
+  const column =
+    viewerId === pair.userLow ? "low_last_read_id" : "high_last_read_id"
+  await db.run(
+    sql`UPDATE pm_conversations SET ${sql.raw(column)} = MAX(${sql.raw(column)}, ${upTo})
+        WHERE user_low = ${pair.userLow} AND user_high = ${pair.userHigh}
+          AND ${upTo} <= COALESCE(last_message_id, 0)`,
+  )
+}
+
+/** Unread conversations, for the badge (also part of the pulse statement). */
+export async function unreadConversations(db: Db, userId: number) {
+  const row = await db.get<{
+    n: number
+  }>(sql`SELECT count(*) AS n FROM pm_conversations
+    WHERE (user_low = ${userId} AND last_sender_id <> ${userId} AND last_message_id > low_last_read_id)
+       OR (user_high = ${userId} AND last_sender_id <> ${userId} AND last_message_id > high_last_read_id)`)
+  return row?.n ?? 0
+}
+
+/** Senders delete their own messages (admins any). */
+export async function deleteMessage(db: Db, viewer: Viewer, messageId: number) {
+  const [message] = await db
+    .select({
+      senderId: pmMessages.senderId,
+      conversationId: pmMessages.conversationId,
+    })
+    .from(pmMessages)
+    .where(eq(pmMessages.id, messageId))
+  if (!message) return "not_found" as const
+  if (
+    !isActive(viewer) ||
+    (message.senderId !== viewer.id && viewer.role !== "admin")
+  )
+    return "not_allowed" as const
+  await db.batch([
+    db.delete(subjects).where(eq(subjects.id, messageId)),
+    // The conversation's "last message" moves back, so no phantom unread.
+    db
+      .update(pmConversations)
+      .set({
+        lastMessageId: sql`(SELECT max(id) FROM pm_messages WHERE conversation_id = ${message.conversationId})`,
+        lastSenderId: sql`(SELECT sender_id FROM pm_messages WHERE conversation_id = ${message.conversationId} ORDER BY id DESC LIMIT 1)`,
+      })
+      .where(eq(pmConversations.id, message.conversationId)),
+  ])
+  return "deleted" as const
+}
+
+/** Is this user one of the two in the message's conversation? */
+export async function inConversationOf(
+  db: Db,
+  messageId: number,
+  userId: number,
+) {
+  const row = await db.get<{ ok: number }>(sql`SELECT EXISTS (
+      SELECT 1 FROM pm_messages m JOIN pm_conversations c ON c.id = m.conversation_id
+      WHERE m.id = ${messageId} AND (c.user_low = ${userId} OR c.user_high = ${userId})
+    ) AS ok`)
+  return Boolean(row?.ok)
+}

@@ -42,7 +42,7 @@
       wallPosts: number
       members: number
     } | null
-    pulseData: { unread: number; head: number | null; minMs: number } | null
+    pulseData: { unread: number; pmUnread: number; head: number | null; minMs: number } | null
     children: Snippet
   } = $props()
 
@@ -55,6 +55,9 @@
   })
   $effect(() => () => pulse.stop())
   const unread = $derived(pulse.live ? pulse.unread : (pulseData?.unread ?? 0))
+  const pmUnread = $derived(pulse.live ? pulse.pmUnread : (pulseData?.pmUnread ?? 0))
+  const badgeFor = (item: (typeof items)[number]) =>
+    item.unreadBadge === "notifications" ? unread : item.unreadBadge === "messages" ? pmUnread : 0
 
   const items = $derived(NAV.filter((item) => !item.adminOnly || user.role === "admin"))
   const initials = $derived(
@@ -74,8 +77,8 @@
         {#snippet start()}<Icon name={item.icon} />{/snippet}
         {item.label()}
         {#snippet end()}
-          {#if item.unreadBadge && unread > 0}
-            <span class="fh-count"><span aria-hidden="true">{unread}</span><span class="ui-sr-only">{m.nav_unread({ count: unread })}</span></span>
+          {#if badgeFor(item) > 0}
+            <span class="fh-count"><span aria-hidden="true">{badgeFor(item)}</span><span class="ui-sr-only">{m.nav_unread({ count: badgeFor(item) })}</span></span>
           {/if}
         {/snippet}
       </ListItem>

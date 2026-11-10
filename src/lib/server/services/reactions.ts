@@ -9,6 +9,7 @@ import { isActive, type Viewer } from "#lib/domain/permissions.ts"
 import { REACTIONS, type ReactionId } from "#lib/domain/reactions.ts"
 import type { Db } from "../db/client.ts"
 import { notifications, reactions, subjects, users } from "../db/schema.ts"
+import { inConversationOf } from "./messages.ts"
 
 export async function react(
   db: Db,
@@ -23,11 +24,21 @@ export async function react(
   const { viewer, subjectId, emoji, now } = input
   if (!isActive(viewer)) return "not_allowed"
   const [subject] = await db
-    .select({ ownerId: subjects.ownerId, ownerStatus: users.status })
+    .select({
+      kind: subjects.kind,
+      ownerId: subjects.ownerId,
+      ownerStatus: users.status,
+    })
     .from(subjects)
     .leftJoin(users, eq(users.id, subjects.ownerId))
     .where(eq(subjects.id, subjectId))
   if (!subject) return "not_found"
+  // Private messages: only the two people in the conversation.
+  if (
+    subject.kind === "message" &&
+    !(await inConversationOf(db, subjectId, viewer.id))
+  )
+    return "not_found"
 
   const key = and(
     eq(reactions.subjectId, subjectId),

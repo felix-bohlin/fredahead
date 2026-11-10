@@ -98,6 +98,11 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - Feed: a "Friendship ended with Mudasir" meme card per side that dropped someone ("Now Erik is my best friend", or "Friendship regained with …" on a reunion), a solo card for a breakup, a compact row for a brand-new pair. The meme lines stay in English (it's the meme); the caption is translated.
   - Notifications: asked (💖), accepted, and 💔 for the one dropped. Profiles show "Bästis: …" and warn before you ask or accept whom you'd drop.
   - E2E tests that click right after navigating now wait for `html[data-hydrated]` (set by the root layout): before hydration, enhanced forms post the no-JavaScript way, without toasts.
+- **Day 14 notes (private messages):**
+  - One conversation per pair with a read pointer for each side, so "unread" and "seen" need no per-message rows (`domain/messages.ts`). Sending moves the sender's pointer; reading only moves forward and never past the last message; deleting a message moves the conversation's "last message" back (no phantom unread).
+  - `/messages`: the inbox (newest first, unread in bold with a dot, "Du:" prefix) and a "new message" picker; `/messages/<name>`: OPUI Messages/Message bubbles (outgoing on the right), reactions on messages (only the two in the conversation can react or see who did), delete your own, "Sett ✓" under your last message once read. Profiles get "Skicka meddelande".
+  - Freshness: the open thread refreshes every 6 s while visible (`depends("pm:thread")`); unread conversations are part of the one pulse statement and badge "Meddelanden" in the nav.
+  - The birthday person's placeholder can't receive messages (they can't log in yet).
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)
