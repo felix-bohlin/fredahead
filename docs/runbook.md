@@ -66,6 +66,7 @@ Delete the row to go back to normal.
 ## Nightly housekeeping (cron Worker)
 
 At 03:17 UTC it:
+
 - removes composer photos that were never posted (after 24 h)
 - removes expired sessions and finished phone-login requests
 - deletes R2 objects queued in `r2_trash`
