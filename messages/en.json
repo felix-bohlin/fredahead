@@ -349,5 +349,12 @@
         "countPlural=other": "{count} comments"
       }
     }
-  ]
+  ],
+  "error_404": "Page not found",
+  "error_404_lead": "It may have been deleted, or the link is wrong.",
+  "error_403": "You can't do that",
+  "error_403_lead": "If you think that's wrong, tell an admin.",
+  "error_other": "Something went wrong",
+  "error_other_lead": "Try again in a moment. It's not your fault.",
+  "error_home": "Go to the start page"
 }

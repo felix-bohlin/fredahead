@@ -30,6 +30,8 @@ jobs:
       - run: pnpm check
       - run: pnpm test
       - run: pnpm build
+      # The cron Worker bundles on its own (deployed from main only).
+      - run: pnpm exec wrangler deploy --dry-run -c workers/cron/wrangler.jsonc --outdir .wrangler/cron-dry-run
 
   e2e:
     runs-on: ubuntu-latest

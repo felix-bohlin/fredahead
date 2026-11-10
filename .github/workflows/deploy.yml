@@ -45,11 +45,13 @@ jobs:
             || pnpm exec wrangler d1 create fredahead
           pnpm exec wrangler r2 bucket info fredahead-media >/dev/null 2>&1 \
             || pnpm exec wrangler r2 bucket create fredahead-media
+          pnpm exec wrangler r2 bucket info fredahead-backups >/dev/null 2>&1 \
+            || pnpm exec wrangler r2 bucket create fredahead-backups
 
       # Deploys and previews need database_id; look it up by name and pin it
       # into this checkout's wrangler.jsonc (ids are not committed).
       - name: Pin D1 ids
-        run: node scripts/ci/pin-d1-ids.ts fredahead
+        run: node scripts/ci/pin-d1-ids.ts fredahead --config workers/cron/wrangler.jsonc
 
       # Before the deploy, so new code never runs against an old schema.
       # Migrations must be additive (expand, deploy, then contract later).
@@ -58,6 +60,10 @@ jobs:
 
       - name: Deploy Worker
         run: pnpm exec wrangler deploy
+
+      # Nightly sweeps and Monday backups (workers/cron).
+      - name: Deploy cron Worker
+        run: pnpm exec wrangler deploy -c workers/cron/wrangler.jsonc
 
       - name: Smoke test
         run: |

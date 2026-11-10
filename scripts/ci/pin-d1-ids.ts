@@ -1,16 +1,25 @@
 /**
  * CI only. Usage:
  *   node scripts/ci/pin-d1-ids.ts fredahead-preview [--optional fredahead]
+ *     [--config workers/cron/wrangler.jsonc]
  *
  * Looks the named D1 databases up with `wrangler d1 list --json` and pins
- * their ids into wrangler.jsonc on the runner. Required names must exist;
- * names after --optional are skipped with a warning if they don't yet.
+ * their ids into wrangler.jsonc on the runner (and any extra --config
+ * files). Required names must exist; names after --optional are skipped
+ * with a warning if they don't yet.
  */
 import { execFileSync } from "node:child_process"
 import { readFileSync, writeFileSync } from "node:fs"
 import { idsByName, parseD1List, pinDatabaseIds } from "./d1-ids.ts"
 
-const args = process.argv.slice(2)
+const argv = process.argv.slice(2)
+// --config <file> (repeatable): more wrangler configs to pin, besides wrangler.jsonc.
+const configs = ["wrangler.jsonc"]
+const args: string[] = []
+for (let i = 0; i < argv.length; i++) {
+  if (argv[i] === "--config") configs.push(argv[++i])
+  else args.push(argv[i])
+}
 const split = args.indexOf("--optional")
 const required = split === -1 ? args : args.slice(0, split)
 const optional = split === -1 ? [] : args.slice(split + 1)
@@ -36,7 +45,10 @@ for (const [name, id] of found) {
   }
 }
 
-const file = "wrangler.jsonc"
-const { text, pinned } = pinDatabaseIds(readFileSync(file, "utf8"), ids)
-writeFileSync(file, text)
-console.log(`Pinned ${pinned} D1 binding(s): ${[...ids.keys()].join(", ")}`)
+for (const file of configs) {
+  const { text, pinned } = pinDatabaseIds(readFileSync(file, "utf8"), ids)
+  writeFileSync(file, text)
+  console.log(
+    `${file}: pinned ${pinned} D1 binding(s): ${[...ids.keys()].join(", ")}`,
+  )
+}
