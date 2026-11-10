@@ -1,14 +1,28 @@
 <!--
   Writes a timeline post: words (works without JavaScript) and up to six
   photos, uploaded while you write and attached when you publish. Or a poll:
-  fill in options under "Gör en omröstning" and the text is the question.
+  the plus button under the text opens a menu, "Omröstning" opens a dialog
+  for the options, and the text is the question. The dialog's fields are in
+  the form, so closing it keeps the poll; it's sent with "Publicera".
 -->
 <script lang="ts">
-  import { Button, Select, Textarea, TextField } from "opui-css/svelte"
+  import {
+    Button,
+    Dialog,
+    DialogContent,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    Menu,
+    Select,
+    Textarea,
+    TextField,
+  } from "opui-css/svelte"
   import { untrack } from "svelte"
   import { enhance } from "$app/forms"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
   import { confirmToast } from "#lib/client/toast.ts"
+  import Icon from "#lib/components/Icon.svelte"
   import PhotoUploader from "#lib/components/PhotoUploader.svelte"
   import { MAX_POST_PHOTOS, POST_MAX } from "#lib/domain/feed.ts"
   import { POLL_MAX_OPTIONS, POLL_OPTION_MAX } from "#lib/domain/polls.ts"
@@ -19,16 +33,25 @@
     form,
   }: {
     name: string
-    form: { problem?: string; body?: string; options?: string[] } | null | undefined
+    form: { problem?: string; body?: string; options?: string[]; ends?: string } | null | undefined
   } = $props()
 
-  // Open again after a failed poll, so the options are still there
-  // (server-rendered without JavaScript, and after an enhanced submit).
-  const hasOptions = () => Boolean(form?.options?.some((option) => option.trim()))
-  let pollOpen = $state(untrack(hasOptions))
+  const id = $props.id()
+  const uid = `fh-composer-${id}`
+  const labelId = `${uid}-label`
+  const menuId = `${uid}-add`
+  const pollId = `${uid}-poll`
+
+  // The poll's fields, from the last failed submit (so nothing typed is lost),
+  // and blank again after a post is published.
+  const optionsFromForm = () => Array.from({ length: POLL_MAX_OPTIONS }, (_, i) => form?.options?.[i] ?? "")
+  let options = $state(untrack(optionsFromForm))
+  let ends = $state(untrack(() => form?.ends ?? "none"))
   $effect(() => {
-    if (hasOptions()) pollOpen = true
+    options = optionsFromForm()
+    ends = form?.ends ?? "none"
   })
+  const filled = $derived(options.filter((option) => option.trim()).length)
   const durations = [
     { label: m.poll_ends_never(), value: "none" },
     { label: m.poll_ends_1d(), value: "1d" },
@@ -40,6 +63,11 @@
   let photoIds = $state<number[]>([])
   let busy = $state(false)
   let uploader = $state<{ reset: () => void }>()
+  // Buttons that only work with JavaScript wait for it.
+  let hydrated = $state(false)
+  $effect(() => {
+    hydrated = true
+  })
 
   const problems: Record<string, () => string> = {
     empty: m.post_problem_empty,
@@ -53,6 +81,37 @@
     poll_photos: m.poll_problem_photos,
   }
   const problem = $derived(form?.problem ? problems[form.problem]?.() : undefined)
+  // Problems with the options are shown in the dialog too, which opens again.
+  const OPTION_PROBLEMS = new Set(["poll_too_few", "poll_too_long", "poll_duplicate"])
+  const optionProblem = $derived(form?.problem && OPTION_PROBLEMS.has(form.problem) ? problem : undefined)
+
+  const pollDialog = () => document.getElementById(pollId) as HTMLDialogElement | null
+  $effect(() => {
+    if (optionProblem) pollDialog()?.showModal()
+  })
+
+  // Opening a modal doesn't always close the menu it was opened from.
+  function closeMenu() {
+    document.getElementById(menuId)?.hidePopover()
+  }
+
+  // Enter in an option would publish the post; go to the next field instead,
+  // and close the dialog after the last one.
+  function nextOnEnter(event: KeyboardEvent) {
+    const field = event.target
+    if (event.key !== "Enter" || !(field instanceof HTMLInputElement) || field.name !== "option") return
+    event.preventDefault()
+    const fields = [...(pollDialog()?.querySelectorAll<HTMLInputElement>('input[name="option"]') ?? [])]
+    const next = fields[fields.indexOf(field) + 1]
+    if (next) next.focus()
+    else pollDialog()?.close()
+  }
+
+  function removePoll() {
+    options = options.map(() => "")
+    ends = "none"
+    pollDialog()?.close()
+  }
 </script>
 
 <form
@@ -65,35 +124,76 @@
       if (result.type === "success") {
         uploader?.reset()
         showPhotos = false
-        pollOpen = false
         confirmToast(m.post_published())
       }
     }}
 >
+  <!-- Named by the label text only, not by the buttons in the bottom bar. -->
   <Textarea
-    label={m.composer_label({ name })}
     name="body"
     maxlength={POST_MAX}
     value={form?.body ?? ""}
-    error={!!problem}
+    error={!!problem && !optionProblem}
     endText={problem}
+    aria-labelledby={labelId}
     {@attach mentionAutocomplete()}
+  >
+    {#snippet label()}<span id={labelId}>{m.composer_label({ name })}</span>{/snippet}
+    {#snippet bottom()}
+      <Button
+        type="button"
+        size="small"
+        variant="transparent"
+        round
+        command="toggle-popover"
+        commandfor={menuId}
+        aria-label={m.composer_add()}
+        title={m.composer_add()}
+      >
+        <Icon name="add" />
+      </Button>
+      {#if filled > 0}
+        <Button type="button" size="x-small" variant="tonal" command="show-modal" commandfor={pollId}>
+          📊 {m.poll_attached({ count: filled })}
+        </Button>
+      {/if}
+    {/snippet}
+  </Textarea>
+  <Menu
+    id={menuId}
+    aria-label={m.composer_add()}
+    items={[{ label: `📊 ${m.poll_add()}`, command: "show-modal", commandfor: pollId, onclick: closeMenu }]}
   />
+
+  <Dialog id={pollId} class="fh-poll-dialog" closedby="any" onkeydown={nextOnEnter}>
+    <DialogHeader closeLabel={m.close()}>
+      <DialogTitle>📊 {m.poll_make()}</DialogTitle>
+    </DialogHeader>
+    <DialogContent class="ui-layout-column">
+      {#if optionProblem}
+        <p class="fh-error" role="alert">{optionProblem}</p>
+      {/if}
+      <p class="fh-muted">{m.poll_make_hint({ max: POLL_MAX_OPTIONS })}</p>
+      {#each options, i (i)}
+        <TextField
+          label={m.poll_option_label({ n: i + 1 })}
+          name="option"
+          maxlength={POLL_OPTION_MAX}
+          autocomplete="off"
+          bind:value={options[i]}
+        />
+      {/each}
+      <Select label={m.poll_ends_label()} name="ends" items={durations} bind:value={ends} />
+    </DialogContent>
+    <DialogFooter>
+      {#if hydrated && filled > 0}
+        <Button type="button" variant="transparent" color="critical" onclick={removePoll}>{m.poll_remove()}</Button>
+      {/if}
+      <Button type="button" variant="filled" color="primary" command="close" commandfor={pollId}>{m.poll_done()}</Button>
+    </DialogFooter>
+  </Dialog>
+
   <input type="hidden" name="photoIds" value={photoIds.join(",")} />
-  <details class="fh-poll-builder" bind:open={pollOpen}>
-    <summary>📊 {m.poll_make()}</summary>
-    <p class="fh-muted">{m.poll_make_hint({ max: POLL_MAX_OPTIONS })}</p>
-    {#each { length: POLL_MAX_OPTIONS }, i (i)}
-      <TextField
-        label={m.poll_option_label({ n: i + 1 })}
-        name="option"
-        maxlength={POLL_OPTION_MAX}
-        autocomplete="off"
-        value={form?.options?.[i] ?? ""}
-      />
-    {/each}
-    <Select label={m.poll_ends_label()} name="ends" items={durations} value="none" />
-  </details>
   {#if showPhotos}
     <PhotoUploader
       bind:this={uploader}

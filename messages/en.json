@@ -247,6 +247,7 @@
   "composer_add_photos": "Add photos",
   "composer_photos_hint": "Up to 6 photos. They're made smaller before uploading.",
   "composer_wait": "Wait for the photos to finish uploading.",
+  "composer_add": "Add",
   "post_problem_empty": "Write something or add a photo.",
   "post_problem_too_long": "The post is too long (at most 2,000 characters).",
   "post_problem_photos": "One of the photos couldn't be used. Remove it and upload it again.",
@@ -580,6 +581,19 @@
   "event_level_up": "{actor} reached level {level}: {title}",
   "poll_make": "Make a poll",
   "poll_make_hint": "The text above is the question. Fill in 2–{max} options.",
+  "poll_add": "Poll",
+  "poll_attached": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Poll, 1 option",
+        "countPlural=other": "Poll, {count} options"
+      }
+    }
+  ],
+  "poll_done": "Done",
+  "poll_remove": "Remove the poll",
   "poll_option_label": "Option {n}",
   "poll_ends_label": "Runs for",
   "poll_ends_never": "Until further notice",
