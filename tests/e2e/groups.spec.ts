@@ -86,7 +86,7 @@ test("a group chat: start it, talk, react, rename, leave", async ({
   await visit(anna.page, "/notifications")
   await anna.page
     .getByRole("link", {
-      name: /Erik Grupp reagerade ❤️ på ditt meddelande/,
+      name: /Erik Grupp reagerade med ❤️ på ditt meddelande/,
     })
     .click()
   await expect(anna.page).toHaveURL(new RegExp(`${groupUrl}#s-\\d+$`))
@@ -149,7 +149,9 @@ test("a reaction on a private message links to the conversation", async ({
 
   await visit(ana.page, "/notifications")
   await ana.page
-    .getByRole("link", { name: /Ben Pling reagerade 😂 på ditt meddelande/ })
+    .getByRole("link", {
+      name: /Ben Pling reagerade med 😂 på ditt meddelande/,
+    })
     .click()
   await expect(ana.page).toHaveURL(/\/messages\/pmn_ben#s-\d+$/)
   for (const who of [ana, ben]) await who.context.close()

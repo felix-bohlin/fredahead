@@ -31,7 +31,7 @@ test("Salman drops Mudasir for Erik: the meme card and a 💔", async ({
   await press(erik.page, "/u/bf_salman", "Acceptera")
 
   // Salman and Mudasir become best friends.
-  await press(salman.page, "/u/bf_mudasir", "Fråga om bästis 💖")
+  await press(salman.page, "/u/bf_mudasir", "Fråga om att bli bästisar 💖")
   await expect(toast(salman.page, "Bästisförfrågan skickad!")).toBeVisible()
   await visit(mudasir.page, "/u/bf_salman")
   await expect(
@@ -42,7 +42,7 @@ test("Salman drops Mudasir for Erik: the meme card and a 💔", async ({
   await expect(mudasir.page.getByText("Bästis: Mudasir Mint 💖")).toBeVisible()
 
   // Erik asks; Salman is warned whom he'd drop, and accepts anyway.
-  await press(erik.page, "/u/bf_salman", "Fråga om bästis 💖")
+  await press(erik.page, "/u/bf_salman", "Fråga om att bli bästisar 💖")
   await expect(
     erik.page.getByText("Salman Salt är bästis med Mudasir Mint just nu."),
   ).toBeVisible()

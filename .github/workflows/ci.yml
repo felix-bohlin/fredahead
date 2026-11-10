@@ -45,8 +45,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
-      - name: Install Chromium for Playwright
-        run: pnpm exec playwright install --with-deps chromium
+      - name: Install Chromium and WebKit for Playwright
+        run: pnpm exec playwright install --with-deps chromium webkit
       # Builds, then runs the real Worker (wrangler dev) on a fresh local D1.
       - run: pnpm test:e2e
       # Every PR proves a backup restores: export the database the e2e tests

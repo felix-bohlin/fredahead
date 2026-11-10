@@ -13,6 +13,10 @@ const PUBLIC_EXACT = new Set([
   "/favicon.svg",
   "/manifest.webmanifest",
   "/robots.txt",
+  // The service worker and the page it shows when there's no network.
+  "/service-worker.js",
+  "/offline.html",
+  "/offline",
 ])
 
 const PUBLIC_PREFIXES = [

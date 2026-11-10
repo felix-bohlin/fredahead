@@ -52,7 +52,7 @@ test("react and comment with JavaScript; who reacted; owners tidy up", async ({
   await bar.getByRole("button", { name: "Tårta", exact: true }).click()
   const cake = bar.getByRole("button", { name: "Tårta, 1" })
   await expect(cake).toHaveAttribute("aria-pressed", "true")
-  await expect(bar.getByRole("status")).toHaveText("Du reagerade med Tårta.")
+  await expect(bar.getByRole("status")).toHaveText("Du reagerade med tårta.")
 
   // Pressing the pill again (keyboard) takes it back; focus stays in the bar.
   await cake.focus()
