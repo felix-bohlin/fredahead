@@ -20,7 +20,9 @@ import {
   subjects,
   users,
 } from "../db/schema.ts"
+import { type CommentItem, interactionsFor } from "./comments.ts"
 import { type PostPhoto, photosOfPosts } from "./posts.ts"
+import type { ReactionId } from "#lib/domain/reactions.ts"
 
 /** Most thumbnails one "photos added" event shows. */
 const EVENT_PHOTOS = 4
@@ -46,6 +48,8 @@ export type FeedPost = {
   commentCount: number
   canEdit: boolean
   canDelete: boolean
+  mine: ReactionId[]
+  comments: CommentItem[]
 }
 
 export type FeedItem =
@@ -154,13 +158,20 @@ export async function feedPage(
     userIds.add(post.authorId)
     if (post.wallOwnerId) userIds.add(post.wallOwnerId)
   }
-  const userRows = userIds.size
-    ? await db
-        .select(userColumns)
-        .from(users)
-        .where(inArray(users.id, [...userIds]))
-    : []
-
+  const [userRows, extras] = await Promise.all([
+    userIds.size
+      ? db
+          .select(userColumns)
+          .from(users)
+          .where(inArray(users.id, [...userIds]))
+      : [],
+    interactionsFor(
+      db,
+      input.viewer,
+      postRows.map((post) => ({ id: post.id, ownerId: post.authorId })),
+      { latest: 2 },
+    ),
+  ])
   const usersById = new Map(userRows.map((user) => [user.id, user]))
   const photoById = new Map(eventPhotos.map((photo) => [photo.id, photo]))
   const albumById = new Map(albumRows.map((album) => [album.id, album]))
@@ -187,6 +198,8 @@ export async function feedPage(
       commentCount: row.commentCount,
       canEdit: can(input.viewer, "edit", resource),
       canDelete: can(input.viewer, "delete", resource),
+      mine: extras.get(row.id)?.mine ?? [],
+      comments: extras.get(row.id)?.comments ?? [],
     })
   }
 

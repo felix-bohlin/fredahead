@@ -1,15 +1,28 @@
 /**
- * Permalink for anything with a subject id: posts show here; photos redirect
- * to their photo page (comments will point at their parent).
+ * Permalink and actions for anything with a subject id. Posts show here;
+ * photos redirect to their photo page and comments to their parent. The
+ * react/comment/delete actions are what forms all over the app post to,
+ * with a `back` to return to (no JavaScript) or refresh in place (with it).
  */
 import { error, fail, redirect } from "@sveltejs/kit"
+import { env } from "cloudflare:workers"
 import { eq } from "drizzle-orm"
 import { can } from "#lib/domain/permissions.ts"
+import { parseReactionChoice } from "#lib/domain/reactions.ts"
 import { safeBack } from "#lib/domain/redirects.ts"
 import { db } from "#lib/server/db/index.ts"
 import { subjects } from "#lib/server/db/schema.ts"
+import { drainTrash } from "#lib/server/media.ts"
+import {
+  addComment,
+  commentById,
+  deleteComment,
+  interactionsFor,
+} from "#lib/server/services/comments.ts"
+import { deletePhoto } from "#lib/server/services/photos.ts"
 import { editPost, postById } from "#lib/server/services/posts.ts"
 import { deletePost } from "#lib/server/services/profiles.ts"
+import { react } from "#lib/server/services/reactions.ts"
 import type { Actions, PageServerLoad } from "./$types"
 
 function subjectId(raw: string) {
@@ -18,15 +31,30 @@ function subjectId(raw: string) {
   return id
 }
 
-export const load: PageServerLoad = async ({ params, locals, url }) => {
-  const id = subjectId(params.id)
+async function kindOf(id: number) {
   const [subject] = await db()
     .select({ kind: subjects.kind })
     .from(subjects)
     .where(eq(subjects.id, id))
-  if (!subject) error(404)
-  if (subject.kind === "photo") redirect(303, `/photos/${id}`)
-  if (subject.kind !== "post") error(404)
+  return subject?.kind ?? null
+}
+
+export const load: PageServerLoad = async ({ params, locals, url }) => {
+  const id = subjectId(params.id)
+  const kind = await kindOf(id)
+  if (!kind) error(404)
+  if (kind === "photo") redirect(303, `/photos/${id}`)
+  if (kind === "comment") {
+    const comment = await commentById(db(), id)
+    if (!comment) error(404)
+    redirect(
+      303,
+      comment.parentKind === "photo"
+        ? `/photos/${comment.parentId}#s-${id}`
+        : `/s/${comment.parentId}#s-${id}`,
+    )
+  }
+  if (kind !== "post") error(404)
 
   const post = await postById(db(), id)
   if (!post) error(404)
@@ -37,6 +65,9 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
     wallOwnerId: post.wallOwnerId,
   } as const
   const canEdit = can(me, "edit", resource)
+  const extras = (
+    await interactionsFor(db(), me, [{ id, ownerId: post.authorId }])
+  ).get(id)!
   return {
     now: Date.now(),
     editing: canEdit && url.searchParams.has("edit"),
@@ -60,6 +91,10 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
       photos: post.photos,
       canEdit,
       canDelete: can(me, "delete", resource),
+      reactionCounts: post.reactionCounts ?? {},
+      commentCount: post.commentCount,
+      mine: extras.mine,
+      comments: extras.comments,
     },
   }
 }
@@ -79,13 +114,62 @@ export const actions: Actions = {
     if (result !== "saved") return fail(400, { problem: result, body })
     redirect(303, `/s/${id}`)
   },
+
+  react: async ({ params, locals, request }) => {
+    const id = subjectId(params.id)
+    const form = await request.formData()
+    const choice = parseReactionChoice(form.get("reaction"))
+    if (!choice) return fail(400, { problem: "reaction" as const })
+    const result = await react(db(), {
+      viewer: locals.user!,
+      subjectId: id,
+      emoji: choice.emoji,
+      on: choice.on,
+      now: Date.now(),
+    })
+    if (result === "not_found") error(404)
+    if (result === "not_allowed") error(403)
+    redirect(303, safeBack(form.get("back"), `/s/${id}`))
+  },
+
+  comment: async ({ params, locals, request }) => {
+    const id = subjectId(params.id)
+    const form = await request.formData()
+    const body = String(form.get("body") ?? "")
+    const result = await addComment(db(), {
+      author: locals.user!,
+      parentId: id,
+      body,
+      now: Date.now(),
+    })
+    if (!result.ok) {
+      if (result.problem === "not_found") error(404)
+      if (result.problem === "not_allowed") error(403)
+      return fail(400, { problem: result.problem, body })
+    }
+    redirect(303, safeBack(form.get("back"), `/s/${id}`))
+  },
+
+  /** Deletes a post, comment or photo, then goes back (never to what's gone). */
   delete: async ({ params, locals, request }) => {
     const id = subjectId(params.id)
     const back = safeBack((await request.formData()).get("back"))
-    const result = await deletePost(db(), locals.user!, id)
-    if (result === "not_found") error(404)
-    if (result === "not_allowed") error(403)
-    // Never send someone back to the page of the post they just deleted.
-    redirect(303, back.startsWith(`/s/${id}`) ? "/" : back)
+    const kind = await kindOf(id)
+    if (!kind) error(404)
+    let ok: boolean
+    if (kind === "post") {
+      const result = await deletePost(db(), locals.user!, id)
+      ok = result === "deleted"
+    } else if (kind === "comment") {
+      ok = (await deleteComment(db(), locals.user!, id)).ok
+    } else if (kind === "photo") {
+      ok = (await deletePhoto(db(), locals.user!, id)).ok
+      if (ok) await drainTrash(db(), env.MEDIA)
+    } else {
+      error(404)
+    }
+    if (!ok) error(403)
+    const gone = back.startsWith(`/s/${id}`) || back.startsWith(`/photos/${id}`)
+    redirect(303, gone ? "/" : back)
   },
 }

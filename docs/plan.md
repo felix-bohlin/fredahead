@@ -62,6 +62,13 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - One `PostCard` for walls, the feed and `/s/[id]` (the subject permalink: posts show, photos redirect). Edit is a plain page (`/s/[id]?edit=1`), "redigerad" is shown after an edit.
   - Possessives come from `possessive(name, locale)` ("Lars vägg", "Annas vägg", "James' wall"), so messages no longer hard-code "s".
   - OPUI Tabs needed `overflow="wrap"`: the default scroll layout assumes a panel per tab and clips the labels without one (logged in ui#443).
+- **Day 8 notes:**
+  - Reactions prototype (`src/lib/opui-next/components/Reactions` + `css/reactions.css`, upstream shape): a `<form>` of `aria-pressed` submit buttons whose value says what should happen (`cake:add` / `cake:remove`), so repeated or late submits can't flip a reaction back; a "+" button opens a horizontal Menu (backported `ui-horizontal`, `css/menu-horizontal.css`) of all ten. It works without JavaScript (native popover commands + form post + redirect back to `#s-<id>`). This replaces #422's custom element + checkbox approach for the upstream PR.
+  - `ReactionBar` enhances it through `{@attach fromAction(enhance, …)}`: ignores clicks while one is saving (`aria-busy`), closes the picker, refreshes the page data in place (no optimistic counts) and announces "Du reagerade med Tårta." in the form's live region. Failures are a critical toast.
+  - Reactions on posts, wall posts, photos and comments; the owner gets one notification per item (`reaction:<id>`) that counts up and turns unread again. "Vem reagerade?" is a plain page (`/s/<id>/reactions`).
+  - Comments are flat (posts and photos only), take reactions, and can be deleted by their author, the owner of what they're on, and admins. The feed and walls show the latest two (window function) with "Visa alla N kommentarer".
+  - `/s/<id>` is the action hub: `react`, `comment`, `delete` (posts, comments, photos), all redirecting to a `back` path; enhanced forms refresh in place when that's the current page (`withToast` and the comment form), so nothing jumps to the top.
+  - E2E covers both with and without JavaScript. Without JavaScript, Playwright's "stable" check stalls (it polls animation frames), so that test clicks with `force`.
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)

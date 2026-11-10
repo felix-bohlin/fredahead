@@ -8,6 +8,7 @@ import {
   photoById,
   setCaption,
 } from "#lib/server/services/photos.ts"
+import { interactionsFor } from "#lib/server/services/comments.ts"
 import type { Actions, PageServerLoad } from "./$types"
 
 function photoId(raw: string) {
@@ -20,9 +21,16 @@ export const load: PageServerLoad = async ({ params, locals }) => {
   const photo = await photoById(db(), photoId(params.id))
   if (!photo) error(404)
   const me = locals.user!
+  const extras = (
+    await interactionsFor(db(), me, [
+      { id: photo.id, ownerId: photo.uploaderId },
+    ])
+  ).get(photo.id)!
   return {
     now: Date.now(),
     photo,
+    mine: extras.mine,
+    comments: extras.comments,
     canEdit: can(me, "edit", { kind: "photo", uploaderId: photo.uploaderId }),
     canDelete: can(me, "delete", {
       kind: "photo",

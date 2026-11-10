@@ -1,0 +1,133 @@
+/**
+ * Reactions on anything with a subject (posts, wall posts, photos, comments,
+ * later PM messages). Counts live on subjects.reaction_counts (triggers);
+ * the owner gets one notification per item that updates itself.
+ */
+import { and, eq, inArray, sql } from "drizzle-orm"
+import { newId } from "#lib/domain/ids.ts"
+import { isActive, type Viewer } from "#lib/domain/permissions.ts"
+import { REACTIONS, type ReactionId } from "#lib/domain/reactions.ts"
+import type { Db } from "../db/client.ts"
+import { notifications, reactions, subjects, users } from "../db/schema.ts"
+
+export async function react(
+  db: Db,
+  input: {
+    viewer: Viewer
+    subjectId: number
+    emoji: ReactionId
+    on: boolean
+    now: number
+  },
+): Promise<"done" | "not_found" | "not_allowed"> {
+  const { viewer, subjectId, emoji, now } = input
+  if (!isActive(viewer)) return "not_allowed"
+  const [subject] = await db
+    .select({ ownerId: subjects.ownerId, ownerStatus: users.status })
+    .from(subjects)
+    .leftJoin(users, eq(users.id, subjects.ownerId))
+    .where(eq(subjects.id, subjectId))
+  if (!subject) return "not_found"
+
+  const key = and(
+    eq(reactions.subjectId, subjectId),
+    eq(reactions.userId, viewer.id),
+    eq(reactions.emoji, emoji),
+  )
+  if (!input.on) {
+    await db.delete(reactions).where(key)
+    return "done"
+  }
+  // Adding twice is a no-op (and doesn't notify twice).
+  const [existing] = await db
+    .select({ emoji: reactions.emoji })
+    .from(reactions)
+    .where(key)
+  if (existing) return "done"
+
+  const insert = db
+    .insert(reactions)
+    .values({ subjectId, userId: viewer.id, emoji, createdAt: now })
+    .onConflictDoNothing()
+  const notify =
+    subject.ownerId !== null &&
+    subject.ownerId !== viewer.id &&
+    subject.ownerStatus === "active"
+  if (!notify) {
+    await insert
+    return "done"
+  }
+  await db.batch([
+    insert,
+    db
+      .insert(notifications)
+      .values({
+        id: newId(now),
+        recipientId: subject.ownerId!,
+        kind: "reaction",
+        groupKey: `reaction:${subjectId}`,
+        actorId: viewer.id,
+        subjectId,
+        data: { emoji },
+        count: 1,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoUpdate({
+        target: [notifications.recipientId, notifications.groupKey],
+        set: {
+          actorId: viewer.id,
+          data: { emoji },
+          count: sql`${notifications.count} + 1`,
+          readAt: null,
+          updatedAt: now,
+        },
+      }),
+  ])
+  return "done"
+}
+
+/** The viewer's own reactions on a page of subjects. */
+export async function myReactions(
+  db: Db,
+  viewerId: number,
+  subjectIds: number[],
+): Promise<Map<number, ReactionId[]>> {
+  const mine = new Map<number, ReactionId[]>()
+  if (!subjectIds.length) return mine
+  const rows = await db
+    .select({ subjectId: reactions.subjectId, emoji: reactions.emoji })
+    .from(reactions)
+    .where(
+      and(
+        eq(reactions.userId, viewerId),
+        inArray(reactions.subjectId, subjectIds),
+      ),
+    )
+  for (const row of rows) {
+    const list = mine.get(row.subjectId) ?? []
+    list.push(row.emoji as ReactionId)
+    mine.set(row.subjectId, list)
+  }
+  return mine
+}
+
+/** Who reacted with what, in catalog order, earliest first. */
+export async function reactorsOf(db: Db, subjectId: number) {
+  const rows = await db
+    .select({
+      emoji: reactions.emoji,
+      username: users.username,
+      displayName: users.displayName,
+      status: users.status,
+    })
+    .from(reactions)
+    .innerJoin(users, eq(users.id, reactions.userId))
+    .where(eq(reactions.subjectId, subjectId))
+    .orderBy(reactions.createdAt)
+  return REACTIONS.map((r) => ({
+    id: r.id,
+    glyph: r.glyph,
+    people: rows.filter((row) => row.emoji === r.id),
+  })).filter((group) => group.people.length)
+}

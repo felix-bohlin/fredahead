@@ -1,0 +1,115 @@
+<!--
+  Comments under a post or photo: the list (each with reactions and delete for
+  those allowed), an optional "show all" link, and the form to write one.
+  Everything posts to /s/<id> and comes back, so it works without JavaScript.
+-->
+<script lang="ts">
+  import { Button, Textarea } from "opui-css/svelte"
+  import { enhance } from "$app/forms"
+  import { invalidateAll } from "$app/navigation"
+  import ReactionBar from "#lib/components/ReactionBar.svelte"
+  import RelativeTime from "#lib/components/RelativeTime.svelte"
+  import RichText from "#lib/components/RichText.svelte"
+  import UserAvatar from "#lib/components/UserAvatar.svelte"
+  import { withToast } from "#lib/client/toast.ts"
+  import type { ReactionId } from "#lib/domain/reactions.ts"
+  import { m } from "#lib/paraglide/messages.js"
+
+  type Comment = {
+    id: number
+    body: string
+    createdAt: number
+    author: { username: string; displayName: string; status: string; avatarKey: string | null }
+    reactionCounts: Partial<Record<string, number>>
+    mine: ReactionId[]
+    canDelete: boolean
+  }
+
+  let {
+    parentId,
+    comments,
+    total,
+    now,
+    back,
+    showAllHref,
+  }: {
+    parentId: number
+    comments: Comment[]
+    /** All comments on the parent (the list may show only the latest). */
+    total: number
+    now: number
+    back: string
+    showAllHref?: string
+  } = $props()
+
+  let problem = $state<string | null>(null)
+</script>
+
+<section class="fh-comments" aria-label={m.comments_title()}>
+  {#if showAllHref && total > comments.length}
+    <a class="fh-muted" href={showAllHref}>{m.comments_show_all({ count: total })}</a>
+  {/if}
+  {#if comments.length}
+    <ol class="fh-comment-list">
+      {#each comments as comment (comment.id)}
+        {@const gone = comment.author.status === "deleted"}
+        {@const name = gone ? m.former_member() : comment.author.displayName}
+        <li id="s-{comment.id}" class="fh-comment">
+          <UserAvatar {name} size="x-small" avatarKey={gone ? null : comment.author.avatarKey} />
+          <div class="fh-comment-body">
+            <p class="fh-comment-meta">
+              {#if gone}<strong>{name}</strong>{:else}<a href="/u/{comment.author.username}"><strong>{name}</strong></a>{/if}
+              <span class="fh-muted">· <RelativeTime time={comment.createdAt} {now} /></span>
+            </p>
+            <RichText text={comment.body} />
+            <div class="ui-layout-row ui-small">
+              <ReactionBar subjectId={comment.id} counts={comment.reactionCounts} mine={comment.mine} {back} who={false} />
+              {#if comment.canDelete}
+                <form
+                  method="post"
+                  action="/s/{comment.id}?/delete"
+                  use:enhance={withToast(m.comment_deleted, { confirm: m.comment_delete_confirm })}
+                >
+                  <input type="hidden" name="back" value={back} />
+                  <Button type="submit" size="x-small" variant="transparent">{m.delete()}</Button>
+                </form>
+              {/if}
+            </div>
+          </div>
+        </li>
+      {/each}
+    </ol>
+  {/if}
+  <form
+    method="post"
+    action="/s/{parentId}?/comment"
+    class="ui-form fh-composer fh-comment-form"
+    use:enhance={({ formElement }) =>
+      async ({ result, update }) => {
+        if (result.type === "redirect") {
+          // Back to this page: refresh in place (no jump to the top).
+          problem = null
+          await invalidateAll()
+          formElement.reset()
+          return
+        }
+        problem = result.type === "failure" ? String(result.data?.problem ?? "empty") : null
+        await update({ reset: false })
+      }}
+  >
+    <input type="hidden" name="back" value={back} />
+    <Textarea
+      label={m.comment_label()}
+      hideLabel
+      placeholder={m.comment_label()}
+      name="body"
+      maxlength={1000}
+      rows={1}
+      autoFit
+      required
+      error={!!problem}
+      endText={problem === "too_long" ? m.comment_problem_too_long() : problem ? m.comment_problem_empty() : undefined}
+    />
+    <Button type="submit" size="small" variant="outlined">{m.comment_send()}</Button>
+  </form>
+</section>

@@ -1,0 +1,30 @@
+export type ReactionItem = {
+  /** Submitted as the button's value (e.g. "cake:add" or "cake:remove"). */
+  value: string
+  glyph: string
+  /** Accessible name, e.g. "Tårta, 3". */
+  label: string
+  count: number
+  pressed: boolean
+}
+
+export type ReactionChoice = {
+  value: string
+  glyph: string
+  label: string
+}
+
+export type Props = {
+  /** The form's id; the picker Menu is `${id}-picker`. */
+  id: string
+  action?: string
+  items: ReactionItem[]
+  /** Everything the picker offers. */
+  choices: ReactionChoice[]
+  /** Name and label of the button that opens the picker. */
+  addLabel: string
+  /** Name of the submitted field. Default "reaction". */
+  name?: string
+  /** Text for the polite live region, set after a change. */
+  status?: string
+}
