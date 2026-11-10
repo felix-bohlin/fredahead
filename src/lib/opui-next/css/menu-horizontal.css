@@ -1,0 +1,30 @@
+/*
+ * Backport of Menu orientation="horizontal" from felix-bohlin/ui#422 (not in
+ * 6.0.0-rc.2): use class="ui-horizontal" on a Menu to lay its items out in
+ * one row, e.g. an emoji picker.
+ */
+@layer components.extended {
+  :where(.ui-menu).ui-horizontal {
+    --_min-block-size: 0;
+    --_min-inline-size: 0;
+
+    gap: var(--ui-space-1);
+    overflow-inline: auto;
+    padding: var(--ui-space-1);
+
+    &:popover-open {
+      display: flex;
+    }
+
+    & > li {
+      flex: none;
+
+      & > :is(a, button) {
+        border-radius: var(--ui-radius-small);
+        justify-content: center;
+        min-inline-size: var(--ui-control-size);
+        padding-inline: var(--ui-space-2);
+      }
+    }
+  }
+}

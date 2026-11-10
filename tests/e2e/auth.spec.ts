@@ -22,7 +22,12 @@ test("admin link → save a passkey → log out → log in with the passkey", as
   page,
 }) => {
   const authenticator = await virtualAuthenticator(context, page)
-  const link = adminLink("admin_e2e", "Admin Testsson")
+  // A fresh account on a CI retry, so the passkey count starts at zero.
+  const retry = test.info().retry
+  const link = adminLink(
+    retry ? `admin_e2e_r${retry}` : "admin_e2e",
+    "Admin Testsson",
+  )
 
   // The GET only shows a confirmation; nothing is used up by link previews.
   await page.goto(link)

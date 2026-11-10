@@ -5,13 +5,18 @@
 <script lang="ts">
   import { Button, Card, CardContent, CardHeader } from "opui-css/svelte"
   import { enhance } from "$app/forms"
+  import { page } from "$app/state"
   import { withToast } from "#lib/client/toast.ts"
+  import Comments from "#lib/components/Comments.svelte"
   import PostPhotos from "#lib/components/PostPhotos.svelte"
+  import ReactionBar from "#lib/components/ReactionBar.svelte"
   import RelativeTime from "#lib/components/RelativeTime.svelte"
   import RichText from "#lib/components/RichText.svelte"
   import Sentence, { slot } from "#lib/components/Sentence.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { possessive } from "#lib/domain/names.ts"
+  import type { ReactionId } from "#lib/domain/reactions.ts"
+  import type { CommentItem } from "#lib/server/services/comments.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
 
@@ -31,6 +36,11 @@
     photos: { id: number; key: string; width: number; height: number }[]
     canEdit: boolean
     canDelete: boolean
+    /** Reactions and comments, when the page loaded them. */
+    reactionCounts?: Partial<Record<string, number>>
+    mine?: ReactionId[]
+    commentCount?: number
+    comments?: CommentItem[]
   }
 
   let {
@@ -38,7 +48,7 @@
     now,
     showWall = false,
     deleteAction,
-    back = "/",
+    showAllComments = true,
   }: {
     post: CardPost
     now: number
@@ -46,8 +56,12 @@
     showWall?: boolean
     /** Form action for deleting; defaults to the post page's. */
     deleteAction?: string
-    back?: string
+    /** Link to the post page when only the latest comments are shown. */
+    showAllComments?: boolean
   } = $props()
+
+  // Forms come back here (no JavaScript) or refresh in place (with it).
+  const here = $derived(page.url.pathname + page.url.search)
 
   const gone = $derived(post.author.status === "deleted")
   const name = $derived(gone ? m.former_member() : post.author.displayName)
@@ -86,19 +100,34 @@
   <CardContent>
     {#if post.body}<RichText text={post.body} />{/if}
     {#if post.photos.length}<PostPhotos photos={post.photos} />{/if}
-    {#if post.canEdit || post.canDelete}
-      <div class="ui-layout-row ui-small">
-        {#if post.canEdit}
-          <Button href="/s/{post.id}?edit=1" size="x-small" variant="transparent">{m.post_edit()}</Button>
-        {/if}
-        {#if post.canDelete}
-          <form method="post" action={deleteAction ?? `/s/${post.id}?/delete`} use:enhance={withToast(m.post_deleted, { confirm: m.post_delete_confirm })}>
-            <input type="hidden" name="id" value={post.id} />
-            <input type="hidden" name="back" value={back} />
-            <Button type="submit" size="x-small" variant="transparent">{m.delete()}</Button>
-          </form>
-        {/if}
-      </div>
+    <div class="fh-post-actions">
+      {#if post.mine}
+        <ReactionBar subjectId={post.id} counts={post.reactionCounts} mine={post.mine} back="{here}#s-{post.id}" />
+      {/if}
+      {#if post.canEdit || post.canDelete}
+        <div class="ui-layout-row ui-small fh-post-tools">
+          {#if post.canEdit}
+            <Button href="/s/{post.id}?edit=1" size="x-small" variant="transparent">{m.post_edit()}</Button>
+          {/if}
+          {#if post.canDelete}
+            <form method="post" action={deleteAction ?? `/s/${post.id}?/delete`} use:enhance={withToast(m.post_deleted, { confirm: m.post_delete_confirm })}>
+              <input type="hidden" name="id" value={post.id} />
+              <input type="hidden" name="back" value={here} />
+              <Button type="submit" size="x-small" variant="transparent">{m.delete()}</Button>
+            </form>
+          {/if}
+        </div>
+      {/if}
+    </div>
+    {#if post.mine}
+      <Comments
+        parentId={post.id}
+        comments={post.comments ?? []}
+        total={post.commentCount ?? 0}
+        {now}
+        back="{here}#s-{post.id}"
+        showAllHref={showAllComments ? `/s/${post.id}` : undefined}
+      />
     {/if}
   </CardContent>
 </Card>

@@ -3,6 +3,7 @@
  * call). Errors stay inline, next to what needs fixing.
  */
 import type { SubmitFunction } from "$app/forms"
+import { invalidateAll } from "$app/navigation"
 import { toast } from "opui-css/svelte"
 
 export function confirmToast(message: string) {
@@ -24,10 +25,22 @@ export function withToast(
       cancel()
       return
     }
-    return async ({ result, update }) => {
-      await update({ reset: options.reset ?? true })
+    return async ({ result, update, formElement }) => {
+      const here = location.pathname + location.search
+      if (result.type === "redirect" && samePage(result.location, here)) {
+        // Redirected back to this page: refresh in place, keep the scroll.
+        await invalidateAll()
+        if (options.reset ?? true) formElement.reset()
+      } else {
+        await update({ reset: options.reset ?? true })
+      }
       if (result.type === "success" || result.type === "redirect")
         confirmToast(message())
     }
   }
+}
+
+function samePage(target: string, here: string) {
+  const url = new URL(target, location.href)
+  return url.origin === location.origin && url.pathname + url.search === here
 }

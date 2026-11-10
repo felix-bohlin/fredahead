@@ -7,11 +7,20 @@
 
 const RANDOM_SPACE = 1024
 
+let last = 0
+
 export function newId(
   now: number = Date.now(),
   random: () => number = Math.random,
 ): number {
-  return now * RANDOM_SPACE + Math.floor(random() * RANDOM_SPACE)
+  const candidate = now * RANDOM_SPACE + Math.floor(random() * RANDOM_SPACE)
+  // Injected randomness (tests) stays a pure function.
+  if (random !== Math.random) return candidate
+  // Within one isolate ids only go up, so several rows built in one request
+  // (Workers freeze Date.now() for the whole request) can't repeat an id.
+  // A run of them may borrow the next millisecond; order is what matters.
+  last = candidate > last ? candidate : last + 1
+  return last
 }
 
 /** The millisecond timestamp an id was created at. */

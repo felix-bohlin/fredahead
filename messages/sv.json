@@ -283,5 +283,31 @@
   "album_deleted": "Albumet är borttaget.",
   "post_published": "Publicerat!",
   "post_deleted": "Inlägget är borttaget.",
-  "wall_posted": "Skickat!"
+  "wall_posted": "Skickat!",
+  "reaction_add": "Reagera",
+  "reaction_label": "{name}, {count}",
+  "reaction_added": "Du reagerade med {name}.",
+  "reaction_removed": "Reaktionen {name} är borttagen.",
+  "reaction_failed": "Det gick inte att reagera. Försök igen.",
+  "reaction_who": "Vem reagerade?",
+  "reactions_title": "Reaktioner",
+  "reactions_none": "Inga reaktioner än.",
+  "reactions_back": "Tillbaka",
+  "comment_label": "Skriv en kommentar",
+  "comment_send": "Kommentera",
+  "comment_problem_empty": "Skriv något först.",
+  "comment_problem_too_long": "Kommentaren är för lång (högst 1000 tecken).",
+  "comments_title": "Kommentarer",
+  "comment_delete_confirm": "Ta bort kommentaren?",
+  "comment_deleted": "Kommentaren är borttagen.",
+  "comments_show_all": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Visa {count} kommentar",
+        "countPlural=other": "Visa alla {count} kommentarer"
+      }
+    }
+  ]
 }

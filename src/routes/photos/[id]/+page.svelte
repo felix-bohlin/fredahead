@@ -2,6 +2,8 @@
   import { Button, Textarea } from "opui-css/svelte"
   import { enhance } from "$app/forms"
   import { withToast } from "#lib/client/toast.ts"
+  import Comments from "#lib/components/Comments.svelte"
+  import ReactionBar from "#lib/components/ReactionBar.svelte"
   import RelativeTime from "#lib/components/RelativeTime.svelte"
   import RichText from "#lib/components/RichText.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
@@ -48,6 +50,8 @@
     {/if}
   </figure>
 
+  <ReactionBar subjectId={photo.id} counts={photo.reactionCounts} mine={data.mine} back="/photos/{photo.id}" />
+
   <div class="ui-layout-row ui-small">
     <UserAvatar name={photo.uploaderName} size="small" avatarKey={photo.uploaderAvatar} href="/u/{photo.uploaderUsername}" />
     <p>
@@ -75,4 +79,12 @@
       <Button type="submit" variant="outlined" color="critical">{m.photo_delete()}</Button>
     </form>
   {/if}
+
+  <Comments
+    parentId={photo.id}
+    comments={data.comments}
+    total={photo.commentCount}
+    now={data.now}
+    back="/photos/{photo.id}"
+  />
 </main>

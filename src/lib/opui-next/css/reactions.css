@@ -1,0 +1,45 @@
+/*
+ * Reactions (upstream-shaped for Open Props UI; supersedes the approach in
+ * felix-bohlin/ui#422). A <form> of pressed/unpressed submit buttons, one per
+ * reaction with a count, plus a button that opens a horizontal Menu of all
+ * reactions. Works without JavaScript; an app can enhance it.
+ */
+@layer components.extended {
+  :where(.ui-reactions) {
+    --_gap: var(--ui-space-1);
+    --_pressed-bg-color: var(--ui-primary-tonal, var(--ui-surface-tonal));
+    --_pressed-border-color: var(--ui-primary);
+
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--_gap);
+
+    :where(.ui-reaction) {
+      font-variant-numeric: tabular-nums;
+      gap: var(--ui-space-1);
+      min-inline-size: 0;
+      padding-inline: var(--ui-space-2);
+
+      &[aria-pressed="true"] {
+        --_bg-color: var(--_pressed-bg-color);
+        --_border-color: var(--_pressed-border-color);
+
+        background-color: var(--_pressed-bg-color);
+        border-color: var(--_pressed-border-color);
+      }
+    }
+
+    /* While a reaction is being saved: no double submits, a hint it's busy. */
+    &[aria-busy="true"] :where(.ui-reaction, .ui-reactions-add) {
+      cursor: progress;
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    :where(.ui-reactions-add) svg {
+      block-size: 1.25em;
+      inline-size: 1.25em;
+    }
+  }
+}

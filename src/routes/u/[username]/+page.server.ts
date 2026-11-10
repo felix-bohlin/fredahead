@@ -8,6 +8,7 @@ import {
   writeOnWall,
 } from "#lib/server/services/profiles.ts"
 import { userAlbums } from "#lib/server/services/photos.ts"
+import { interactionsFor } from "#lib/server/services/comments.ts"
 import type { Actions, PageServerLoad } from "./$types"
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
@@ -19,6 +20,12 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
     wallPosts(db(), profile.id, before),
     userAlbums(db(), profile.id),
   ])
+  const extras = await interactionsFor(
+    db(),
+    me,
+    wall.posts.map((post) => ({ id: post.id, ownerId: post.authorId })),
+    { latest: 2 },
+  )
   return {
     now: Date.now(),
     profile,
@@ -47,6 +54,10 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
           photos: [],
           canEdit: can(me, "edit", resource),
           canDelete: can(me, "delete", resource),
+          reactionCounts: post.reactionCounts ?? {},
+          commentCount: post.commentCount,
+          mine: extras.get(post.id)?.mine ?? [],
+          comments: extras.get(post.id)?.comments ?? [],
         }
       }),
     },

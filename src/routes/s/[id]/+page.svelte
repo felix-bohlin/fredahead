@@ -40,6 +40,6 @@
       </div>
     </form>
   {:else}
-    <PostCard {post} now={data.now} showWall back={post.wallOwner ? `/u/${post.wallOwner.username}` : "/"} />
+    <PostCard {post} now={data.now} showWall showAllComments={false} />
   {/if}
 </main>

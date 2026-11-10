@@ -283,5 +283,31 @@
   "album_deleted": "Album deleted.",
   "post_published": "Posted!",
   "post_deleted": "Post deleted.",
-  "wall_posted": "Sent!"
+  "wall_posted": "Sent!",
+  "reaction_add": "React",
+  "reaction_label": "{name}, {count}",
+  "reaction_added": "You reacted with {name}.",
+  "reaction_removed": "Removed your {name} reaction.",
+  "reaction_failed": "Couldn't react. Try again.",
+  "reaction_who": "Who reacted?",
+  "reactions_title": "Reactions",
+  "reactions_none": "No reactions yet.",
+  "reactions_back": "Back",
+  "comment_label": "Write a comment",
+  "comment_send": "Comment",
+  "comment_problem_empty": "Write something first.",
+  "comment_problem_too_long": "The comment is too long (at most 1,000 characters).",
+  "comments_title": "Comments",
+  "comment_delete_confirm": "Delete the comment?",
+  "comment_deleted": "Comment deleted.",
+  "comments_show_all": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Show {count} comment",
+        "countPlural=other": "Show all {count} comments"
+      }
+    }
+  ]
 }

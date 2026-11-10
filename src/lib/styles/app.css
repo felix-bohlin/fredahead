@@ -370,6 +370,89 @@
     aspect-ratio: 2;
   }
 
+  /* Reactions and comments */
+  .fh-reactions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2, 0.5rem);
+  }
+
+  /* Reactions on the left, edit/delete on the right, one row when it fits. */
+  .fh-post-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2, 0.5rem);
+    justify-content: space-between;
+  }
+
+  .fh-post-tools {
+    margin-inline-start: auto;
+  }
+
+  /* The emoji picker wraps instead of running off a phone screen. */
+  .fh-reactions .ui-menu.ui-horizontal {
+    flex-wrap: wrap;
+    max-inline-size: min(100vw - 2rem, 26rem);
+  }
+
+  .fh-who {
+    font-size: var(--ui-font-size-small, 0.875rem);
+  }
+
+  .fh-comments {
+    border-block-start: 1px dashed var(--ui-border-color);
+    display: grid;
+    gap: var(--ui-space-2, 0.5rem);
+    margin-block-start: var(--ui-space-3, 0.75rem);
+    padding-block-start: var(--ui-space-3, 0.75rem);
+  }
+
+  .fh-comment-list {
+    display: grid;
+    gap: var(--ui-space-3, 0.75rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .fh-comment {
+    display: flex;
+    gap: var(--ui-space-2, 0.5rem);
+    align-items: start;
+  }
+
+  .fh-comment-body {
+    display: grid;
+    gap: var(--ui-space-1, 0.25rem);
+    min-inline-size: 0;
+    inline-size: 100%;
+  }
+
+  .fh-comment-meta,
+  .fh-comment-body .fh-rich-text {
+    margin: 0;
+  }
+
+  .fh-comment .fh-reactions {
+    margin-block-start: 0;
+  }
+
+  .fh-comment-form {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+
+  .fh-comment-form > .ui-textarea {
+    inline-size: 100%;
+  }
+
+  /* One line to start with; autoFit grows it as you write. */
+  .fh-comment-form textarea {
+    min-block-size: calc(var(--_field-padding-block-fit, 0.5rem) * 2 + 1lh);
+  }
+
   .fh-facts {
     display: flex;
     flex-wrap: wrap;
