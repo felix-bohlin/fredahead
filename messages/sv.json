@@ -504,5 +504,89 @@
   ],
   "visitors_title": "Senaste besökare",
   "visitors_none": "Inga besök än.",
-  "event_level_up": "{actor} nådde nivå {level}: {title}"
+  "event_level_up": "{actor} nådde nivå {level}: {title}",
+  "poll_make": "Gör en omröstning",
+  "poll_make_hint": "Texten ovan blir frågan. Fyll i 2–{max} alternativ.",
+  "poll_option_label": "Alternativ {n}",
+  "poll_ends_label": "Pågår",
+  "poll_ends_never": "Tills vidare",
+  "poll_ends_1d": "1 dag",
+  "poll_ends_3d": "3 dagar",
+  "poll_ends_7d": "1 vecka",
+  "poll_problem_question": "Skriv en fråga (högst 300 tecken).",
+  "poll_problem_too_few": "En omröstning behöver 2–6 alternativ.",
+  "poll_problem_too_long": "Alternativen får vara högst 80 tecken.",
+  "poll_problem_duplicate": "Två alternativ är likadana.",
+  "poll_problem_photos": "En omröstning kan inte ha foton.",
+  "poll_vote": "Rösta",
+  "poll_voted": "Din röst är räknad!",
+  "poll_choose": "Välj ett svar: {question}",
+  "poll_results": "Resultat: {question}",
+  "poll_your_vote": "din röst",
+  "poll_option_result": [
+    {
+      "declarations": [
+        "input count",
+        "input option",
+        "input percent",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{option}: {percent} %, 1 röst",
+        "countPlural=other": "{option}: {percent} %, {count} röster"
+      }
+    }
+  ],
+  "poll_votes": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 röst",
+        "countPlural=other": "{count} röster"
+      }
+    }
+  ],
+  "poll_open": "Pågår",
+  "poll_ends": "Slutar {time}",
+  "poll_closed": "Avslutad",
+  "event_poll_ended": "{actor} omröstning är avslutad: {question}",
+  "notif_poll_ended": "Din omröstning är avslutad. Se hur det gick!",
+  "nav_theme": "Profilens tema",
+  "theme_title": "Profilens tema",
+  "theme_intro": "Klä upp din profilsida: färg, ljust eller mörkt, typsnitt och känsla. Det syns bara på din profil.",
+  "theme_color": "Färg",
+  "theme_color_custom": "Egen färg",
+  "theme_scheme": "Ljust eller mörkt",
+  "theme_scheme_auto": "Som besökarens inställning",
+  "theme_scheme_light": "Alltid ljust",
+  "theme_scheme_dark": "Alltid mörkt",
+  "theme_font": "Typsnitt för rubriker",
+  "theme_vibe": "Känsla",
+  "theme_vibe_brutalist": "Kantig",
+  "theme_vibe_brutalist_hint": "Tjocka kanter och hårda skuggor, som resten av sajten.",
+  "theme_vibe_soft": "Mjuk",
+  "theme_vibe_soft_hint": "Rundat och luftigt.",
+  "theme_vibe_glossy": "Glansig",
+  "theme_vibe_glossy_hint": "Blankt och färgstarkt, som 2005.",
+  "theme_preview": "Förhandsvisning",
+  "theme_preview_title": "Så här blir det",
+  "theme_preview_text": "Rubriker, ytor och knappar på din profil får det här utseendet.",
+  "theme_preview_button": "En knapp",
+  "theme_save": "Spara tema",
+  "theme_saved": "Temat är sparat!",
+  "theme_view_profile": "Visa profilen",
+  "theme_problem": "Något i temat stämmer inte. Välj igen.",
+  "theme_reset": "Återställ till sajtens utseende",
+  "theme_reset_confirm": "Återställa profilen till sajtens vanliga utseende?",
+  "theme_reset_done": "Profilen har sajtens utseende igen.",
+  "color_orange": "Orange",
+  "color_pink": "Rosa",
+  "color_purple": "Lila",
+  "color_blue": "Blå",
+  "color_teal": "Turkos",
+  "color_green": "Grön",
+  "color_yellow": "Gul",
+  "color_red": "Röd"
 }

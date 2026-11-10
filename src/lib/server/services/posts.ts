@@ -131,6 +131,7 @@ export async function postById(db: Db, id: number) {
     .select({
       id: posts.id,
       kind: posts.kind,
+      pollEndsAt: posts.pollEndsAt,
       body: posts.body,
       createdAt: posts.createdAt,
       editedAt: posts.editedAt,

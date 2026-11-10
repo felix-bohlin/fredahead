@@ -1,0 +1,73 @@
+import { expect, type Locator, test } from "@playwright/test"
+import { adminLink, toast, visit } from "./helpers.ts"
+
+/** Relative luminance (0 black – 1 white) of an element's background, via a canvas. */
+async function backgroundLuminance(locator: Locator) {
+  return locator.evaluate((element) => {
+    const color = getComputedStyle(element).backgroundColor
+    const canvas = document.createElement("canvas")
+    canvas.width = canvas.height = 1
+    const context = canvas.getContext("2d")!
+    context.fillStyle = color
+    context.fillRect(0, 0, 1, 1)
+    const [r, g, b] = context.getImageData(0, 0, 1, 1).data
+    const channel = (value: number) => {
+      const c = value / 255
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    }
+    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+  })
+}
+
+test("a dark, blue, pixel-font profile on a light site (and the cssTarget guard)", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    locale: "sv-SE",
+    colorScheme: "light",
+  })
+  const page = await context.newPage()
+  await page.goto(adminLink("th_julia", "Julia Tema"))
+  await page.getByRole("button", { name: "Logga in som Julia Tema" }).click()
+  await expect(page).toHaveURL(/\/settings\/security/)
+
+  await visit(page, "/settings/theme")
+  await page.getByRole("radio", { name: "Blå" }).check()
+  await page.getByRole("radio", { name: "Alltid mörkt" }).check()
+  await page.getByRole("radio", { name: "Press Start 2P" }).check()
+  await page.getByRole("radio", { name: /Glansig/ }).check()
+  // The preview follows along before saving.
+  const preview = page.getByRole("region", { name: "Förhandsvisning" })
+  expect(await backgroundLuminance(preview)).toBeLessThan(0.1)
+  await page.getByRole("button", { name: "Spara tema" }).click()
+  await expect(toast(page, "Temat är sparat!")).toBeVisible()
+
+  await visit(page, "/u/th_julia")
+  const profile = page.locator("main[data-theme-scope]")
+  await expect(profile).toHaveClass(/ui-dark/)
+  // The guard: `.ui-dark` on part of a light page only works while Vite keeps
+  // light-dark() (build.cssTarget). If it gets lowered, this turns light.
+  expect(await backgroundLuminance(profile)).toBeLessThan(0.1)
+  expect(await backgroundLuminance(page.locator("body"))).toBeGreaterThan(0.6)
+  // The heading font and the color made it through.
+  await expect(profile.getByRole("heading", { level: 1 })).toHaveCSS(
+    "font-family",
+    /Press Start 2P/,
+  )
+  expect(
+    await profile.evaluate((element) =>
+      getComputedStyle(element).getPropertyValue("--ui-palette-source").trim(),
+    ),
+  ).toBe("#4f6ef7")
+
+  // Back to the site's look.
+  await visit(page, "/settings/theme")
+  page.once("dialog", (dialog) => dialog.accept())
+  await page
+    .getByRole("button", { name: "Återställ till sajtens utseende" })
+    .click()
+  await expect(toast(page, "Profilen har sajtens utseende igen.")).toBeVisible()
+  await visit(page, "/u/th_julia")
+  await expect(page.locator("main[data-theme-scope]")).toHaveCount(0)
+  await context.close()
+})

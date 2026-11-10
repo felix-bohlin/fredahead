@@ -4,6 +4,8 @@
 @import "opui-css/themes/brutalist.css";
 /* Fredahead's own tokens on top (@layer theme.custom). */
 @import "./lib/styles/theme.css";
+/* Fonts members can pick for their profile's headings. */
+@import "./lib/styles/profile-fonts.css";
 /* Components OPUI doesn't have yet, built in its shape for upstream PRs. */
 @import "./lib/opui-next/css/file-upload.css";
 @import "./lib/opui-next/css/menu-horizontal.css";

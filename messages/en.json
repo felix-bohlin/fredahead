@@ -504,5 +504,89 @@
   ],
   "visitors_title": "Recent visitors",
   "visitors_none": "No visits yet.",
-  "event_level_up": "{actor} reached level {level}: {title}"
+  "event_level_up": "{actor} reached level {level}: {title}",
+  "poll_make": "Make a poll",
+  "poll_make_hint": "The text above is the question. Fill in 2–{max} options.",
+  "poll_option_label": "Option {n}",
+  "poll_ends_label": "Runs for",
+  "poll_ends_never": "Until further notice",
+  "poll_ends_1d": "1 day",
+  "poll_ends_3d": "3 days",
+  "poll_ends_7d": "1 week",
+  "poll_problem_question": "Write a question (at most 300 characters).",
+  "poll_problem_too_few": "A poll needs 2–6 options.",
+  "poll_problem_too_long": "Options can be at most 80 characters.",
+  "poll_problem_duplicate": "Two options are the same.",
+  "poll_problem_photos": "A poll can't have photos.",
+  "poll_vote": "Vote",
+  "poll_voted": "Your vote is in!",
+  "poll_choose": "Pick an answer: {question}",
+  "poll_results": "Results: {question}",
+  "poll_your_vote": "your vote",
+  "poll_option_result": [
+    {
+      "declarations": [
+        "input count",
+        "input option",
+        "input percent",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{option}: {percent} %, 1 vote",
+        "countPlural=other": "{option}: {percent} %, {count} votes"
+      }
+    }
+  ],
+  "poll_votes": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 vote",
+        "countPlural=other": "{count} votes"
+      }
+    }
+  ],
+  "poll_open": "Open",
+  "poll_ends": "Ends {time}",
+  "poll_closed": "Closed",
+  "event_poll_ended": "{actor} poll has ended: {question}",
+  "notif_poll_ended": "Your poll has ended. See how it went!",
+  "nav_theme": "Profile theme",
+  "theme_title": "Profile theme",
+  "theme_intro": "Dress up your profile page: color, light or dark, font and vibe. It only shows on your profile.",
+  "theme_color": "Color",
+  "theme_color_custom": "Own color",
+  "theme_scheme": "Light or dark",
+  "theme_scheme_auto": "Follow the visitor's setting",
+  "theme_scheme_light": "Always light",
+  "theme_scheme_dark": "Always dark",
+  "theme_font": "Heading font",
+  "theme_vibe": "Vibe",
+  "theme_vibe_brutalist": "Chunky",
+  "theme_vibe_brutalist_hint": "Thick borders and hard shadows, like the rest of the site.",
+  "theme_vibe_soft": "Soft",
+  "theme_vibe_soft_hint": "Rounded and airy.",
+  "theme_vibe_glossy": "Glossy",
+  "theme_vibe_glossy_hint": "Shiny and colorful, like 2005.",
+  "theme_preview": "Preview",
+  "theme_preview_title": "This is how it looks",
+  "theme_preview_text": "Headings, surfaces and buttons on your profile get this look.",
+  "theme_preview_button": "A button",
+  "theme_save": "Save theme",
+  "theme_saved": "Theme saved!",
+  "theme_view_profile": "View profile",
+  "theme_problem": "Something in the theme isn't right. Pick again.",
+  "theme_reset": "Back to the site's look",
+  "theme_reset_confirm": "Reset your profile to the site's usual look?",
+  "theme_reset_done": "Your profile has the site's look again.",
+  "color_orange": "Orange",
+  "color_pink": "Pink",
+  "color_purple": "Purple",
+  "color_blue": "Blue",
+  "color_teal": "Teal",
+  "color_green": "Green",
+  "color_yellow": "Yellow",
+  "color_red": "Red"
 }

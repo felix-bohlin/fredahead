@@ -3,6 +3,8 @@ import { parseCursor, parsePhotoIds, parseTab } from "#lib/domain/feed.ts"
 import { db } from "#lib/server/db/index.ts"
 import { feedPage } from "#lib/server/services/feed.ts"
 import { createPost } from "#lib/server/services/posts.ts"
+import { isPollInput, parseDuration } from "#lib/domain/polls.ts"
+import { createPoll } from "#lib/server/services/polls.ts"
 import type { Actions, PageServerLoad } from "./$types"
 
 export const load: PageServerLoad = async ({ locals, url }) => {
@@ -22,13 +24,25 @@ export const actions: Actions = {
     if (!locals.user) return fail(401)
     const form = await request.formData()
     const body = String(form.get("body") ?? "")
-    const result = await createPost(db(), {
-      author: locals.user,
-      body,
-      photoIds: parsePhotoIds(String(form.get("photoIds") ?? "")),
-      now: Date.now(),
-    })
-    if (!result.ok) return fail(400, { problem: result.problem, body })
+    const photoIds = parsePhotoIds(String(form.get("photoIds") ?? ""))
+    const options = form.getAll("option").map(String)
+    // Any option filled in makes it a poll (the text is the question).
+    const result = isPollInput(options)
+      ? await createPoll(db(), {
+          author: locals.user,
+          question: body,
+          options,
+          duration: parseDuration(form.get("ends") as string | null),
+          photoCount: photoIds.length,
+          now: Date.now(),
+        })
+      : await createPost(db(), {
+          author: locals.user,
+          body,
+          photoIds,
+          now: Date.now(),
+        })
+    if (!result.ok) return fail(400, { problem: result.problem, body, options })
     return { posted: result.postId }
   },
 }

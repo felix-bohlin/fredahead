@@ -43,6 +43,8 @@
         return (on === "comment" ? m.notif_mention_comment : on === "wall" ? m.notif_mention_wall : m.notif_mention_post)({
           actor,
         })
+      case "poll_ended":
+        return m.notif_poll_ended()
       case "joined_via_invite":
         return m.notif_joined_via_invite({ actor })
       case "friend_request":

@@ -52,4 +52,32 @@
       "Fredoka Variable", "Trebuchet MS", system-ui, sans-serif;
     --ui-font-body: "Nunito Variable", "Verdana", system-ui, sans-serif;
   }
+
+  /*
+   * Profile "vibes" (domain/profile-theme.ts), inside a profile's .ui-palette
+   * scope. Brutalist is the site's own look; soft and glossy restyle the
+   * same tokens.
+   */
+  :where(.fh-vibe-soft) {
+    --ui-radius: 1.25rem;
+    --ui-border-width: 1px;
+    --ui-border-color: light-dark(
+      oklch(from var(--ui-palette-source) 0.82 0.04 h),
+      oklch(from var(--ui-palette-source) 0.4 0.04 h)
+    );
+    --ui-shadow-control: 0 2px 10px
+      oklch(from var(--ui-palette-source) 0.3 0.05 h / 0.14);
+  }
+
+  :where(.fh-vibe-glossy) {
+    --ui-radius: 1rem;
+    --ui-border-width: 1px;
+    --ui-border-color: light-dark(
+      oklch(from var(--ui-palette-source) 0.7 0.12 h),
+      oklch(from var(--ui-palette-source) 0.5 0.12 h)
+    );
+    --ui-shadow-control:
+      0 6px 16px oklch(from var(--ui-palette-source) 0.45 0.15 h / 0.3),
+      inset 0 1px 0 oklch(1 0 0 / 0.55);
+  }
 }

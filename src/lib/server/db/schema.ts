@@ -27,6 +27,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core"
+import type { ProfileTheme } from "../../domain/profile-theme.ts"
 import { REACTION_IDS } from "../../domain/reactions.ts"
 
 // ─── Settings and plumbing ─────────────────────────────────────────────────
@@ -56,12 +57,7 @@ export const r2Trash = sqliteTable("r2_trash", {
 
 // ─── People and auth ────────────────────────────────────────────────────────
 
-export type ProfileTheme = {
-  source: string
-  scheme: "auto" | "light" | "dark"
-  font: string
-  vibe: "soft" | "brutalist" | "glossy"
-}
+export type { ProfileTheme }
 
 export const users = sqliteTable(
   "users",

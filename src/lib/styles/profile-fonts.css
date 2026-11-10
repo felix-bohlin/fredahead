@@ -1,0 +1,10 @@
+/*
+ * Heading fonts members can pick for their profile (domain/profile-theme.ts).
+ * Latin subsets only (å, ä and ö included); a browser downloads a font only
+ * when a page uses it.
+ */
+@import "@fontsource-variable/playfair-display/wght.css";
+@import "@fontsource/pacifico/latin-400.css";
+@import "@fontsource/comic-neue/latin-400.css";
+@import "@fontsource/comic-neue/latin-700.css";
+@import "@fontsource/press-start-2p/latin-400.css";

@@ -8,6 +8,7 @@
   import { page } from "$app/state"
   import { withToast } from "#lib/client/toast.ts"
   import Comments from "#lib/components/Comments.svelte"
+  import Poll from "#lib/components/Poll.svelte"
   import PostPhotos from "#lib/components/PostPhotos.svelte"
   import ReactionBar from "#lib/components/ReactionBar.svelte"
   import RelativeTime from "#lib/components/RelativeTime.svelte"
@@ -17,6 +18,7 @@
   import { possessive } from "#lib/domain/names.ts"
   import type { ReactionId } from "#lib/domain/reactions.ts"
   import type { CommentItem } from "#lib/server/services/comments.ts"
+  import type { PollView } from "#lib/server/services/polls.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
 
@@ -34,6 +36,8 @@
     }
     wallOwner?: { username: string; displayName: string } | null
     photos: { id: number; key: string; width: number; height: number }[]
+    /** Polls: options, results and the viewer's vote. */
+    poll?: PollView | null
     canEdit: boolean
     canDelete: boolean
     /** Reactions and comments, when the page loaded them. */
@@ -100,6 +104,7 @@
   <CardContent>
     {#if post.body}<RichText text={post.body} />{/if}
     {#if post.photos.length}<PostPhotos photos={post.photos} />{/if}
+    {#if post.poll}<Poll postId={post.id} question={post.body} poll={post.poll} {now} back="{here}#s-{post.id}" />{/if}
     <div class="fh-post-actions">
       {#if post.mine}
         <ReactionBar subjectId={post.id} counts={post.reactionCounts} mine={post.mine} back="{here}#s-{post.id}" />
