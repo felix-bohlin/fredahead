@@ -180,6 +180,26 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - **Feed paging:** with JavaScript, "Visa äldre" grows the newest page through `?pages=N` (at most 10), so a refresh, Back or a reaction's reload keeps what was loaded, and counts on older posts stay fresh. At the end, focus moves to "Det var allt". Without JavaScript, `?before=` pages have a "Visa nyare" link to the full page above.
   - **Photo uploads:** a photo removed while it's being made smaller isn't uploaded, and one removed mid-upload is aborted; post photos keep the list's order; the same photo picked twice is added once; when more are picked than fit, a toast says how many were left out; failures are announced once (one polite live region), not as an alert per row.
   - **Empty states:** `EmptyState` takes `label`/`labelAs` (not `title`, a native attribute); the feed's Inlägg and Händelser tabs have their own copy; no copy says "ovanför"/"nedan"; an empty album you can add to shows one drop zone that says it's empty, not two dashed boxes; the invites page's empty message is a paragraph, not a list item.
+- **Day 20 notes (group chat):**
+  - **Rules** (`domain/groups.ts`):
+    - A name (1–40 characters) and at least two other active members; at most 30 people. With one other person, it's a private message.
+    - Any member can add people and rename the group; anyone can leave. The last one out deletes it, history included.
+  - **Tables** (migration 0006): `group_chats`, `group_members` (each member's read pointer is on their row) and `group_messages`.
+    - Texts are subjects (`kind = group_message`), so reactions work.
+    - The lines between texts ("Anna lade till Erik", "… lämnade gruppen", "… döpte om gruppen till …") are rows of their own kind. They don't make a group unread.
+  - **Unread and seen:** the Meddelanden badge counts private conversations and groups with unread texts (part of the pulse statement, still no writes). Under your latest text: "Sett av Anna och Erik".
+  - **Notifications:**
+    - Being added notifies you, once per group.
+    - An @mention notifies only members of the group (suggestions come from the usual autocomplete).
+    - Reactions on messages, private or group, now say "reagerade på ditt meddelande". `/s/<id>` for a message redirects into the conversation, for the people in it only. Before, a reaction on a private message linked to a 404.
+  - **Pages:**
+    - `/groups/new`: a name and a list of people to tick, with a search filter when JavaScript is on.
+    - `/groups/<id>`: the thread, refreshed every 6 s while visible. "Gruppen" settings: rename, add people, leave.
+    - The inbox lists private conversations and groups together, newest first.
+  - **D1 trigger depth:** a fourth "delete my subject" trigger on a child of `subjects` (like `pm_messages_subject_delete`) made every subject delete fail with "triggers nested too deep", PMs included. So group messages have no such trigger: they're removed by deleting their subject, and a group's subjects are deleted before the group. Stats triggers are fine.
+  - **Markup:** OPUI `Messages` is an `<ol role="list">`. The private thread had a `div` inside it (invalid); now everything in it is an `li`, including the group lines.
+  - **Label in name:** linked initials avatars and the account menu button had `aria-label`s that didn't contain the visible initials (axe `label-content-name-mismatch`, WCAG 2.5.3). The initials are now `aria-hidden`, with the name as visually hidden text.
+  - **Branch history:** pushing the branch reset onto the squashed `main` needs a force push, which isn't allowed here. Instead, the old branch tip is merged in; its tree equals `main`'s, so the PR shows only the new work.
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)

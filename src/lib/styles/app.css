@@ -813,10 +813,6 @@
     gap: var(--ui-space-2, 0.5rem);
   }
 
-  .fh-thread-list {
-    display: contents;
-  }
-
   .fh-message-tools {
     align-items: center;
     display: flex;
@@ -830,6 +826,42 @@
 
   .fh-seen {
     font-size: var(--ui-font-size-caption, 0.75rem);
+  }
+
+  /* Group chats */
+  .fh-group-members {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    li {
+      align-items: center;
+      display: inline-flex;
+      gap: var(--ui-space-1, 0.25rem);
+    }
+  }
+
+  /* "Anna lade till Erik": between the bubbles, centered and quiet. */
+  .fh-group-line {
+    font-size: var(--ui-font-size-caption, 0.75rem);
+    list-style: none;
+    margin: var(--ui-space-2, 0.5rem) 0;
+    text-align: center;
+  }
+
+  /* A long list of people to tick: scrolls within the form. */
+  .fh-pick-list {
+    display: grid;
+    gap: var(--ui-space-1, 0.25rem);
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    list-style: none;
+    margin: 0;
+    max-block-size: 20rem;
+    overflow-y: auto;
+    padding: 0;
   }
 
   .fh-dot {

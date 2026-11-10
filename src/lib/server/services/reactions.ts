@@ -1,6 +1,6 @@
 /**
  * Reactions on anything with a subject (posts, wall posts, photos, comments,
- * later PM messages). Counts live on subjects.reaction_counts (triggers);
+ * private and group messages). Counts live on subjects.reaction_counts (triggers);
  * the owner gets one notification per item that updates itself.
  */
 import { and, eq, inArray, sql } from "drizzle-orm"
@@ -9,6 +9,7 @@ import { isActive, type Viewer } from "#lib/domain/permissions.ts"
 import { REACTIONS, type ReactionId } from "#lib/domain/reactions.ts"
 import type { Db } from "../db/client.ts"
 import { notifications, reactions, subjects, users } from "../db/schema.ts"
+import { inGroupOf } from "./groups.ts"
 import { inConversationOf } from "./messages.ts"
 
 export async function react(
@@ -33,10 +34,13 @@ export async function react(
     .leftJoin(users, eq(users.id, subjects.ownerId))
     .where(eq(subjects.id, subjectId))
   if (!subject) return "not_found"
-  // Private messages: only the two people in the conversation.
+  // Private messages: only the two people in the conversation; group
+  // messages: only the group's members.
   if (
-    subject.kind === "message" &&
-    !(await inConversationOf(db, subjectId, viewer.id))
+    (subject.kind === "message" &&
+      !(await inConversationOf(db, subjectId, viewer.id))) ||
+    (subject.kind === "group_message" &&
+      (await inGroupOf(db, subjectId, viewer.id)) === null)
   )
     return "not_found"
 

@@ -50,6 +50,7 @@ for (const scheme of ["light", "dark"] as const) {
       "/invites",
       "/notifications",
       "/messages",
+      "/groups/new",
       "/shouts",
       "/settings/profile",
       "/settings/theme",

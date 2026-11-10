@@ -341,6 +341,7 @@
   "notif_reaction_wall": "{actor} reagerade {emoji} på ditt vägginlägg",
   "notif_reaction_photo": "{actor} reagerade {emoji} på ditt foto",
   "notif_reaction_comment": "{actor} reagerade {emoji} på din kommentar",
+  "notif_reaction_message": "{actor} reagerade {emoji} på ditt meddelande",
   "notif_comment_post": "{actor} kommenterade ditt inlägg",
   "notif_comment_wall": "{actor} kommenterade ditt vägginlägg",
   "notif_comment_photo": "{actor} kommenterade ditt foto",
@@ -439,6 +440,7 @@
   "notif_bf_request": "{actor} vill bli din bästis 💖",
   "notif_bf_accepted": "{actor} är nu din bästis 💖",
   "notif_bf_dropped": "💔 {actor} är inte längre din bästis",
+  "notif_group_added": "{actor} lade till dig i gruppchatten {name}",
   "nav_messages": "Meddelanden",
   "messages_title": "Meddelanden",
   "messages_empty": "Inga meddelanden än",
@@ -446,6 +448,57 @@
   "messages_new": "Nytt meddelande",
   "messages_to": "Till",
   "messages_open": "Öppna",
+  "group_or": "Fler än två?",
+  "group_new_link": "Starta en gruppchatt",
+  "group_new_title": "Ny gruppchatt",
+  "group_new_lead": "Ge gruppen ett namn och välj minst två personer. Alla i gruppen kan bjuda in fler, byta namn och gå ur.",
+  "group_name": "Gruppens namn",
+  "group_who": "Vilka ska vara med?",
+  "group_who_hint": "Minst två personer förutom du.",
+  "group_search": "Sök bland medlemmarna",
+  "group_create": "Skapa gruppen",
+  "group_problem_name": "Skriv ett namn på 1–40 tecken.",
+  "group_problem_too_few": "Välj minst två personer. Med en person blir det ett vanligt meddelande.",
+  "group_problem_too_many": "En grupp får ha högst {max} personer.",
+  "group_problem_none": "Välj någon som inte redan är med.",
+  "group_problem_not_allowed": "Du kan inte starta en grupp just nu.",
+  "group_member_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} medlem",
+        "countPlural=other": "{count} medlemmar"
+      }
+    }
+  ],
+  "group_badge": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Grupp, {count} person",
+        "countPlural=other": "Grupp, {count} personer"
+      }
+    }
+  ],
+  "group_no_messages": "Inga meddelanden än",
+  "group_members": "Medlemmar",
+  "group_write": "Skriv till {name}",
+  "group_seen_by": "Sett av {names}",
+  "group_line_created": "{actor} startade gruppen med {people}",
+  "group_line_added": "{actor} lade till {people}",
+  "group_line_left": "{actor} lämnade gruppen",
+  "group_line_renamed": "{actor} döpte om gruppen till ”{name}”",
+  "group_settings": "Gruppen",
+  "group_rename": "Byt namn",
+  "group_renamed": "Namnet är bytt.",
+  "group_add": "Lägg till fler",
+  "group_add_button": "Lägg till",
+  "group_added": "Tillagda!",
+  "group_leave": "Lämna gruppen",
+  "group_leave_confirm": "Lämna gruppen? Du ser den inte längre, men det du skrivit finns kvar för de andra.",
+  "group_left": "Du har lämnat gruppen.",
   "messages_you": "Du:",
   "messages_unread": "Oläst",
   "thread_title": "Meddelanden med {name}",
@@ -485,6 +538,7 @@
   "notif_mention_post": "{actor} nämnde dig i ett inlägg",
   "notif_mention_wall": "{actor} nämnde dig på en vägg",
   "notif_mention_comment": "{actor} nämnde dig i en kommentar",
+  "notif_mention_group": "{actor} nämnde dig i en gruppchatt",
   "notif_mention_shout": "{actor} nämnde dig i shoutboxen",
   "shoutbox_open": "Öppna shoutboxen",
   "nav_leaderboard": "Topplista",

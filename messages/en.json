@@ -341,6 +341,7 @@
   "notif_reaction_wall": "{actor} reacted {emoji} to your wall post",
   "notif_reaction_photo": "{actor} reacted {emoji} to your photo",
   "notif_reaction_comment": "{actor} reacted {emoji} to your comment",
+  "notif_reaction_message": "{actor} reacted {emoji} to your message",
   "notif_comment_post": "{actor} commented on your post",
   "notif_comment_wall": "{actor} commented on your wall post",
   "notif_comment_photo": "{actor} commented on your photo",
@@ -439,6 +440,7 @@
   "notif_bf_request": "{actor} wants to be your best friend 💖",
   "notif_bf_accepted": "{actor} is now your best friend 💖",
   "notif_bf_dropped": "💔 {actor} is no longer your best friend",
+  "notif_group_added": "{actor} added you to the group chat {name}",
   "nav_messages": "Messages",
   "messages_title": "Messages",
   "messages_empty": "No messages yet",
@@ -446,6 +448,57 @@
   "messages_new": "New message",
   "messages_to": "To",
   "messages_open": "Open",
+  "group_or": "More than two?",
+  "group_new_link": "Start a group chat",
+  "group_new_title": "New group chat",
+  "group_new_lead": "Give the group a name and pick at least two people. Everyone in the group can invite more, rename it and leave.",
+  "group_name": "Group name",
+  "group_who": "Who's in?",
+  "group_who_hint": "At least two people besides you.",
+  "group_search": "Search members",
+  "group_create": "Create the group",
+  "group_problem_name": "Write a name of 1–40 characters.",
+  "group_problem_too_few": "Pick at least two people. With one person, it's a regular message.",
+  "group_problem_too_many": "A group can have at most {max} people.",
+  "group_problem_none": "Pick someone who isn't in the group yet.",
+  "group_problem_not_allowed": "You can't start a group right now.",
+  "group_member_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} member",
+        "countPlural=other": "{count} members"
+      }
+    }
+  ],
+  "group_badge": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Group, {count} person",
+        "countPlural=other": "Group, {count} people"
+      }
+    }
+  ],
+  "group_no_messages": "No messages yet",
+  "group_members": "Members",
+  "group_write": "Write to {name}",
+  "group_seen_by": "Seen by {names}",
+  "group_line_created": "{actor} started the group with {people}",
+  "group_line_added": "{actor} added {people}",
+  "group_line_left": "{actor} left the group",
+  "group_line_renamed": "{actor} renamed the group to “{name}”",
+  "group_settings": "The group",
+  "group_rename": "Rename",
+  "group_renamed": "Renamed.",
+  "group_add": "Add more people",
+  "group_add_button": "Add",
+  "group_added": "Added!",
+  "group_leave": "Leave the group",
+  "group_leave_confirm": "Leave the group? You won't see it any more, but what you wrote stays for the others.",
+  "group_left": "You left the group.",
   "messages_you": "You:",
   "messages_unread": "Unread",
   "thread_title": "Messages with {name}",
@@ -485,6 +538,7 @@
   "notif_mention_post": "{actor} mentioned you in a post",
   "notif_mention_wall": "{actor} mentioned you on a wall",
   "notif_mention_comment": "{actor} mentioned you in a comment",
+  "notif_mention_group": "{actor} mentioned you in a group chat",
   "notif_mention_shout": "{actor} mentioned you in the shoutbox",
   "shoutbox_open": "Open the shoutbox",
   "nav_leaderboard": "Leaderboard",

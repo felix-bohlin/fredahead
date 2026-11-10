@@ -142,14 +142,11 @@
         alt=""
       />
     {:else}
-      <Avatar
-        as="button"
-        size="small"
-        command="toggle-popover"
-        commandfor="fh-account-menu"
-        aria-label={m.account_menu({ name: user.displayName })}
-      >
-        {initials}
+      <!-- The name is hidden text, not aria-label: an aria-label that doesn't
+           contain the visible initials fails "label in name" (WCAG 2.5.3). -->
+      <Avatar as="button" size="small" command="toggle-popover" commandfor="fh-account-menu">
+        <span aria-hidden="true">{initials}</span>
+        <span class="ui-sr-only">{m.account_menu({ name: user.displayName })}</span>
       </Avatar>
     {/if}
     <Menu

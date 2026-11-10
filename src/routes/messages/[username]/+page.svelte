@@ -39,11 +39,11 @@
     return () => clearInterval(timer)
   })
 
-  let list = $state<HTMLElement>()
+  let thread = $state<HTMLElement>()
   // Keep the newest message in view as messages arrive.
   $effect(() => {
     void data.messages.length
-    list?.lastElementChild?.scrollIntoView({ block: "end" })
+    thread?.querySelector(".ui-messages")?.lastElementChild?.scrollIntoView({ block: "end" })
   })
 </script>
 
@@ -51,7 +51,7 @@
   <title>{m.thread_title({ name: data.other.displayName })} · {m.site_name()}</title>
 </svelte:head>
 
-<main class="fh-main ui-layout-column fh-thread">
+<main class="fh-main ui-layout-column fh-thread" bind:this={thread}>
   <p><a href="/messages">← {m.messages_title()}</a></p>
   <h1 class="fh-thread-title">
     <UserAvatar name={data.other.displayName} size="small" avatarKey={data.other.avatarKey} href="/u/{data.other.username}" />
@@ -64,7 +64,7 @@
 
   {#if data.messages.length}
     <Messages aria-label={m.thread_title({ name: data.other.displayName })}>
-      <div class="fh-thread-list" bind:this={list}>
+      
         {#each data.messages as message, i (message.id)}
           {@const newAuthor = i === 0 || data.messages[i - 1].senderId !== message.senderId}
           <Message
@@ -96,7 +96,6 @@
             {/snippet}
           </Message>
         {/each}
-      </div>
     </Messages>
   {:else}
     <p class="fh-muted">{m.thread_empty()}</p>

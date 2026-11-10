@@ -368,7 +368,7 @@ export const subjects = sqliteTable(
   {
     id: integer("id").primaryKey(),
     kind: text("kind", {
-      enum: ["post", "comment", "photo", "message"],
+      enum: ["post", "comment", "photo", "message", "group_message"],
     }).notNull(),
     ownerId: integer("owner_id")
       .notNull()
@@ -603,6 +603,70 @@ export const pmMessages = sqliteTable(
     createdAt: integer("created_at").notNull(),
   },
   (t) => [index("pm_messages_conversation").on(t.conversationId, t.id)],
+)
+
+/**
+ * Group chats: any member can add people, rename it, or leave; it's gone
+ * when the last one leaves. Each member's read pointer is on their row.
+ */
+export const groupChats = sqliteTable("group_chats", {
+  id: integer("id").primaryKey(),
+  name: text("name").notNull(),
+  createdBy: integer("created_by").references(() => users.id, {
+    onDelete: "set null",
+  }),
+  lastMessageId: integer("last_message_id"),
+  lastSenderId: integer("last_sender_id"),
+  createdAt: integer("created_at").notNull(),
+  updatedAt: integer("updated_at").notNull(),
+})
+
+export const groupMembers = sqliteTable(
+  "group_members",
+  {
+    groupId: integer("group_id")
+      .notNull()
+      .references(() => groupChats.id, { onDelete: "cascade" }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    lastReadId: integer("last_read_id").notNull().default(0),
+    joinedAt: integer("joined_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.groupId, t.userId] }),
+    // "My groups" (inbox, unread badge).
+    index("group_members_user").on(t.userId),
+  ],
+)
+
+/**
+ * Messages in a group, and the lines between them ("Anna lade till Erik").
+ * Texts are subjects (reactions); so are the lines, to share the id space.
+ */
+export const groupMessages = sqliteTable(
+  "group_messages",
+  {
+    id: integer("id")
+      .primaryKey()
+      .references(() => subjects.id, { onDelete: "cascade" }),
+    groupId: integer("group_id")
+      .notNull()
+      .references(() => groupChats.id, { onDelete: "cascade" }),
+    senderId: integer("sender_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind", {
+      enum: ["text", "created", "added", "left", "renamed"],
+    })
+      .notNull()
+      .default("text"),
+    body: text("body").notNull(),
+    /** Lines: who was added (`userIds`), or the new name. */
+    data: text("data", { mode: "json" }).$type<Record<string, unknown>>(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [index("group_messages_group").on(t.groupId, t.id)],
 )
 
 export const shouts = sqliteTable("shouts", {
