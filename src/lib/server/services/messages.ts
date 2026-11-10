@@ -234,3 +234,20 @@ export async function inConversationOf(
     ) AS ok`)
   return Boolean(row?.ok)
 }
+
+/**
+ * Where a private message lives, for a link to it: the other person's
+ * username in the viewer's conversation, or null if it isn't theirs.
+ */
+export async function messageThreadFor(
+  db: Db,
+  messageId: number,
+  viewerId: number,
+) {
+  const row = await db.get<{ username: string | null }>(sql`SELECT
+      (SELECT u.username FROM pm_messages m
+         JOIN pm_conversations c ON c.id = m.conversation_id
+         JOIN users u ON u.id = CASE WHEN c.user_low = ${viewerId} THEN c.user_high ELSE c.user_low END
+        WHERE m.id = ${messageId} AND (c.user_low = ${viewerId} OR c.user_high = ${viewerId})) AS username`)
+  return row?.username ?? null
+}

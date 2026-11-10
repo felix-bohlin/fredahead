@@ -23,11 +23,13 @@
 
   function text(item: Item): string {
     const actor = slot("actor")
+    const message = item.subjectKind === "message" || item.subjectKind === "group_message"
     const on = item.subjectKind === "photo" ? "photo" : item.subjectKind === "comment" ? "comment" : item.onWall ? "wall" : "post"
     switch (item.kind) {
       case "wall_post":
         return m.notif_wall_post({ actor })
       case "reaction":
+        if (message) return m.notif_reaction_message({ actor, emoji: glyph(item) })
         return {
           post: m.notif_reaction_post,
           wall: m.notif_reaction_wall,
@@ -40,6 +42,7 @@
         })
       case "mention":
         if (shoutOf(item)) return m.notif_mention_shout({ actor })
+        if (item.subjectKind === "group_message") return m.notif_mention_group({ actor })
         return (on === "comment" ? m.notif_mention_comment : on === "wall" ? m.notif_mention_wall : m.notif_mention_post)({
           actor,
         })
@@ -61,6 +64,8 @@
         return m.notif_bf_dropped({ actor })
       case "new_login":
         return m.notif_new_login()
+      case "group_added":
+        return m.notif_group_added({ actor, name: String((item.data as { name?: string } | null)?.name ?? "") })
       default:
         return m.notif_unknown()
     }

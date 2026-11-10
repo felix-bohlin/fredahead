@@ -37,7 +37,9 @@
   {#if href && src}
     <Avatar {href} {size} {src} alt="" aria-label={name} />
   {:else if href}
-    <Avatar {href} {size} aria-label={name}>{initials}</Avatar>
+    <!-- Hidden text, not aria-label: the name must contain the visible
+         initials otherwise ("label in name", WCAG 2.5.3). -->
+    <Avatar {href} {size}><span aria-hidden="true">{initials}</span><span class="ui-sr-only">{name}</span></Avatar>
   {:else if src}
     <Avatar {size} {src} alt={name} />
   {:else}

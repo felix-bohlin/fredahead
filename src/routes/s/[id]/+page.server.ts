@@ -19,6 +19,8 @@ import {
   deleteComment,
   interactionsFor,
 } from "#lib/server/services/comments.ts"
+import { inGroupOf } from "#lib/server/services/groups.ts"
+import { messageThreadFor } from "#lib/server/services/messages.ts"
 import { deletePhoto } from "#lib/server/services/photos.ts"
 import { editPost, postById } from "#lib/server/services/posts.ts"
 import { deletePost } from "#lib/server/services/profiles.ts"
@@ -54,6 +56,17 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
         ? `/photos/${comment.parentId}#s-${id}`
         : `/s/${comment.parentId}#s-${id}`,
     )
+  }
+  // Messages (from notifications): to the conversation, for the people in it.
+  if (kind === "message") {
+    const username = await messageThreadFor(db(), id, locals.user!.id)
+    if (!username) error(404)
+    redirect(303, `/messages/${username}#s-${id}`)
+  }
+  if (kind === "group_message") {
+    const groupId = await inGroupOf(db(), id, locals.user!.id)
+    if (groupId === null) error(404)
+    redirect(303, `/groups/${groupId}#s-${id}`)
   }
   if (kind !== "post") error(404)
 

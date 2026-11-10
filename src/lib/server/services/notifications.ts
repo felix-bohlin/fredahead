@@ -22,14 +22,16 @@ export async function pulse(db: Db, userId: number) {
       (SELECT count(*) FROM notifications WHERE recipient_id = ${userId} AND read_at IS NULL) AS unread,
       (SELECT count(*) FROM pm_conversations
         WHERE (user_low = ${userId} AND last_sender_id <> ${userId} AND last_message_id > low_last_read_id)
-           OR (user_high = ${userId} AND last_sender_id <> ${userId} AND last_message_id > high_last_read_id)) AS pm,
+           OR (user_high = ${userId} AND last_sender_id <> ${userId} AND last_message_id > high_last_read_id))
+      + (SELECT count(*) FROM group_members gm JOIN group_chats g ON g.id = gm.group_id
+        WHERE gm.user_id = ${userId} AND g.last_sender_id <> ${userId} AND g.last_message_id > gm.last_read_id) AS pm,
       (SELECT max(id) FROM activities) AS head,
       (SELECT max(id) FROM shouts) AS shout,
       (SELECT value FROM app_settings WHERE key = 'pulse_min_ms') AS min`)
   const min = Number(row?.min ? JSON.parse(row.min) : 0)
   return {
     unread: row?.unread ?? 0,
-    /** Conversations with unread messages. */
+    /** Conversations and group chats with unread messages. */
     pmUnread: row?.pm ?? 0,
     head: row?.head ?? null,
     /** The newest shout, for the shoutbox button's "something new" dot. */
