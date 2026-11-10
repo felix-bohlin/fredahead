@@ -1,0 +1,104 @@
+<script lang="ts">
+  import {
+    Button,
+    Callout,
+    CalloutContent,
+    Card,
+    CardContent,
+    CardHeader,
+    Textarea,
+  } from "opui-css/svelte"
+  import { enhance } from "$app/forms"
+  import RichText from "#lib/components/RichText.svelte"
+  import UserAvatar from "#lib/components/UserAvatar.svelte"
+  import WallPost from "#lib/components/WallPost.svelte"
+  import { m } from "#lib/paraglide/messages.js"
+  import { getLocale } from "#lib/paraglide/runtime.js"
+
+  let { data, form } = $props()
+
+  const p = $derived(data.profile)
+  const placeholder = $derived(p.status === "placeholder")
+  const since = $derived(
+    new Intl.DateTimeFormat(getLocale() === "sv" ? "sv-SE" : "en-GB", { month: "long", year: "numeric" }).format(p.createdAt),
+  )
+  const birthday = $derived(
+    p.birthdayDay && p.birthdayMonth
+      ? new Intl.DateTimeFormat(getLocale() === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(
+          Date.UTC(2000, p.birthdayMonth - 1, p.birthdayDay),
+        )
+      : null,
+  )
+  const problems: Record<string, () => string> = {
+    empty: m.wall_problem_empty,
+    too_long: m.wall_problem_too_long,
+    not_allowed: m.wall_problem_not_allowed,
+    gone: m.wall_problem_not_allowed,
+  }
+  const lastId = $derived(data.wall.posts.at(-1)?.id)
+</script>
+
+<svelte:head>
+  <title>{m.profile_title({ name: p.displayName })} · {m.site_name()}</title>
+</svelte:head>
+
+<main class="fh-main ui-layout-column">
+  <Card as="section" variant="outlined">
+    <CardHeader as="div">
+      <div class="ui-layout-row">
+        <UserAvatar name={p.displayName} size="large" crown={p.isBirthdayPerson} />
+        <hgroup>
+          <h1>{p.displayName}</h1>
+          <p class="fh-muted">@{p.username}</p>
+        </hgroup>
+      </div>
+    </CardHeader>
+    <CardContent>
+      {#if placeholder}
+        <Callout severity="info"><CalloutContent><p>{m.profile_placeholder({ name: p.displayName })}</p></CalloutContent></Callout>
+      {/if}
+      {#if p.presentation}<RichText text={p.presentation} />{/if}
+      <p class="fh-muted fh-facts">
+        {#if !placeholder}<span>{m.profile_member_since({ date: since })}</span>{/if}
+        {#if birthday}<span>{m.profile_birthday({ date: birthday })}</span>{/if}
+        {#if p.invitedByUsername}
+          <span>{m.profile_invited_by()} <a href="/u/{p.invitedByUsername}">{p.invitedByName}</a></span>
+        {/if}
+      </p>
+      {#if data.isMe}
+        <Button href="/settings/profile" size="small" variant="outlined">{m.nav_edit_profile()}</Button>
+      {/if}
+    </CardContent>
+  </Card>
+
+  <section class="ui-layout-column" aria-labelledby="wall-title">
+    <h2 id="wall-title">{m.wall_title()}</h2>
+
+    {#if data.canWrite}
+      <form method="post" action="?/wallPost" class="ui-form fh-composer" use:enhance>
+        <Textarea
+          label={data.isMe ? m.wall_write_own() : m.wall_write_label({ name: p.displayName })}
+          name="body"
+          maxlength={2000}
+          characterCount
+          characterCountLabel={m.characters_left({ count: "{count}" })}
+          required
+          value={form?.body ?? ""}
+          error={!!form?.problem}
+          endText={form?.problem ? problems[form.problem]?.() : undefined}
+        />
+        <Button type="submit" variant="filled" color="primary">{m.wall_post()}</Button>
+      </form>
+    {/if}
+
+    {#each data.wall.posts as post (post.id)}
+      <WallPost {post} now={data.now} canDelete={post.canDelete} />
+    {:else}
+      <p class="fh-muted">{m.wall_empty()}</p>
+    {/each}
+
+    {#if data.wall.more && lastId}
+      <Button href="?before={lastId}#wall-title" variant="outlined">{m.wall_more()}</Button>
+    {/if}
+  </section>
+</main>

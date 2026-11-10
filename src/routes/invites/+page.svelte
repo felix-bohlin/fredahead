@@ -1,0 +1,88 @@
+<script lang="ts">
+  import {
+    Button,
+    Callout,
+    CalloutContent,
+    Card,
+    CardContent,
+    CardHeader,
+    Chip,
+    Copy,
+    List,
+    ListItem,
+    TextField,
+  } from "opui-css/svelte"
+  import { enhance } from "$app/forms"
+  import { formatDate } from "#lib/format.ts"
+  import { m } from "#lib/paraglide/messages.js"
+  import { getLocale } from "#lib/paraglide/runtime.js"
+
+  let { data, form } = $props()
+  const canShare = typeof navigator !== "undefined" && "share" in navigator
+
+  function share(url: string) {
+    void navigator.share({ title: m.site_name(), text: m.invite_lead({ name: "" }).trim(), url }).catch(() => {})
+  }
+</script>
+
+<svelte:head>
+  <title>{m.invites_title()} · {m.site_name()}</title>
+</svelte:head>
+
+<main class="fh-main ui-layout-column">
+  <h1>{m.invites_title()}</h1>
+
+  {#if data.secretFor}
+    <Callout severity="warning"><CalloutContent><p><strong>{m.invites_dont_invite({ name: data.secretFor })}</strong></p></CalloutContent></Callout>
+  {/if}
+
+  <Card as="section" variant="outlined">
+    <CardHeader><p>{m.invites_lead()}</p></CardHeader>
+    <CardContent>
+      <form method="post" action="?/create" class="ui-form fh-composer" use:enhance>
+        <TextField label={m.invites_note()} name="note" maxlength={60} autocomplete="off" />
+        <Button type="submit" variant="filled" color="primary">{m.invites_create()}</Button>
+      </form>
+      {#if form && "link" in form && form.link}
+        <p><strong>{m.invites_new()}</strong> · <span class="fh-muted">{m.invites_new_hint()}</span></p>
+        <Copy id="invite-link" copiedLabel={m.copied()} failedLabel={m.copy_failed()}>
+          <TextField hideLabel label={m.invites_new()} readonly value={form.link} />
+        </Copy>
+        <div class="ui-layout-row">
+          <Button command="--copy" commandfor="invite-link" variant="outlined">{m.copy()}</Button>
+          {#if canShare}
+            <Button variant="outlined" onclick={() => share(form.link)}>{m.invites_share()}</Button>
+          {/if}
+        </div>
+      {/if}
+    </CardContent>
+  </Card>
+
+  <section class="ui-layout-column" aria-labelledby="your-invites">
+    <h2 id="your-invites">{m.invites_yours()}</h2>
+    <List bordered>
+      {#each data.invites as invite (invite.id)}
+        <ListItem
+          label={invite.note ?? formatDate(invite.createdAt, getLocale())}
+          description={invite.note ? formatDate(invite.createdAt, getLocale()) : undefined}
+        >
+          {#snippet end()}
+            {#if invite.status === "used"}
+              <Chip label={m.invites_status_used({ name: invite.usedByName ?? m.former_member() })} />
+            {:else if invite.status === "ok"}
+              <form method="post" action="?/revoke" use:enhance class="ui-layout-row ui-small">
+                <Chip label={m.invites_status_ok()} />
+                <input type="hidden" name="id" value={invite.id} />
+                <Button type="submit" size="x-small" variant="transparent">{m.invites_revoke()}</Button>
+              </form>
+            {:else}
+              <Chip label={m.invites_status_expired()} />
+            {/if}
+          {/snippet}
+        </ListItem>
+      {:else}
+        <li class="fh-muted">{m.invites_none()}</li>
+      {/each}
+    </List>
+  </section>
+</main>

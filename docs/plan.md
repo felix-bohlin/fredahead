@@ -36,6 +36,14 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - The account's language is applied at every login (passkey, admin link, device link) and saved when switched. It is deliberately _not_ re-synced on every request: the 60 s session cache would flip a just-switched cookie back.
   - App shell after OPUI's App shell block: sticky header, sidebar ≥ 56rem (container query), Drawer below, account Menu whose items are submit buttons for plain forms (language, logout) so they work without JS.
   - Theme v1 for art direction: Fredoka (headings) + Nunito (body), self-hosted via @fontsource (OFL); warm orange; 10px radius; hard 3px offset shadows in warm ink; faint dotted background.
+- **Day 5 notes:**
+  - Profiles at `/u/[username]`: display name, presentation (plain text through the shared tokenizer: line breaks, auto-links with `rel="noopener noreferrer"`, @mentions linking to profiles; no `{@html}`), birthday day + month, "Invited by". Edited at `/settings/profile`.
+  - Walls: anyone can write on any wall (2000 chars). A wall post's subject owner is its author, so reactions/comments credit the writer; the wall owner and admins can delete. Each wall post writes a `wall_post` event activity and notifies the wall owner (not on your own wall). Paging is `?before=<id>`, 20 per page, a plain link (Pagination gap).
+  - `/members` lists everyone; the BP placeholder shows "Not here yet".
+  - `/invites`: anyone makes single-use 14-day links with a private note; the link is shown once (only its hash is stored), with Copy and Web Share; revoke while pending. Shows "Don't invite <BP>! 🤫" while the BP is a placeholder.
+  - BP placeholder: `/admin/bp` creates or renames the one `is_birthday_person` user (status `placeholder`, no credentials, can't log in). Its profile has a crown badge and a "hasn't arrived yet, the wall is open" note.
+  - Seeding banner + meter on every page while the BP is a placeholder: wall greetings and members, cached per isolate for 30 s (cleared when the BP is saved). It vanishes when the BP claims the account.
+  - Relative times ("nu", "5 min sedan", "igår 14:03") are rendered on the server with the request's `now` and ticked on the client every 30 s, with the full date in `<time title>`.
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)

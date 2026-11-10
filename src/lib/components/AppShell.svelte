@@ -23,9 +23,15 @@
 
   let {
     user,
+    seeding,
     children,
   }: {
     user: { displayName: string; username: string; role: "member" | "admin" }
+    seeding: {
+      bp: { username: string; displayName: string }
+      wallPosts: number
+      members: number
+    } | null
     children: Snippet
   } = $props()
 
@@ -78,6 +84,8 @@
       id="fh-account-menu"
       align="end"
       items={[
+        { label: m.nav_profile(), href: `/u/${user.username}` },
+        { label: m.nav_edit_profile(), href: "/settings/profile" },
         { label: m.nav_security(), href: "/settings/security" },
         { label: "Svenska", type: "submit", form: "fh-language", name: "locale", value: "sv", "aria-current": getLocale() === "sv" ? "true" : undefined, borderTop: true },
         { label: "English", type: "submit", form: "fh-language", name: "locale", value: "en", "aria-current": getLocale() === "en" ? "true" : undefined },
@@ -96,6 +104,15 @@
       {@render navList()}
     </nav>
     <div class="fh-shell-main">
+      {#if seeding}
+        <aside class="fh-seeding" aria-label={m.birthday_crown()}>
+          <p>🤫 {m.seeding_banner({ name: seeding.bp.displayName })}</p>
+          <p class="fh-seeding-meter">
+            <strong>{m.seeding_meter({ posts: seeding.wallPosts, members: seeding.members })}</strong>
+            <a href="/u/{seeding.bp.username}">{m.seeding_to_wall({ name: seeding.bp.displayName })} →</a>
+          </p>
+        </aside>
+      {/if}
       {@render children()}
     </div>
   </div>

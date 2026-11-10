@@ -6,7 +6,7 @@
 </script>
 
 {#if data.user}
-  <AppShell user={data.user}>
+  <AppShell user={data.user} seeding={data.seeding}>
     {@render children()}
   </AppShell>
 {:else}
