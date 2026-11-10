@@ -42,6 +42,6 @@
       </div>
     </form>
   {:else}
-    <PostCard {post} now={data.now} showWall showAllComments={false} />
+    <PostCard {post} now={data.now} showWall showAllComments={false} headingLevel={2} />
   {/if}
 </main>

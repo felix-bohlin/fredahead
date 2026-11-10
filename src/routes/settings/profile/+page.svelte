@@ -58,6 +58,7 @@
       maxlength={40}
       required
       error={form?.problem === "name"}
+      endText={form?.problem === "name" ? m.problem_bad_name() : undefined}
     />
     <Textarea
       label={m.edit_presentation()}
@@ -71,10 +72,10 @@
     />
     <Fieldset>
       <FieldLegend>{m.edit_birthday()}</FieldLegend>
-      <FieldDescription>{form?.problem === "birthday" ? m.problem_birthday() : m.edit_birthday_hint()}</FieldDescription>
+      <FieldDescription id="birthday-hint">{form?.problem === "birthday" ? m.problem_birthday() : m.edit_birthday_hint()}</FieldDescription>
       <FieldGroup orientation="horizontal">
-        <Select label={m.edit_birthday_day()} name="birthdayDay" items={days} value={String(data.me.birthdayDay ?? "")} error={form?.problem === "birthday"} />
-        <Select label={m.edit_birthday_month()} name="birthdayMonth" items={months} value={String(data.me.birthdayMonth ?? "")} error={form?.problem === "birthday"} />
+        <Select label={m.edit_birthday_day()} name="birthdayDay" items={days} value={String(data.me.birthdayDay ?? "")} error={form?.problem === "birthday"} aria-describedby="birthday-hint" />
+        <Select label={m.edit_birthday_month()} name="birthdayMonth" items={months} value={String(data.me.birthdayMonth ?? "")} error={form?.problem === "birthday"} aria-describedby="birthday-hint" />
       </FieldGroup>
     </Fieldset>
     <div class="ui-layout-row">

@@ -146,6 +146,7 @@ export function mentionAutocomplete(): Attachment<
       field.setRangeText(`@${member.username} `, query.start, cursor, "end")
       // Lets Svelte bindings, auto-fit and character counts catch up.
       field.dispatchEvent(new Event("input", { bubbles: true }))
+      status.textContent = m.mention_inserted({ username: member.username })
     }
 
     function onKeydown(event: Event) {
@@ -156,9 +157,21 @@ export function mentionAutocomplete(): Attachment<
         const step = event.key === "ArrowDown" ? 1 : -1
         active = (active + step + options.length) % options.length
         render()
-      } else if (event.key === "Enter" || event.key === "Tab") {
+        // Many screen readers ignore aria-activedescendant on a plain text
+        // field: say the highlighted option too.
+        const member = options[active]
+        status.textContent = m.mention_option({
+          name: member.displayName,
+          username: member.username,
+          n: active + 1,
+          count: options.length,
+        })
+      } else if (event.key === "Enter") {
         event.preventDefault()
         choose(options[active])
+      } else if (event.key === "Tab") {
+        // Tab moves on, as everywhere else; the list just closes.
+        close()
       } else if (event.key === "Escape") {
         // Close the list, not the drawer it's in.
         event.preventDefault()

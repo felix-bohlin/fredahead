@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright"
 import { type Browser, expect, type Page, test } from "@playwright/test"
 import { adminLink, toast } from "./helpers.ts"
 
@@ -31,6 +32,16 @@ async function png(page: Page, width: number, height: number, color: string) {
   return Buffer.from(dataUrl.split(",")[1], "base64")
 }
 
+/** Serious and critical axe violations on the page. */
+async function violations(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze()
+  return results.violations
+    .filter((v) => v.impact === "serious" || v.impact === "critical")
+    .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)
+}
+
 test("albums: create a shared album, upload resized photos, caption, delete", async ({
   browser,
 }) => {
@@ -62,7 +73,13 @@ test("albums: create a shared album, upload resized photos, caption, delete", as
   await page.getByLabel(/Välj foton/).setInputFiles(files)
   const grid = page.getByRole("list", { name: "Kalaset 2026" })
   await expect(grid.getByRole("listitem")).toHaveCount(2)
-  await expect(page.getByText("2 foton")).toBeVisible()
+  await expect(page.locator("main hgroup")).toContainText("2 foton")
+  // The album and photo pages pass axe too (the grid's links have names).
+  expect(await violations(page)).toEqual([])
+  await grid.getByRole("link").first().click()
+  await expect(page.getByRole("heading", { level: 1 })).toBeAttached()
+  expect(await violations(page)).toEqual([])
+  await page.goBack()
 
   // Thumbnails come from R2 through /media: resized, members-only, cached for good.
   const thumbs = grid.locator("img")

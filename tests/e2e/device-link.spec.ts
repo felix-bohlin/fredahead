@@ -83,10 +83,13 @@ test("denying on the phone keeps the computer logged out", async ({
   await page.getByRole("button", { name: "Neka" }).click()
   await expect(page.getByText("Nekat. Datorn loggas inte in.")).toBeVisible()
 
-  await expect(computer.getByRole("main").getByRole("alert")).toHaveText(
-    "Inloggningen nekades på telefonen.",
-    { timeout: 10_000 },
-  )
+  // Shown, and announced through the page's status region.
+  await expect(
+    computer
+      .getByRole("main")
+      .getByRole("status")
+      .filter({ hasText: "Inloggningen nekades på telefonen." }),
+  ).toHaveCount(1, { timeout: 10_000 })
   await visit(computer, "/settings/security")
   await expect(computer).toHaveURL(/\/login\?next=/)
   await phone.close()

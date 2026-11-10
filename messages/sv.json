@@ -84,6 +84,8 @@
   "security_this_device": "Den här enheten",
   "security_end_session": "Logga ut",
   "security_end_others": "Logga ut alla andra enheter",
+  "security_session_ended": "Enheten är utloggad.",
+  "security_others_ended": "Alla andra enheter är utloggade.",
   "security_unknown_device": "Okänd enhet",
   "admin_links_title": "Inloggningslänkar",
   "admin_links_lead": "Gör en engångslänk åt någon som tappat bort sin telefon eller sitter vid en ny dator. Den gäller i 24 timmar och fungerar en gång. Skicka den i ett sms eller på WhatsApp.",
@@ -101,6 +103,7 @@
   "link_step_scan": "Skanna QR-koden med telefonens kamera, eller öppna fredahead.party/approve på telefonen och skriv in koden.",
   "link_code_label": "Din kod",
   "link_waiting": "Väntar på att du godkänner på telefonen…",
+  "link_announce": "Din kod är {code}. Väntar på att du godkänner den på telefonen.",
   "link_expired": "Koden har gått ut.",
   "link_denied": "Inloggningen nekades på telefonen.",
   "link_new_code": "Visa en ny kod",
@@ -167,6 +170,7 @@
   "invites_lead": "Varje länk fungerar en gång och gäller i 14 dagar. Skicka den till en vän i ett sms eller i gruppchatten.",
   "invites_note": "Vem är den till? (syns bara för dig)",
   "invites_create": "Skapa inbjudningslänk",
+  "invites_revoked": "Inbjudan är tillbakadragen.",
   "invites_new": "Din nya länk",
   "invites_new_hint": "Kopiera den nu. Av säkerhetsskäl kan länken inte visas igen.",
   "invites_share": "Dela",
@@ -236,6 +240,16 @@
   "upload_drop": "eller släpp dem här. De görs mindre innan de laddas upp.",
   "upload_failed_count": "Foton som inte kunde laddas upp: {count}",
   "upload_too_many": "Högst {max} foton åt gången. {count} kom inte med.",
+  "upload_done_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} foto är uppladdat.",
+        "countPlural=other": "{count} foton är uppladdade."
+      }
+    }
+  ],
   "upload_remove": "Ta bort {name} från listan",
   "upload_progress": "Laddar upp {name}",
   "upload_done": "Klart!",
@@ -271,6 +285,9 @@
   "post_problem_photos": "Ett av fotona gick inte att använda. Ta bort det och ladda upp det igen.",
   "post_problem_too_many_photos": "Högst 6 foton per inlägg.",
   "feed_label": "Flödet",
+  "feed_filter": "Visa i flödet",
+  "feed_showing": "Visar {tab}.",
+  "feed_updated": "Flödet är uppdaterat.",
   "feed_show": "Visa",
   "feed_tab_all": "Allt",
   "feed_tab_posts": "Inlägg",
@@ -289,6 +306,9 @@
   "post_on_wall": "på {owner} vägg",
   "post_title": "Inlägg av {name}",
   "post_edit": "Redigera",
+  "post_by": "inlägget av {name}",
+  "comment_by": "kommentaren av {name}",
+  "message_from_time": "meddelandet från {time}",
   "post_edit_label": "Redigera inlägget",
   "post_save": "Spara",
   "post_saved": "Sparat!",
@@ -475,6 +495,16 @@
   "group_who": "Vilka ska vara med?",
   "group_who_hint": "Minst två personer förutom dig.",
   "group_search": "Sök bland medlemmarna",
+  "group_search_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} träff",
+        "countPlural=other": "{count} träffar"
+      }
+    }
+  ],
   "group_create": "Skapa gruppen",
   "group_problem_name": "Skriv ett namn på 1–40 tecken.",
   "group_problem_too_few": "Välj minst två personer. Med en person blir det ett vanligt meddelande.",
@@ -509,6 +539,7 @@
   "group_line_added": "{actor} lade till {people}",
   "group_line_left": "{actor} lämnade gruppen",
   "group_line_renamed": "{actor} döpte om gruppen till ”{name}”",
+  "group_line_prefix": "Händelse:",
   "group_settings": "Gruppen",
   "group_rename": "Byt namn",
   "group_renamed": "Namnet är bytt.",
@@ -519,6 +550,9 @@
   "group_leave_confirm": "Lämna gruppen? Du ser den inte längre, men det du skrivit finns kvar för de andra.",
   "group_left": "Du har lämnat gruppen.",
   "messages_you": "Du:",
+  "thread_you": "Du",
+  "thread_new_from": "Nytt meddelande från {name}: {body}",
+  "thread_new_count": "{count} nya meddelanden",
   "messages_unread": "Oläst",
   "thread_title": "Meddelanden med {name}",
   "thread_label": "Skriv till {name}",
@@ -538,12 +572,15 @@
   "shoutbox_send": "Skicka",
   "shoutbox_empty": "Tyst här än så länge. Säg något!",
   "shoutbox_delete": "Ta bort",
+  "shoutbox_delete_from": "Ta bort shouten från {name}",
   "shoutbox_delete_confirm": "Ta bort det här?",
   "shoutbox_deleted": "Borttaget.",
   "shoutbox_new": "nytt i shoutboxen",
   "shoutbox_problem_too_long": "Högst {max} tecken.",
   "shoutbox_problem_too_soon": "Lugn i stormen! Vänta en sekund.",
   "mention_suggestions": "Medlemmar att nämna",
+  "mention_option": "{name}, @{username}, {n} av {count}",
+  "mention_inserted": "@{username} är infogat.",
   "mention_suggestions_count": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -613,7 +650,9 @@
   "poll_vote": "Rösta",
   "poll_voted": "Din röst är räknad!",
   "poll_choose": "Välj ett svar: {question}",
+  "poll_choose_short": "Välj ett svar",
   "poll_results": "Resultat: {question}",
+  "poll_results_short": "Resultat",
   "poll_your_vote": "din röst",
   "poll_option_result": [
     {

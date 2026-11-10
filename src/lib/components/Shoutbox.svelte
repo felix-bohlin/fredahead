@@ -11,7 +11,6 @@
   import { enhance, type SubmitFunction } from "$app/forms"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
   import { shoutbox } from "#lib/client/shoutbox.svelte.ts"
-  import { confirmToast } from "#lib/client/toast.ts"
   import RichText from "#lib/components/RichText.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { SHOUT_MAX, type ShoutView } from "#lib/domain/shouts.ts"
@@ -24,6 +23,7 @@
     initial,
     now = Date.now(),
     form = null,
+    live = true,
   }: {
     me: { username: string; role: "member" | "admin" }
     /** Server-rendered shouts (the /shouts page); otherwise loaded on show. */
@@ -31,10 +31,25 @@
     now?: number
     /** The page's action result (no JavaScript). */
     form?: { problem?: string; body?: string } | null
+    /**
+     * Announce new shouts as they arrive. Off in the home page's side column,
+     * where they'd keep cutting in while someone reads the feed.
+     */
+    live?: boolean
   } = $props()
 
   // Load (unless the server sent the list) and keep fresh while mounted.
   onMount(() => shoutbox.show(initial))
+
+  // Polite only once the first list is in: the log would otherwise read out
+  // every shout on screen when it loads.
+  let settled = $state(false)
+  $effect(() => {
+    if (shoutbox.loaded && !settled) void tick().then(() => (settled = true))
+  })
+  // Said here, not in a toast: the toaster is outside the drawer's dialog,
+  // and a modal dialog makes everything outside it inert.
+  let said = $state("")
 
   // Before hydration (and without JavaScript) show what the server sent.
   const shouts = $derived(shoutbox.loaded ? shoutbox.shouts : (initial ?? []))
@@ -85,15 +100,31 @@
       }
       return async ({ result }) => {
         if (result.type !== "success") return
+        // Focus the next shout (or the previous, or the log) before this one goes.
+        const item = document.getElementById(`shout-${id}`)
+        const next = (item?.nextElementSibling ?? item?.previousElementSibling) as HTMLElement | null
         shoutbox.remove(id)
-        confirmToast(m.shoutbox_deleted())
+        said = m.shoutbox_deleted()
+        await tick()
+        if (next?.isConnected) {
+          next.setAttribute("tabindex", "-1")
+          next.focus()
+        } else log?.focus()
       }
     }
 </script>
 
 <div class="fh-shoutbox">
   <!-- svelte-ignore a11y_no_noninteractive_tabindex (a scrolling box must be reachable by keyboard) -->
-  <div class="fh-shouts" role="log" aria-label={m.shoutbox_title()} bind:this={log} onscroll={onScroll} tabindex="0">
+  <div
+    class="fh-shouts"
+    role="log"
+    aria-label={m.shoutbox_title()}
+    aria-live={live && settled ? "polite" : "off"}
+    bind:this={log}
+    onscroll={onScroll}
+    tabindex="0"
+  >
     {#if !loaded}
       <p class="fh-muted">{m.loading()}</p>
     {:else if shouts.length}
@@ -113,7 +144,7 @@
             {#if shout.author.username === me.username || me.role === "admin"}
               <form method="post" action="/shouts?/delete" use:enhance={remove(shout.id)}>
                 <input type="hidden" name="id" value={shout.id} />
-                <Button type="submit" size="x-small" variant="transparent" aria-label={m.shoutbox_delete()}>×</Button>
+                <Button type="submit" size="x-small" variant="transparent" aria-label={m.shoutbox_delete_from({ name })}>×</Button>
               </form>
             {/if}
           </li>
@@ -123,6 +154,8 @@
       <p class="fh-muted">{m.shoutbox_empty()}</p>
     {/if}
   </div>
+
+  <p class="ui-sr-only" role="status">{said}</p>
 
   <form method="post" action="/shouts?/shout" class="fh-shout-form" use:enhance={send}>
     <TextField

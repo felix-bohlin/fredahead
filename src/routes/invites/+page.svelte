@@ -13,6 +13,7 @@
     TextField,
   } from "opui-css/svelte"
   import { enhance } from "$app/forms"
+  import { keepFocus, withToast } from "#lib/client/toast.ts"
   import { formatDate } from "#lib/format.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
@@ -39,7 +40,7 @@
   <Card as="section" variant="outlined">
     <CardHeader><p>{m.invites_lead()}</p></CardHeader>
     <CardContent>
-      <form method="post" action="?/create" class="ui-form fh-composer" use:enhance>
+      <form method="post" action="?/create" class="ui-form fh-composer" use:enhance={keepFocus({ focus: () => document.querySelector<HTMLElement>("#invite-link input") })}>
         <TextField label={m.invites_note()} name="note" maxlength={60} autocomplete="off" />
         <Button type="submit" variant="filled" color="primary">{m.invites_create()}</Button>
       </form>
@@ -71,7 +72,7 @@
             {#if invite.status === "used"}
               <Chip label={m.invites_status_used({ name: invite.usedByName ?? m.former_member() })} />
             {:else if invite.status === "ok"}
-              <form method="post" action="?/revoke" use:enhance class="ui-layout-row ui-small">
+              <form method="post" action="?/revoke" use:enhance={withToast(m.invites_revoked)} class="ui-layout-row ui-small">
                 <Chip label={m.invites_status_ok()} />
                 <input type="hidden" name="id" value={invite.id} />
                 <Button type="submit" size="x-small" variant="transparent">{m.invites_revoke()}</Button>

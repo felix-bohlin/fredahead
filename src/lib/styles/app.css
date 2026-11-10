@@ -204,6 +204,33 @@
     grid-template-columns: 1fr;
   }
 
+  /* Permanent live regions sit empty until there's something to say. */
+  .fh-error:empty {
+    display: contents;
+  }
+
+  /* Hidden until focused: the first Tab on every page. */
+  .fh-skip {
+    background: var(--ui-surface);
+    border: var(--ui-border-width) solid var(--ui-border-color);
+    border-radius: var(--ui-radius);
+    inset-block-start: var(--ui-space-2, 0.5rem);
+    inset-inline-start: var(--ui-space-2, 0.5rem);
+    padding: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
+    position: absolute;
+    translate: 0 -200%;
+    z-index: 10;
+
+    &:focus-visible {
+      translate: none;
+    }
+  }
+
+  /* The skip link's target: focusable, but a whole page needs no ring. */
+  #fh-content:focus {
+    outline: none;
+  }
+
   .fh-shell-sidebar {
     display: none;
   }

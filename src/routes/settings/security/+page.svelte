@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { confirmToast } from "#lib/client/toast.ts"
+  import { confirmToast, withToast } from "#lib/client/toast.ts"
   import {
     Button,
     Callout,
@@ -32,6 +32,7 @@
   })
 
   async function add() {
+    if (busy) return
     busy = true
     note = null
     const result = await addPasskey()
@@ -58,8 +59,11 @@
   {#if data.newDevice}
     <Callout severity="info"><CalloutContent><p>{m.security_new_device()}</p></CalloutContent></Callout>
   {/if}
+  <!-- Always here, so the message is announced when it appears (a live
+       region created together with its text often isn't). -->
+  <p class="ui-sr-only" role="status">{note?.text ?? ""}</p>
   {#if note}
-    <Callout severity={note.kind}><CalloutContent><p role="status">{note.text}</p></CalloutContent></Callout>
+    <Callout severity={note.kind}><CalloutContent><p>{note.text}</p></CalloutContent></Callout>
   {/if}
 
   <Card as="section" variant="outlined">
@@ -83,7 +87,7 @@
               .join(" · ")}
           >
             {#snippet end()}
-              <form method="post" action="?/removePasskey" use:enhance>
+              <form method="post" action="?/removePasskey" use:enhance={withToast(m.security_removed)}>
                 <input type="hidden" name="id" value={passkey.id} />
                 <Button type="submit" size="small" variant="outlined" disabled={data.passkeys.length < 2}>
                   {m.security_remove()}
@@ -93,7 +97,7 @@
           </ListItem>
         {/each}
       </List>
-      <Button variant="filled" color="primary" onclick={add} disabled={busy} aria-busy={busy}>
+      <Button variant="filled" color="primary" onclick={add} aria-disabled={busy || undefined} aria-busy={busy}>
         {busy ? m.login_working() : m.security_add()}
       </Button>
     </CardContent>
@@ -115,7 +119,7 @@
           >
             {#snippet end()}
               {#if !session.current}
-                <form method="post" action="?/endSession" use:enhance>
+                <form method="post" action="?/endSession" use:enhance={withToast(m.security_session_ended)}>
                   <input type="hidden" name="id" value={session.id} />
                   <Button type="submit" size="small" variant="outlined">{m.security_end_session()}</Button>
                 </form>
@@ -125,7 +129,7 @@
         {/each}
       </List>
       {#if data.sessions.length > 1}
-        <form method="post" action="?/endOthers" use:enhance>
+        <form method="post" action="?/endOthers" use:enhance={withToast(m.security_others_ended)}>
           <Button type="submit" variant="outlined">{m.security_end_others()}</Button>
         </form>
       {/if}

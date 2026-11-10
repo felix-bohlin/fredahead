@@ -43,12 +43,12 @@
 
   {#if data.photos.length}
     <ul class="fh-photo-grid" aria-label={album.title}>
-      {#each data.photos as photo (photo.id)}
+      {#each data.photos as photo, i (photo.id)}
         <li>
           <a class="ui-skeleton" href="/photos/{photo.id}">
             <img
               src={mediaUrl("photo", photo.key)}
-              alt={photo.caption ?? ""}
+              alt={photo.caption ?? m.post_photo_alt({ n: i + 1, count: data.photos.length })}
               width={photo.width}
               height={photo.height}
               loading="lazy"

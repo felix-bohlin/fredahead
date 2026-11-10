@@ -84,6 +84,8 @@
   "security_this_device": "This device",
   "security_end_session": "Log out",
   "security_end_others": "Log out all other devices",
+  "security_session_ended": "That device is logged out.",
+  "security_others_ended": "All other devices are logged out.",
   "security_unknown_device": "Unknown device",
   "admin_links_title": "Login links",
   "admin_links_lead": "Make a one-time link for someone who lost their phone or sits at a new computer. It works once, for 24 hours. Send it by SMS or WhatsApp.",
@@ -101,6 +103,7 @@
   "link_step_scan": "Scan the QR code with your phone's camera, or open fredahead.party/approve on your phone and type the code.",
   "link_code_label": "Your code",
   "link_waiting": "Waiting for you to approve on your phone…",
+  "link_announce": "Your code is {code}. Waiting for you to approve it on your phone.",
   "link_expired": "The code has expired.",
   "link_denied": "The login was denied on the phone.",
   "link_new_code": "Show a new code",
@@ -167,6 +170,7 @@
   "invites_lead": "Each link works once, for 14 days. Send it to a friend by text or in the group chat.",
   "invites_note": "Who's it for? (just for you)",
   "invites_create": "Create an invite link",
+  "invites_revoked": "The invite is withdrawn.",
   "invites_new": "Your new link",
   "invites_new_hint": "Copy it now. For safety, the link can't be shown again.",
   "invites_share": "Share",
@@ -236,6 +240,16 @@
   "upload_drop": "or drop them here. They're made smaller before uploading.",
   "upload_failed_count": "Photos that couldn't be uploaded: {count}",
   "upload_too_many": "At most {max} photos at a time; {count} left out.",
+  "upload_done_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} photo uploaded.",
+        "countPlural=other": "{count} photos uploaded."
+      }
+    }
+  ],
   "upload_remove": "Remove {name} from the list",
   "upload_progress": "Uploading {name}",
   "upload_done": "Done!",
@@ -271,6 +285,9 @@
   "post_problem_photos": "One of the photos couldn't be used. Remove it and upload it again.",
   "post_problem_too_many_photos": "At most 6 photos per post.",
   "feed_label": "Feed",
+  "feed_filter": "Show in the feed",
+  "feed_showing": "Showing {tab}.",
+  "feed_updated": "The feed is updated.",
   "feed_show": "Show",
   "feed_tab_all": "Everything",
   "feed_tab_posts": "Posts",
@@ -289,6 +306,9 @@
   "post_on_wall": "on {owner} wall",
   "post_title": "Post by {name}",
   "post_edit": "Edit",
+  "post_by": "the post by {name}",
+  "comment_by": "the comment by {name}",
+  "message_from_time": "the message from {time}",
   "post_edit_label": "Edit the post",
   "post_save": "Save",
   "post_saved": "Saved!",
@@ -475,6 +495,16 @@
   "group_who": "Who's in?",
   "group_who_hint": "At least two people besides you.",
   "group_search": "Search members",
+  "group_search_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} match",
+        "countPlural=other": "{count} matches"
+      }
+    }
+  ],
   "group_create": "Create the group",
   "group_problem_name": "Write a name of 1–40 characters.",
   "group_problem_too_few": "Pick at least two people. With one person, it's a regular message.",
@@ -509,6 +539,7 @@
   "group_line_added": "{actor} added {people}",
   "group_line_left": "{actor} left the group",
   "group_line_renamed": "{actor} renamed the group to “{name}”",
+  "group_line_prefix": "Event:",
   "group_settings": "The group",
   "group_rename": "Rename",
   "group_renamed": "Renamed.",
@@ -519,6 +550,9 @@
   "group_leave_confirm": "Leave the group? You won't see it any more, but what you wrote stays for the others.",
   "group_left": "You left the group.",
   "messages_you": "You:",
+  "thread_you": "You",
+  "thread_new_from": "New message from {name}: {body}",
+  "thread_new_count": "{count} new messages",
   "messages_unread": "Unread",
   "thread_title": "Messages with {name}",
   "thread_label": "Write to {name}",
@@ -538,12 +572,15 @@
   "shoutbox_send": "Send",
   "shoutbox_empty": "Quiet so far. Say something!",
   "shoutbox_delete": "Delete",
+  "shoutbox_delete_from": "Delete the shout from {name}",
   "shoutbox_delete_confirm": "Delete this?",
   "shoutbox_deleted": "Deleted.",
   "shoutbox_new": "new in the shoutbox",
   "shoutbox_problem_too_long": "At most {max} characters.",
   "shoutbox_problem_too_soon": "Easy there! Wait a second.",
   "mention_suggestions": "Members to mention",
+  "mention_option": "{name}, @{username}, {n} of {count}",
+  "mention_inserted": "@{username} inserted.",
   "mention_suggestions_count": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -613,7 +650,9 @@
   "poll_vote": "Vote",
   "poll_voted": "Your vote is in!",
   "poll_choose": "Pick an answer: {question}",
+  "poll_choose_short": "Pick an answer",
   "poll_results": "Results: {question}",
+  "poll_results_short": "Results",
   "poll_your_vote": "your vote",
   "poll_option_result": [
     {

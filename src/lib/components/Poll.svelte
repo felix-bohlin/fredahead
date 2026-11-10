@@ -14,13 +14,13 @@
 
   let {
     postId,
-    question,
     poll,
     now,
     back,
   }: {
     postId: number
-    question: string
+    /** The post's text (kept for callers; the poll names itself briefly). */
+    question?: string
     poll: PollView
     now: number
     /** Where the form returns to without JavaScript. */
@@ -38,7 +38,8 @@
 
 <div class="fh-poll">
   {#if poll.showResults}
-    <ol class="fh-poll-results" aria-label={m.poll_results({ question })}>
+    <!-- Short names: the question is the post right above (and up to 2000 characters). -->
+    <ol class="fh-poll-results" id="poll-{postId}-results" tabindex="-1" aria-label={m.poll_results_short()}>
       {#each poll.options as option (option.id)}
         <li data-leading={option.leading ? "" : undefined}>
           <span class="fh-poll-option">
@@ -46,7 +47,7 @@
               {option.label}
               {#if poll.mine === option.id}<span class="fh-poll-mine">✓ {m.poll_your_vote()}</span>{/if}
             </span>
-            <span class="fh-muted">{option.percent} %</span>
+            <span class="fh-muted" aria-hidden="true">{option.percent} %</span>
           </span>
           <Progress
             value={option.percent}
@@ -57,9 +58,9 @@
       {/each}
     </ol>
   {:else}
-    <form method="post" action="/s/{postId}?/vote" class="fh-poll-form" use:enhance={withToast(m.poll_voted)}>
+    <form method="post" action="/s/{postId}?/vote" class="fh-poll-form" use:enhance={withToast(m.poll_voted, { focus: () => document.getElementById(`poll-${postId}-results`) })}>
       <Fieldset>
-        <legend class="ui-sr-only">{m.poll_choose({ question })}</legend>
+        <legend class="ui-sr-only">{m.poll_choose_short()}</legend>
         {#each poll.options as option (option.id)}
           <Radio name="option" value={String(option.id)} label={option.label} required />
         {/each}

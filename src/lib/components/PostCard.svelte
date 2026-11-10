@@ -53,6 +53,7 @@
     showWall = false,
     deleteAction,
     showAllComments = true,
+    headingLevel = 3,
   }: {
     post: CardPost
     now: number
@@ -62,6 +63,8 @@
     deleteAction?: string
     /** Link to the post page when only the latest comments are shown. */
     showAllComments?: boolean
+    /** The author line's heading level: under the page's h1 (2) or a section's h2 (3). */
+    headingLevel?: 2 | 3
   } = $props()
 
   // Forms come back here (no JavaScript) or refresh in place (with it).
@@ -81,9 +84,10 @@
         avatarKey={gone ? null : post.author.avatarKey}
         crown={post.author.isBirthdayPerson}
         href={gone ? undefined : `/u/${post.author.username}`}
+        decorative
       />
       <hgroup>
-        <h3 class="fh-post-author">
+        <svelte:element this={`h${headingLevel}`} class="fh-post-author">
           {#if gone}{name}{:else}<a href="/u/{post.author.username}">{name}</a>{/if}
           {#if showWall && post.wallOwner}
             <span class="fh-post-wall">
@@ -93,7 +97,7 @@
               />
             </span>
           {/if}
-        </h3>
+        </svelte:element>
         <p class="fh-muted">
           <a class="fh-post-time" href="/s/{post.id}"><RelativeTime time={post.createdAt} {now} /></a>
           {#if post.editedAt}· {m.post_edited()}{/if}
@@ -112,13 +116,14 @@
       {#if post.canEdit || post.canDelete}
         <div class="ui-layout-row ui-small fh-post-tools">
           {#if post.canEdit}
-            <Button href="/s/{post.id}?edit=1" size="x-small" variant="transparent">{m.post_edit()}</Button>
+            <Button href="/s/{post.id}?edit=1" size="x-small" variant="transparent">{m.post_edit()}<span class="ui-sr-only"> {m.post_by({ name })}</span></Button>
           {/if}
           {#if post.canDelete}
             <form method="post" action={deleteAction ?? `/s/${post.id}?/delete`} use:enhance={withToast(m.post_deleted, { confirm: m.post_delete_confirm })}>
               <input type="hidden" name="id" value={post.id} />
               <input type="hidden" name="back" value={here} />
-              <Button type="submit" size="x-small" variant="transparent">{m.delete()}</Button>
+              <!-- The visible word first (it's what speech users say), then whose. -->
+              <Button type="submit" size="x-small" variant="transparent">{m.delete()}<span class="ui-sr-only"> {m.post_by({ name })}</span></Button>
             </form>
           {/if}
         </div>

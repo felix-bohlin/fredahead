@@ -29,6 +29,8 @@
   }
 
   async function run(autofill: boolean) {
+    // aria-disabled (not disabled) keeps focus on the button: ignore repeats here.
+    if (!autofill && busy) return
     if (!autofill) busy = true
     message = null
     const result = await loginWithPasskey({ autofill, next: data.next })
@@ -79,13 +81,12 @@
           autocapitalize="none"
           spellcheck="false"
         />
-        <Button type="submit" variant="filled" color="primary" disabled={busy || unsupported} aria-busy={busy}>
+        <Button type="submit" variant="filled" color="primary" disabled={unsupported} aria-disabled={busy || undefined} aria-busy={busy}>
           {busy ? m.login_working() : m.login_button()}
         </Button>
       </form>
-      {#if message}
-        <p role="alert" class="fh-error">{message}</p>
-      {/if}
+      <!-- Always present (empty until needed), so the message is announced. -->
+      <p role="alert" class="fh-error">{message ?? ""}</p>
     </CardContent>
     <CardActions>
       <div class="ui-layout-column">

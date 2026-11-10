@@ -64,10 +64,14 @@ test("a private conversation: unread badge, reply, seen, a reaction", async ({
     .getByRole("textbox", { name: "Skriv till Anna Brev" })
     .fill("Gärna! ☕")
   await bo.page.getByRole("button", { name: "Skicka" }).click()
-  await expect(bo.page.getByText("Gärna! ☕")).toBeVisible()
+  // Focus goes back to the text field, ready for the next message.
+  await expect(
+    bo.page.getByRole("textbox", { name: "Skriv till Anna Brev" }),
+  ).toBeFocused()
+  await expect(bo.page.getByText("Gärna! ☕", { exact: true })).toBeVisible()
 
   await anna.page.bringToFront()
-  await expect(anna.page.getByText("Gärna! ☕")).toBeVisible({
+  await expect(anna.page.getByText("Gärna! ☕", { exact: true })).toBeVisible({
     timeout: 15_000,
   })
   await expect(

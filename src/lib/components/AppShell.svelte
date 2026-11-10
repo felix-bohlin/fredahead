@@ -16,6 +16,7 @@
     ListItem,
     Menu,
   } from "opui-css/svelte"
+  import { onNavigate } from "$app/navigation"
   import { page } from "$app/state"
   import { pulse } from "#lib/client/pulse.svelte.ts"
   import { shoutbox } from "#lib/client/shoutbox.svelte.ts"
@@ -57,6 +58,18 @@
     revealDay?: { username: string; displayName: string; birthday: boolean } | null
     children: Snippet
   } = $props()
+
+  // A link chosen in the menu drawer, the shoutbox sheet or the account
+  // menu navigates behind it: close them first, so the new page isn't inert
+  // and SvelteKit can move focus and announce its title.
+  onNavigate(() => {
+    for (const id of ["fh-nav-drawer", "fh-shout-drawer"]) {
+      const dialog = document.getElementById(id)
+      if (dialog instanceof HTMLDialogElement && dialog.open) dialog.close()
+    }
+    const menu = document.getElementById("fh-account-menu")
+    if (menu?.matches(":popover-open")) menu.hidePopover()
+  })
 
   // Start the poll loop once; fresh server values arrive with each navigation.
   // untrack: start() reads the store, and the effect must only follow pulseData
@@ -111,6 +124,8 @@
 {/snippet}
 
 <div class="fh-shell">
+  <!-- Past the header and the menu, straight to the page. -->
+  <a class="fh-skip" href="#fh-content">{m.skip_to_content()}</a>
   <header class="fh-shell-header ui-layout-row ui-small">
     <Button
       class="fh-shell-menu"
@@ -124,8 +139,14 @@
     </Button>
     <a class="fh-brand" href="/">{m.site_name()}</a>
 
-    <Badge class="fh-bell" color="critical" label={m.nav_unread({ count: unread })} hideLabel invisible={unread === 0}>
-      <Button href="/notifications" size="small" variant="transparent" aria-label={m.nav_notifications()}>
+    <!-- The count is in the link's name (the badge's own label would sit outside it). -->
+    <Badge class="fh-bell" color="critical" invisible={unread === 0}>
+      <Button
+        href="/notifications"
+        size="small"
+        variant="transparent"
+        aria-label={unread ? `${m.nav_notifications()}, ${m.nav_unread({ count: unread })}` : m.nav_notifications()}
+      >
         <Icon name="bell" />
       </Button>
       {#snippet indicator()}{unread}{/snippet}
@@ -174,7 +195,7 @@
     <nav class="fh-shell-sidebar" aria-label={m.nav_main()}>
       {@render navList()}
     </nav>
-    <div class="fh-shell-main">
+    <div class="fh-shell-main" id="fh-content" tabindex="-1">
       {#if revealDay}
         <aside class="fh-party-banner" aria-label={m.party_banner_label()}>
           <p>🎉 {revealDay.birthday ? m.party_banner({ name: revealDay.displayName }) : m.party_banner_belated({ name: revealDay.displayName })} <a href="/u/{revealDay.username}">{m.party_banner_wall({ owner: possessive(revealDay.displayName, getLocale()) })} →</a></p>
