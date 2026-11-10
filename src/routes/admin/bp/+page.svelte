@@ -1,6 +1,8 @@
 <script lang="ts">
   import { Button, Callout, CalloutContent, Card, CardContent, CardHeader, TextField } from "opui-css/svelte"
   import { enhance } from "$app/forms"
+  import AvatarUploader from "#lib/components/AvatarUploader.svelte"
+  import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { m } from "#lib/paraglide/messages.js"
 
   let { data, form } = $props()
@@ -52,4 +54,11 @@
       {/if}
     </CardContent>
   </Card>
+  {#if data.bp && !claimed}
+    <section class="ui-layout-column" aria-labelledby="bp-avatar-title">
+      <h2 id="bp-avatar-title">{m.avatar_title()}</h2>
+      <UserAvatar name={data.bp.displayName} size="large" avatarKey={data.bp.avatarKey} crown />
+      <AvatarUploader forUser={data.bp.id} />
+    </section>
+  {/if}
 </main>

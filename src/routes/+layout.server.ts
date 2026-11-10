@@ -9,6 +9,7 @@ export const load: LayoutServerLoad = async ({ locals }) => ({
         displayName: locals.user.displayName,
         username: locals.user.username,
         role: locals.user.role,
+        avatarKey: locals.user.avatarKey,
       }
     : null,
   seeding: locals.user ? await seedingProgress(db()) : null,

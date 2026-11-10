@@ -44,6 +44,16 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - BP placeholder: `/admin/bp` creates or renames the one `is_birthday_person` user (status `placeholder`, no credentials, can't log in). Its profile has a crown badge and a "hasn't arrived yet, the wall is open" note.
   - Seeding banner + meter on every page while the BP is a placeholder: wall greetings and members, cached per isolate for 30 s (cleared when the BP is saved). It vanishes when the BP claims the account.
   - Relative times ("nu", "5 min sedan", "igår 14:03") are rendered on the server with the request's `now` and ticked on the client every 30 s, with the full date in `<time title>`.
+- **10 Nov — the birthday person is Fredrik Berg Anker** (user). Created in production via `/admin/bp` (username `fredrik`) before the seed release; test data keeps a made-up name.
+- **Day 6 notes:**
+  - Images are resized in the browser (`src/lib/client/images.ts`): photos 2048 px + 480 px thumbnail, avatars a centered 512 px square + 128 px. The canvas encodes **WebP, or JPEG where it can't** (Safari has no canvas WebP encoder), so no WASM encoder is shipped; the plan's `@jsquash/webp` fallback is dropped. Re-encoding strips EXIF (GPS). Transparent images go on white.
+  - `POST /api/media` (one image per request, XHR for progress) sniffs the real type and pixel size from the header bytes (`domain/images.ts`, WebP VP8/VP8L/VP8X and JPEG SOF), checks sizes and limits, writes both files to R2, then records the photo in one batch with an album guard. If the batch fails, the R2 objects are deleted.
+  - R2 keys have no extension (`p/<key>/f|t`, `a/<key>/f|t`); the content type lives in R2 metadata. Migration 0004 rewrote the photo-delete trigger and added `users_avatar_trash`. Deletes drain `r2_trash` right away (the cron Worker will sweep leftovers). adapter-cloudflare 8's dev shim has no `waitUntil`, so the drain is awaited.
+  - `GET /media/[...key]`: members-only (401 for anyone else), `private, max-age=31536000, immutable`, ETag/304 via R2 `onlyIf`.
+  - Albums: personal (owner adds) and shared (admins create, anyone adds). Album owners can delete photos others put in their album. "Photos added" events merge per member, album and hour (`coalesce_key` upsert).
+  - Admins set the birthday person's profile picture on `/admin/bp` (the placeholder can't log in).
+  - OPUI gap **File upload** built in `src/lib/opui-next/` (Svelte component + `file-upload.css` in `components.extended`): a label drop zone around a `.ui-sr-only` file input, previews, OPUI Progress, errors. Controlled (`items`, `onselect`, `onremove`); the app does the resizing and uploading.
+  - Plurals use inlang's `plural` selector (`album_photo_count`), which compiles fine with the local plugin.
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)
@@ -162,7 +172,7 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
 3. Create a Cloudflare account and an API token, and add GitHub secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`).
 4. Add push access to `felix-bohlin/ui` to the session when the Reactions port starts.
 5. Fill in the points config.
-6. Give the BP's name and avatar for pre-creation.
+6. ~~Give the BP's name~~ (Fredrik Berg Anker, 10 Nov) and a profile picture (upload it on `/admin/bp`).
 7. Art-direct the theme draft.
 
 ## Architecture

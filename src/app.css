@@ -4,5 +4,7 @@
 @import "opui-css/themes/brutalist.css";
 /* Fredahead's own tokens on top (@layer theme.custom). */
 @import "./lib/styles/theme.css";
+/* Components OPUI doesn't have yet, built in its shape for upstream PRs. */
+@import "./lib/opui-next/css/file-upload.css";
 /* App-level styles live in their own layer after OPUI's utils. */
 @import "./lib/styles/app.css";

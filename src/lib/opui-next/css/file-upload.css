@@ -1,0 +1,123 @@
+/*
+ * File upload (upstream-shaped for Open Props UI, see felix-bohlin/ui#441).
+ * A drop zone around a real file input, plus a grid of picked files.
+ */
+@layer components.extended {
+  :where(.ui-file-upload) {
+    --_zone-border-color: var(--ui-field-border-color);
+    --_zone-bg-color: transparent;
+    --_preview-size: 9rem;
+
+    display: grid;
+    gap: var(--ui-space-3);
+
+    /* Drop zone. The input inside is .ui-sr-only: hidden, but focusable,
+       with its name from the label's text. */
+    :where(.ui-file-upload-zone) {
+      align-items: center;
+      background-color: var(--_zone-bg-color);
+      border: var(--ui-border-width) dashed var(--_zone-border-color);
+      border-radius: var(--ui-radius);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--ui-space-2);
+      justify-content: center;
+      padding: var(--ui-space-5) var(--ui-space-4);
+      position: relative;
+      text-align: center;
+
+      &:has(input:focus-visible) {
+        outline: var(--ui-focus-ring-width) solid var(--ui-focus-ring-color);
+        outline-offset: var(--ui-focus-ring-offset);
+      }
+
+      &.ui-dragging {
+        --_zone-bg-color: var(--ui-surface-tonal);
+        --_zone-border-color: var(--ui-primary);
+
+        border-style: solid;
+      }
+
+      &:has(input:disabled) {
+        cursor: not-allowed;
+        opacity: var(--ui-disabled-opacity);
+      }
+
+      :where(.ui-button) {
+        pointer-events: none;
+      }
+    }
+
+    :where(.ui-file-upload-description) {
+      color: var(--ui-text-subtle, inherit);
+      font-size: var(--ui-font-size-small, 0.875rem);
+    }
+
+    /* Picked files */
+    :where(.ui-file-upload-list) {
+      display: grid;
+      gap: var(--ui-space-2);
+      grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, var(--_preview-size)), 1fr)
+      );
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    :where(.ui-file-upload-item) {
+      align-content: start;
+      border: var(--ui-border-width) solid var(--ui-field-border-color);
+      border-radius: var(--ui-radius);
+      display: grid;
+      font-size: var(--ui-font-size-small, 0.875rem);
+      gap: var(--ui-space-1);
+      min-inline-size: 0;
+      padding: var(--ui-space-1);
+      position: relative;
+
+      img {
+        aspect-ratio: 1;
+        border-radius: calc(var(--ui-radius) / 2);
+        inline-size: 100%;
+        object-fit: cover;
+      }
+
+      .ui-progress {
+        inline-size: 100%;
+      }
+
+      /* Without a preview yet, the remove button sits beside the name. */
+      &:not(:has(img)):has(.ui-file-upload-remove) {
+        padding-inline-end: calc(var(--ui-space-2) + 2rem);
+      }
+
+      &[data-state="done"] img {
+        opacity: 0.6;
+      }
+
+      &[data-state="error"] {
+        border-color: var(--ui-critical);
+
+        :where(.ui-file-upload-message) {
+          color: var(--ui-critical-text, var(--ui-critical));
+        }
+      }
+    }
+
+    :where(.ui-file-upload-name) {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    :where(.ui-file-upload-remove) {
+      background-color: var(--ui-surface);
+      inset-block-start: var(--ui-space-2);
+      inset-inline-end: var(--ui-space-2);
+      position: absolute;
+    }
+  }
+}

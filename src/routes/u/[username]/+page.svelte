@@ -10,6 +10,7 @@
   } from "opui-css/svelte"
   import { enhance } from "$app/forms"
   import RichText from "#lib/components/RichText.svelte"
+  import AlbumCard from "#lib/components/AlbumCard.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import WallPost from "#lib/components/WallPost.svelte"
   import { m } from "#lib/paraglide/messages.js"
@@ -46,7 +47,7 @@
   <Card as="section" variant="outlined">
     <CardHeader as="div">
       <div class="ui-layout-row">
-        <UserAvatar name={p.displayName} size="large" crown={p.isBirthdayPerson} />
+        <UserAvatar name={p.displayName} size="large" avatarKey={p.avatarKey} crown={p.isBirthdayPerson} />
         <hgroup>
           <h1>{p.displayName}</h1>
           <p class="fh-muted">@{p.username}</p>
@@ -70,6 +71,21 @@
       {/if}
     </CardContent>
   </Card>
+
+  {#if data.albums.length || data.isMe}
+    <section class="ui-layout-column" aria-labelledby="albums-title">
+      <h2 id="albums-title">{m.profile_albums()}</h2>
+      {#if data.albums.length}
+        <div class="fh-album-grid">
+          {#each data.albums as album (album.id)}
+            <AlbumCard {album} showOwner={false} />
+          {/each}
+        </div>
+      {:else}
+        <p class="fh-muted">{m.profile_no_albums()} <a href="/albums#new-album-title">{m.album_new()} →</a></p>
+      {/if}
+    </section>
+  {/if}
 
   <section class="ui-layout-column" aria-labelledby="wall-title">
     <h2 id="wall-title">{m.wall_title()}</h2>

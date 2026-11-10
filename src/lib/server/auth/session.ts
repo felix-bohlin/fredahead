@@ -44,6 +44,12 @@ export function clearSessionCache(): void {
   cache.clear()
 }
 
+/** Drops a member's cached sessions (in this isolate) after their account changed. */
+export function forgetCachedUser(userId: number): void {
+  for (const [key, entry] of cache)
+    if (entry.user.id === userId) cache.delete(key)
+}
+
 /**
  * Builds the insert for a new session without running it, so callers can put
  * it in the same D1 batch as the rest of a sign-up or login.

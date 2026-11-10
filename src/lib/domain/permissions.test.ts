@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
 import {
   can,
+  canAddToAlbum,
   canAdminister,
+  canCreateSharedAlbum,
   canInvite,
   canPostOnWall,
   type Resource,
@@ -53,6 +55,24 @@ describe("can", () => {
     expect(can(anna, "delete", shared)).toBe(false)
   })
 
+  it("lets album owners delete photos others added to their album", () => {
+    const inAnnasAlbum: Resource = {
+      kind: "photo",
+      uploaderId: erik.id,
+      albumOwnerId: anna.id,
+    }
+    expect(can(anna, "delete", inAnnasAlbum)).toBe(true)
+    expect(can(erik, "delete", inAnnasAlbum)).toBe(true)
+    expect(can(anna, "edit", inAnnasAlbum)).toBe(false)
+    const inShared: Resource = {
+      kind: "photo",
+      uploaderId: erik.id,
+      albumOwnerId: null,
+    }
+    expect(can(anna, "delete", inShared)).toBe(false)
+    expect(can(admin, "delete", inShared)).toBe(true)
+  })
+
   it("never lets placeholders, deleted accounts or nobody act", () => {
     const ownByPlaceholder: Resource = { kind: "comment", authorId: 3 }
     expect(can(placeholder, "edit", ownByPlaceholder)).toBe(false)
@@ -73,6 +93,15 @@ describe("capabilities", () => {
     expect(canAdminister(admin)).toBe(true)
     expect(canAdminister(anna)).toBe(false)
     expect(canAdminister(deleted)).toBe(false)
+  })
+
+  it("photos go into your own albums and shared ones; admins make shared ones", () => {
+    expect(canAddToAlbum(anna, { ownerId: anna.id })).toBe(true)
+    expect(canAddToAlbum(anna, { ownerId: null })).toBe(true)
+    expect(canAddToAlbum(anna, { ownerId: erik.id })).toBe(false)
+    expect(canAddToAlbum(placeholder, { ownerId: null })).toBe(false)
+    expect(canCreateSharedAlbum(admin)).toBe(true)
+    expect(canCreateSharedAlbum(anna)).toBe(false)
   })
 
   it("any active member can invite", () => {

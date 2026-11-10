@@ -12,6 +12,7 @@ export interface NavItem {
 export const NAV: NavItem[] = [
   { href: "/", label: m.nav_home, icon: "home" },
   { href: "/members", label: m.nav_members, icon: "people" },
+  { href: "/albums", label: m.nav_photos, icon: "photos" },
   { href: "/invites", label: m.nav_invites, icon: "invite" },
   { href: "/admin", label: m.nav_admin, icon: "shield", adminOnly: true },
 ]
