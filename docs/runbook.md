@@ -19,12 +19,15 @@ Short answers for running the site. Commands use the repo's wrangler
 - Production: run the **Admin login link** workflow (Actions tab), with target `production` and your username. The one-time link (valid 24 h) is in the run summary.
 - Local: `pnpm admin:link --username you --name "Your Name"`.
 
-## The birthday person
+## The birthday person and launch day
 
 - `/admin/bp`:
   - Create the placeholder (name and username).
   - Upload the profile picture.
+  - **Den stora dagen:** set launch day (the day they get the card) and their own birthday. Until a date is set, the secret banner says "snart". If launch day is their birthday, the splash says "Grattis på födelsedagen", otherwise "Grattis i efterskott".
+  - Make the card (a one-time link with a QR code), print it, and hand it over on the day.
 - The seeding banner shows on every page until the account is claimed.
+- Rehearse on a preview: `/dev/now?at=2027-05-14T09:00+02:00` moves your browser's clock (never in production).
 
 ## Slowing down polling (if requests run high)
 
@@ -48,20 +51,53 @@ Delete the row to go back to normal.
   pnpm exec wrangler d1 time-travel restore fredahead --timestamp=2026-12-03T12:00:00Z
   ```
 
-- **Weekly logical backups:**
-  - The cron Worker (`workers/cron`) writes every table as JSON to the R2 bucket `fredahead-backups`, at `d1/<date>.json`, on Monday nights (03:17 UTC). Each file looks like `{ version, createdAt, tables: { <table>: [rows] } }`.
-  - Backups older than 90 days are deleted automatically.
-  - To fetch one:
+- **Weekly SQL exports** (`.github/workflows/backup.yml`, Mondays 03:41 UTC, or run it by hand from the Actions tab):
+  1. `wrangler d1 export fredahead --remote` (no Worker CPU involved)
+  2. stored in R2 at `fredahead-backups/sql/fredahead-<date>.sql`; R2 deletes them after 26 weeks
+  3. **the restore drill**: the export is imported into a scratch database and checked (quick check, foreign keys, no missing migration, members present). The report is in the run's summary; a failed drill fails the run, and GitHub emails you.
+  - Every PR also runs the drill on the database the end-to-end tests filled, so a schema change that breaks restores shows up before it merges.
+- **Restoring an export** (when Time Travel's 7 days aren't enough):
+  1. Fetch it:
 
-    ```bash
-    pnpm exec wrangler r2 object get fredahead-backups/d1/2026-11-23.json --remote --file backup.json
-    ```
+     ```bash
+     pnpm exec wrangler r2 object get fredahead-backups/sql/fredahead-2027-05-10.sql --remote --file backup.sql
+     ```
 
+  2. Check it and put it in an order an empty database accepts (the raw export puts rows before tables they reference, so it can't be imported as it is):
+
+     ```bash
+     node scripts/restore-drill.ts backup.sql --write restore.sql
+     ```
+
+  3. Import it into a new database, never over the live one:
+
+     ```bash
+     pnpm exec wrangler d1 create fredahead-restored
+     ```
+
+     ```bash
+     pnpm exec wrangler d1 execute fredahead-restored --remote --file restore.sql --yes
+     ```
+
+  4. Point `database_name` in `wrangler.jsonc` and `workers/cron/wrangler.jsonc` at `fredahead-restored` in a PR, and merge it to deploy.
+- The JSON files under `d1/` are from the cron Worker's old weekly backup (until 10 Nov 2026). R2 deletes them after 90 days.
 - **Media** (photos, avatars) live in `fredahead-media`, and deleted ones are removed nightly. Before a risky change, make a D1 Time Travel note:
 
   ```bash
   pnpm exec wrangler d1 time-travel info fredahead
   ```
+
+## Members leaving
+
+- Anyone can download their data and delete their account at `/settings/account` (account menu → Ditt konto).
+  - The download is a zip made in their browser: a JSON file of everything they made, plus their photos.
+  - Deleting removes their name, profile, passkeys, sessions and friendships. Their posts stay, signed "Före detta medlem", unless they tick "Ta också bort allt…".
+  - The only admin can't delete their account (someone has to run the site).
+- A group chat disappears with its last member.
+
+## Dependency updates
+
+Dependabot opens grouped PRs once a month (npm minor and patch versions together, majors one by one, GitHub Actions together). Each one runs the full CI and a preview; merge it when everything is green. `opui-css` is excluded: it's upgraded by hand, with the friction log (felix-bohlin/ui#443) open.
 
 ## Nightly housekeeping (cron Worker)
 

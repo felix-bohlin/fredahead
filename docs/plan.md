@@ -200,6 +200,19 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - **Markup:** OPUI `Messages` is an `<ol role="list">`. The private thread had a `div` inside it (invalid); now everything in it is an `li`, including the group lines.
   - **Label in name:** linked initials avatars and the account menu button had `aria-label`s that didn't contain the visible initials (axe `label-content-name-mismatch`, WCAG 2.5.3). The initials are now `aria-hidden`, with the name as visually hidden text.
   - **Branch history:** pushing the branch reset onto the squashed `main` needs a force push, which isn't allowed here. Instead, the old branch tip is merged in; its tree equals `main`'s, so the PR shows only the new work.
+- **Day 21 notes (built to last):**
+  - **Your data** (`/settings/account`, "Ditt konto" in the account menu): "Ladda ner allt" fetches `/settings/account/export.json` and your photos, and zips them in the browser (`client/zip.ts`, store-only, CRC-32 tested), so the server only serves the downloads. Without JavaScript, the JSON is a plain link.
+    - The export has your profile, posts (feed and walls), comments, albums and photos (with URLs), private conversations (both sides), what you wrote in groups, shouts, reactions and friends.
+  - **Deleting your account** (`services/account.ts`), confirmed by typing your username:
+    - Always: credentials, sessions, login links, friendships, requests, group memberships (groups left empty go, subjects first), your visits, unused invites and your notifications are deleted. The row stays, with `status = deleted`, `username = gone_<id36>`, the name "Före detta medlem" and nothing personal, so content can say who wrote it without saying who. The avatar trigger queues the picture for deletion.
+    - "Ta också bort allt…": your subjects (posts, comments, photos, messages), shouts, personal albums, reactions and poll votes go too. Triggers fix everyone else's counts.
+    - The last active admin can't delete their account.
+  - **Backups moved off the Worker:** the cron Worker's weekly JSON dump is gone (it ran in a 10 ms CPU budget that a growing database would outgrow). Instead `.github/workflows/backup.yml` runs `wrangler d1 export --remote` weekly, stores the SQL in R2 for 26 weeks (an R2 lifecycle rule), and runs the **restore drill**.
+    - **The drill** (`scripts/restore-drill.ts`): imports the export into a scratch local D1 and checks quick_check, foreign_key_check, no pending migrations, and active members, then writes a Markdown report.
+    - **What the first drill found:** the raw export can't be imported. It writes each table with its rows right after it, so rows arrive before tables they reference ("no such table: main.subjects"). `scripts/sql-dump.ts` splits the dump, respecting quotes and trigger bodies, and orders it: tables, then rows, then indexes and triggers. Triggers last means restored rows don't fire them, and the counters come back as rows.
+    - D1 refuses `PRAGMA integrity_check` ("not authorized"); `quick_check` is allowed.
+    - **CI runs the drill on every PR**, on the database the e2e tests filled (57 members, every table). `d1 export` has no `--persist-to`, so CI copies the e2e state into the default location first.
+  - **Dependabot:** monthly grouped PRs for npm (minor and patch together) and GitHub Actions. `opui-css` is excluded and upgraded by hand.
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)
@@ -299,7 +312,7 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - To make porting a copy, these are built in fredahead under `src/lib/opui-next/` in upstream shape: a Svelte component plus CSS in OPUI's layers and `--_*` input conventions.
   - **Timing:** open each PR once its fredahead version has settled, timeboxed, with a **25 Nov cutoff**. Anything not ready by then waits until after 3 Dec.
   - Realistically before the cutoff: Skeleton, Empty state, Pagination, File upload (built 15–19 Nov). Combobox can't make it, because the @mention autocomplete is built on 26 Nov, so its PR comes **after the birthday**.
-- **Quality:** Vitest on the domain logic (best-friend state machine, points, permissions, invites, auth/session, device link). Playwright smoke e2e for the main flows. Weekly D1 export → R2 via a Cron Trigger, on top of D1 Time Travel.
+- **Quality:** Vitest on the domain logic (best-friend state machine, points, permissions, invites, auth/session, device link). Playwright smoke e2e for the main flows. Weekly D1 export → R2, on top of D1 Time Travel (moved from a Cron Trigger to a GitHub Actions `wrangler d1 export` with a restore drill on Day 21).
 - **Deploys:** PRs into `main` → GitHub Actions (Node 26) deploys production. Every PR gets a Worker Preview with its own D1/R2.
 
 ## Known OPUI facts that shape the build

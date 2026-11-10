@@ -1,0 +1,25 @@
+# Dependency updates, monthly and grouped, so a site that lives for years
+# keeps getting fixes without a PR every day. Each PR runs the full CI
+# (check, tests, e2e, preview) before anyone merges it.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    groups:
+      # Everything that isn't a major version, in one PR.
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # OPUI is pinned on purpose (release candidates); upgraded by hand,
+      # with the friction log (felix-bohlin/ui#443) open.
+      - dependency-name: opui-css
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

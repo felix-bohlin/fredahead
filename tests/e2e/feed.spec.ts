@@ -227,7 +227,13 @@ test("older posts load in place, and the empty album says what to do", async ({
   await expect(postWith(page, "Sida-test 16")).toBeVisible()
   // What was loaded is in the URL: a refresh (or a reaction's reload) keeps it.
   await expect(page).toHaveURL("/?pages=2")
-  // Nothing older: the end of the feed takes focus and says so.
+  // Other tests' posts may be older still: keep going to the end, where the
+  // end of the feed takes focus and says so.
+  const older = page.getByRole("link", { name: "Visa äldre" })
+  for (let pages = 3; pages <= 10 && (await older.count()); pages++) {
+    await older.click()
+    await expect(page).toHaveURL(`/?pages=${pages}`)
+  }
   await expect(page.getByText("Det var allt.")).toBeFocused()
   await page.reload()
   await expect(postWith(page, "Sida-test 0")).toBeVisible()
