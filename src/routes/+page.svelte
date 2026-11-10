@@ -26,6 +26,12 @@
   }
   const firstName = $derived(data.user?.displayName.split(/\s+/)[0] ?? "")
   const tabHref = (tab: FeedTab) => (tab === "all" ? "/" : `/?tab=${tab}`)
+  // Changing tab keeps focus on the tab (and the page title stays): say what changed.
+  let tabStatus = $state("")
+  async function showTab(tab: FeedTab) {
+    await goto(tabHref(tab), { reset: false })
+    tabStatus = m.feed_showing({ tab: tabLabels[tab]().toLocaleLowerCase(getLocale()) })
+  }
   const tabQuery = $derived(data.feed?.tab && data.feed.tab !== "all" ? `tab=${data.feed.tab}&` : "")
   // Without JavaScript, "show older" is a link to the next page. With it, the
   // newest page grows (?pages=N, kept in the URL so a refresh, Back or a
@@ -54,6 +60,18 @@
 
   // Matches the side column's breakpoint in app.css: only poll while it shows.
   const wide = new MediaQuery("width >= 76rem", false)
+
+  // The button goes away once pressed: focus the newest post, and say so.
+  async function showNew() {
+    await invalidateAll()
+    tabStatus = m.feed_updated()
+    await tick()
+    const first = document.querySelector<HTMLElement>(".fh-feed > :is(article, div, section)")
+    if (first) {
+      first.setAttribute("tabindex", "-1")
+      first.focus()
+    }
+  }
 
   // Something newer than what this page loaded with (from the pulse).
   const fresh = $derived(!data.feed?.older && hasNewActivity(pulse.head, data.pulse?.head ?? null))
@@ -84,9 +102,10 @@
          JavaScript). overflow="wrap": the default scroll layout assumes a panel per
          tab and clips the labels without one (logged in felix-bohlin/ui#443). -->
     <form method="get" action="/" class="fh-feed-tabs">
-      <Tabs name="tab" variant="line" overflow="wrap" value={data.feed.tab} aria-label={m.feed_label()}>
+      <!-- role: OPUI's Tabs is a plain div, where aria-label alone is ignored. -->
+      <Tabs name="tab" variant="line" overflow="wrap" value={data.feed.tab} role="radiogroup" aria-label={m.feed_filter()}>
         {#each FEED_TABS as tab (tab)}
-          <TabsItem value={tab} onchange={() => goto(tabHref(tab), { reset: false })}>
+          <TabsItem value={tab} onchange={() => showTab(tab)}>
             <TabsLabel>{tabLabels[tab]()}</TabsLabel>
           </TabsItem>
         {/each}
@@ -95,12 +114,14 @@
     </form>
 
     {#if fresh}
-      <Button class="fh-new" size="small" variant="filled" color="primary" onclick={() => invalidateAll()}>
+      <Button class="fh-new" size="small" variant="filled" color="primary" onclick={showNew}>
         {m.feed_new()} · {m.feed_show_new()}
       </Button>
     {/if}
 
-    <section class="ui-layout-column fh-feed" aria-label={m.feed_label()}>
+    <p class="ui-sr-only" role="status">{tabStatus}</p>
+    <section class="ui-layout-column fh-feed" aria-labelledby="fh-feed-title">
+      <h2 id="fh-feed-title" class="ui-sr-only">{m.feed_label()}</h2>
       {#if data.feed.older}
         <Button href="/?{data.feed.newer ? `${tabQuery}before=${data.feed.newer}` : tabQuery.slice(0, -1)}" variant="outlined" size="small">
           ← {m.feed_newer()}
@@ -154,7 +175,7 @@
       {#await import("#lib/components/Shoutbox.svelte")}
         <p class="fh-muted">{m.loading()}</p>
       {:then { default: Shoutbox }}
-        <Shoutbox me={data.user} />
+        <Shoutbox me={data.user} live={false} />
       {/await}
     {:else}
       <!-- Before hydration and without JavaScript. -->

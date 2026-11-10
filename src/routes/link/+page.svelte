@@ -11,19 +11,19 @@
     | { step: "done" }
     | { step: "problem"; message: string }
 
-  let state = $state<State>({ step: "idle" })
+  let view = $state<State>({ step: "idle" })
   let timer: ReturnType<typeof setTimeout> | undefined
 
   async function start() {
     clearTimeout(timer)
     const res = await fetch("/api/device-link", { method: "POST" })
     if (!res.ok) {
-      state = { step: "problem", message: res.status === 429 ? m.link_rate_limited() : m.link_failed() }
+      view = { step: "problem", message: res.status === 429 ? m.link_rate_limited() : m.link_failed() }
       return
     }
     const { code, approveUrl } = (await res.json()) as { code: string; approveUrl: string }
     // The QR is drawn from our own URL, so the SVG is safe to inline.
-    state = { step: "waiting", code, qr: renderSVG(approveUrl, { border: 1 }) }
+    view = { step: "waiting", code, qr: renderSVG(approveUrl, { border: 1 }) }
     poll()
   }
 
@@ -33,7 +33,7 @@
       const { status } = res?.ok ? ((await res.json()) as { status: string }) : { status: "pending" }
       if (status === "pending") return poll()
       if (status === "approved") return claim()
-      state = {
+      view = {
         step: "problem",
         message: status === "denied" ? m.link_denied() : m.link_expired(),
       }
@@ -43,15 +43,28 @@
   async function claim() {
     const res = await fetch("/api/device-link/claim", { method: "POST" })
     if (!res.ok) {
-      state = { step: "problem", message: m.link_expired() }
+      view = { step: "problem", message: m.link_expired() }
       return
     }
-    state = { step: "done" }
+    view = { step: "done" }
     const { redirect } = (await res.json()) as { redirect: string }
     window.location.assign(redirect)
   }
 
   onDestroy(() => clearTimeout(timer))
+
+  let codeEl = $state<HTMLElement>()
+  const announcement = $derived(
+    view.step === "waiting"
+      ? m.link_announce({ code: view.code.split("").join(" ") })
+      : view.step === "problem"
+        ? view.message
+        : "",
+  )
+  // The button that started it is gone: focus the code.
+  $effect(() => {
+    if (view.step === "waiting") codeEl?.focus()
+  })
 </script>
 
 <svelte:head>
@@ -66,22 +79,24 @@
     </CardHeader>
     <CardContent>
       <noscript><p>{m.js_required()}</p></noscript>
-      {#if state.step === "idle"}
+      {#if view.step === "idle"}
         <Button variant="filled" color="primary" onclick={start}>{m.link_start()}</Button>
-      {:else if state.step === "waiting"}
+      {:else if view.step === "waiting"}
         <p>{m.link_step_scan()}</p>
         <div class="fh-link-code">
-          <figure class="fh-qr" aria-label={m.link_qr_label()}>{@html state.qr}</figure>
+          <figure class="fh-qr" aria-label={m.link_qr_label()}>{@html view.qr}</figure>
           <p>
             <span class="fh-muted">{m.link_code_label()}</span>
-            <output class="fh-code" data-testid="device-code">{state.code}</output>
+            <output class="fh-code" data-testid="device-code" tabindex="-1" bind:this={codeEl}>{view.code}</output>
           </p>
         </div>
-        <p role="status" aria-busy="true" class="fh-muted">{m.link_waiting()}</p>
-      {:else if state.step === "problem"}
-        <Callout severity="warning"><CalloutContent><p role="alert">{state.message}</p></CalloutContent></Callout>
+        <p class="fh-muted">{m.link_waiting()}</p>
+      {:else if view.step === "problem"}
+        <Callout severity="warning"><CalloutContent><p>{view.message}</p></CalloutContent></Callout>
         <Button variant="filled" color="primary" onclick={start}>{m.link_new_code()}</Button>
       {/if}
+      <!-- Always present: the code (letter by letter) and problems are read out. -->
+      <p class="ui-sr-only" role="status">{announcement}</p>
     </CardContent>
   </Card>
 </main>

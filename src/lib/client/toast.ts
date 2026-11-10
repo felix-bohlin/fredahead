@@ -3,7 +3,9 @@
  * call). Errors stay inline, next to what needs fixing.
  */
 import type { SubmitFunction } from "$app/forms"
+import { tick } from "svelte"
 import { invalidateAll } from "$app/navigation"
+import { focusFirstInvalid, rememberFocus } from "./focus.ts"
 import { toast } from "opui-css/svelte"
 import type { Toaster } from "opui-css/elements/toaster.js"
 
@@ -27,13 +29,20 @@ export function confirmToast(message: string) {
  */
 export function withToast(
   message: () => string,
-  options: { reset?: boolean; confirm?: () => string } = {},
+  options: {
+    reset?: boolean
+    confirm?: () => string
+    /** Where focus goes afterwards, if not back where it was. */
+    focus?: (form: HTMLFormElement) => HTMLElement | null | undefined
+  } = {},
 ): SubmitFunction {
   return ({ cancel }) => {
     if (options.confirm && !window.confirm(options.confirm())) {
       cancel()
       return
     }
+    // SvelteKit sends focus to <body> after a successful submit: keep it.
+    const focus = rememberFocus()
     return async ({ result, update, formElement }) => {
       const here = location.pathname + location.search
       if (result.type === "redirect" && samePage(result.location, here)) {
@@ -43,8 +52,42 @@ export function withToast(
       } else {
         await update({ reset: options.reset ?? true })
       }
-      if (result.type === "success" || result.type === "redirect")
+      if (result.type === "success" || result.type === "redirect") {
         confirmToast(message())
+        const target = options.focus?.(formElement)
+        if (target?.isConnected) target.focus()
+        else focus.restore()
+      } else if (result.type === "failure") {
+        await tick()
+        if (!focusFirstInvalid(formElement)) focus.restore()
+      }
+    }
+  }
+}
+
+/**
+ * `use:enhance` for forms without a confirmation toast (sending a chat
+ * message, posting): focus stays put, or goes to `focus(form)` (e.g. back
+ * into the text field); after a failure, to the field that's wrong.
+ */
+export function keepFocus(
+  options: {
+    reset?: boolean
+    focus?: (form: HTMLFormElement) => HTMLElement | null | undefined
+  } = {},
+): SubmitFunction {
+  return () => {
+    const focus = rememberFocus()
+    return async ({ result, update, formElement }) => {
+      await update({ reset: options.reset ?? true })
+      await tick()
+      if (result.type === "failure") {
+        if (!focusFirstInvalid(formElement)) focus.restore()
+        return
+      }
+      const target = options.focus?.(formElement)
+      if (target?.isConnected) target.focus()
+      else focus.restore()
     }
   }
 }

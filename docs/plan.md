@@ -213,6 +213,54 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
     - D1 refuses `PRAGMA integrity_check` ("not authorized"); `quick_check` is allowed.
     - **CI runs the drill on every PR**, on the database the e2e tests filled (57 members, every table). `d1 export` has no `--persist-to`, so CI copies the e2e state into the default location first.
   - **Dependabot:** monthly grouped PRs for npm (minor and patch together) and GitHub Actions. `opui-css` is excluded and upgraded by hand.
+- **Day 22 notes (phones, offline, copy):**
+  - `src/service-worker.ts` shows `static/offline.html` when a navigation fails, and caches nothing else. Workers static assets redirect `/offline.html` to `/offline`, and a browser refuses a redirected response for a navigation (`ERR_FAILED`), so the service worker stores a fresh copy of the page body.
+  - Playwright projects: `phone` (Pixel 7) and, in CI, `iphone` (iPhone 15, WebKit) run `mobile.spec.ts`. That covers the menu drawer, a post and a reaction, the shoutbox sheet, no sideways scrolling on seven pages, and the offline page (Chromium only).
+  - 39 Swedish copy fixes from a review.
+- **Day 23 notes (screen readers):** a review of what axe can't catch (24 findings, reasoned from code; no real screen reader yet). Fixed:
+  - **Focus after enhanced forms:** SvelteKit 3 moves focus to `<body>` after every successful action, and `update()` can't opt out.
+    - `client/focus.ts` takes a note before the submit and puts focus back, or, if the element was removed (a delete), on the next item, the previous one, or the list.
+    - `withToast` and the new `keepFocus` use it. Chat and the composer go back to the text field; failed submits focus the first invalid field.
+  - **Closing on navigation:** the menu drawer, shoutbox sheet and account menu close on navigation (`onNavigate`). Otherwise the new page sat inert behind a modal dialog, and its title was never announced.
+  - **A skip link** to `#fh-content`.
+  - **The bell** has its unread count in its name.
+  - **The feed:**
+    - The tabs are a named `radiogroup` (OPUI's `Tabs` is a plain div, where `aria-label` is ignored), and changing tab is announced.
+    - It has an `h2` "Flödet", so posts' `h3`s follow h1 → h2.
+    - PostCard takes `headingLevel` (2 on the post page).
+  - **Comments** sections are no longer named landmarks (one per post).
+  - **The shoutbox:**
+    - Its log becomes polite only after the first list is in, so it doesn't read 200 shouts on load. It's silent in the home page's side column.
+    - Deleting a shout is announced inside the sheet (the toaster outside a modal dialog is inert), and focus moves to the next shout.
+  - **Threads:**
+    - Your own messages are authored "Du" (OPUI hides the header visually).
+    - New messages from others are announced in a status.
+    - The composer, not the last bubble, is kept in view.
+    - Group event lines start with a hidden "Händelse:".
+    - An empty message shows an error.
+  - **Device link:** the code is announced letter by letter and focused.
+  - **Live regions** that were created together with their text (login, security) are permanent now.
+  - **Context for "Ta bort"/"Redigera":** they say whose post, comment or message (hidden text after the visible word). Avatar links that repeat a name link next to them are `tabindex=-1` and `aria-hidden` (`UserAvatar decorative`).
+  - **@mention suggestions:** the highlighted option is spoken through the status (VoiceOver and JAWS ignore `aria-activedescendant` on a plain field), Tab moves on instead of choosing, and the insertion is confirmed.
+  - **Photos:**
+    - The photo page has an `h1` and a title per photo.
+    - The full-size link keeps the image's alt.
+    - Uncaptioned grid photos are "Foto 3 av 20".
+    - Album and photo pages are checked with axe in `photos.spec.ts`.
+  - **Uploads** announce when a batch is done; avatar errors are announced.
+  - **Polls** use short names (the question is the post right above), and focus moves to the results after voting.
+  - **The new-group search** says how many match, and its error is linked and focused.
+  - **Busy buttons** use `aria-disabled`, so they keep focus.
+  - **Open (a11y follow-ups):**
+    - A comment or poll vote that fails from the home feed navigates to the post page and loses the error.
+    - The best-friend `bfProblem` isn't rendered.
+    - Poll errors attach to the main text field.
+    - Pagination pages (notifications, albums, threads) share a title.
+    - Edit mode doesn't move focus to the field.
+    - Removing a picked photo doesn't move focus.
+    - "Visa äldre" doesn't focus the first new post.
+    - The shout input could be a real `combobox`.
+    - A pass with VoiceOver and NVDA on real devices.
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)

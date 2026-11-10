@@ -50,7 +50,9 @@
 
   // One polite announcement for failures, not an alert per row.
   const failures = $derived(entries.filter((entry) => entry.state === "error").length)
-  const status = $derived(failures ? m.upload_failed_count({ count: failures }) : "")
+  // ...and one when a batch is through, so nobody has to go looking.
+  let finished = $state("")
+  const status = $derived(failures ? m.upload_failed_count({ count: failures }) : finished)
 
   /** Uploaded ids in the order they're listed (not the order they finished). */
   function syncUploaded() {
@@ -124,12 +126,17 @@
       void process(next).finally(() => {
         running--
         pump()
-        if (running === 0 && entries.every((entry) => entry.started)) void finish()
+        if (running === 0 && entries.every((entry) => entry.started)) {
+          const done = entries.filter((entry) => entry.state === "done").length
+          if (done) finished = m.upload_done_count({ count: done })
+          void finish()
+        }
       })
     }
   }
 
   function onselect(files: File[]) {
+    finished = ""
     const kept = entries.filter((entry) => entry.state !== "error")
     // The same photo picked twice is added once.
     const fresh = files.filter(

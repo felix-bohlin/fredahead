@@ -46,7 +46,8 @@
   let problem = $state<string | null>(null)
 </script>
 
-<section class="fh-comments" aria-label={m.comments_title()}>
+<!-- No aria-label: a named section is a landmark, and a feed would list one per post. -->
+<section class="fh-comments">
   {#if showAllHref && total > comments.length}
     <a class="fh-muted" href={showAllHref}>{m.comments_show_all({ count: total })}</a>
   {/if}
@@ -72,7 +73,7 @@
                   use:enhance={withToast(m.comment_deleted, { confirm: m.comment_delete_confirm })}
                 >
                   <input type="hidden" name="back" value={back} />
-                  <Button type="submit" size="x-small" variant="transparent">{m.delete()}</Button>
+                  <Button type="submit" size="x-small" variant="transparent">{m.delete()}<span class="ui-sr-only"> {m.comment_by({ name })}</span></Button>
                 </form>
               {/if}
             </div>

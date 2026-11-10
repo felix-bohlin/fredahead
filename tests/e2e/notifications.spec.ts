@@ -60,8 +60,11 @@ test("wall posts, reactions and comments notify; reading clears the badge", asyn
 
   // Nora's page notices without a reload: the badge and "new in the feed".
   await pollNow(nora.page)
-  const badge = nora.page.locator('.fh-bell .ui-indicator [aria-hidden="true"]')
-  await expect(badge).toHaveText("3")
+  // The count is part of the bell link's name (and shown on the badge).
+  await expect(
+    nora.page.getByRole("link", { name: "Notiser, 3 olästa" }),
+  ).toBeVisible()
+  await expect(nora.page.locator(".fh-bell .ui-indicator")).toContainText("3")
   await expect(
     nora.page.getByRole("button", { name: /Det finns nytt i flödet/ }),
   ).toBeVisible()

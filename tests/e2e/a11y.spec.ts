@@ -12,6 +12,19 @@ async function violations(page: Page) {
     .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)
 }
 
+test("a skip link leads past the header to the page", async ({ page }) => {
+  await page.goto(adminLink("a11y_skip", "Sixten Skip"))
+  await page.getByRole("button", { name: "Logga in som Sixten Skip" }).click()
+  await expect(page).toHaveURL(/\/settings\/security/)
+  await visit(page, "/members")
+  await page.keyboard.press("Tab")
+  const skip = page.getByRole("link", { name: "Hoppa till innehållet" })
+  await expect(skip).toBeFocused()
+  await expect(skip).toBeInViewport()
+  await page.keyboard.press("Enter")
+  await expect(page.locator("#fh-content")).toBeFocused()
+})
+
 test("the login page has no serious accessibility problems", async ({
   page,
 }) => {

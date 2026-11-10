@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Button, Card, CardContent, CardHeader, Copy, Select, TextField } from "opui-css/svelte"
   import { enhance } from "$app/forms"
+  import { keepFocus } from "#lib/client/toast.ts"
   import { m } from "#lib/paraglide/messages.js"
 
   let { data, form } = $props()
@@ -22,7 +23,7 @@
   <Card as="section" variant="outlined">
     <CardHeader><p>{m.admin_links_lead()}</p></CardHeader>
     <CardContent>
-      <form method="post" class="ui-form" use:enhance>
+      <form method="post" class="ui-form" use:enhance={keepFocus({ focus: () => document.querySelector<HTMLElement>("#admin-link input") })}>
         <Select label={m.admin_links_member()} name="userId" {items} required />
         <Button type="submit" variant="filled" color="primary">{m.admin_links_create()}</Button>
       </form>

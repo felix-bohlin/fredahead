@@ -17,6 +17,8 @@
   }
   let filter = $state("")
   const matches = (name: string) => !filter.trim() || name.toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase())
+  const whoProblem = $derived(Boolean(form?.problem && form.problem !== "bad_name"))
+  const shown = $derived(data.people.filter((person) => matches(person.displayName)).length)
   const ticked = (id: number, preset: boolean) => (form?.memberIds ? form.memberIds.includes(id) : preset)
 </script>
 
@@ -39,12 +41,14 @@
       error={form?.problem === "bad_name"}
       endText={form?.problem === "bad_name" ? m.group_problem_name() : undefined}
     />
-    <Fieldset>
+    <Fieldset aria-describedby="group-who-hint">
       <FieldLegend>{m.group_who()}</FieldLegend>
-      <FieldDescription>
-        {form?.problem && form.problem !== "bad_name" ? problems[form.problem]?.() : m.group_who_hint()}
+      <!-- After a failed submit (a full page load), focus lands here and reads the problem. -->
+      <FieldDescription id="group-who-hint" tabindex={whoProblem ? -1 : undefined} autofocus={whoProblem || undefined}>
+        {whoProblem ? problems[form!.problem!]?.() : m.group_who_hint()}
       </FieldDescription>
       <TextField label={m.group_search()} type="search" bind:value={filter} autocomplete="off" />
+      <p class="ui-sr-only" role="status">{filter.trim() ? m.group_search_count({ count: shown }) : ""}</p>
       <ul class="fh-pick-list">
         {#each data.people as person (person.id)}
           <li hidden={!matches(person.displayName)}>

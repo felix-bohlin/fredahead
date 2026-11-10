@@ -8,20 +8,32 @@
   import RichText from "#lib/components/RichText.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { mediaUrl } from "#lib/domain/images.ts"
+  import { formatDate } from "#lib/format.ts"
   import { m } from "#lib/paraglide/messages.js"
+  import { getLocale } from "#lib/paraglide/runtime.js"
 
   let { data, form } = $props()
 
   const photo = $derived(data.photo)
   const albumTitle = $derived(photo.albumTitle ?? m.albums_title())
+  // What the photo is, for the heading and the title: its caption, or who
+  // added it and when (so photos in one album don't all share a title).
+  const what = $derived(
+    photo.caption
+      ? photo.caption.length > 60
+        ? `${photo.caption.slice(0, 57).trimEnd()}…`
+        : photo.caption
+      : `${m.photo_alt({ name: photo.uploaderName })}, ${formatDate(photo.createdAt, getLocale())}`,
+  )
 
 </script>
 
 <svelte:head>
-  <title>{m.photo_title({ album: albumTitle })} · {m.site_name()}</title>
+  <title>{what} · {albumTitle} · {m.site_name()}</title>
 </svelte:head>
 
 <main class="fh-main fh-main-wide ui-layout-column">
+  <h1 class="ui-sr-only">{what}</h1>
   <nav class="ui-layout-row fh-photo-nav" aria-label={m.photo_title({ album: albumTitle })}>
     {#if photo.albumId}
       <a href="/albums/{photo.albumId}">← {albumTitle}</a>
@@ -37,13 +49,15 @@
   </nav>
 
   <figure class="fh-photo">
-    <a href={mediaUrl("photo", photo.key, "f")} aria-label={m.photo_open_full()}>
+    <!-- The image's alt is the link's name; "open in full size" is added, not swapped in. -->
+    <a href={mediaUrl("photo", photo.key, "f")}>
       <img
         src={mediaUrl("photo", photo.key, "f")}
         alt={photo.caption ?? m.photo_alt({ name: photo.uploaderName })}
         width={photo.width}
         height={photo.height}
       />
+      <span class="ui-sr-only"> ({m.photo_open_full()})</span>
     </a>
     {#if photo.caption}
       <figcaption><RichText text={photo.caption} /></figcaption>

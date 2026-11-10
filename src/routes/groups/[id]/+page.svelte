@@ -17,12 +17,12 @@
     Textarea,
     TextField,
   } from "opui-css/svelte"
-  import { onMount } from "svelte"
+  import { onMount, untrack } from "svelte"
   import { enhance } from "$app/forms"
   import { invalidate } from "$app/navigation"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
   import { pulse } from "#lib/client/pulse.svelte.ts"
-  import { withToast } from "#lib/client/toast.ts"
+  import { withToast, keepFocus } from "#lib/client/toast.ts"
   import ReactionBar from "#lib/components/ReactionBar.svelte"
   import RichText from "#lib/components/RichText.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
@@ -85,11 +85,24 @@
   })
 
   let thread = $state<HTMLElement>()
-  // Keep the newest message in view as messages arrive.
+  // As messages arrive: keep the composer (not the last bubble) in view, so
+  // the text field never scrolls away while someone types, and say what's
+  // new from others (the list itself isn't a live region).
+  let announced = $state("")
+  let newestSeen = 0
   $effect(() => {
-    void data.messages.length
-    thread?.querySelector(".ui-messages")?.lastElementChild?.scrollIntoView({ block: "end" })
+    const newest = data.messages.at(-1)?.id ?? 0
+    untrack(() => {
+      if (newestSeen && newest > newestSeen) {
+        const fresh = data.messages.filter((message) => message.id > newestSeen && !message.fromMe && message.body !== "")
+        if (fresh.length === 1) announced = m.thread_new_from({ name: nameOf(fresh[0].sender), body: excerpt(fresh[0].body) })
+        else if (fresh.length > 1) announced = m.thread_new_count({ count: fresh.length })
+      }
+      newestSeen = newest
+      thread?.querySelector("form.fh-composer")?.scrollIntoView({ block: "end" })
+    })
   })
+  const excerpt = (text: string) => (text.length > 100 ? `${text.slice(0, 97).trimEnd()}…` : text)
 
   const texts = $derived(data.messages.filter((message) => message.kind === "text"))
   const sendProblem = $derived(form && "body" in form ? form.problem : null)
@@ -124,14 +137,14 @@
       
         {#each data.messages as message, i (message.id)}
           {#if message.kind !== "text"}
-            <li class="fh-group-line fh-muted" id="s-{message.id}">{lineText(message)}</li>
+            <li class="fh-group-line fh-muted" id="s-{message.id}"><span class="ui-sr-only">{m.group_line_prefix()} </span>{lineText(message)}</li>
           {:else}
             {@const previous = data.messages[i - 1]}
             {@const newAuthor = !previous || previous.kind !== "text" || previous.sender.id !== message.sender.id}
             <Message
               outgoing={message.fromMe}
               {newAuthor}
-              author={message.fromMe ? undefined : nameOf(message.sender)}
+              author={message.fromMe ? m.thread_you() : nameOf(message.sender)}
               datetime={new Date(message.createdAt).toISOString()}
               time={time(message.createdAt)}
               id="s-{message.id}"
@@ -149,7 +162,7 @@
                   {#if message.fromMe}
                     <form method="post" action="?/delete" use:enhance={withToast(m.thread_deleted, { confirm: m.thread_delete_confirm })}>
                       <input type="hidden" name="id" value={message.id} />
-                      <Button type="submit" size="x-small" variant="transparent">{m.delete()}</Button>
+                      <Button type="submit" size="x-small" variant="transparent">{m.delete()}<span class="ui-sr-only"> {m.message_from_time({ time: time(message.createdAt) })}</span></Button>
                     </form>
                   {/if}
                   {#if data.seen && message.id === data.seen.id && data.seen.by.length}
@@ -166,7 +179,8 @@
     <p class="fh-muted">{m.thread_empty()}</p>
   {/if}
 
-  <form method="post" action="?/send" class="ui-form fh-composer fh-comment-form" use:enhance>
+  <p class="ui-sr-only" role="status">{announced}</p>
+  <form method="post" action="?/send" class="ui-form fh-composer fh-comment-form" use:enhance={keepFocus({ focus: (form) => form.querySelector("textarea") })}>
     <Textarea
       label={m.group_write({ name: data.group.name })}
       hideLabel
@@ -177,8 +191,8 @@
       autoFit
       required
       value={sendProblem ? (form?.body ?? "") : ""}
-      error={sendProblem === "too_long"}
-      endText={sendProblem === "too_long" ? m.thread_problem_too_long() : undefined}
+      error={!!sendProblem}
+      endText={sendProblem === "too_long" ? m.thread_problem_too_long() : sendProblem ? m.wall_problem_empty() : undefined}
       {@attach mentionAutocomplete()}
     />
     <Button type="submit" variant="filled" color="primary">{m.thread_send()}</Button>
@@ -203,10 +217,10 @@
 
         {#if data.addable.length && roomLeft(data.members.length)}
           <form method="post" action="?/add" class="ui-form" use:enhance={withToast(m.group_added)}>
-            <Fieldset>
+            <Fieldset aria-describedby={settingsProblem === "too_many" || settingsProblem === "none" ? "group-add-problem" : undefined}>
               <FieldLegend>{m.group_add()}</FieldLegend>
               {#if settingsProblem === "too_many" || settingsProblem === "none"}
-                <p class="fh-error">{settingsProblem === "too_many" ? m.group_problem_too_many({ max: data.members.length + roomLeft(data.members.length) }) : m.group_problem_none()}</p>
+                <p class="fh-error" id="group-add-problem">{settingsProblem === "too_many" ? m.group_problem_too_many({ max: data.members.length + roomLeft(data.members.length) }) : m.group_problem_none()}</p>
               {/if}
               <ul class="fh-pick-list">
                 {#each data.addable as person (person.id)}

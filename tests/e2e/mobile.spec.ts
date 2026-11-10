@@ -34,6 +34,8 @@ test("the menu, a post with a reaction, the shoutbox sheet, and no sideways scro
   await expect(drawer).toBeVisible()
   await drawer.getByRole("link", { name: /Meddelanden/ }).click()
   await expect(page).toHaveURL("/messages")
+  // The drawer closes, so the new page isn't hidden behind it.
+  await expect(drawer).toBeHidden()
   await expect(
     page.getByRole("heading", { name: "Meddelanden", level: 1 }),
   ).toBeVisible()

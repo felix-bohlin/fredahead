@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import { Button, Select, Textarea, TextField } from "opui-css/svelte"
-  import { untrack } from "svelte"
+  import { tick, untrack } from "svelte"
   import { enhance } from "$app/forms"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
   import { confirmToast } from "#lib/client/toast.ts"
@@ -53,14 +53,23 @@
     poll_photos: m.poll_problem_photos,
   }
   const problem = $derived(form?.problem ? problems[form.problem]?.() : undefined)
+
+  // The button goes away when the uploader shows: focus its file picker.
+  let composer = $state<HTMLFormElement>()
+  async function showUploader() {
+    showPhotos = true
+    await tick()
+    composer?.querySelector<HTMLInputElement>('input[type="file"]')?.focus()
+  }
 </script>
 
 <form
   method="post"
   action="?/post"
   class="ui-form fh-composer"
+  bind:this={composer}
   use:enhance={() =>
-    async ({ result, update }) => {
+    async ({ result, update, formElement }) => {
       await update()
       if (result.type === "success") {
         uploader?.reset()
@@ -68,6 +77,10 @@
         pollOpen = false
         confirmToast(m.post_published())
       }
+      // Back in the text field (SvelteKit leaves focus on <body>), so the
+      // next post, or the error, is right where the keyboard is.
+      await tick()
+      formElement.querySelector("textarea")?.focus()
     }}
 >
   <Textarea
@@ -107,7 +120,7 @@
   {/if}
   <div class="ui-layout-row fh-composer-actions">
     {#if !showPhotos}
-      <Button type="button" variant="outlined" onclick={() => (showPhotos = true)}>📷 {m.composer_add_photos()}</Button>
+      <Button type="button" variant="outlined" onclick={showUploader}>📷 {m.composer_add_photos()}</Button>
     {/if}
     <!-- Always present, so the change is announced. -->
     <span class="fh-muted" role="status">{busy ? m.composer_wait() : ""}</span>

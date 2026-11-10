@@ -51,5 +51,6 @@
   accept="image/*"
   items={item ? [item] : []}
   progressLabel={m.upload_progress({ name: "{name}" })}
+  status={item?.state === "error" ? (item.message ?? "") : ""}
   {onselect}
 />
