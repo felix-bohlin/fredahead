@@ -95,6 +95,7 @@
         <Button href="/settings/profile" size="small" variant="outlined">{m.nav_edit_profile()}</Button>
       {:else if !placeholder && p.status === "active"}
         <FriendButtons relation={data.relation} name={p.displayName} />
+        <Button href="/messages/{p.username}" size="small" variant="outlined">💬 {m.profile_message()}</Button>
         {#if data.bf}<BestFriendButtons name={p.displayName} bf={data.bf} />{/if}
       {/if}
     </CardContent>
