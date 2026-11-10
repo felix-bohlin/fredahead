@@ -19,6 +19,11 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
 - **10 Nov — `main` will be created by the user**; this branch gets rebased onto it and opened as a PR. D1/R2 are created by name in CI on the first deploy (no IDs in config).
 - **10 Nov — first admin login = "Admin login link" workflow** (user's choice): a manual GitHub Actions workflow (`workflow_dispatch`, inputs: production|preview, username) creates the admin account on first run and writes a one-time 24 h login link into the run summary (repo is private). Locally, `pnpm admin:link` does the same against the local D1. Built with auth on 12 Nov.
 - **10 Nov — required checks on `main`**: no ruleset API in this session, and rulesets on private repos need GitHub Pro; until/unless the user enables one, Claude only merges with `check` and `preview` green.
+- **Day 2 notes:**
+  - Usernames are stored lowercase (`[a-z][a-z0-9_]{2,19}`); no COLLATE tricks.
+  - Deleting a subject: a `BEFORE DELETE ON subjects` trigger takes back what it earned its owner from others; the cascaded reactions/comments then can't find the owner, so nothing is counted twice (covered by an integration test that would catch a double decrement).
+  - The route guard returns plain Responses (303 to `/login?next=…` for pages, 401 otherwise) so `securityHeaders` still decorates them.
+  - `tests/` and `scripts/` are excluded from svelte-check (Node types would clash with Workers types); Vitest runs them and Oxlint lints them.
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)

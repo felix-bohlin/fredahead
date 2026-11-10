@@ -5,7 +5,11 @@
 // Wrangler's platform proxy in `vite dev`), typed by Cloudflare.Env below.
 declare global {
   namespace App {
-    // interface Locals {}
+    interface Locals {
+      /** The logged-in, active member, or null. Set in hooks.server.ts. */
+      user: import("#lib/server/auth/session.ts").SessionUser | null
+      sessionId: string | null
+    }
     // interface PageData {}
     // interface PageState {}
     // interface Error {}
