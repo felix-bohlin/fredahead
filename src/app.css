@@ -8,5 +8,8 @@
 @import "./lib/opui-next/css/file-upload.css";
 @import "./lib/opui-next/css/menu-horizontal.css";
 @import "./lib/opui-next/css/reactions.css";
+@import "./lib/opui-next/css/empty-state.css";
+@import "./lib/opui-next/css/load-more.css";
+@import "./lib/opui-next/css/skeleton.css";
 /* App-level styles live in their own layer after OPUI's utils. */
 @import "./lib/styles/app.css";

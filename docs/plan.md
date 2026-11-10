@@ -82,6 +82,11 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - Friendly bilingual error page (404, 403, other).
   - Accessibility: axe (WCAG 2.1 A/AA, serious and critical) on the login page and eight member pages in light and dark mode is part of the e2e suite. It found one problem: the orange wordmark on the light header, which now uses `--ui-primary-text`.
   - `docs/runbook.md`: deploys, admin login, the birthday person, the polling brake, backups and restores.
+- **Day 11 notes (gap components, first versions in `src/lib/opui-next/`):**
+  - **Empty state** (`EmptyState` + `empty-state.css`): icon, title, a line of help, actions; dashed outline. Used on the feed, walls, albums and notifications.
+  - **Load more** (`LoadMore` + `load-more.css`): a link to the next cursor page (works without JavaScript); with `onloadmore` it appends in place, is busy while loading and announces "Fler har laddats." The feed uses SvelteKit's `preloadData()` for the next page's data.
+  - **Skeleton** (`Skeleton` + `skeleton.css`): text lines, circle, rect; shimmer only without reduced motion. Behind lazy photo tiles and queued upload previews.
+  - Confirmation toasts now replace each other (`confirmToast` dismisses the previous one): a burst of saves stacked toasts over the page and covered buttons (found by an e2e test; OPUI's Toaster has no limit).
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)

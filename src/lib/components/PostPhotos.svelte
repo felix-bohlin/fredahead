@@ -16,7 +16,7 @@
 
 <div class="fh-post-photos" data-count={Math.min(photos.length, 4)}>
   {#each photos as photo, i (photo.id)}
-    <a href="/photos/{photo.id}">
+    <a class="ui-skeleton" href="/photos/{photo.id}">
       <img
         src={mediaUrl("photo", photo.key)}
         srcset="{mediaUrl('photo', photo.key)} {thumbWidth(photo)}w, {mediaUrl('photo', photo.key, 'f')} {photo.width}w"

@@ -84,6 +84,8 @@
         <li class="ui-file-upload-item" data-state={item.state}>
           {#if item.preview}
             <img src={item.preview} alt="" />
+          {:else if item.state !== "error"}
+            <span class="ui-skeleton ui-file-upload-placeholder" aria-hidden="true"></span>
           {/if}
           <span class="ui-file-upload-name">{item.name}</span>
           {#if item.state === "uploading" || item.state === "queued"}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from "#lib/opui-next/components/EmptyState/EmptyState.svelte"
   import { Button } from "opui-css/svelte"
   import { onMount } from "svelte"
   import { pulse } from "#lib/client/pulse.svelte.ts"
@@ -108,7 +109,9 @@
       {/each}
     </ol>
   {:else}
-    <p class="fh-muted">{m.notifications_empty()}</p>
+    <EmptyState title={m.notifications_empty()} description={m.notifications_empty_hint()}>
+      {#snippet icon()}🔔{/snippet}
+    </EmptyState>
   {/if}
 
   {#if data.next}

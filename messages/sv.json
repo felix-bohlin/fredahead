@@ -124,7 +124,7 @@
   "wall_write_label": "Skriv på {owner} vägg",
   "wall_write_own": "Skriv på din vägg",
   "wall_post": "Skicka",
-  "wall_empty": "Ingen har skrivit här än. Bli först!",
+  "wall_empty": "Ingen har skrivit här än",
   "wall_more": "Visa äldre",
   "wall_problem_empty": "Skriv något först.",
   "wall_problem_too_long": "Inlägget är för långt (max 2000 tecken).",
@@ -244,7 +244,7 @@
   "feed_tab_all": "Allt",
   "feed_tab_posts": "Inlägg",
   "feed_tab_events": "Händelser",
-  "feed_empty": "Här är det tomt än. Skriv något!",
+  "feed_empty": "Här är det tomt än",
   "feed_more": "Visa äldre",
   "event_joined": "{actor} gick med i Fredahead 🎉",
   "event_wall_post": "{actor} skrev på {owner} vägg",
@@ -356,5 +356,12 @@
   "error_403_lead": "Om du tror att det är fel, säg till en admin.",
   "error_other": "Något gick fel",
   "error_other_lead": "Försök igen om en stund. Det är inte ditt fel.",
-  "error_home": "Till startsidan"
+  "error_home": "Till startsidan",
+  "feed_empty_hint": "Skriv något ovanför, lägg upp foton eller bjud in en vän.",
+  "wall_empty_hint": "Bli först!",
+  "album_empty_hint": "Lägg till de första fotona ovanför.",
+  "albums_none_hint": "Skapa ett album nedanför.",
+  "notifications_empty_hint": "När någon skriver på din vägg, reagerar eller kommenterar syns det här.",
+  "loading": "Laddar…",
+  "more_loaded": "Fler har laddats."
 }

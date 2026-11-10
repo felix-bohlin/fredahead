@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from "#lib/opui-next/components/EmptyState/EmptyState.svelte"
   import { Button, Card, CardContent, Checkbox, TextField } from "opui-css/svelte"
   import { enhance } from "$app/forms"
   import AlbumCard from "#lib/components/AlbumCard.svelte"
@@ -37,7 +38,9 @@
         {/each}
       </div>
     {:else}
-      <p class="fh-muted">{m.albums_none()}</p>
+      <EmptyState title={m.albums_none()} description={m.albums_none_hint()} dense>
+        {#snippet icon()}🖼️{/snippet}
+      </EmptyState>
     {/if}
   </section>
 
