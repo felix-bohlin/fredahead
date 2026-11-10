@@ -27,14 +27,28 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
     canWrite: canPostOnWall(me, profile),
     wall: {
       more: wall.more,
-      posts: wall.posts.map((post) => ({
-        ...post,
-        canDelete: can(me, "delete", {
+      posts: wall.posts.map((post) => {
+        const resource = {
           kind: "post",
           authorId: post.authorId,
           wallOwnerId: profile.id,
-        }),
-      })),
+        } as const
+        return {
+          id: post.id,
+          body: post.body,
+          createdAt: post.createdAt,
+          editedAt: post.editedAt,
+          author: {
+            username: post.authorUsername,
+            displayName: post.authorName,
+            status: post.authorStatus,
+            avatarKey: post.authorAvatar,
+          },
+          photos: [],
+          canEdit: can(me, "edit", resource),
+          canDelete: can(me, "delete", resource),
+        }
+      }),
     },
   }
 }

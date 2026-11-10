@@ -18,6 +18,7 @@
   import { page } from "$app/state"
   import Icon from "#lib/components/Icon.svelte"
   import { mediaUrl } from "#lib/domain/images.ts"
+  import { possessive } from "#lib/domain/names.ts"
   import { isCurrent, NAV } from "#lib/nav.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
@@ -127,7 +128,7 @@
           <p>🤫 {m.seeding_banner({ name: seeding.bp.displayName })}</p>
           <p class="fh-seeding-meter">
             <strong>{m.seeding_meter({ posts: seeding.wallPosts, members: seeding.members })}</strong>
-            <a href="/u/{seeding.bp.username}">{m.seeding_to_wall({ name: seeding.bp.displayName })} →</a>
+            <a href="/u/{seeding.bp.username}">{m.seeding_to_wall({ owner: possessive(seeding.bp.displayName, getLocale()) })} →</a>
           </p>
         </aside>
       {/if}

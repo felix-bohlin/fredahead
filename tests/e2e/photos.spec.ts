@@ -1,5 +1,5 @@
 import { type Browser, expect, type Page, test } from "@playwright/test"
-import { adminLink } from "./helpers.ts"
+import { adminLink, toast } from "./helpers.ts"
 
 test.describe.configure({ mode: "serial" })
 
@@ -150,7 +150,7 @@ test("personal albums take photos only from their owner; avatars show everywhere
     mimeType: "image/png",
     buffer: await png(owner.page, 900, 600, "#3a7d44"),
   })
-  await expect(owner.page.getByText("Profilbilden är sparad.")).toBeVisible()
+  await expect(toast(owner.page, "Profilbilden är sparad.")).toBeVisible()
   const headerAvatar = owner.page
     .getByRole("button", { name: /^Kontomeny för/ })
     .locator("img")

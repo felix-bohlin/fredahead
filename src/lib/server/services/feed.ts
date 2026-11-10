@@ -1,0 +1,233 @@
+/**
+ * The home feed: one page of activities, then everything they point at in a
+ * handful of queries (users, posts, photos, albums).
+ */
+import { and, desc, eq, inArray, lt } from "drizzle-orm"
+import {
+  FEED_PAGE,
+  type FeedTab,
+  feedClassFor,
+  photoCountOf,
+  photoIdsOf,
+} from "#lib/domain/feed.ts"
+import { can, type Viewer } from "#lib/domain/permissions.ts"
+import type { Db } from "../db/client.ts"
+import {
+  activities,
+  albums,
+  photos,
+  posts,
+  subjects,
+  users,
+} from "../db/schema.ts"
+import { type PostPhoto, photosOfPosts } from "./posts.ts"
+
+/** Most thumbnails one "photos added" event shows. */
+const EVENT_PHOTOS = 4
+
+export type FeedUser = {
+  id: number
+  username: string
+  displayName: string
+  status: "placeholder" | "active" | "deleted"
+  avatarKey: string | null
+  isBirthdayPerson: boolean
+}
+
+export type FeedPost = {
+  id: number
+  body: string
+  createdAt: number
+  editedAt: number | null
+  author: FeedUser
+  wallOwner: FeedUser | null
+  photos: PostPhoto[]
+  reactionCounts: Partial<Record<string, number>>
+  commentCount: number
+  canEdit: boolean
+  canDelete: boolean
+}
+
+export type FeedItem =
+  | { id: number; kind: "post"; createdAt: number; post: FeedPost }
+  | {
+      id: number
+      kind: "wall_post"
+      createdAt: number
+      actor: FeedUser
+      target: FeedUser
+      post: FeedPost
+    }
+  | {
+      id: number
+      kind: "photos"
+      createdAt: number
+      actor: FeedUser
+      album: { id: number; title: string } | null
+      count: number
+      photos: { id: number; key: string }[]
+    }
+  | { id: number; kind: "joined"; createdAt: number; actor: FeedUser }
+
+const userColumns = {
+  id: users.id,
+  username: users.username,
+  displayName: users.displayName,
+  status: users.status,
+  avatarKey: users.avatarKey,
+  isBirthdayPerson: users.isBirthdayPerson,
+}
+
+export async function feedPage(
+  db: Db,
+  input: { viewer: Viewer; tab: FeedTab; before?: number },
+): Promise<{ items: FeedItem[]; next: number | null }> {
+  const feedClass = feedClassFor(input.tab)
+  const rows = await db
+    .select()
+    .from(activities)
+    .where(
+      and(
+        feedClass ? eq(activities.feedClass, feedClass) : undefined,
+        input.before ? lt(activities.id, input.before) : undefined,
+      ),
+    )
+    .orderBy(desc(activities.id))
+    .limit(FEED_PAGE + 1)
+  const page = rows.slice(0, FEED_PAGE)
+  const next = rows.length > FEED_PAGE ? page.at(-1)!.id : null
+
+  const userIds = new Set<number>()
+  const postIds = new Set<number>()
+  const eventPhotoIds = new Set<number>()
+  const albumIds = new Set<number>()
+  for (const row of page) {
+    if (row.actorId) userIds.add(row.actorId)
+    if (row.targetUserId) userIds.add(row.targetUserId)
+    if ((row.kind === "post" || row.kind === "wall_post") && row.subjectId)
+      postIds.add(row.subjectId)
+    if (row.kind === "photos") {
+      for (const id of photoIdsOf(row.data).slice(-EVENT_PHOTOS))
+        eventPhotoIds.add(id)
+      const albumId = (row.data as { albumId?: unknown } | null)?.albumId
+      if (typeof albumId === "number") albumIds.add(albumId)
+    }
+  }
+
+  const [postRows, eventPhotos, albumRows, photosByPost] = await Promise.all([
+    postIds.size
+      ? db
+          .select({
+            id: posts.id,
+            body: posts.body,
+            createdAt: posts.createdAt,
+            editedAt: posts.editedAt,
+            authorId: posts.authorId,
+            wallOwnerId: posts.wallOwnerId,
+            reactionCounts: subjects.reactionCounts,
+            commentCount: subjects.commentCount,
+          })
+          .from(posts)
+          .innerJoin(subjects, eq(subjects.id, posts.id))
+          .where(inArray(posts.id, [...postIds]))
+      : [],
+    eventPhotoIds.size
+      ? db
+          .select({ id: photos.id, key: photos.key })
+          .from(photos)
+          .where(
+            and(
+              inArray(photos.id, [...eventPhotoIds]),
+              eq(photos.state, "ready"),
+            ),
+          )
+      : [],
+    albumIds.size
+      ? db
+          .select({ id: albums.id, title: albums.title })
+          .from(albums)
+          .where(inArray(albums.id, [...albumIds]))
+      : [],
+    photosOfPosts(db, [...postIds]),
+  ])
+  for (const post of postRows) {
+    userIds.add(post.authorId)
+    if (post.wallOwnerId) userIds.add(post.wallOwnerId)
+  }
+  const userRows = userIds.size
+    ? await db
+        .select(userColumns)
+        .from(users)
+        .where(inArray(users.id, [...userIds]))
+    : []
+
+  const usersById = new Map(userRows.map((user) => [user.id, user]))
+  const photoById = new Map(eventPhotos.map((photo) => [photo.id, photo]))
+  const albumById = new Map(albumRows.map((album) => [album.id, album]))
+  const postById = new Map<number, FeedPost>()
+  for (const row of postRows) {
+    const author = usersById.get(row.authorId)
+    if (!author) continue
+    const resource = {
+      kind: "post",
+      authorId: row.authorId,
+      wallOwnerId: row.wallOwnerId,
+    } as const
+    postById.set(row.id, {
+      id: row.id,
+      body: row.body,
+      createdAt: row.createdAt,
+      editedAt: row.editedAt,
+      author,
+      wallOwner: row.wallOwnerId
+        ? (usersById.get(row.wallOwnerId) ?? null)
+        : null,
+      photos: photosByPost.get(row.id) ?? [],
+      reactionCounts: row.reactionCounts ?? {},
+      commentCount: row.commentCount,
+      canEdit: can(input.viewer, "edit", resource),
+      canDelete: can(input.viewer, "delete", resource),
+    })
+  }
+
+  const items: FeedItem[] = []
+  for (const row of page) {
+    const actor = row.actorId ? usersById.get(row.actorId) : undefined
+    const base = { id: row.id, createdAt: row.createdAt }
+    if (row.kind === "post") {
+      const post = row.subjectId ? postById.get(row.subjectId) : undefined
+      if (post) items.push({ ...base, kind: "post", post })
+    } else if (row.kind === "wall_post") {
+      const post = row.subjectId ? postById.get(row.subjectId) : undefined
+      const target = row.targetUserId
+        ? usersById.get(row.targetUserId)
+        : undefined
+      if (post && actor && target)
+        items.push({ ...base, kind: "wall_post", actor, target, post })
+    } else if (row.kind === "photos" && actor) {
+      const shown = photoIdsOf(row.data)
+        .slice(-EVENT_PHOTOS)
+        .reverse()
+        .map((id) => photoById.get(id))
+        .filter((photo) => photo !== undefined)
+      // Every photo deleted since: nothing left to show.
+      if (!shown.length) continue
+      const albumId = (row.data as { albumId?: number } | null)?.albumId
+      items.push({
+        ...base,
+        // Merged events move with their latest photo.
+        createdAt: row.updatedAt,
+        kind: "photos",
+        actor,
+        album: albumId ? (albumById.get(albumId) ?? null) : null,
+        count: photoCountOf(row.data),
+        photos: shown,
+      })
+    } else if (row.kind === "joined" && actor) {
+      items.push({ ...base, kind: "joined", actor })
+    }
+    // Other kinds (friends, best friends, status, birthdays, polls) arrive
+    // with their features.
+  }
+  return { items, next }
+}

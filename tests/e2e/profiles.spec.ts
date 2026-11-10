@@ -1,5 +1,5 @@
 import { type Browser, expect, type Page, test } from "@playwright/test"
-import { adminLink, virtualAuthenticator } from "./helpers.ts"
+import { adminLink, virtualAuthenticator, toast } from "./helpers.ts"
 
 test.describe.configure({ mode: "serial" })
 
@@ -28,7 +28,7 @@ test("admin creates the birthday person; friends fill the wall while the banner 
   // OPUI puts the hint inside the <label>, so it joins the name (logged in ui#443).
   await page.getByLabel(/^Användarnamn/).fill("freda")
   await page.getByRole("button", { name: "Spara" }).click()
-  await expect(page.getByText("Profilen är skapad.")).toBeVisible()
+  await expect(toast(page, "Profilen är skapad.")).toBeVisible()
 
   // The seeding banner shows up for everyone (cached up to 30 s, so reload a new page).
   await page.goto("/members")
@@ -133,7 +133,7 @@ test("members edit their profile and delete their own wall posts", async ({
   await page.getByLabel("Dag", { exact: true }).selectOption("3")
   await page.getByLabel("Månad", { exact: true }).selectOption("12")
   await page.getByRole("button", { name: "Spara" }).click()
-  await expect(page.getByText("Sparat!")).toBeVisible()
+  await expect(toast(page, "Sparat!")).toBeVisible()
 
   await page.goto("/u/editor_p")
   await expect(page.getByText("Fyller år 3 december")).toBeVisible()
@@ -144,6 +144,7 @@ test("members edit their profile and delete their own wall posts", async ({
     .locator('article[id^="s-"]')
     .filter({ hasText: "Mitt eget inlägg" })
   await expect(mine).toBeVisible()
+  page.once("dialog", (dialog) => dialog.accept())
   await mine.getByRole("button", { name: "Ta bort" }).click()
   await expect(
     page.locator('article[id^="s-"]').filter({ hasText: "Mitt eget inlägg" }),

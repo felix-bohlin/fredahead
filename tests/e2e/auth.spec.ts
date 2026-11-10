@@ -4,6 +4,7 @@ import {
   inviteFrom,
   logOut,
   virtualAuthenticator,
+  toast,
 } from "./helpers.ts"
 
 test.describe.configure({ mode: "serial" })
@@ -36,7 +37,7 @@ test("admin link → save a passkey → log out → log in with the passkey", as
   await page
     .getByRole("button", { name: "Spara en passkey på den här enheten" })
     .click()
-  await expect(page.getByText("Passkeyn är sparad.")).toBeVisible()
+  await expect(toast(page, "Passkeyn är sparad.")).toBeVisible()
   expect(await authenticator.credentialCount()).toBe(1)
   await expect(
     page.getByRole("main").locator(".ui-list").first().locator("li"),
@@ -109,7 +110,7 @@ test("taken usernames are refused before the passkey prompt", async ({
   await page.getByLabel("Ditt namn").fill("Någon Annan")
   await page.getByLabel("Användarnamn").fill("taken_e2e")
   await page.getByRole("button", { name: "Skapa konto med passkey" }).click()
-  await expect(page.getByRole("alert")).toHaveText(
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText(
     "Det användarnamnet är upptaget. Välj ett annat.",
   )
 })

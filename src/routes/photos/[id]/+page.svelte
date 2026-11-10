@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Button, Textarea } from "opui-css/svelte"
   import { enhance } from "$app/forms"
+  import { withToast } from "#lib/client/toast.ts"
   import RelativeTime from "#lib/components/RelativeTime.svelte"
   import RichText from "#lib/components/RichText.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
@@ -12,9 +13,6 @@
   const photo = $derived(data.photo)
   const albumTitle = $derived(photo.albumTitle ?? m.albums_title())
 
-  function confirmDelete(event: SubmitEvent) {
-    if (!confirm(m.photo_delete_confirm())) event.preventDefault()
-  }
 </script>
 
 <svelte:head>
@@ -59,7 +57,7 @@
   </div>
 
   {#if data.canEdit}
-    <form method="post" action="?/caption" class="ui-form fh-composer" use:enhance={() => async ({ update }) => update({ reset: false })}>
+    <form method="post" action="?/caption" class="ui-form fh-composer" use:enhance={withToast(m.photo_caption_saved, { reset: false })}>
       <Textarea
         label={m.photo_caption()}
         name="caption"
@@ -73,7 +71,7 @@
   {/if}
 
   {#if data.canDelete}
-    <form method="post" action="?/delete" onsubmit={confirmDelete}>
+    <form method="post" action="?/delete" use:enhance={withToast(m.photo_deleted, { confirm: m.photo_delete_confirm })}>
       <Button type="submit" variant="outlined" color="critical">{m.photo_delete()}</Button>
     </form>
   {/if}

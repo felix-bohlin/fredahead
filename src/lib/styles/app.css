@@ -265,6 +265,111 @@
     justify-self: end;
   }
 
+  .fh-composer-actions {
+    justify-content: flex-end;
+  }
+
+  /* Feed */
+  .fh-feed-tabs {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-2, 0.5rem);
+  }
+
+  .fh-event {
+    display: flex;
+    gap: var(--ui-space-2, 0.5rem);
+    align-items: start;
+    padding-inline: var(--ui-space-2, 0.5rem);
+  }
+
+  .fh-event p {
+    margin: 0;
+  }
+
+  .fh-event-body {
+    display: grid;
+    gap: var(--ui-space-1, 0.25rem);
+    min-inline-size: 0;
+  }
+
+  .fh-event-quote {
+    border-inline-start: 3px solid var(--ui-border-color);
+    color: inherit;
+    display: block;
+    padding-inline-start: var(--ui-space-2, 0.5rem);
+    text-decoration: none;
+    font-style: italic;
+  }
+
+  .fh-event-photos {
+    display: flex;
+    gap: var(--ui-space-1, 0.25rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .fh-event-photos img {
+    block-size: 4.5rem;
+    border-radius: calc(var(--ui-radius) / 2);
+    display: block;
+    inline-size: 4.5rem;
+    object-fit: cover;
+  }
+
+  .fh-post-wall {
+    font-family: var(--ui-font-body, inherit);
+    font-weight: normal;
+  }
+
+  .fh-post-time {
+    color: inherit;
+  }
+
+  .fh-post-photos {
+    display: grid;
+    gap: var(--ui-space-1, 0.25rem);
+    grid-template-columns: repeat(2, 1fr);
+    margin-block-start: var(--ui-space-2, 0.5rem);
+  }
+
+  .fh-post-photos[data-count="1"] {
+    grid-template-columns: 1fr;
+  }
+
+  .fh-post-photos a {
+    border-radius: calc(var(--ui-radius) / 2);
+    display: block;
+    overflow: hidden;
+  }
+
+  .fh-post-photos img {
+    block-size: auto;
+    display: block;
+    inline-size: 100%;
+  }
+
+  .fh-post-photos:not([data-count="1"]) img {
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .fh-post-photos[data-count="1"] img {
+    max-block-size: 70dvh;
+    object-fit: contain;
+    background: var(--ui-surface-tonal);
+  }
+
+  /* Three photos: the first one spans the row. */
+  .fh-post-photos[data-count="3"] a:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .fh-post-photos[data-count="3"] a:first-child img {
+    aspect-ratio: 2;
+  }
+
   .fh-facts {
     display: flex;
     flex-wrap: wrap;

@@ -1,0 +1,45 @@
+<script lang="ts">
+  import { Button, Textarea } from "opui-css/svelte"
+  import { enhance } from "$app/forms"
+  import PostCard from "#lib/components/PostCard.svelte"
+  import { withToast } from "#lib/client/toast.ts"
+  import { POST_MAX } from "#lib/domain/feed.ts"
+  import { m } from "#lib/paraglide/messages.js"
+
+  let { data, form } = $props()
+
+  const post = $derived(data.post)
+  const problems: Record<string, () => string> = {
+    empty: m.post_problem_empty,
+    too_long: m.post_problem_too_long,
+  }
+  const problem = $derived(form?.problem ? problems[form.problem]?.() : undefined)
+</script>
+
+<svelte:head>
+  <title>{m.post_title({ name: post.author.displayName })} · {m.site_name()}</title>
+</svelte:head>
+
+<main class="fh-main ui-layout-column">
+  <p><a href="/">← {m.post_back()}</a></p>
+  <h1 class="ui-sr-only">{m.post_title({ name: post.author.displayName })}</h1>
+
+  {#if data.editing}
+    <form method="post" action="?/edit" class="ui-form fh-composer" use:enhance={withToast(m.post_saved, { reset: false })}>
+      <Textarea
+        label={m.post_edit_label()}
+        name="body"
+        maxlength={POST_MAX}
+        value={form?.body ?? post.body}
+        error={!!problem}
+        endText={problem}
+      />
+      <div class="ui-layout-row fh-composer-actions">
+        <Button href="/s/{post.id}" variant="outlined">{m.cancel()}</Button>
+        <Button type="submit" variant="filled" color="primary">{m.post_save()}</Button>
+      </div>
+    </form>
+  {:else}
+    <PostCard {post} now={data.now} showWall back={post.wallOwner ? `/u/${post.wallOwner.username}` : "/"} />
+  {/if}
+</main>

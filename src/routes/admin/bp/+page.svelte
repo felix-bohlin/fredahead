@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Button, Callout, CalloutContent, Card, CardContent, CardHeader, TextField } from "opui-css/svelte"
   import { enhance } from "$app/forms"
+  import { confirmToast } from "#lib/client/toast.ts"
   import AvatarUploader from "#lib/components/AvatarUploader.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { m } from "#lib/paraglide/messages.js"
@@ -25,15 +26,19 @@
   <Card as="section" variant="outlined">
     <CardHeader><p>{m.admin_bp_lead()}</p></CardHeader>
     <CardContent>
-      {#if form?.result === "created"}
-        <Callout severity="success"><CalloutContent><p role="status">{m.admin_bp_created()}</p></CalloutContent></Callout>
-      {:else if form?.result === "updated"}
-        <Callout severity="success"><CalloutContent><p role="status">{m.admin_bp_updated()}</p></CalloutContent></Callout>
-      {/if}
       {#if claimed}
         <Callout severity="info"><CalloutContent><p>{m.admin_bp_claimed({ name: data.bp!.displayName })}</p></CalloutContent></Callout>
       {:else}
-        <form method="post" class="ui-form" use:enhance={() => async ({ update }) => update({ reset: false })}>
+        <form
+          method="post"
+          class="ui-form"
+          use:enhance={() =>
+            async ({ result, update }) => {
+              await update({ reset: false })
+              if (result.type === "success")
+                confirmToast(result.data?.result === "created" ? m.admin_bp_created() : m.admin_bp_updated())
+            }}
+        >
           <TextField label={m.admin_bp_name()} name="displayName" value={data.bp?.displayName ?? ""} maxlength={40} required />
           <TextField
             label={m.admin_bp_username()}
