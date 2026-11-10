@@ -1,0 +1,16 @@
+/*
+ * Load more (upstream-shaped for Open Props UI, see felix-bohlin/ui#441):
+ * a centered link-button to the next page; busy while it loads in place.
+ */
+@layer components.extended {
+  :where(.ui-load-more) {
+    display: flex;
+    justify-content: center;
+    padding-block: var(--ui-space-2);
+
+    & > [aria-busy="true"] {
+      cursor: progress;
+      opacity: 0.7;
+    }
+  }
+}

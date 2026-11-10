@@ -124,7 +124,7 @@
   "wall_write_label": "Write on {owner} wall",
   "wall_write_own": "Write on your wall",
   "wall_post": "Post",
-  "wall_empty": "Nobody has written here yet. Be the first!",
+  "wall_empty": "Nobody has written here yet",
   "wall_more": "Show older",
   "wall_problem_empty": "Write something first.",
   "wall_problem_too_long": "That's too long (2000 characters max).",
@@ -244,7 +244,7 @@
   "feed_tab_all": "Everything",
   "feed_tab_posts": "Posts",
   "feed_tab_events": "Events",
-  "feed_empty": "Nothing here yet. Write something!",
+  "feed_empty": "Nothing here yet",
   "feed_more": "Show older",
   "event_joined": "{actor} joined Fredahead 🎉",
   "event_wall_post": "{actor} wrote on {owner} wall",
@@ -356,5 +356,12 @@
   "error_403_lead": "If you think that's wrong, tell an admin.",
   "error_other": "Something went wrong",
   "error_other_lead": "Try again in a moment. It's not your fault.",
-  "error_home": "Go to the start page"
+  "error_home": "Go to the start page",
+  "feed_empty_hint": "Write something above, add photos or invite a friend.",
+  "wall_empty_hint": "Be the first!",
+  "album_empty_hint": "Add the first photos above.",
+  "albums_none_hint": "Create an album below.",
+  "notifications_empty_hint": "When someone writes on your wall, reacts or comments, it shows up here.",
+  "loading": "Loading…",
+  "more_loaded": "More loaded."
 }

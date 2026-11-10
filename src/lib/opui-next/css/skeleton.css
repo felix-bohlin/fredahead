@@ -1,0 +1,61 @@
+/*
+ * Skeleton (upstream-shaped for Open Props UI, see felix-bohlin/ui#441):
+ * a shimmering placeholder. Motion follows --ui-motion (0 with reduced
+ * motion, which leaves a calm, static tint).
+ */
+@layer components.extended {
+  :where(.ui-skeleton) {
+    --_motion: var(--ui-motion, 1);
+    --_base: var(--ui-surface-tonal);
+    --_shine: light-dark(
+      oklch(from var(--ui-surface-tonal) calc(l + 0.04) c h),
+      oklch(from var(--ui-surface-tonal) calc(l + 0.06) c h)
+    );
+    --_duration: calc(1.6s / max(var(--_motion), 0.0001));
+
+    background: linear-gradient(
+        100deg,
+        transparent 30%,
+        var(--_shine) 50%,
+        transparent 70%
+      )
+      var(--_base);
+    background-size: 200% 100%;
+    border-radius: var(--ui-radius);
+    display: block;
+    min-block-size: 1em;
+
+    &.ui-circle {
+      aspect-ratio: 1;
+      border-radius: 50%;
+    }
+
+    &.ui-text {
+      block-size: 0.8lh;
+      border-radius: calc(var(--ui-radius) / 2);
+      min-block-size: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: ui-skeleton-shimmer var(--_duration) linear infinite;
+    }
+  }
+
+  :where(.ui-skeleton-lines) {
+    display: grid;
+    gap: 0.4lh;
+
+    & > :last-child:not(:first-child) {
+      inline-size: 60%;
+    }
+  }
+
+  @keyframes ui-skeleton-shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+}

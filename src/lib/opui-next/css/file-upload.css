@@ -78,7 +78,8 @@
       padding: var(--ui-space-1);
       position: relative;
 
-      img {
+      img,
+      :where(.ui-file-upload-placeholder) {
         aspect-ratio: 1;
         border-radius: calc(var(--ui-radius) / 2);
         inline-size: 100%;
@@ -89,8 +90,10 @@
         inline-size: 100%;
       }
 
-      /* Without a preview yet, the remove button sits beside the name. */
-      &:not(:has(img)):has(.ui-file-upload-remove) {
+      /* Without a preview (or its placeholder), the remove button sits beside the name. */
+      &:not(:has(img, .ui-file-upload-placeholder)):has(
+          .ui-file-upload-remove
+        ) {
         padding-inline-end: calc(var(--ui-space-2) + 2rem);
       }
 

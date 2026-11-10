@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from "#lib/opui-next/components/EmptyState/EmptyState.svelte"
   import { Accordion, AccordionContent, AccordionSummary, Button, TextField } from "opui-css/svelte"
   import { enhance } from "$app/forms"
   import { withToast } from "#lib/client/toast.ts"
@@ -41,7 +42,7 @@
     <ul class="fh-photo-grid" aria-label={album.title}>
       {#each data.photos as photo (photo.id)}
         <li>
-          <a href="/photos/{photo.id}">
+          <a class="ui-skeleton" href="/photos/{photo.id}">
             <img
               src={mediaUrl("photo", photo.key)}
               alt={photo.caption ?? ""}
@@ -54,7 +55,9 @@
       {/each}
     </ul>
   {:else}
-    <p class="fh-muted">{m.album_empty()}</p>
+    <EmptyState title={m.album_empty()} description={data.canAdd ? m.album_empty_hint() : undefined}>
+      {#snippet icon()}📷{/snippet}
+    </EmptyState>
   {/if}
 
   {#if data.more && lastId}

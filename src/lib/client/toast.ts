@@ -5,9 +5,18 @@
 import type { SubmitFunction } from "$app/forms"
 import { invalidateAll } from "$app/navigation"
 import { toast } from "opui-css/svelte"
+import type { Toaster } from "opui-css/elements/toaster.js"
 
+let current: HTMLLIElement | null = null
+
+/**
+ * One confirmation at a time: a new one replaces the last, so a burst of
+ * saves can't stack toasts up over the page (OPUI's Toaster has no limit).
+ */
 export function confirmToast(message: string) {
-  toast.success(message)
+  const toaster = document.querySelector<Toaster>("opui-toaster")
+  if (current?.isConnected && toaster) void toaster.dismiss(current)
+  current = toast.success(message)
 }
 
 /**

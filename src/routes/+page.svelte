@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Button, Card, CardActions, CardContent, CardHeader, Tabs, TabsItem, TabsLabel } from "opui-css/svelte"
-  import { goto, invalidateAll } from "$app/navigation"
+  import { goto, invalidateAll, preloadData } from "$app/navigation"
   import { page } from "$app/state"
   import { pulse } from "#lib/client/pulse.svelte.ts"
   import Composer from "#lib/components/Composer.svelte"
@@ -8,6 +8,8 @@
   import PostCard from "#lib/components/PostCard.svelte"
   import { FEED_TABS, type FeedTab } from "#lib/domain/feed.ts"
   import { hasNewActivity } from "#lib/domain/pulse.ts"
+  import EmptyState from "#lib/opui-next/components/EmptyState/EmptyState.svelte"
+  import LoadMore from "#lib/opui-next/components/LoadMore/LoadMore.svelte"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale, locales } from "#lib/paraglide/runtime.js"
 
@@ -20,6 +22,28 @@
   }
   const firstName = $derived(data.user?.displayName.split(/\s+/)[0] ?? "")
   const tabHref = (tab: FeedTab) => (tab === "all" ? "/" : `/?tab=${tab}`)
+  // Older pages loaded in place (with JavaScript); reset when the page's data changes.
+  type Item = NonNullable<typeof data.feed>["items"][number]
+  let older = $state<{ items: Item[]; next: number | null } | null>(null)
+  $effect(() => {
+    void data.feed
+    older = null
+  })
+  const items = $derived([...(data.feed?.items ?? []), ...(older?.items ?? [])])
+  const next = $derived(older ? older.next : (data.feed?.next ?? null))
+  let loadedStatus = $state("")
+
+  async function loadOlder(href: string) {
+    const result = await preloadData(href)
+    const feed = result.type === "loaded" ? (result.data as typeof data).feed : null
+    if (!feed) {
+      await goto(href)
+      return
+    }
+    older = { items: [...(older?.items ?? []), ...feed.items], next: feed.next }
+    loadedStatus = m.more_loaded()
+  }
+
   // Something newer than what this page loaded with (from the pulse).
   const fresh = $derived(!data.feed?.older && hasNewActivity(pulse.head, data.pulse?.head ?? null))
 </script>
@@ -56,22 +80,28 @@
     {/if}
 
     <section class="ui-layout-column fh-feed" aria-label={m.feed_label()}>
-      {#each data.feed.items as item (item.id)}
+      {#each items as item (item.id)}
         {#if item.kind === "post"}
           <PostCard post={item.post} now={data.now} />
         {:else}
           <FeedEvent {item} now={data.now} />
         {/if}
       {:else}
-        <p class="fh-muted">{m.feed_empty()}</p>
+        <EmptyState title={m.feed_empty()} description={m.feed_empty_hint()}>
+          {#snippet icon()}🎈{/snippet}
+          {#snippet actions()}<Button href="/invites" variant="outlined">{m.nav_invites()}</Button>{/snippet}
+        </EmptyState>
       {/each}
     </section>
 
-    {#if data.feed.next}
-      <Button
-        href="/?{data.feed.tab === 'all' ? '' : `tab=${data.feed.tab}&`}before={data.feed.next}"
-        variant="outlined">{m.feed_more()}</Button
-      >
+    {#if next}
+      <LoadMore
+        href="/?{data.feed.tab === 'all' ? '' : `tab=${data.feed.tab}&`}before={next}"
+        label={m.feed_more()}
+        loadingLabel={m.loading()}
+        status={loadedStatus}
+        onloadmore={loadOlder}
+      />
     {/if}
   </main>
 {:else}

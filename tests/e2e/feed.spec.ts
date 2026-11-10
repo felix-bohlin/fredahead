@@ -173,3 +173,35 @@ test("wall posts and new photos show up as events", async ({ browser }) => {
   await expect(photos.locator("img")).toHaveCount(3)
   await context.close()
 })
+
+test("older posts load in place, and the empty album says what to do", async ({
+  browser,
+}) => {
+  const { context, page } = await loginAs(browser, "feed_pager", "Pelle Pager")
+  await page.goto("/")
+  const composer = page.getByLabel("Vad händer, Pelle?")
+  for (let i = 0; i < 17; i++) {
+    await composer.fill(`Sida-test ${i}`)
+    await page.getByRole("button", { name: "Publicera" }).click()
+    await expect(postWith(page, `Sida-test ${i}`)).toBeVisible()
+  }
+  // The first page has 16 items; the oldest of these posts is on the next.
+  await expect(postWith(page, "Sida-test 0")).toHaveCount(0)
+  // 17 "Publicerat!" toasts stack over the bottom of the page for a while.
+  await expect(page.locator("opui-toaster li")).toHaveCount(0, {
+    timeout: 15_000,
+  })
+  await page.getByRole("link", { name: "Visa äldre" }).click()
+  await expect(postWith(page, "Sida-test 0")).toBeVisible()
+  await expect(page).toHaveURL("/")
+  await expect(postWith(page, "Sida-test 16")).toBeVisible()
+
+  await page.goto("/albums")
+  await page.getByLabel("Namn på albumet").fill("Tomt album")
+  await page.getByRole("button", { name: "Skapa album" }).click()
+  await expect(page.getByText("Inga foton här än")).toBeVisible()
+  await expect(
+    page.getByText("Lägg till de första fotona ovanför."),
+  ).toBeVisible()
+  await context.close()
+})

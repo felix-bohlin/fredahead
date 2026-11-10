@@ -1,0 +1,55 @@
+/*
+ * Empty state (upstream-shaped for Open Props UI, see felix-bohlin/ui#441):
+ * a centered note with an optional icon, a title, a line of help and actions.
+ */
+@layer components.extended {
+  :where(.ui-empty-state) {
+    --_border-color: var(--ui-border-color);
+    --_icon-size: 2.5rem;
+    --_padding: var(--ui-space-6) var(--ui-space-4);
+
+    align-items: center;
+    border: var(--ui-border-width) dashed var(--_border-color);
+    border-radius: var(--ui-radius);
+    display: grid;
+    gap: var(--ui-space-2);
+    justify-items: center;
+    padding: var(--_padding);
+    text-align: center;
+
+    &.ui-dense {
+      --_icon-size: 1.75rem;
+      --_padding: var(--ui-space-3);
+    }
+
+    :where(.ui-empty-state-icon) {
+      font-size: var(--_icon-size);
+      line-height: 1;
+
+      svg {
+        block-size: var(--_icon-size);
+        inline-size: var(--_icon-size);
+      }
+    }
+
+    :where(.ui-empty-state-title) {
+      font-size: var(--ui-font-size-500, 1.125rem);
+      font-weight: var(--ui-font-weight-semibold, 600);
+      margin: 0;
+    }
+
+    :where(.ui-empty-state-description) {
+      color: var(--ui-text-subtle, inherit);
+      margin: 0;
+      max-inline-size: 40ch;
+    }
+
+    :where(.ui-empty-state-actions) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ui-space-2);
+      justify-content: center;
+      margin-block-start: var(--ui-space-2);
+    }
+  }
+}

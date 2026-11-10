@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from "#lib/opui-next/components/EmptyState/EmptyState.svelte"
   import {
     Button,
     Callout,
@@ -112,7 +113,9 @@
     {#each data.wall.posts as post (post.id)}
       <PostCard {post} now={data.now} deleteAction="?/deletePost" />
     {:else}
-      <p class="fh-muted">{m.wall_empty()}</p>
+      <EmptyState title={m.wall_empty()} description={data.canWrite ? m.wall_empty_hint() : undefined} dense>
+        {#snippet icon()}✍️{/snippet}
+      </EmptyState>
     {/each}
 
     {#if data.wall.more && lastId}
