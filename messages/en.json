@@ -46,6 +46,7 @@
   "js_required": "Logging in with a passkey needs JavaScript.",
   "invite_title": "You're invited!",
   "invite_lead": "{name} has invited you to Fredahead.",
+  "invite_share": "You're invited to Fredahead!",
   "invite_secret": "Psst! This is a surprise for a birthday. Don't tell!",
   "invite_name": "Your name",
   "invite_name_hint": "As your friends know you, e.g. Åsa Öberg.",

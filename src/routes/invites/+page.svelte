@@ -21,7 +21,7 @@
   const canShare = typeof navigator !== "undefined" && "share" in navigator
 
   function share(url: string) {
-    void navigator.share({ title: m.site_name(), text: m.invite_lead({ name: "" }).trim(), url }).catch(() => {})
+    void navigator.share({ title: m.site_name(), text: m.invite_share(), url }).catch(() => {})
   }
 </script>
 

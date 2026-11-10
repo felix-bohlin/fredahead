@@ -34,6 +34,23 @@ export default defineConfig({
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"], locale: "sv-SE" },
+      testIgnore: /mobile\.spec\.ts/,
     },
+    // Phones run mobile.spec.ts only (the flows people use on the go).
+    {
+      name: "phone",
+      use: { ...devices["Pixel 7"], locale: "sv-SE" },
+      testMatch: /mobile\.spec\.ts/,
+    },
+    // WebKit isn't installed in every sandbox; CI installs it.
+    ...(process.env.CI || process.env.FH_WEBKIT
+      ? [
+          {
+            name: "iphone",
+            use: { ...devices["iPhone 15"], locale: "sv-SE" },
+            testMatch: /mobile\.spec\.ts/,
+          },
+        ]
+      : []),
   ],
 })

@@ -92,7 +92,7 @@ test("write a post with photos, edit it, filter the feed and delete it", async (
     ...extra,
   ])
   await expect(
-    toast(page, "Max 6 foton åt gången. 1 kom inte med."),
+    toast(page, "Högst 6 foton åt gången. 1 kom inte med."),
   ).toBeVisible()
   await expect(rows).toHaveCount(6)
   // Removing works at any stage, uploading included.
@@ -125,11 +125,11 @@ test("write a post with photos, edit it, filter the feed and delete it", async (
     .getByRole("link", { name: "Redigera" })
     .click()
   await expect(page).toHaveURL(/\/s\/\d+\?edit=1$/)
-  await page.getByLabel("Ändra inlägget").fill("Första inlägget, nu ändrat.")
+  await page.getByLabel("Redigera inlägget").fill("Första inlägget, nu ändrat.")
   await page.getByRole("button", { name: "Spara" }).click()
   await expect(page).toHaveURL(/\/s\/\d+$/)
   await expect(page.getByText("Första inlägget, nu ändrat.")).toBeVisible()
-  await expect(page.getByText("redigerad")).toBeVisible()
+  await expect(page.getByText("redigerat")).toBeVisible()
 
   // Delete from the feed: saying no keeps it, saying yes removes it.
   await page.goto("/")

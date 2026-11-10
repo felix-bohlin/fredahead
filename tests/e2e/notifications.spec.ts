@@ -77,7 +77,7 @@ test("wall posts, reactions and comments notify; reading clears the badge", asyn
   const list = nora.page.locator(".fh-notifications")
   await expect(list.locator("li")).toHaveCount(3)
   await expect(list).toContainText("Sam Svar kommenterade ditt inlägg")
-  await expect(list).toContainText("Sam Svar reagerade 🎂 på ditt inlägg")
+  await expect(list).toContainText("Sam Svar reagerade med 🎂 på ditt inlägg")
   await expect(list).toContainText("Sam Svar skrev på din vägg")
   await expect(list.locator("li[data-unread]")).toHaveCount(3)
   // Opening the page reads them: the badge goes away.

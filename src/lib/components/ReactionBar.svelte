@@ -73,7 +73,8 @@
     formElement.setAttribute("aria-busy", "true")
     formElement.querySelector<HTMLElement>(":popover-open")?.hidePopover()
     const choice = parseReactionChoice((submitter as HTMLButtonElement | null)?.value)
-    const name = REACTIONS.find((reaction) => reaction.id === choice?.emoji)?.[locale] ?? ""
+    // Lowercase in a sentence: "Du reagerade med hjärta."
+    const name = (REACTIONS.find((reaction) => reaction.id === choice?.emoji)?.[locale] ?? "").toLocaleLowerCase(locale)
     return async ({ result }) => {
       if (result.type === "redirect" || result.type === "success") {
         await invalidateAll()
