@@ -1,27 +1,71 @@
 <script lang="ts">
-  import { Button, Card, CardActions, CardContent, CardHeader } from "opui-css/svelte"
+  import { Button, Card, CardActions, CardContent, CardHeader, Tabs, TabsItem, TabsLabel } from "opui-css/svelte"
+  import { goto } from "$app/navigation"
+  import { page } from "$app/state"
+  import Composer from "#lib/components/Composer.svelte"
+  import FeedEvent from "#lib/components/FeedEvent.svelte"
+  import PostCard from "#lib/components/PostCard.svelte"
+  import { FEED_TABS, type FeedTab } from "#lib/domain/feed.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale, locales } from "#lib/paraglide/runtime.js"
-  import { page } from "$app/state"
 
-  let { data } = $props()
+  let { data, form } = $props()
+
+  const tabLabels: Record<FeedTab, () => string> = {
+    all: m.feed_tab_all,
+    posts: m.feed_tab_posts,
+    events: m.feed_tab_events,
+  }
+  const firstName = $derived(data.user?.displayName.split(/\s+/)[0] ?? "")
+  const tabHref = (tab: FeedTab) => (tab === "all" ? "/" : `/?tab=${tab}`)
 </script>
 
 <svelte:head>
   <title>{m.site_name()}</title>
 </svelte:head>
 
+{#if data.user && data.feed}
+  <main class="fh-main ui-layout-column">
+    <h1>{m.hello({ name: data.user.displayName })}</h1>
+    {#if !data.feed.older}
+      <Composer name={firstName} {form} />
+    {/if}
+
+    <!-- OPUI Tabs are radios; changing one loads that tab (a plain GET form without
+         JavaScript). overflow="wrap": the default scroll layout assumes a panel per
+         tab and clips the labels without one (logged in felix-bohlin/ui#443). -->
+    <form method="get" action="/" class="fh-feed-tabs">
+      <Tabs name="tab" variant="line" overflow="wrap" value={data.feed.tab} aria-label={m.feed_label()}>
+        {#each FEED_TABS as tab (tab)}
+          <TabsItem value={tab} onchange={() => goto(tabHref(tab), { reset: false })}>
+            <TabsLabel>{tabLabels[tab]()}</TabsLabel>
+          </TabsItem>
+        {/each}
+      </Tabs>
+      <noscript><Button type="submit" size="small" variant="outlined">{m.feed_show()}</Button></noscript>
+    </form>
+
+    <section class="ui-layout-column fh-feed" aria-label={m.feed_label()}>
+      {#each data.feed.items as item (item.id)}
+        {#if item.kind === "post"}
+          <PostCard post={item.post} now={data.now} />
+        {:else}
+          <FeedEvent {item} now={data.now} />
+        {/if}
+      {:else}
+        <p class="fh-muted">{m.feed_empty()}</p>
+      {/each}
+    </section>
+
+    {#if data.feed.next}
+      <Button
+        href="/?{data.feed.tab === 'all' ? '' : `tab=${data.feed.tab}&`}before={data.feed.next}"
+        variant="outlined">{m.feed_more()}</Button
+      >
+    {/if}
+  </main>
+{:else}
 <main class="fh-page">
-  {#if data.user}
-    <Card as="section" variant="outlined" density="spacious" class="fh-hero">
-      <CardHeader>
-        <h1 class="fh-logo">{m.hello({ name: data.user.displayName })}</h1>
-      </CardHeader>
-      <CardContent>
-        <p>{m.member_home_lead()}</p>
-      </CardContent>
-    </Card>
-  {:else}
     <Card as="section" variant="outlined" density="spacious" class="fh-hero">
       <CardHeader>
         <h1 class="fh-logo">{m.site_name()}</h1>
@@ -49,5 +93,5 @@
         </form>
       </CardActions>
     </Card>
-  {/if}
 </main>
+{/if}

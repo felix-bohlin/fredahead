@@ -9,10 +9,12 @@
     Textarea,
   } from "opui-css/svelte"
   import { enhance } from "$app/forms"
+  import { withToast } from "#lib/client/toast.ts"
   import RichText from "#lib/components/RichText.svelte"
   import AlbumCard from "#lib/components/AlbumCard.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
-  import WallPost from "#lib/components/WallPost.svelte"
+  import PostCard from "#lib/components/PostCard.svelte"
+  import { possessive } from "#lib/domain/names.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
 
@@ -40,7 +42,7 @@
 </script>
 
 <svelte:head>
-  <title>{m.profile_title({ name: p.displayName })} · {m.site_name()}</title>
+  <title>{m.profile_title({ owner: possessive(p.displayName, getLocale()) })} · {m.site_name()}</title>
 </svelte:head>
 
 <main class="fh-main ui-layout-column">
@@ -91,9 +93,9 @@
     <h2 id="wall-title">{m.wall_title()}</h2>
 
     {#if data.canWrite}
-      <form method="post" action="?/wallPost" class="ui-form fh-composer" use:enhance>
+      <form method="post" action="?/wallPost" class="ui-form fh-composer" use:enhance={withToast(m.wall_posted)}>
         <Textarea
-          label={data.isMe ? m.wall_write_own() : m.wall_write_label({ name: p.displayName })}
+          label={data.isMe ? m.wall_write_own() : m.wall_write_label({ owner: possessive(p.displayName, getLocale()) })}
           name="body"
           maxlength={2000}
           characterCount
@@ -108,7 +110,7 @@
     {/if}
 
     {#each data.wall.posts as post (post.id)}
-      <WallPost {post} now={data.now} canDelete={post.canDelete} />
+      <PostCard {post} now={data.now} deleteAction="?/deletePost" />
     {:else}
       <p class="fh-muted">{m.wall_empty()}</p>
     {/each}

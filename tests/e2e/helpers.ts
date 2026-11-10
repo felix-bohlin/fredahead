@@ -72,3 +72,8 @@ export async function logOut(page: Page) {
   await page.getByRole("button", { name: /^Kontomeny för/ }).click()
   await page.getByRole("button", { name: "Logga ut" }).click()
 }
+
+/** A confirmation toast (OPUI Toaster) with this text. */
+export function toast(page: Page, text: string | RegExp) {
+  return page.locator("opui-toaster li").filter({ hasText: text })
+}

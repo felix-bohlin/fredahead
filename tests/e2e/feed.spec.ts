@@ -1,0 +1,175 @@
+import { type Browser, expect, type Page, test } from "@playwright/test"
+import { adminLink, toast } from "./helpers.ts"
+
+test.describe.configure({ mode: "serial" })
+
+async function loginAs(browser: Browser, username: string, name: string) {
+  const context = await browser.newContext({ locale: "sv-SE" })
+  const page = await context.newPage()
+  await page.goto(adminLink(username, name))
+  await page.getByRole("button", { name: `Logga in som ${name}` }).click()
+  await expect(page).toHaveURL(/\/settings\/security/)
+  return { context, page }
+}
+
+async function png(page: Page, width: number, height: number, color: string) {
+  const dataUrl = await page.evaluate(
+    ({ width, height, color }) => {
+      const canvas = document.createElement("canvas")
+      canvas.width = width
+      canvas.height = height
+      const context = canvas.getContext("2d")!
+      context.fillStyle = color
+      context.fillRect(0, 0, width, height)
+      return canvas.toDataURL("image/png")
+    },
+    { width, height, color },
+  )
+  return Buffer.from(dataUrl.split(",")[1], "base64")
+}
+
+const feed = (page: Page) => page.getByRole("region", { name: "Flödet" })
+const postWith = (page: Page, text: string) =>
+  feed(page).locator('article[id^="s-"]').filter({ hasText: text })
+
+test("write a post with photos, edit it, filter the feed and delete it", async ({
+  browser,
+}) => {
+  const { context, page } = await loginAs(browser, "feed_writer", "Fia Flöde")
+  await page.goto("/")
+  await expect(
+    page.getByRole("heading", { name: "Hej Fia Flöde!" }),
+  ).toBeVisible()
+
+  // A text post with a link and a mention.
+  await page
+    .getByLabel("Vad händer, Fia?")
+    .fill("Första inlägget! Hej @feed_writer")
+  await page.getByRole("button", { name: "Publicera" }).click()
+  const first = postWith(page, "Första inlägget!")
+  await expect(first).toBeVisible()
+  await expect(
+    first.getByRole("link", { name: "@feed_writer" }),
+  ).toHaveAttribute("href", "/u/feed_writer")
+  await expect(page.getByLabel("Vad händer, Fia?")).toHaveValue("")
+  await expect(toast(page, "Publicerat!")).toBeVisible()
+
+  // A post with two photos (and no words).
+  await page.getByRole("button", { name: /Lägg till foton/ }).click()
+  await page.getByLabel(/Välj foton/).setInputFiles([
+    {
+      name: "a.png",
+      mimeType: "image/png",
+      buffer: await png(page, 1200, 800, "#e4572e"),
+    },
+    {
+      name: "b.png",
+      mimeType: "image/png",
+      buffer: await png(page, 800, 1200, "#29335c"),
+    },
+  ])
+  const publish = page.getByRole("button", { name: "Publicera" })
+  await expect(publish).toBeEnabled()
+  await expect(
+    page.locator(".ui-file-upload-item[data-state=done]"),
+  ).toHaveCount(2)
+  await publish.click()
+  const photoPost = feed(page)
+    .locator('article[id^="s-"]')
+    .filter({ has: page.locator(".fh-post-photos") })
+  await expect(photoPost.locator(".fh-post-photos img")).toHaveCount(2)
+  await expect(page.locator(".ui-file-upload")).toHaveCount(0)
+
+  // Tabs: posts only, events only.
+  const tabs = page.locator(".fh-feed-tabs")
+  await tabs.getByText("Händelser", { exact: true }).click()
+  await expect(page).toHaveURL("/?tab=events")
+  await expect(postWith(page, "Första inlägget!")).toHaveCount(0)
+  await tabs.getByText("Inlägg", { exact: true }).click()
+  await expect(page).toHaveURL("/?tab=posts")
+  await expect(postWith(page, "Första inlägget!")).toBeVisible()
+
+  // Edit on the post's page; the feed shows it was edited.
+  await postWith(page, "Första inlägget!")
+    .getByRole("link", { name: "Redigera" })
+    .click()
+  await expect(page).toHaveURL(/\/s\/\d+\?edit=1$/)
+  await page.getByLabel("Ändra inlägget").fill("Första inlägget, nu ändrat.")
+  await page.getByRole("button", { name: "Spara" }).click()
+  await expect(page).toHaveURL(/\/s\/\d+$/)
+  await expect(page.getByText("Första inlägget, nu ändrat.")).toBeVisible()
+  await expect(page.getByText("redigerad")).toBeVisible()
+
+  // Delete from the feed: saying no keeps it, saying yes removes it.
+  await page.goto("/")
+  page.once("dialog", (dialog) => dialog.dismiss())
+  await postWith(page, "nu ändrat")
+    .getByRole("button", { name: "Ta bort" })
+    .click()
+  await expect(postWith(page, "nu ändrat")).toBeVisible()
+  page.once("dialog", (dialog) => dialog.accept())
+  await postWith(page, "nu ändrat")
+    .getByRole("button", { name: "Ta bort" })
+    .click()
+  await expect(postWith(page, "nu ändrat")).toHaveCount(0)
+  await expect(toast(page, "Inlägget är borttaget.")).toBeVisible()
+  await expect(page).toHaveURL("/")
+  await context.close()
+})
+
+test("wall posts and new photos show up as events", async ({ browser }) => {
+  adminLink("feed_wall_owner", "Vera Vägg")
+  const { context, page } = await loginAs(browser, "feed_guest", "Gustav Gäst")
+  await page.goto("/u/feed_wall_owner")
+  await page
+    .getByRole("textbox", { name: /Skriv på/ })
+    .fill("Hej Vera, kul att ses!")
+  await page.getByRole("button", { name: "Skicka" }).click()
+  await expect(
+    page.locator('article[id^="s-"]').filter({ hasText: "kul att ses" }),
+  ).toBeVisible()
+
+  await page.goto("/?tab=events")
+  const event = feed(page)
+    .locator(".fh-event")
+    .filter({ hasText: "Vera Väggs vägg" })
+    .first()
+  await expect(event).toContainText("Gustav Gäst skrev på Vera Väggs vägg")
+  await expect(
+    event.getByRole("link", { name: "Hej Vera, kul att ses!" }),
+  ).toHaveAttribute("href", /^\/s\/\d+$/)
+
+  // Photos in an album make one merged event.
+  await page.goto("/albums")
+  await page.getByLabel("Namn på albumet").fill("Gustavs bilder")
+  await page.getByRole("button", { name: "Skapa album" }).click()
+  await page.getByLabel(/Välj foton/).setInputFiles([
+    {
+      name: "1.png",
+      mimeType: "image/png",
+      buffer: await png(page, 400, 300, "#a8c686"),
+    },
+    {
+      name: "2.png",
+      mimeType: "image/png",
+      buffer: await png(page, 400, 300, "#669bbc"),
+    },
+    {
+      name: "3.png",
+      mimeType: "image/png",
+      buffer: await png(page, 400, 300, "#c33c54"),
+    },
+  ])
+  await expect(
+    page.getByRole("list", { name: "Gustavs bilder" }).getByRole("listitem"),
+  ).toHaveCount(3)
+  await page.goto("/?tab=events")
+  const photos = feed(page)
+    .locator(".fh-event")
+    .filter({ hasText: "Gustavs bilder" })
+  await expect(photos).toContainText(
+    "Gustav Gäst lade till 3 foton i Gustavs bilder",
+  )
+  await expect(photos.locator("img")).toHaveCount(3)
+  await context.close()
+})

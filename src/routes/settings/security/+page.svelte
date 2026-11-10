@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { confirmToast } from "#lib/client/toast.ts"
   import {
     Button,
     Callout,
@@ -19,11 +20,15 @@
   let { data, form } = $props()
 
   let busy = $state(false)
-  let note = $state<{ kind: "success" | "critical"; text: string } | null>(null)
+  // Problems stay inline; confirmations are toasts.
+  let note = $state<{ kind: "critical"; text: string } | null>(null)
 
   $effect(() => {
     if (form?.problem === "last") note = { kind: "critical", text: m.security_last() }
-    else if (form && "removed" in form) note = { kind: "success", text: m.security_removed() }
+    else if (form && "removed" in form) {
+      note = null
+      confirmToast(m.security_removed())
+    }
   })
 
   async function add() {
@@ -32,8 +37,8 @@
     const result = await addPasskey()
     busy = false
     if (result.ok) {
-      note = { kind: "success", text: m.security_added() }
       await invalidateAll()
+      confirmToast(m.security_added())
     } else if (result.error !== "aborted") {
       note = {
         kind: "critical",

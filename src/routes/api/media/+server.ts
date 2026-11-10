@@ -21,6 +21,7 @@ import { canAdminister } from "#lib/domain/permissions.ts"
 import { birthdayPerson } from "#lib/server/services/birthday.ts"
 import { deleteObjects, drainTrash, putImagePair } from "#lib/server/media.ts"
 import {
+  addComposerPhoto,
   addPhoto,
   cleanCaption,
   setAvatar,
@@ -58,6 +59,8 @@ export const POST: RequestHandler = async ({ request, url, locals }) => {
 
   let caption: string | null = null
   let albumId = 0
+  // Photos for a post being written: no album, attached when it's saved.
+  const forPost = kind === "photo" && form.get("purpose") === "post"
   // Whose avatar: your own, or (admins only) the birthday person's
   // placeholder, which can't log in to choose one.
   let avatarFor = user.id
@@ -72,7 +75,7 @@ export const POST: RequestHandler = async ({ request, url, locals }) => {
       return jsonError(403, "not_allowed")
     avatarFor = bp.id
   }
-  if (kind === "photo") {
+  if (kind === "photo" && !forPost) {
     albumId = Number(form.get("albumId"))
     if (!Number.isSafeInteger(albumId) || albumId <= 0)
       return jsonError(400, "album")
@@ -95,6 +98,22 @@ export const POST: RequestHandler = async ({ request, url, locals }) => {
     forgetCachedUser(avatarFor)
     await drainTrash(db(), env.MEDIA)
     return json({ key, url: mediaUrl("avatar", key, "f") })
+  }
+
+  if (forPost) {
+    const added = await addComposerPhoto(db(), {
+      uploader: user,
+      key,
+      width: checked.full.width,
+      height: checked.full.height,
+      bytes: full.size + thumb.size,
+      now: Date.now(),
+    })
+    if (!added.ok) {
+      await deleteObjects(env.MEDIA, [keys.full, keys.thumb])
+      return jsonError(403, added.problem)
+    }
+    return json({ id: added.id, key, url: mediaUrl("photo", key) })
   }
 
   const added = await addPhoto(db(), {

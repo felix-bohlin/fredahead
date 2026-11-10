@@ -7,6 +7,7 @@
   import FileUpload from "#lib/opui-next/components/FileUpload/FileUpload.svelte"
   import type { FileUploadItem } from "#lib/opui-next/components/FileUpload/types.ts"
   import { prepareImage, uploadImage } from "#lib/client/images.ts"
+  import { confirmToast } from "#lib/client/toast.ts"
   import { m } from "#lib/paraglide/messages.js"
 
   let { forUser }: { forUser?: number } = $props()
@@ -38,7 +39,9 @@
       return
     }
     await invalidateAll()
-    item = { ...item, state: "done", message: m.avatar_saved() }
+    URL.revokeObjectURL(item.preview!)
+    item = null
+    confirmToast(m.avatar_saved())
   }
 </script>
 

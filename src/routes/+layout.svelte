@@ -1,6 +1,8 @@
 <script lang="ts">
   import "../app.css"
+  import { Toaster } from "opui-css/svelte"
   import AppShell from "#lib/components/AppShell.svelte"
+  import { m } from "#lib/paraglide/messages.js"
 
   let { children, data } = $props()
 </script>
@@ -12,3 +14,6 @@
 {:else}
   {@render children()}
 {/if}
+
+<!-- One stack for every confirmation toast (see src/lib/client/toast.ts). -->
+<Toaster id="fh-toaster" closeLabel={m.close()} />

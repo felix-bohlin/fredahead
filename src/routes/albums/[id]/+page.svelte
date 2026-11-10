@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Accordion, AccordionContent, AccordionSummary, Button, TextField } from "opui-css/svelte"
   import { enhance } from "$app/forms"
+  import { withToast } from "#lib/client/toast.ts"
   import PhotoUploader from "#lib/components/PhotoUploader.svelte"
   import { mediaUrl } from "#lib/domain/images.ts"
   import { m } from "#lib/paraglide/messages.js"
@@ -10,9 +11,6 @@
   const album = $derived(data.album)
   const lastId = $derived(data.photos.at(-1)?.id)
 
-  function confirmDelete(event: SubmitEvent) {
-    if (!confirm(m.album_delete_confirm())) event.preventDefault()
-  }
 </script>
 
 <svelte:head>
@@ -35,7 +33,7 @@
 
   {#if data.canAdd}
     <section aria-label={m.album_add_photos()}>
-      <PhotoUploader albumId={album.id} />
+      <PhotoUploader fields={{ albumId: String(album.id) }} />
     </section>
   {/if}
 
@@ -69,7 +67,7 @@
       <AccordionContent>
       <div class="ui-layout-column">
         {#if data.canEdit}
-          <form method="post" action="?/rename" class="ui-form fh-composer" use:enhance={() => async ({ update }) => update({ reset: false })}>
+          <form method="post" action="?/rename" class="ui-form fh-composer" use:enhance={withToast(m.album_renamed, { reset: false })}>
             <TextField
               label={m.album_name()}
               name="title"
@@ -83,7 +81,7 @@
           </form>
         {/if}
         {#if data.canDelete}
-          <form method="post" action="?/delete" onsubmit={confirmDelete}>
+          <form method="post" action="?/delete" use:enhance={withToast(m.album_deleted, { confirm: m.album_delete_confirm })}>
             <Button type="submit" variant="outlined" color="critical">{m.album_delete()}</Button>
           </form>
         {/if}

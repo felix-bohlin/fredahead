@@ -54,6 +54,14 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - Admins set the birthday person's profile picture on `/admin/bp` (the placeholder can't log in).
   - OPUI gap **File upload** built in `src/lib/opui-next/` (Svelte component + `file-upload.css` in `components.extended`): a label drop zone around a `.ui-sr-only` file input, previews, OPUI Progress, errors. Controlled (`items`, `onselect`, `onremove`); the app does the resizing and uploading.
   - Plurals use inlang's `plural` selector (`album_photo_count`), which compiles fine with the local plugin.
+- **10 Nov — confirmations are toasts** (user): "Sparat!", "Publicerat!", "Fotot är borttaget." and the like use OPUI's Toaster (one in the root layout; `withToast()` / `confirmToast()` in `src/lib/client/toast.ts`). Problems stay inline next to the field, and content (a new invite link, a login link) stays on the page. Confirm dialogs go through enhance's `cancel()`, because `use:enhance` ignores `preventDefault()` from an `onsubmit` handler (a cancelled "Ta bort?" used to delete anyway).
+- **Day 7 notes:**
+  - `/` is the feed for members (the landing page stays for visitors): a composer, OPUI Tabs (Allt / Inlägg / Händelser) as a GET form, and pages of 16 by activity id (`?before=`).
+  - Composer photos upload while you write (`purpose=post` → `unattached`, no album) and are attached in the post's batch, which checks they're yours and unused; the cron sweep will remove ones never posted.
+  - Events so far: joined, wall post (with an excerpt), photos added (merged per hour, the four newest thumbnails). Others arrive with their features.
+  - One `PostCard` for walls, the feed and `/s/[id]` (the subject permalink: posts show, photos redirect). Edit is a plain page (`/s/[id]?edit=1`), "redigerad" is shown after an edit.
+  - Possessives come from `possessive(name, locale)` ("Lars vägg", "Annas vägg", "James' wall"), so messages no longer hard-code "s".
+  - OPUI Tabs needed `overflow="wrap"`: the default scroll layout assumes a panel per tab and clips the labels without one (logged in ui#443).
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)

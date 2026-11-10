@@ -1,8 +1,6 @@
 <script lang="ts">
   import {
     Button,
-    Callout,
-    CalloutContent,
     FieldDescription,
     FieldGroup,
     FieldLegend,
@@ -12,6 +10,7 @@
     TextField,
   } from "opui-css/svelte"
   import { enhance } from "$app/forms"
+  import { withToast } from "#lib/client/toast.ts"
   import AvatarUploader from "#lib/components/AvatarUploader.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { m } from "#lib/paraglide/messages.js"
@@ -38,15 +37,12 @@
 
 <main class="fh-main ui-layout-column">
   <h1>{m.edit_profile_title()}</h1>
-  {#if form?.saved}
-    <Callout severity="success"><CalloutContent><p role="status">{m.edit_saved()}</p></CalloutContent></Callout>
-  {/if}
   <section class="ui-layout-column" aria-labelledby="avatar-title">
     <h2 id="avatar-title">{m.avatar_title()}</h2>
     <div class="ui-layout-row">
       <UserAvatar name={data.me.displayName} size="large" avatarKey={data.me.avatarKey} />
       {#if data.me.avatarKey}
-        <form method="post" action="?/removeAvatar" use:enhance>
+        <form method="post" action="?/removeAvatar" use:enhance={withToast(m.avatar_removed)}>
           <Button type="submit" size="small" variant="outlined">{m.avatar_remove()}</Button>
         </form>
       {/if}
@@ -54,7 +50,7 @@
     <AvatarUploader />
   </section>
 
-  <form method="post" action="?/save" class="ui-form" use:enhance={() => async ({ update }) => update({ reset: false })}>
+  <form method="post" action="?/save" class="ui-form" use:enhance={withToast(m.edit_saved, { reset: false })}>
     <TextField
       label={m.edit_display_name()}
       name="displayName"

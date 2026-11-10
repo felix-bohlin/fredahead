@@ -347,3 +347,43 @@ export async function deletePhoto(
 export async function setAvatar(db: Db, userId: number, key: string | null) {
   await db.update(users).set({ avatarKey: key }).where(eq(users.id, userId))
 }
+
+/**
+ * A photo uploaded in the post composer: not in an album, and "unattached"
+ * until the post is saved (the cron sweep deletes ones that never are).
+ */
+export async function addComposerPhoto(
+  db: Db,
+  input: {
+    uploader: Viewer
+    key: string
+    width: number
+    height: number
+    bytes: number
+    now: number
+  },
+): Promise<{ ok: true; id: number } | { ok: false; problem: "not_allowed" }> {
+  if (!canAddToAlbum(input.uploader, { ownerId: input.uploader.id }))
+    return { ok: false, problem: "not_allowed" }
+  const id = newId(input.now)
+  await db.batch([
+    db.insert(subjects).values({
+      id,
+      kind: "photo",
+      ownerId: input.uploader.id,
+      createdAt: input.now,
+    }),
+    db.insert(photos).values({
+      id,
+      uploaderId: input.uploader.id,
+      albumId: null,
+      key: input.key,
+      width: input.width,
+      height: input.height,
+      bytes: input.bytes,
+      state: "unattached",
+      createdAt: input.now,
+    }),
+  ])
+  return { ok: true, id }
+}
