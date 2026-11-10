@@ -244,7 +244,7 @@
   "profile_no_albums": "No albums yet.",
   "composer_label": "What's up, {name}?",
   "composer_post": "Post",
-  "composer_add_photos": "Add photos",
+  "composer_photos": "Photos",
   "composer_photos_hint": "Up to 6 photos. They're made smaller before uploading.",
   "composer_wait": "Wait for the photos to finish uploading.",
   "composer_add": "Add",

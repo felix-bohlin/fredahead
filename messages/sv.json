@@ -244,7 +244,7 @@
   "profile_no_albums": "Inga album än.",
   "composer_label": "Vad händer, {name}?",
   "composer_post": "Publicera",
-  "composer_add_photos": "Lägg till foton",
+  "composer_photos": "Foton",
   "composer_photos_hint": "Upp till 6 foton. De görs mindre innan de laddas upp.",
   "composer_wait": "Vänta tills fotona har laddats upp.",
   "composer_add": "Lägg till",

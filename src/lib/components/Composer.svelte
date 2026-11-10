@@ -1,9 +1,10 @@
 <!--
-  Writes a timeline post: words (works without JavaScript) and up to six
-  photos, uploaded while you write and attached when you publish. Or a poll:
-  the plus button under the text opens a menu, "Omröstning" opens a dialog
-  for the options, and the text is the question. The dialog's fields are in
-  the form, so closing it keeps the poll; it's sent with "Publicera".
+  Writes a timeline post: words (works without JavaScript), and from the
+  plus button under the text, up to six photos or a poll. "Foton" shows the
+  uploader: photos upload while you write and are attached when you publish.
+  "Omröstning" opens a dialog for the options, and the text is the question.
+  The dialog's fields are in the form, so closing it keeps the poll; it's
+  sent with "Publicera".
 -->
 <script lang="ts">
   import {
@@ -18,7 +19,7 @@
     Textarea,
     TextField,
   } from "opui-css/svelte"
-  import { untrack } from "svelte"
+  import { tick, untrack } from "svelte"
   import { enhance } from "$app/forms"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
   import { confirmToast } from "#lib/client/toast.ts"
@@ -41,6 +42,7 @@
   const labelId = `${uid}-label`
   const menuId = `${uid}-add`
   const pollId = `${uid}-poll`
+  const photosId = `${uid}-photos`
 
   // The poll's fields, from the last failed submit (so nothing typed is lost),
   // and blank again after a post is published.
@@ -93,6 +95,16 @@
   // Opening a modal doesn't always close the menu it was opened from.
   function closeMenu() {
     document.getElementById(menuId)?.hidePopover()
+  }
+
+  // Shows the uploader (if it isn't already) and moves focus to its file
+  // picker. The menu is closed first, since closing it puts focus back on the
+  // plus button.
+  async function addPhotos() {
+    closeMenu()
+    showPhotos = true
+    await tick()
+    document.getElementById(photosId)?.querySelector<HTMLInputElement>('input[type="file"]')?.focus()
   }
 
   // Enter in an option would publish the post; go to the next field instead,
@@ -162,7 +174,13 @@
   <Menu
     id={menuId}
     aria-label={m.composer_add()}
-    items={[{ label: `📊 ${m.poll_add()}`, command: "show-modal", commandfor: pollId, onclick: closeMenu }]}
+    items={[
+      // Photos need JavaScript (they're resized and uploaded in the browser).
+      // The item stays once the uploader is shown: the menu reuses its button,
+      // so removing it mid-click would run the next item's command.
+      ...(hydrated ? [{ label: `📷 ${m.composer_photos()}`, keepOpen: true, onclick: addPhotos }] : []),
+      { label: `📊 ${m.poll_add()}`, command: "show-modal", commandfor: pollId, onclick: closeMenu },
+    ]}
   />
 
   <Dialog id={pollId} class="fh-poll-dialog" closedby="any" onkeydown={nextOnEnter}>
@@ -195,20 +213,19 @@
 
   <input type="hidden" name="photoIds" value={photoIds.join(",")} />
   {#if showPhotos}
-    <PhotoUploader
-      bind:this={uploader}
-      bind:uploaded={photoIds}
-      bind:busy
-      fields={{ purpose: "post" }}
-      max={MAX_POST_PHOTOS}
-      refresh={false}
-      description={m.composer_photos_hint()}
-    />
+    <div id={photosId}>
+      <PhotoUploader
+        bind:this={uploader}
+        bind:uploaded={photoIds}
+        bind:busy
+        fields={{ purpose: "post" }}
+        max={MAX_POST_PHOTOS}
+        refresh={false}
+        description={m.composer_photos_hint()}
+      />
+    </div>
   {/if}
   <div class="ui-layout-row fh-composer-actions">
-    {#if !showPhotos}
-      <Button type="button" variant="outlined" onclick={() => (showPhotos = true)}>📷 {m.composer_add_photos()}</Button>
-    {/if}
     <!-- Always present, so the change is announced. -->
     <span class="fh-muted" role="status">{busy ? m.composer_wait() : ""}</span>
     <Button type="submit" variant="filled" color="primary" disabled={busy}>{m.composer_post()}</Button>
