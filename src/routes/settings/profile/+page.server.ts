@@ -7,6 +7,7 @@ import { db } from "#lib/server/db/index.ts"
 import { users } from "#lib/server/db/schema.ts"
 import { forgetCachedUser } from "#lib/server/auth/session.ts"
 import { drainTrash } from "#lib/server/media.ts"
+import { forgetBirthdays } from "#lib/server/services/celebrations.ts"
 import { setAvatar } from "#lib/server/services/photos.ts"
 import {
   PRESENTATION_MAX,
@@ -70,6 +71,7 @@ export const actions: Actions = {
       presentation,
       ...birthday,
     })
+    forgetBirthdays()
     return { saved: true }
   },
 }

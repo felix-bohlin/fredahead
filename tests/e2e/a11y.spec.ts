@@ -51,6 +51,7 @@ for (const scheme of ["light", "dark"] as const) {
       "/shouts",
       "/settings/profile",
       "/settings/theme",
+      "/admin/bp",
       "/settings/security",
     ]) {
       await page.goto(path)

@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { Button, Callout, CalloutContent, Card, CardContent, CardHeader, TextField } from "opui-css/svelte"
+  import { Button, Callout, CalloutContent, Card, CardContent, CardHeader, Copy, TextField } from "opui-css/svelte"
   import { enhance } from "$app/forms"
-  import { confirmToast } from "#lib/client/toast.ts"
+  import { page } from "$app/state"
+  import { confirmToast, withToast } from "#lib/client/toast.ts"
   import AvatarUploader from "#lib/components/AvatarUploader.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { m } from "#lib/paraglide/messages.js"
@@ -15,6 +16,7 @@
     username_taken: m.problem_username_taken,
   }
   const claimed = $derived(data.bp && data.bp.status !== "placeholder")
+  const claimUrl = $derived(form && "claimToken" in form && form.claimToken ? `${page.url.origin}/claim/${form.claimToken}` : null)
 </script>
 
 <svelte:head>
@@ -31,6 +33,7 @@
       {:else}
         <form
           method="post"
+          action="?/save"
           class="ui-form"
           use:enhance={() =>
             async ({ result, update }) => {
@@ -60,6 +63,32 @@
     </CardContent>
   </Card>
   {#if data.bp && !claimed}
+    <section class="ui-layout-column" aria-labelledby="bp-card-title">
+      <h2 id="bp-card-title">🎂 {m.admin_card_title()}</h2>
+      <p>{m.admin_card_lead({ name: data.bp.displayName })}</p>
+      {#if claimUrl}
+        <p>{m.admin_card_created()}</p>
+        <Copy id="bp-claim-link" copiedLabel={m.copied()} failedLabel={m.copy_failed()}>
+          <TextField label={m.admin_card_link()} value={claimUrl} readonly />
+        </Copy>
+        <Button href="/admin/bp/card#{form && 'claimToken' in form ? form.claimToken : ''}" target="_blank" variant="filled" color="primary">🖨️ {m.admin_card_print()}</Button>
+      {:else}
+        {#if data.hasCard}<p class="fh-muted">{m.admin_card_exists()}</p>{/if}
+        <form
+          method="post"
+          action="?/claimLink"
+          use:enhance={withToast(m.admin_card_made, {
+            reset: false,
+            confirm: data.hasCard ? m.admin_card_replace_confirm : undefined,
+          })}
+        >
+          <Button type="submit" variant={data.hasCard ? "outlined" : "filled"} color="primary">
+            {data.hasCard ? m.admin_card_replace() : m.admin_card_make()}
+          </Button>
+        </form>
+      {/if}
+    </section>
+
     <section class="ui-layout-column" aria-labelledby="bp-avatar-title">
       <h2 id="bp-avatar-title">{m.avatar_title()}</h2>
       <UserAvatar name={data.bp.displayName} size="large" avatarKey={data.bp.avatarKey} crown />

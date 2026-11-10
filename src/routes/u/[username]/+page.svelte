@@ -72,10 +72,11 @@
   <Card as="section" variant="outlined">
     <CardHeader as="div">
       <div class="ui-layout-row">
-        <UserAvatar name={p.displayName} size="large" avatarKey={p.avatarKey} crown={p.isBirthdayPerson} />
+        <UserAvatar name={p.displayName} size="large" avatarKey={p.avatarKey} crown={p.isBirthdayPerson || data.birthdayToday} />
         <hgroup>
           <h1>{p.displayName}</h1>
           <p class="fh-muted">@{p.username}</p>
+          {#if data.birthdayToday}<p class="fh-birthday-today">🎂 {m.profile_birthday_today()}</p>{/if}
           {#if p.statusText}
             <p class="fh-status">”{p.statusText}” {#if p.statusAt}<span class="fh-muted">· <RelativeTime time={p.statusAt} now={data.now} /></span>{/if}</p>
           {/if}

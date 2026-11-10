@@ -33,8 +33,18 @@
   />
   <div class="fh-event-body">
     <p>
-      {#if item.kind === "joined"}
+      {#if item.kind === "joined" && item.birthdayPerson}
+        🎂 <Sentence text={m.event_bp_arrived({ actor: slot("actor") })} links={{ actor: person(item.actor) }} /> 🎉
+      {:else if item.kind === "joined"}
         <Sentence text={m.event_joined({ actor: slot("actor") })} links={{ actor: person(item.actor) }} />
+      {:else if item.kind === "birthday"}
+        🎂 <Sentence
+          text={m.event_birthday({ actor: slot("actor"), wall: slot("wall") })}
+          links={{
+            actor: person(item.actor),
+            wall: item.actor.status === "deleted" ? { label: "" } : { href: `/u/${item.actor.username}`, label: m.event_birthday_wall() },
+          }}
+        />
       {:else if item.kind === "wall_post"}
         <Sentence
           text={m.event_wall_post({ actor: slot("actor"), owner: slot("owner") })}

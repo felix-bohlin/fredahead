@@ -15,7 +15,7 @@
 </script>
 
 {#if data.user}
-  <AppShell user={data.user} seeding={data.seeding} pulseData={data.pulse}>
+  <AppShell user={data.user} seeding={data.seeding} pulseData={data.pulse} revealDay={data.celebrations?.revealDay ?? null}>
     {@render children()}
   </AppShell>
 {:else}
