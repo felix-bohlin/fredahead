@@ -309,5 +309,45 @@
         "countPlural=other": "Show all {count} comments"
       }
     }
+  ],
+  "nav_notifications": "Notifications",
+  "nav_unread": "{count} unread",
+  "notifications_title": "Notifications",
+  "notifications_empty": "No notifications yet.",
+  "notifications_mark_read": "Mark all as read",
+  "notifications_more": "Show older",
+  "notifications_unread": "Unread",
+  "notif_wall_post": "{actor} wrote on your wall",
+  "notif_reaction_post": "{actor} reacted {emoji} to your post",
+  "notif_reaction_wall": "{actor} reacted {emoji} to your wall post",
+  "notif_reaction_photo": "{actor} reacted {emoji} to your photo",
+  "notif_reaction_comment": "{actor} reacted {emoji} to your comment",
+  "notif_comment_post": "{actor} commented on your post",
+  "notif_comment_wall": "{actor} commented on your wall post",
+  "notif_comment_photo": "{actor} commented on your photo",
+  "notif_joined_via_invite": "{actor} joined with your invite 🎉",
+  "notif_new_login": "You logged in on a new device with this phone.",
+  "notif_unknown": "Something happened",
+  "feed_new": "There's something new in the feed",
+  "feed_show_new": "Show",
+  "notif_reactions_total": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} reaction",
+        "countPlural=other": "{count} reactions"
+      }
+    }
+  ],
+  "notif_comments_total": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} comment",
+        "countPlural=other": "{count} comments"
+      }
+    }
   ]
 }

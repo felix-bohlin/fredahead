@@ -1,11 +1,13 @@
 <script lang="ts">
   import { Button, Card, CardActions, CardContent, CardHeader, Tabs, TabsItem, TabsLabel } from "opui-css/svelte"
-  import { goto } from "$app/navigation"
+  import { goto, invalidateAll } from "$app/navigation"
   import { page } from "$app/state"
+  import { pulse } from "#lib/client/pulse.svelte.ts"
   import Composer from "#lib/components/Composer.svelte"
   import FeedEvent from "#lib/components/FeedEvent.svelte"
   import PostCard from "#lib/components/PostCard.svelte"
   import { FEED_TABS, type FeedTab } from "#lib/domain/feed.ts"
+  import { hasNewActivity } from "#lib/domain/pulse.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale, locales } from "#lib/paraglide/runtime.js"
 
@@ -18,6 +20,8 @@
   }
   const firstName = $derived(data.user?.displayName.split(/\s+/)[0] ?? "")
   const tabHref = (tab: FeedTab) => (tab === "all" ? "/" : `/?tab=${tab}`)
+  // Something newer than what this page loaded with (from the pulse).
+  const fresh = $derived(!data.feed?.older && hasNewActivity(pulse.head, data.pulse?.head ?? null))
 </script>
 
 <svelte:head>
@@ -44,6 +48,12 @@
       </Tabs>
       <noscript><Button type="submit" size="small" variant="outlined">{m.feed_show()}</Button></noscript>
     </form>
+
+    {#if fresh}
+      <Button class="fh-new" size="small" variant="filled" color="primary" onclick={() => invalidateAll()}>
+        {m.feed_new()} · {m.feed_show_new()}
+      </Button>
+    {/if}
 
     <section class="ui-layout-column fh-feed" aria-label={m.feed_label()}>
       {#each data.feed.items as item (item.id)}

@@ -69,6 +69,13 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - Comments are flat (posts and photos only), take reactions, and can be deleted by their author, the owner of what they're on, and admins. The feed and walls show the latest two (window function) with "Visa alla N kommentarer".
   - `/s/<id>` is the action hub: `react`, `comment`, `delete` (posts, comments, photos), all redirecting to a `back` path; enhanced forms refresh in place when that's the current page (`withToast` and the comment form), so nothing jumps to the top.
   - E2E covers both with and without JavaScript. Without JavaScript, Playwright's "stable" check stalls (it polls animation frames), so that test clicks with `force`.
+- **Day 9 notes:**
+  - `/notifications`: one row per group (wall post, reactions per item, comments per item, joined via your invite, new login), newest first, unread tinted. Opening the page marks read up to the newest it showed (a fetch to `?/read`; a button without JavaScript), so anything arriving meanwhile stays unread.
+  - Pulse: `GET /api/pulse` is one SQL statement (unread count, newest activity id, `app_settings.pulse_min_ms`), no writes. The client loop (`src/lib/client/pulse.svelte.ts`) polls every 30 s, backs off to 1 and 2 minutes when nothing changes, pauses in hidden tabs and polls right away when shown. The server minimum can slow everyone down without a deploy.
+  - Unread badges: a red count on "Notiser" in the nav and a bell with an OPUI Badge in the header (phones don't see the drawer). The layout loads the pulse too, so the badge is right on first paint.
+  - Feed: a "Det finns nytt i flödet · Visa" pill when the pulse sees a newer activity than the page loaded with; it refreshes in place.
+  - Bug caught by the e2e test: an `$effect` that called `pulse.start()` subscribed to the store it reads, so every poll re-ran it and reset the badge to stale data; it runs untracked now.
+  - Ids: with the default random source, `newId()` only goes up within an isolate (Workers freeze `Date.now()` per request), so rows built together can't collide (it was a CI flake).
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)

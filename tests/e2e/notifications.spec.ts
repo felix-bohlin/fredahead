@@ -1,0 +1,95 @@
+import { type Browser, expect, type Page, test } from "@playwright/test"
+import { adminLink } from "./helpers.ts"
+
+test.describe.configure({ mode: "serial" })
+
+async function loginAs(browser: Browser, username: string, name: string) {
+  const context = await browser.newContext({ locale: "sv-SE" })
+  const page = await context.newPage()
+  await page.goto(adminLink(username, name))
+  await page.getByRole("button", { name: `Logga in som ${name}` }).click()
+  await expect(page).toHaveURL(/\/settings\/security/)
+  return { context, page }
+}
+
+/**
+ * The pulse pauses in hidden tabs and polls as soon as a tab is shown again,
+ * so bringing the page to the front (after another browser window was in
+ * front) makes it poll right away instead of in 30 s.
+ */
+async function pollNow(page: Page) {
+  await page.bringToFront()
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("visibilitychange")),
+  )
+}
+
+test("wall posts, reactions and comments notify; reading clears the badge", async ({
+  browser,
+}) => {
+  const nora = await loginAs(browser, "nt_nora", "Nora Notis")
+  await nora.page.goto("/")
+  await nora.page.getByLabel("Vad händer, Nora?").fill("Fika imorgon?")
+  await nora.page.getByRole("button", { name: "Publicera" }).click()
+  await expect(
+    nora.page.locator('article[id^="s-"]').filter({ hasText: "Fika imorgon?" }),
+  ).toBeVisible()
+  const bell = nora.page.getByRole("link", { name: "Notiser" }).first()
+
+  const sam = await loginAs(browser, "nt_sam", "Sam Svar")
+  await sam.page.goto("/u/nt_nora")
+  await sam.page.getByRole("textbox", { name: /Skriv på/ }).fill("Hej Nora!")
+  await sam.page.getByRole("button", { name: "Skicka" }).click()
+  await expect(
+    sam.page.locator('article[id^="s-"]').filter({ hasText: "Hej Nora!" }),
+  ).toBeVisible()
+  await sam.page.goto("/")
+  const post = sam.page
+    .locator('article[id^="s-"]')
+    .filter({ hasText: "Fika imorgon?" })
+  const bar = post.locator("form.ui-reactions").first()
+  await bar.getByRole("button", { name: "Reagera" }).click()
+  await bar.getByRole("button", { name: "Tårta", exact: true }).click()
+  await expect(bar.getByRole("button", { name: "Tårta, 1" })).toBeVisible()
+  await post.getByRole("textbox", { name: "Skriv en kommentar" }).fill("Gärna!")
+  await post.getByRole("button", { name: "Kommentera" }).click()
+  await expect(
+    post.locator("li.fh-comment").filter({ hasText: "Gärna!" }),
+  ).toBeVisible()
+  await sam.context.close()
+
+  // Nora's page notices without a reload: the badge and "new in the feed".
+  await pollNow(nora.page)
+  const badge = nora.page.locator('.fh-bell .ui-indicator [aria-hidden="true"]')
+  await expect(badge).toHaveText("3")
+  await expect(
+    nora.page.getByRole("button", { name: /Det finns nytt i flödet/ }),
+  ).toBeVisible()
+  await nora.page
+    .getByRole("button", { name: /Det finns nytt i flödet/ })
+    .click()
+  await expect(
+    nora.page.getByText("Sam Svar skrev på Nora Notis vägg"),
+  ).toBeVisible()
+
+  await bell.click()
+  await expect(nora.page).toHaveURL("/notifications")
+  const list = nora.page.locator(".fh-notifications")
+  await expect(list.locator("li")).toHaveCount(3)
+  await expect(list).toContainText("Sam Svar kommenterade ditt inlägg")
+  await expect(list).toContainText("Sam Svar reagerade 🎂 på ditt inlägg")
+  await expect(list).toContainText("Sam Svar skrev på din vägg")
+  await expect(list.locator("li[data-unread]")).toHaveCount(3)
+  // Opening the page reads them: the badge goes away.
+  await expect(nora.page.locator(".fh-bell .ui-indicator")).toBeHidden()
+  await nora.page.reload()
+  await expect(
+    nora.page.locator(".fh-notifications li[data-unread]"),
+  ).toHaveCount(0)
+
+  // Each one links to what it's about.
+  await list.getByRole("link", { name: /reagerade/ }).click()
+  await expect(nora.page).toHaveURL(/\/s\/\d+$/)
+  await expect(nora.page.getByText("Fika imorgon?")).toBeVisible()
+  await nora.context.close()
+})

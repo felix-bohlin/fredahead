@@ -309,5 +309,45 @@
         "countPlural=other": "Visa alla {count} kommentarer"
       }
     }
+  ],
+  "nav_notifications": "Notiser",
+  "nav_unread": "{count} olästa",
+  "notifications_title": "Notiser",
+  "notifications_empty": "Inga notiser än.",
+  "notifications_mark_read": "Markera alla som lästa",
+  "notifications_more": "Visa äldre",
+  "notifications_unread": "Oläst",
+  "notif_wall_post": "{actor} skrev på din vägg",
+  "notif_reaction_post": "{actor} reagerade {emoji} på ditt inlägg",
+  "notif_reaction_wall": "{actor} reagerade {emoji} på ditt vägginlägg",
+  "notif_reaction_photo": "{actor} reagerade {emoji} på ditt foto",
+  "notif_reaction_comment": "{actor} reagerade {emoji} på din kommentar",
+  "notif_comment_post": "{actor} kommenterade ditt inlägg",
+  "notif_comment_wall": "{actor} kommenterade ditt vägginlägg",
+  "notif_comment_photo": "{actor} kommenterade ditt foto",
+  "notif_joined_via_invite": "{actor} gick med via din inbjudan 🎉",
+  "notif_new_login": "Du loggade in på en ny enhet med den här telefonen.",
+  "notif_unknown": "Något hände",
+  "feed_new": "Det finns nytt i flödet",
+  "feed_show_new": "Visa",
+  "notif_reactions_total": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} reaktion",
+        "countPlural=other": "{count} reaktioner"
+      }
+    }
+  ],
+  "notif_comments_total": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} kommentar",
+        "countPlural=other": "{count} kommentarer"
+      }
+    }
   ]
 }
