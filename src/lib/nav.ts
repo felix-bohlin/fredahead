@@ -11,13 +11,9 @@ export interface NavItem {
 /** The app's main navigation. Grows as features land (members, messages, albums…). */
 export const NAV: NavItem[] = [
   { href: "/", label: m.nav_home, icon: "home" },
-  { href: "/settings/security", label: m.nav_security, icon: "key" },
-  {
-    href: "/admin/login-links",
-    label: m.nav_admin,
-    icon: "shield",
-    adminOnly: true,
-  },
+  { href: "/members", label: m.nav_members, icon: "people" },
+  { href: "/invites", label: m.nav_invites, icon: "invite" },
+  { href: "/admin", label: m.nav_admin, icon: "shield", adminOnly: true },
 ]
 
 export function isCurrent(itemHref: string, pathname: string): boolean {

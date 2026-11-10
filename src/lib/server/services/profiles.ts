@@ -1,0 +1,210 @@
+/**
+ * Members, profiles and walls. Wall posts are posts with a wall_owner_id:
+ * they stay on the profile and show up in the home feed only as a compact
+ * "Anna wrote on Erik's wall" event (the user's choice).
+ */
+import { and, desc, eq, lt, ne, sql } from "drizzle-orm"
+import { alias } from "drizzle-orm/sqlite-core"
+import { newId } from "#lib/domain/ids.ts"
+import { can, canPostOnWall, type Viewer } from "#lib/domain/permissions.ts"
+import { cleanBody } from "#lib/domain/text.ts"
+import type { Db } from "../db/client.ts"
+import { assertInBatch, isGuardFailure } from "../db/guard.ts"
+import {
+  activities,
+  notifications,
+  posts,
+  subjects,
+  userStats,
+  users,
+} from "../db/schema.ts"
+
+export const WALL_POST_MAX = 2000
+export const PRESENTATION_MAX = 1000
+const WALL_PAGE = 20
+
+const inviter = alias(users, "inviter")
+
+export async function profileByUsername(db: Db, username: string) {
+  const [row] = await db
+    .select({
+      id: users.id,
+      username: users.username,
+      displayName: users.displayName,
+      role: users.role,
+      status: users.status,
+      isBirthdayPerson: users.isBirthdayPerson,
+      presentation: users.presentation,
+      statusText: users.statusText,
+      avatarKey: users.avatarKey,
+      birthdayDay: users.birthdayDay,
+      birthdayMonth: users.birthdayMonth,
+      createdAt: users.createdAt,
+      invitedByUsername: inviter.username,
+      invitedByName: inviter.displayName,
+      friends: userStats.friends,
+      wallPostsReceived: userStats.wallPostsReceived,
+    })
+    .from(users)
+    .leftJoin(inviter, eq(inviter.id, users.invitedBy))
+    .leftJoin(userStats, eq(userStats.userId, users.id))
+    .where(and(eq(users.username, username), ne(users.status, "deleted")))
+  return row ?? null
+}
+
+export async function wallPosts(db: Db, wallOwnerId: number, before?: number) {
+  const author = alias(users, "author")
+  const rows = await db
+    .select({
+      id: posts.id,
+      body: posts.body,
+      createdAt: posts.createdAt,
+      editedAt: posts.editedAt,
+      authorId: posts.authorId,
+      authorUsername: author.username,
+      authorName: author.displayName,
+      authorStatus: author.status,
+      authorAvatar: author.avatarKey,
+      reactionCounts: subjects.reactionCounts,
+      commentCount: subjects.commentCount,
+    })
+    .from(posts)
+    .innerJoin(subjects, eq(subjects.id, posts.id))
+    .innerJoin(author, eq(author.id, posts.authorId))
+    .where(
+      and(
+        eq(posts.wallOwnerId, wallOwnerId),
+        before ? lt(posts.id, before) : undefined,
+      ),
+    )
+    .orderBy(desc(posts.id))
+    .limit(WALL_PAGE + 1)
+  return { posts: rows.slice(0, WALL_PAGE), more: rows.length > WALL_PAGE }
+}
+
+export type WallProblem = "empty" | "too_long" | "not_allowed" | "gone"
+
+export async function writeOnWall(
+  db: Db,
+  input: { author: Viewer; wallOwnerId: number; body: string; now: number },
+): Promise<{ ok: true; postId: number } | { ok: false; problem: WallProblem }> {
+  const { now, author } = input
+  const body = cleanBody(input.body, WALL_POST_MAX)
+  if (!body)
+    return { ok: false, problem: input.body.trim() ? "too_long" : "empty" }
+
+  const [owner] = await db
+    .select({ status: users.status })
+    .from(users)
+    .where(eq(users.id, input.wallOwnerId))
+  if (!owner || !canPostOnWall(author, owner))
+    return { ok: false, problem: "not_allowed" }
+
+  const postId = newId(now)
+  const statements = [
+    assertInBatch(
+      db,
+      sql`(SELECT status FROM users WHERE id = ${input.wallOwnerId}) <> 'deleted'`,
+    ),
+    // The author owns the post: reactions and comments on it credit them.
+    db
+      .insert(subjects)
+      .values({ id: postId, kind: "post", ownerId: author.id, createdAt: now }),
+    db.insert(posts).values({
+      id: postId,
+      authorId: author.id,
+      wallOwnerId: input.wallOwnerId,
+      body,
+      createdAt: now,
+    }),
+    db.insert(activities).values({
+      id: newId(now),
+      kind: "wall_post",
+      feedClass: "event",
+      actorId: author.id,
+      targetUserId: input.wallOwnerId,
+      subjectId: postId,
+      createdAt: now,
+      updatedAt: now,
+    }),
+  ] as const
+  try {
+    if (input.wallOwnerId !== author.id) {
+      await db.batch([
+        ...statements,
+        db.insert(notifications).values({
+          id: newId(now),
+          recipientId: input.wallOwnerId,
+          kind: "wall_post",
+          groupKey: `wall_post:${postId}`,
+          actorId: author.id,
+          subjectId: postId,
+          createdAt: now,
+          updatedAt: now,
+        }),
+      ])
+    } else {
+      await db.batch([...statements])
+    }
+  } catch (error) {
+    if (isGuardFailure(error)) return { ok: false, problem: "gone" }
+    throw error
+  }
+  return { ok: true, postId }
+}
+
+/** Deletes a post (and, by cascade, its comments, reactions, events and notifications). */
+export async function deletePost(
+  db: Db,
+  viewer: Viewer,
+  postId: number,
+): Promise<"deleted" | "not_allowed" | "not_found"> {
+  const [post] = await db
+    .select({ authorId: posts.authorId, wallOwnerId: posts.wallOwnerId })
+    .from(posts)
+    .where(eq(posts.id, postId))
+  if (!post) return "not_found"
+  if (!can(viewer, "delete", { kind: "post", ...post })) return "not_allowed"
+  await db.delete(subjects).where(eq(subjects.id, postId))
+  return "deleted"
+}
+
+/** Everyone who isn't deleted, birthday person (placeholder or not) included. */
+export function members(db: Db) {
+  return db
+    .select({
+      id: users.id,
+      username: users.username,
+      displayName: users.displayName,
+      status: users.status,
+      isBirthdayPerson: users.isBirthdayPerson,
+      avatarKey: users.avatarKey,
+      statusText: users.statusText,
+      friends: userStats.friends,
+    })
+    .from(users)
+    .leftJoin(userStats, eq(userStats.userId, users.id))
+    .where(ne(users.status, "deleted"))
+    .orderBy(users.displayName)
+}
+
+export async function updateProfile(
+  db: Db,
+  userId: number,
+  input: {
+    displayName: string
+    presentation: string
+    birthdayDay: number | null
+    birthdayMonth: number | null
+  },
+) {
+  await db
+    .update(users)
+    .set({
+      displayName: input.displayName,
+      presentation: input.presentation || null,
+      birthdayDay: input.birthdayDay,
+      birthdayMonth: input.birthdayMonth,
+    })
+    .where(eq(users.id, userId))
+}

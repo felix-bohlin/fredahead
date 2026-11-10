@@ -1,6 +1,8 @@
+import { db } from "#lib/server/db/index.ts"
+import { seedingProgress } from "#lib/server/services/birthday.ts"
 import type { LayoutServerLoad } from "./$types"
 
-export const load: LayoutServerLoad = ({ locals }) => ({
+export const load: LayoutServerLoad = async ({ locals }) => ({
   user: locals.user
     ? {
         id: locals.user.id,
@@ -9,4 +11,5 @@ export const load: LayoutServerLoad = ({ locals }) => ({
         role: locals.user.role,
       }
     : null,
+  seeding: locals.user ? await seedingProgress(db()) : null,
 })

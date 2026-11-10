@@ -1,0 +1,59 @@
+import { error, fail } from "@sveltejs/kit"
+import { can, canPostOnWall } from "#lib/domain/permissions.ts"
+import { db } from "#lib/server/db/index.ts"
+import {
+  deletePost,
+  profileByUsername,
+  wallPosts,
+  writeOnWall,
+} from "#lib/server/services/profiles.ts"
+import type { Actions, PageServerLoad } from "./$types"
+
+export const load: PageServerLoad = async ({ params, locals, url }) => {
+  const profile = await profileByUsername(db(), params.username)
+  if (!profile) error(404)
+  const me = locals.user!
+  const before = Number(url.searchParams.get("before")) || undefined
+  const wall = await wallPosts(db(), profile.id, before)
+  return {
+    now: Date.now(),
+    profile,
+    isMe: profile.id === me.id,
+    canWrite: canPostOnWall(me, profile),
+    wall: {
+      more: wall.more,
+      posts: wall.posts.map((post) => ({
+        ...post,
+        canDelete: can(me, "delete", {
+          kind: "post",
+          authorId: post.authorId,
+          wallOwnerId: profile.id,
+        }),
+      })),
+    },
+  }
+}
+
+export const actions: Actions = {
+  wallPost: async ({ params, locals, request }) => {
+    const profile = await profileByUsername(db(), params.username)
+    if (!profile) error(404)
+    const body = String((await request.formData()).get("body") ?? "")
+    const result = await writeOnWall(db(), {
+      author: locals.user!,
+      wallOwnerId: profile.id,
+      body,
+      now: Date.now(),
+    })
+    if (!result.ok) return fail(400, { problem: result.problem, body })
+    return { posted: true }
+  },
+
+  deletePost: async ({ locals, request }) => {
+    const id = Number((await request.formData()).get("id"))
+    const result = await deletePost(db(), locals.user!, id)
+    if (result !== "deleted")
+      return fail(result === "not_found" ? 404 : 403, { problem: result })
+    return { deleted: true }
+  },
+}

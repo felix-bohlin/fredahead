@@ -1,0 +1,55 @@
+<script lang="ts">
+  import { Button, Callout, CalloutContent, Card, CardContent, CardHeader, TextField } from "opui-css/svelte"
+  import { enhance } from "$app/forms"
+  import { m } from "#lib/paraglide/messages.js"
+
+  let { data, form } = $props()
+
+  const problems: Record<string, () => string> = {
+    bad_name: m.problem_bad_name,
+    bad_username: m.problem_bad_username,
+    reserved_username: m.problem_reserved_username,
+    username_taken: m.problem_username_taken,
+  }
+  const claimed = $derived(data.bp && data.bp.status !== "placeholder")
+</script>
+
+<svelte:head>
+  <title>{m.admin_bp_title()} · {m.site_name()}</title>
+</svelte:head>
+
+<main class="fh-main ui-layout-column">
+  <h1>{m.admin_bp_title()}</h1>
+  <Card as="section" variant="outlined">
+    <CardHeader><p>{m.admin_bp_lead()}</p></CardHeader>
+    <CardContent>
+      {#if form?.result === "created"}
+        <Callout severity="success"><CalloutContent><p role="status">{m.admin_bp_created()}</p></CalloutContent></Callout>
+      {:else if form?.result === "updated"}
+        <Callout severity="success"><CalloutContent><p role="status">{m.admin_bp_updated()}</p></CalloutContent></Callout>
+      {/if}
+      {#if claimed}
+        <Callout severity="info"><CalloutContent><p>{m.admin_bp_claimed({ name: data.bp!.displayName })}</p></CalloutContent></Callout>
+      {:else}
+        <form method="post" class="ui-form" use:enhance={() => async ({ update }) => update({ reset: false })}>
+          <TextField label={m.admin_bp_name()} name="displayName" value={data.bp?.displayName ?? ""} maxlength={40} required />
+          <TextField
+            label={m.admin_bp_username()}
+            name="username"
+            value={data.bp?.username ?? ""}
+            maxlength={20}
+            autocapitalize="none"
+            spellcheck="false"
+            required
+            error={!!form?.problem}
+            endText={form?.problem ? problems[form.problem]?.() : m.invite_username_hint()}
+          />
+          <Button type="submit" variant="filled" color="primary">{m.admin_bp_save()}</Button>
+        </form>
+      {/if}
+      {#if data.bp}
+        <Button href="/u/{data.bp.username}" variant="outlined">{m.admin_bp_open()}</Button>
+      {/if}
+    </CardContent>
+  </Card>
+</main>

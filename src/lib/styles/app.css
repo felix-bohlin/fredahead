@@ -138,4 +138,56 @@
     min-block-size: auto;
     padding-block: var(--ui-space-6, 2rem);
   }
+
+  /* ─── Seeding banner (until the birthday person claims their account) ─── */
+
+  .fh-seeding {
+    display: grid;
+    gap: var(--ui-space-1, 0.25rem);
+    margin: var(--ui-space-3, 0.75rem);
+    padding: var(--ui-space-3, 0.75rem) var(--ui-space-4, 1rem);
+    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    border-radius: var(--ui-radius);
+    box-shadow: var(--ui-shadow-control);
+    background: var(--ui-surface-tonal);
+  }
+
+  .fh-seeding p {
+    margin: 0;
+  }
+
+  .fh-seeding-meter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2, 0.5rem) var(--ui-space-4, 1rem);
+  }
+
+  /* One field and a submit: OPUI's .ui-form gap (space-8) is sized for long forms. */
+  .fh-composer {
+    gap: var(--ui-space-3, 0.75rem);
+  }
+
+  .fh-composer > :is(button, .ui-button):last-child {
+    justify-self: end;
+  }
+
+  .fh-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-1, 0.25rem) var(--ui-space-4, 1rem);
+  }
+
+  .fh-post-author {
+    margin: 0;
+    font-size: var(--ui-font-size-400, 1rem);
+  }
+
+  .fh-post-author a,
+  .fh-rich-text a {
+    color: inherit;
+  }
+
+  .fh-rich-text {
+    overflow-wrap: anywhere;
+  }
 }

@@ -41,7 +41,8 @@ export async function makePost(
     db.insert(subjects).values({
       id,
       kind: "post",
-      ownerId: extra.wallOwnerId ?? authorId,
+      // The author owns the post (reactions and comments credit them).
+      ownerId: authorId,
       createdAt: clock,
     }),
     db.insert(posts).values({
