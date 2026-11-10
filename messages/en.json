@@ -11,6 +11,52 @@
   "nav_home": "Home",
   "nav_security": "Sign-in",
   "nav_account": "Your account",
+  "nav_push": "Notifications",
+  "push_title": "Notifications",
+  "push_lead": "Get a notification on your phone or computer when someone writes to you, writes on your wall, comments, mentions you or wants to be friends. It only says how much is new, never what, so nothing shows on the lock screen.",
+  "push_this_device": "This device",
+  "push_js_required": "Notifications need JavaScript.",
+  "push_unsupported": "This browser can't show notifications from Fredahead.",
+  "push_install_first": "On iPhone and iPad, notifications work once Fredahead is on the home screen: tap Share, then Add to Home Screen, open Fredahead from there and come back here.",
+  "push_denied": "Notifications are blocked for Fredahead in the browser's settings. Allow them there first.",
+  "push_off": "Notifications are off on this device.",
+  "push_on": "Notifications are on for this device.",
+  "push_turn_on": "Turn on notifications",
+  "push_turn_off": "Turn off notifications",
+  "push_turned_on": "Notifications are on!",
+  "push_turned_off": "Notifications are off.",
+  "push_failed": "Couldn't turn on notifications. Try again in a while.",
+  "push_devices": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Notifications are on for {count} device.",
+        "countPlural=other": "Notifications are on for {count} devices."
+      }
+    }
+  ],
+  "push_notifications": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} new notification",
+        "countPlural=other": "{count} new notifications"
+      }
+    }
+  ],
+  "push_messages": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} unread conversation",
+        "countPlural=other": "{count} unread conversations"
+      }
+    }
+  ],
+  "push_nothing": "Nothing new right now",
   "account_title": "Your account",
   "account_export_title": "Your data",
   "account_export_lead": "Download everything you made here: your profile, posts, comments, messages, group chats, shouts and your photos. You get a zip file with a JSON file and the pictures.",
@@ -772,5 +818,29 @@
   "card_text": "Your friends have built something for you.",
   "card_qr_label": "QR code to your invitation",
   "card_how": "Scan the code with your phone's camera.",
-  "card_from": "From all your friends 💖"
+  "card_from": "From all your friends 💖",
+  "book_link": "The wall book",
+  "book_title": "{owner} wall",
+  "book_lead": "The whole wall as a book: every greeting from the start, with photos and comments. Pick an album for the end if you like, then print or save as PDF from the print dialog.",
+  "book_album": "Album at the end",
+  "book_no_album": "No album",
+  "book_album_show": "Show",
+  "book_print": "Print or save as PDF",
+  "book_span": "{from} – {to}",
+  "book_counts": [
+    {
+      "declarations": [
+        "input posts",
+        "input photos",
+        "local postsPlural = posts: plural"
+      ],
+      "selectors": ["postsPlural"],
+      "match": {
+        "postsPlural=one": "{posts} greeting · {photos} photos",
+        "postsPlural=other": "{posts} greetings · {photos} photos"
+      }
+    }
+  ],
+  "book_wall": "The wall",
+  "book_empty": "The wall is empty so far."
 }

@@ -95,6 +95,18 @@ Delete the row to go back to normal.
   - The only admin can't delete their account (someone has to run the site).
 - A group chat disappears with its last member.
 
+## Notifications (Web Push)
+
+- Members turn them on per device at `/settings/notifications`. iPhones need Fredahead added to the home screen first.
+- A push says only how much is new ("2 nya notiser"), never what.
+- The VAPID key lives in `app_settings` (`vapid_key`). To rotate it, delete the row and empty `push_subscriptions`; everyone then turns notifications on again.
+
+  ```bash
+  pnpm exec wrangler d1 execute fredahead --remote --command "DELETE FROM app_settings WHERE key = 'vapid_key'; DELETE FROM push_subscriptions"
+  ```
+
+- Sends are logged as `push {"sent":…,"gone":…,"failed":…}` in Workers Observability.
+
 ## Dependency updates
 
 Dependabot opens grouped PRs once a month (npm minor and patch versions together, majors one by one, GitHub Actions together). Each one runs the full CI and a preview; merge it when everything is green. `opui-css` is excluded: it's upgraded by hand, with the friction log (felix-bohlin/ui#443) open.

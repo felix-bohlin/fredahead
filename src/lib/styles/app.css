@@ -1223,13 +1223,88 @@
     size: A6 portrait;
   }
 
+  /* The keepsake book (/u/<name>/book): a page to print or save as PDF. */
+  .fh-book {
+    .fh-book-cover {
+      align-items: center;
+      display: grid;
+      gap: var(--ui-space-2, 0.5rem);
+      justify-items: center;
+      padding-block: var(--ui-space-8, 3rem);
+      text-align: center;
+
+      h1 {
+        font-size: var(--ui-font-size-900, 2.5rem);
+      }
+    }
+
+    .fh-book-post {
+      border-block-start: var(--ui-border-width) solid var(--ui-border-color);
+      padding-block: var(--ui-space-4, 1rem);
+    }
+
+    .fh-book-meta,
+    .fh-book-reactions {
+      margin: 0 0 var(--ui-space-2, 0.5rem);
+    }
+
+    .fh-book-photos {
+      display: grid;
+      gap: var(--ui-space-2, 0.5rem);
+      grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+      margin-block: var(--ui-space-3, 0.75rem);
+
+      img {
+        block-size: auto;
+        border-radius: var(--ui-radius);
+        inline-size: 100%;
+      }
+
+      figure {
+        margin: 0;
+      }
+
+      figcaption {
+        font-size: var(--ui-font-size-caption, 0.75rem);
+      }
+    }
+
+    .fh-book-comments {
+      font-size: var(--ui-font-size-caption, 0.875rem);
+      margin: var(--ui-space-2, 0.5rem) 0 0;
+      padding-inline-start: var(--ui-space-4, 1rem);
+    }
+  }
+
   @media print {
+    @page {
+      margin: 15mm;
+    }
+
+    /* One greeting never splits over two pages; each part starts a page. */
+    .fh-book-post,
+    .fh-book-photos figure {
+      break-inside: avoid;
+    }
+
+    .fh-book-cover {
+      block-size: 240mm;
+      break-after: page;
+      place-content: center;
+    }
+
+    .fh-book-album-pages {
+      break-before: page;
+    }
+
     .fh-shell-header,
     .fh-shell-sidebar,
     .fh-seeding,
     .fh-party-banner,
     .fh-shout-fab,
     .fh-card-tools,
+    .fh-print-tools,
+    .fh-skip,
     opui-toaster {
       display: none !important;
     }

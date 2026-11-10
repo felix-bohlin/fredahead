@@ -37,6 +37,7 @@ import {
   sessions,
   users,
 } from "../db/schema.ts"
+import { wantPush } from "../push/queue.ts"
 
 export interface VerifiedCredential {
   id: string
@@ -188,6 +189,7 @@ export async function registerFromInvite(
         updatedAt: now,
       }),
     ])
+    wantPush([invite.inviterId])
   } catch (error) {
     if (isGuardFailure(error)) {
       const [again] = await db

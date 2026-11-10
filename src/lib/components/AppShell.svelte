@@ -178,6 +178,7 @@
         { label: m.nav_edit_profile(), href: "/settings/profile" },
         { label: m.nav_theme(), href: "/settings/theme" },
         { label: m.nav_security(), href: "/settings/security" },
+        { label: m.nav_push(), href: "/settings/notifications" },
         { label: m.nav_account(), href: "/settings/account" },
         { label: "Svenska", type: "submit", form: "fh-language", name: "locale", value: "sv", "aria-current": getLocale() === "sv" ? "true" : undefined, borderTop: true },
         { label: "English", type: "submit", form: "fh-language", name: "locale", value: "en", "aria-current": getLocale() === "en" ? "true" : undefined },
