@@ -31,6 +31,11 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - `/dev/*` exists only when `ENVIRONMENT=development` (previews are public URLs).
   - E2E: Chromium's virtual authenticator answers passkey autofill (conditional UI) by itself, so the tests cover autofill login and, separately, the button with autofill switched off.
   - Admin login links: `scripts/admin-link.ts` backs `pnpm admin:link`, the "Admin login link" workflow and the e2e tests.
+- **Day 4 notes:**
+  - Device link built as planned; codes use 2-9 + A-Z minus I, L, O, U, V (no lookalikes), shown as `K7P-3QX`, entered with OPUI OneTimeCode (`alphanumeric grouped`).
+  - The account's language is applied at every login (passkey, admin link, device link) and saved when switched. It is deliberately _not_ re-synced on every request: the 60 s session cache would flip a just-switched cookie back.
+  - App shell after OPUI's App shell block: sticky header, sidebar ≥ 56rem (container query), Drawer below, account Menu whose items are submit buttons for plain forms (language, logout) so they work without JS.
+  - Theme v1 for art direction: Fredoka (headings) + Nunito (body), self-hosted via @fontsource (OFL); warm orange; 10px radius; hard 3px offset shadows in warm ink; faint dotted background.
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)

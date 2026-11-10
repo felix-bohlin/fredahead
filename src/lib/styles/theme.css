@@ -1,28 +1,55 @@
 /*
- * Fredahead theme, draft 0 (art direction pending).
+ * Fredahead theme, v1 (for art direction).
  *
- * Builds on opui-css/themes/brutalist.css (hard borders and shadows) and swaps its
- * pinned blue for a warm 2000s-community orange. Every color role below is derived
- * from --ui-palette-source with relative colors, so a profile that sets its own
- * source color inside a .ui-palette scope recolors surfaces too, not just buttons.
+ * Mood: a 2000s Swedish youth community, remembered fondly. Chunky borders
+ * and hard offset shadows (from OPUI's brutalist theme), a warm orange that
+ * nods to early-web portals, rounded "bubbly" headings, and a faint dotted
+ * paper background.
+ *
+ * Rules for this file: tokens only, in @layer theme.custom, and every
+ * hue-bearing role derives from --ui-palette-source, so a profile that sets
+ * its own source color inside a .ui-palette scope recolors everything.
  */
+@import "@fontsource-variable/fredoka/index.css";
+@import "@fontsource-variable/nunito/index.css";
+
 @layer theme.custom {
   :where(html, .ui-palette, .ui-contrast-more) {
     --ui-palette-source: oklch(0.7 0.18 50);
     --ui-primary-source: var(--ui-palette-source);
-    --ui-gray-hue: 70;
-    --ui-gray-chroma: 0.012;
+    --ui-gray-hue: 60;
+    --ui-gray-chroma: 0.015;
 
     --ui-surface: light-dark(
-      oklch(from var(--ui-palette-source) 0.96 0.025 h),
-      oklch(from var(--ui-palette-source) 0.27 0.02 h)
+      oklch(from var(--ui-palette-source) 0.965 0.022 h),
+      oklch(from var(--ui-palette-source) 0.25 0.02 h)
     );
+    --ui-surface-elevated: light-dark(
+      oklch(from var(--ui-palette-source) 0.995 0.006 h),
+      oklch(from var(--ui-palette-source) 0.3 0.022 h)
+    );
+    --ui-surface-filled: var(--ui-surface-elevated);
     --ui-surface-tonal: light-dark(
-      oklch(from var(--ui-palette-source) 0.88 0.08 h),
-      oklch(from var(--ui-palette-source) 0.35 0.05 h)
+      oklch(from var(--ui-palette-source) 0.89 0.075 h),
+      oklch(from var(--ui-palette-source) 0.36 0.05 h)
     );
 
-    --ui-font-heading: "Trebuchet MS", "Verdana", system-ui, sans-serif;
-    --ui-font-body: "Verdana", "Segoe UI", system-ui, sans-serif;
+    /* Ink: a warm near-black instead of brutalist's pure black. */
+    --ui-text: light-dark(
+      oklch(from var(--ui-palette-source) 0.22 0.03 h),
+      oklch(from var(--ui-palette-source) 0.95 0.01 h)
+    );
+    --ui-border-color: light-dark(
+      oklch(from var(--ui-palette-source) 0.24 0.04 h),
+      oklch(from var(--ui-palette-source) 0.12 0.02 h)
+    );
+    --ui-shadow-control: 3px 3px 0 0 var(--ui-border-color);
+
+    /* Rounder than brutalist: friendly, not boxy. */
+    --ui-radius: 10px;
+
+    --ui-font-heading:
+      "Fredoka Variable", "Trebuchet MS", system-ui, sans-serif;
+    --ui-font-body: "Nunito Variable", "Verdana", system-ui, sans-serif;
   }
 }

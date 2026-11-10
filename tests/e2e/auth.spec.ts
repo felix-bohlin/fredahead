@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test"
-import { adminLink, inviteFrom, virtualAuthenticator } from "./helpers.ts"
+import {
+  adminLink,
+  inviteFrom,
+  logOut,
+  virtualAuthenticator,
+} from "./helpers.ts"
 
 test.describe.configure({ mode: "serial" })
 
@@ -33,7 +38,9 @@ test("admin link → save a passkey → log out → log in with the passkey", as
     .click()
   await expect(page.getByText("Passkeyn är sparad.")).toBeVisible()
   expect(await authenticator.credentialCount()).toBe(1)
-  await expect(page.locator(".ui-list").first().locator("li")).toHaveCount(1)
+  await expect(
+    page.getByRole("main").locator(".ui-list").first().locator("li"),
+  ).toHaveCount(1)
 
   // The link is single-use.
   const reused = await context.newPage()
@@ -44,7 +51,7 @@ test("admin link → save a passkey → log out → log in with the passkey", as
   // Passkey autofill (conditional UI). Chromium's virtual authenticator answers
   // the autofill request by itself, so landing on /login logs straight back in;
   // a real browser waits for the person to pick their passkey from autofill.
-  await page.getByRole("button", { name: "Logga ut" }).first().click()
+  await logOut(page)
   await expect(page).toHaveURL("/")
   await expect(
     page.getByRole("heading", { name: "Hej Admin Testsson!" }),
@@ -55,7 +62,7 @@ test("admin link → save a passkey → log out → log in with the passkey", as
   await page.addInitScript(() => {
     PublicKeyCredential.isConditionalMediationAvailable = async () => false
   })
-  await page.getByRole("button", { name: "Logga ut" }).first().click()
+  await logOut(page)
   await expect(page).toHaveURL(/\/login$/)
   await page.getByRole("button", { name: "Logga in med passkey" }).click()
   await expect(page).toHaveURL("/")
@@ -164,4 +171,31 @@ test("members can't open admin pages", async ({ page }) => {
   const response = await memberPage.goto("/admin/login-links")
   expect(response?.status()).toBe(404)
   await member.close()
+})
+
+test("the account menu switches language and remembers it on the account", async ({
+  page,
+}) => {
+  await page.goto(adminLink("lang_e2e", "Lena Språk"))
+  await page.getByRole("button", { name: "Logga in som Lena Språk" }).click()
+  await page.goto("/")
+  await page.getByRole("button", { name: /^Kontomeny för/ }).click()
+  await page.getByRole("button", { name: "English" }).click()
+  await expect(
+    page.getByRole("heading", { name: "Hi Lena Språk!" }),
+  ).toBeVisible()
+  await expect(page.locator("html")).toHaveAttribute("lang", "en")
+
+  // A fresh browser (no language cookie, Swedish preference) gets English
+  // after logging in, because it was saved on the account.
+  const fresh = await page.context().browser()!.newContext({ locale: "sv-SE" })
+  const other = await fresh.newPage()
+  await other.goto(adminLink("lang_e2e"))
+  await other.getByRole("button", { name: "Logga in som Lena Språk" }).click()
+  await other.goto("/")
+  await expect(
+    other.getByRole("heading", { name: "Hi Lena Språk!" }),
+  ).toBeVisible()
+  await expect(other.locator("html")).toHaveAttribute("lang", "en")
+  await fresh.close()
 })
