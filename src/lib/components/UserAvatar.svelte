@@ -1,16 +1,19 @@
-<!-- OPUI Avatar with initials (photos come with the photo pipeline) and the birthday crown. -->
+<!-- OPUI Avatar: the profile picture, or initials, plus the birthday crown. -->
 <script lang="ts">
   import { Avatar, Badge } from "opui-css/svelte"
+  import { mediaUrl } from "#lib/domain/images.ts"
   import { m } from "#lib/paraglide/messages.js"
 
   let {
     name,
     href,
+    avatarKey = null,
     crown = false,
     size = "medium",
   }: {
     name: string
     href?: string
+    avatarKey?: string | null
     crown?: boolean
     size?: "x-small" | "small" | "medium" | "large"
   } = $props()
@@ -22,19 +25,28 @@
       .map((part) => part[0]?.toUpperCase() ?? "")
       .join(""),
   )
+  // Thumbnails are 128 px; the large profile avatar uses the 512 px picture.
+  const src = $derived(
+    avatarKey ? mediaUrl("avatar", avatarKey, size === "large" ? "f" : "t") : undefined,
+  )
 </script>
 
 {#snippet avatar()}
-  <!-- OPUI's Avatar props are a union (link / button / div), so pick one. -->
-  {#if href}
+  <!-- OPUI's Avatar props are unions (div / link / button, and src only with
+       alt), so each combination gets its own branch. -->
+  {#if href && src}
+    <Avatar {href} {size} {src} alt="" aria-label={name} />
+  {:else if href}
     <Avatar {href} {size} aria-label={name}>{initials}</Avatar>
+  {:else if src}
+    <Avatar {size} {src} alt={name} />
   {:else}
     <Avatar {size}>{initials}</Avatar>
   {/if}
 {/snippet}
 
 {#if crown}
-  <Badge label={m.birthday_crown()} hideLabel corner="start-end">
+  <Badge class="fh-crown" label={m.birthday_crown()} hideLabel corner="start-end">
     {@render avatar()}
     {#snippet indicator()}👑{/snippet}
   </Badge>

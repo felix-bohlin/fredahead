@@ -488,7 +488,7 @@ export const photos = sqliteTable(
     albumId: integer("album_id").references(() => albums.id, {
       onDelete: "cascade",
     }),
-    /** R2 object prefix: p/<key>/f.webp (full) and p/<key>/t.webp (thumb). */
+    /** R2 objects p/<key>/f (full) and p/<key>/t (thumbnail); WebP or JPEG. */
     key: text("key").notNull(),
     width: integer("width").notNull(),
     height: integer("height").notNull(),

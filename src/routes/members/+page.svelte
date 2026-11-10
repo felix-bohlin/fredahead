@@ -25,7 +25,7 @@
           : (member.statusText ?? `@${member.username}`)}
       >
         {#snippet start()}
-          <UserAvatar name={member.displayName} size="small" crown={member.isBirthdayPerson} />
+          <UserAvatar name={member.displayName} size="small" avatarKey={member.avatarKey} crown={member.isBirthdayPerson} />
         {/snippet}
       </ListItem>
     {/each}

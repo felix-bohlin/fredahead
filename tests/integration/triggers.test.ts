@@ -229,10 +229,7 @@ describe("photos", () => {
       .select({ key: r2Trash.key })
       .from(r2Trash)
       .where(sql`key LIKE ${`p/k${id}/%`}`)
-    expect(trash.map((t) => t.key).sort()).toEqual([
-      `p/k${id}/f.webp`,
-      `p/k${id}/t.webp`,
-    ])
+    expect(trash.map((t) => t.key).sort()).toEqual([`p/k${id}/f`, `p/k${id}/t`])
   })
 })
 

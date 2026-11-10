@@ -17,6 +17,7 @@ export async function birthdayPerson(db: Db) {
       displayName: users.displayName,
       status: users.status,
       claimedAt: users.claimedAt,
+      avatarKey: users.avatarKey,
     })
     .from(users)
     .where(eq(users.isBirthdayPerson, true))

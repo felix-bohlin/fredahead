@@ -7,6 +7,7 @@ import {
   wallPosts,
   writeOnWall,
 } from "#lib/server/services/profiles.ts"
+import { userAlbums } from "#lib/server/services/photos.ts"
 import type { Actions, PageServerLoad } from "./$types"
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
@@ -14,10 +15,14 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
   if (!profile) error(404)
   const me = locals.user!
   const before = Number(url.searchParams.get("before")) || undefined
-  const wall = await wallPosts(db(), profile.id, before)
+  const [wall, albums] = await Promise.all([
+    wallPosts(db(), profile.id, before),
+    userAlbums(db(), profile.id),
+  ])
   return {
     now: Date.now(),
     profile,
+    albums,
     isMe: profile.id === me.id,
     canWrite: canPostOnWall(me, profile),
     wall: {

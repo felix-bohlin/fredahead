@@ -17,6 +17,7 @@
   } from "opui-css/svelte"
   import { page } from "$app/state"
   import Icon from "#lib/components/Icon.svelte"
+  import { mediaUrl } from "#lib/domain/images.ts"
   import { isCurrent, NAV } from "#lib/nav.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
@@ -26,7 +27,12 @@
     seeding,
     children,
   }: {
-    user: { displayName: string; username: string; role: "member" | "admin" }
+    user: {
+      displayName: string
+      username: string
+      role: "member" | "admin"
+      avatarKey: string | null
+    }
     seeding: {
       bp: { username: string; displayName: string }
       wallPosts: number
@@ -71,15 +77,27 @@
     </Button>
     <a class="fh-brand" href="/">{m.site_name()}</a>
 
-    <Avatar
-      as="button"
-      size="small"
-      command="toggle-popover"
-      commandfor="fh-account-menu"
-      aria-label={m.account_menu({ name: user.displayName })}
-    >
-      {initials}
-    </Avatar>
+    {#if user.avatarKey}
+      <Avatar
+        as="button"
+        size="small"
+        command="toggle-popover"
+        commandfor="fh-account-menu"
+        aria-label={m.account_menu({ name: user.displayName })}
+        src={mediaUrl("avatar", user.avatarKey)}
+        alt=""
+      />
+    {:else}
+      <Avatar
+        as="button"
+        size="small"
+        command="toggle-popover"
+        commandfor="fh-account-menu"
+        aria-label={m.account_menu({ name: user.displayName })}
+      >
+        {initials}
+      </Avatar>
+    {/if}
     <Menu
       id="fh-account-menu"
       align="end"

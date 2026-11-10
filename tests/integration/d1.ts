@@ -34,5 +34,10 @@ export async function freshDb() {
   for (const statement of migrationStatements()) {
     await d1.prepare(statement).run()
   }
-  return { d1, db: getDb(d1), dispose: () => proxy.dispose() }
+  return {
+    d1,
+    db: getDb(d1),
+    media: proxy.env.MEDIA,
+    dispose: () => proxy.dispose(),
+  }
 }

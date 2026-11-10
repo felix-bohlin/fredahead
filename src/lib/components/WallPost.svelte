@@ -18,6 +18,7 @@
       authorUsername: string
       authorName: string
       authorStatus: string
+      authorAvatar: string | null
     }
     now: number
     canDelete: boolean
@@ -30,7 +31,7 @@
 <Card as="article" variant="outlined" density="dense" id="s-{post.id}">
   <CardHeader as="header">
     <div class="ui-layout-row ui-small">
-      <UserAvatar {name} size="small" href={gone ? undefined : `/u/${post.authorUsername}`} />
+      <UserAvatar {name} size="small" avatarKey={gone ? null : post.authorAvatar} href={gone ? undefined : `/u/${post.authorUsername}`} />
       <hgroup>
         <h3 class="fh-post-author">
           {#if gone}{name}{:else}<a href="/u/{post.authorUsername}">{name}</a>{/if}

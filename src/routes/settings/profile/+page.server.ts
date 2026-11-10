@@ -1,9 +1,13 @@
 import { fail } from "@sveltejs/kit"
+import { env } from "cloudflare:workers"
 import { eq } from "drizzle-orm"
 import { cleanBody } from "#lib/domain/text.ts"
 import { normalizeDisplayName } from "#lib/domain/usernames.ts"
 import { db } from "#lib/server/db/index.ts"
 import { users } from "#lib/server/db/schema.ts"
+import { forgetCachedUser } from "#lib/server/auth/session.ts"
+import { drainTrash } from "#lib/server/media.ts"
+import { setAvatar } from "#lib/server/services/photos.ts"
 import {
   PRESENTATION_MAX,
   updateProfile,
@@ -18,6 +22,7 @@ export const load: PageServerLoad = async ({ locals }) => {
       presentation: users.presentation,
       birthdayDay: users.birthdayDay,
       birthdayMonth: users.birthdayMonth,
+      avatarKey: users.avatarKey,
     })
     .from(users)
     .where(eq(users.id, locals.user!.id))
@@ -37,7 +42,13 @@ function dayMonth(day: string, month: string) {
 }
 
 export const actions: Actions = {
-  default: async ({ locals, request }) => {
+  removeAvatar: async ({ locals }) => {
+    await setAvatar(db(), locals.user!.id, null)
+    forgetCachedUser(locals.user!.id)
+    await drainTrash(db(), env.MEDIA)
+    return { avatarRemoved: true }
+  },
+  save: async ({ locals, request }) => {
     const form = await request.formData()
     const displayName = normalizeDisplayName(
       String(form.get("displayName") ?? ""),
