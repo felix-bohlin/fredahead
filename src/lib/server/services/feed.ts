@@ -72,6 +72,20 @@ export type FeedItem =
       photos: { id: number; key: string }[]
     }
   | { id: number; kind: "joined"; createdAt: number; actor: FeedUser }
+  | {
+      id: number
+      kind: "friends"
+      createdAt: number
+      actor: FeedUser
+      target: FeedUser
+    }
+  | {
+      id: number
+      kind: "status"
+      createdAt: number
+      actor: FeedUser
+      text: string
+    }
 
 const userColumns = {
   id: users.id,
@@ -238,6 +252,22 @@ export async function feedPage(
       })
     } else if (row.kind === "joined" && actor) {
       items.push({ ...base, kind: "joined", actor })
+    } else if (row.kind === "friends" && actor) {
+      const target = row.targetUserId
+        ? usersById.get(row.targetUserId)
+        : undefined
+      if (target) items.push({ ...base, kind: "friends", actor, target })
+    } else if (row.kind === "status" && actor) {
+      const text = (row.data as { text?: unknown } | null)?.text
+      // Only the latest status is news; edits within the hour merged into this row.
+      if (typeof text === "string")
+        items.push({
+          ...base,
+          createdAt: row.updatedAt,
+          kind: "status",
+          actor,
+          text,
+        })
     }
     // Other kinds (friends, best friends, status, birthdays, polls) arrive
     // with their features.

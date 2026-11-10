@@ -1,0 +1,70 @@
+import { type Browser, expect, test } from "@playwright/test"
+import { adminLink, toast, visit } from "./helpers.ts"
+
+test.describe.configure({ mode: "serial" })
+
+async function loginAs(browser: Browser, username: string, name: string) {
+  const context = await browser.newContext({ locale: "sv-SE" })
+  const page = await context.newPage()
+  await page.goto(adminLink(username, name))
+  await page.getByRole("button", { name: `Logga in som ${name}` }).click()
+  await expect(page).toHaveURL(/\/settings\/security/)
+  return { context, page }
+}
+
+test("ask, accept, see it in the feed, set a status, unfriend", async ({
+  browser,
+}) => {
+  const asa = await loginAs(browser, "fr_asa", "Åsa Fråga")
+  const bo = await loginAs(browser, "fr_bo", "Bo Svar")
+
+  await visit(asa.page, "/u/fr_bo")
+  await asa.page.getByRole("button", { name: "Lägg till som vän" }).click()
+  await expect(toast(asa.page, "Vänförfrågan skickad!")).toBeVisible()
+  await expect(
+    asa.page.getByText("Vänförfrågan skickad", { exact: true }),
+  ).toBeVisible()
+
+  // Bo gets a notification that leads to Åsa's profile, where he accepts.
+  await bo.page.goto("/notifications")
+  await bo.page
+    .getByRole("link", { name: /Åsa Fråga vill bli din vän/ })
+    .click()
+  await expect(bo.page).toHaveURL("/u/fr_asa")
+  await bo.page.locator("html[data-hydrated]").waitFor({ state: "attached" })
+  await expect(bo.page.getByText("Åsa Fråga vill bli din vän")).toBeVisible()
+  await bo.page.getByRole("button", { name: "Acceptera" }).click()
+  await expect(bo.page.getByText("Ni är vänner 🤝")).toBeVisible()
+  const friends = bo.page.getByRole("region", { name: /Vänner/ })
+  // Åsa's friends now include Bo.
+  await expect(friends.getByRole("link", { name: "Bo Svar" })).toHaveCount(1)
+  await expect(bo.page.getByRole("heading", { name: /^Vänner/ })).toContainText(
+    "1 vän",
+  )
+
+  await bo.page.goto("/?tab=events")
+  await expect(
+    bo.page.locator(".fh-event").filter({ hasText: "är nu vänner" }).first(),
+  ).toContainText("Bo Svar och Åsa Fråga är nu vänner 🤝")
+
+  // A status line on Åsa's profile and in the feed.
+  await visit(asa.page, "/u/fr_asa")
+  await asa.page.getByLabel("Din status").fill("Bakar tårta 🎂")
+  await asa.page.getByRole("button", { name: "Uppdatera" }).click()
+  await expect(toast(asa.page, "Statusen är uppdaterad.")).toBeVisible()
+  await expect(asa.page.locator(".fh-status")).toContainText("”Bakar tårta 🎂”")
+  await asa.page.goto("/?tab=events")
+  await expect(
+    asa.page.locator(".fh-event").filter({ hasText: "ny status" }).first(),
+  ).toContainText("Åsa Fråga har ny status: ”Bakar tårta 🎂”")
+
+  // Unfriending asks first.
+  await visit(asa.page, "/u/fr_bo")
+  asa.page.once("dialog", (dialog) => dialog.accept())
+  await asa.page.getByRole("button", { name: "Ta bort som vän" }).click()
+  await expect(
+    asa.page.getByRole("button", { name: "Lägg till som vän" }),
+  ).toBeVisible()
+  await asa.context.close()
+  await bo.context.close()
+})

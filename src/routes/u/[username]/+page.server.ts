@@ -9,6 +9,13 @@ import {
 } from "#lib/server/services/profiles.ts"
 import { userAlbums } from "#lib/server/services/photos.ts"
 import { interactionsFor } from "#lib/server/services/comments.ts"
+import {
+  friendAction,
+  friendsOf,
+  relation,
+  setStatus,
+} from "#lib/server/services/friends.ts"
+import type { FriendAction } from "#lib/domain/friends.ts"
 import type { Actions, PageServerLoad } from "./$types"
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
@@ -16,9 +23,11 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
   if (!profile) error(404)
   const me = locals.user!
   const before = Number(url.searchParams.get("before")) || undefined
-  const [wall, albums] = await Promise.all([
+  const [wall, albums, friends, rel] = await Promise.all([
     wallPosts(db(), profile.id, before),
     userAlbums(db(), profile.id),
+    friendsOf(db(), profile.id),
+    relation(db(), me.id, profile.id),
   ])
   const extras = await interactionsFor(
     db(),
@@ -30,6 +39,11 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
     now: Date.now(),
     profile,
     albums,
+    friends: friends
+      .filter((friend) => friend.status !== "deleted")
+      .slice(0, 12),
+    friendCount: friends.length,
+    relation: rel,
     isMe: profile.id === me.id,
     canWrite: canPostOnWall(me, profile),
     wall: {
@@ -64,7 +78,42 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
   }
 }
 
+const FRIEND_ACTIONS = new Set<FriendAction>([
+  "request",
+  "accept",
+  "decline",
+  "cancel",
+  "unfriend",
+])
+
 export const actions: Actions = {
+  friend: async ({ params, locals, request }) => {
+    const profile = await profileByUsername(db(), params.username)
+    if (!profile) error(404)
+    const action = String((await request.formData()).get("do")) as FriendAction
+    if (!FRIEND_ACTIONS.has(action)) return fail(400)
+    const result = await friendAction(db(), {
+      viewer: locals.user!,
+      otherId: profile.id,
+      action,
+      now: Date.now(),
+    })
+    if (result === "not_found") error(404)
+    if (result === "not_allowed") error(403)
+    return { friend: action }
+  },
+  status: async ({ locals, request }) => {
+    const text = String((await request.formData()).get("status") ?? "")
+    const result = await setStatus(db(), {
+      viewer: locals.user!,
+      text,
+      now: Date.now(),
+    })
+    if (result === "not_allowed") error(403)
+    if (result === "too_long")
+      return fail(400, { problem: "status" as const, status: text })
+    return { statusSaved: true }
+  },
   wallPost: async ({ params, locals, request }) => {
     const profile = await profileByUsername(db(), params.username)
     if (!profile) error(404)

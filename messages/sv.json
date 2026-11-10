@@ -363,5 +363,39 @@
   "albums_none_hint": "Skapa ett album nedanför.",
   "notifications_empty_hint": "När någon skriver på din vägg, reagerar eller kommenterar syns det här.",
   "loading": "Laddar…",
-  "more_loaded": "Fler har laddats."
+  "more_loaded": "Fler har laddats.",
+  "friend_add": "Lägg till som vän",
+  "friend_sent": "Vänförfrågan skickad",
+  "friend_cancel": "Ångra",
+  "friend_wants": "{name} vill bli din vän",
+  "friend_accept": "Acceptera",
+  "friend_decline": "Nej tack",
+  "friend_are": "Ni är vänner 🤝",
+  "friend_remove": "Ta bort som vän",
+  "friend_remove_confirm": "Ta bort som vän?",
+  "friend_toast_sent": "Vänförfrågan skickad!",
+  "friend_toast_done": "Klart!",
+  "friends_title": "Vänner",
+  "friends_all": "Visa alla",
+  "friends_none": "Inga vänner än.",
+  "friends_page_title": "{owner} vänner",
+  "status_label": "Din status",
+  "status_placeholder": "Vad gör du just nu?",
+  "status_save": "Uppdatera",
+  "status_saved": "Statusen är uppdaterad.",
+  "status_too_long": "Högst 80 tecken.",
+  "event_friends": "{actor} och {target} är nu vänner 🤝",
+  "event_status": "{actor} har ny status: ”{text}”",
+  "notif_friend_request": "{actor} vill bli din vän",
+  "notif_friend_accepted": "{actor} accepterade din vänförfrågan 🤝",
+  "friends_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} vän",
+        "countPlural=other": "{count} vänner"
+      }
+    }
+  ]
 }

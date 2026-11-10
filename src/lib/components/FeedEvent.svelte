@@ -50,6 +50,16 @@
             album: item.album ? { href: `/albums/${item.album.id}`, label: item.album.title } : { label: "" },
           }}
         />
+      {:else if item.kind === "friends"}
+        <Sentence
+          text={m.event_friends({ actor: slot("actor"), target: slot("target") })}
+          links={{ actor: person(item.actor), target: person(item.target) }}
+        />
+      {:else if item.kind === "status"}
+        <Sentence
+          text={m.event_status({ actor: slot("actor"), text: slot("text") })}
+          links={{ actor: person(item.actor), text: { label: item.text } }}
+        />
       {/if}
       <span class="fh-muted">· <RelativeTime time={item.createdAt} {now} /></span>
     </p>

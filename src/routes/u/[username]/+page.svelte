@@ -8,11 +8,14 @@
     CardContent,
     CardHeader,
     Textarea,
+    TextField,
   } from "opui-css/svelte"
   import { enhance } from "$app/forms"
   import { withToast } from "#lib/client/toast.ts"
   import RichText from "#lib/components/RichText.svelte"
   import AlbumCard from "#lib/components/AlbumCard.svelte"
+  import FriendButtons from "#lib/components/FriendButtons.svelte"
+  import RelativeTime from "#lib/components/RelativeTime.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import PostCard from "#lib/components/PostCard.svelte"
   import { possessive } from "#lib/domain/names.ts"
@@ -54,6 +57,9 @@
         <hgroup>
           <h1>{p.displayName}</h1>
           <p class="fh-muted">@{p.username}</p>
+          {#if p.statusText}
+            <p class="fh-status">”{p.statusText}” {#if p.statusAt}<span class="fh-muted">· <RelativeTime time={p.statusAt} now={data.now} /></span>{/if}</p>
+          {/if}
         </hgroup>
       </div>
     </CardHeader>
@@ -70,10 +76,42 @@
         {/if}
       </p>
       {#if data.isMe}
+        <form method="post" action="?/status" class="ui-form fh-composer fh-status-form" use:enhance={withToast(m.status_saved, { reset: false })}>
+          <TextField
+            label={m.status_label()}
+            name="status"
+            maxlength={80}
+            placeholder={m.status_placeholder()}
+            value={form && "status" in form ? form.status : (p.statusText ?? "")}
+            error={form?.problem === "status"}
+            endText={form?.problem === "status" ? m.status_too_long() : undefined}
+          />
+          <Button type="submit" size="small" variant="outlined">{m.status_save()}</Button>
+        </form>
         <Button href="/settings/profile" size="small" variant="outlined">{m.nav_edit_profile()}</Button>
+      {:else if !placeholder && p.status === "active"}
+        <FriendButtons relation={data.relation} name={p.displayName} />
       {/if}
     </CardContent>
   </Card>
+
+  <section class="ui-layout-column" aria-labelledby="friends-title">
+    <h2 id="friends-title">{m.friends_title()} <span class="fh-muted">· {m.friends_count({ count: data.friendCount })}</span></h2>
+    {#if data.friends.length}
+      <ul class="fh-friend-row">
+        {#each data.friends as friend (friend.id)}
+          <li>
+            <UserAvatar name={friend.displayName} avatarKey={friend.avatarKey} crown={friend.isBirthdayPerson} href="/u/{friend.username}" />
+          </li>
+        {/each}
+      </ul>
+      {#if data.friendCount > data.friends.length}
+        <a href="/u/{p.username}/friends">{m.friends_all()} →</a>
+      {/if}
+    {:else}
+      <p class="fh-muted">{m.friends_none()}</p>
+    {/if}
+  </section>
 
   {#if data.albums.length || data.isMe}
     <section class="ui-layout-column" aria-labelledby="albums-title">
