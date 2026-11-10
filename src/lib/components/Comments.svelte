@@ -8,6 +8,7 @@
   import { enhance } from "$app/forms"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
   import { invalidateAll } from "$app/navigation"
+  import Icon from "#lib/components/Icon.svelte"
   import ReactionBar from "#lib/components/ReactionBar.svelte"
   import RelativeTime from "#lib/components/RelativeTime.svelte"
   import RichText from "#lib/components/RichText.svelte"
@@ -112,6 +113,8 @@
       endText={problem === "too_long" ? m.comment_problem_too_long() : problem ? m.comment_problem_empty() : undefined}
       {@attach mentionAutocomplete()}
     />
-    <Button type="submit" size="small" variant="outlined">{m.comment_send()}</Button>
+    <Button type="submit" variant="filled" color="primary" aria-label={m.comment_send()} title={m.comment_send()}>
+      <Icon name="send" />
+    </Button>
   </form>
 </section>

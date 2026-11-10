@@ -20,6 +20,7 @@
   import { pulse } from "#lib/client/pulse.svelte.ts"
   import { shoutbox } from "#lib/client/shoutbox.svelte.ts"
   import Icon from "#lib/components/Icon.svelte"
+  import ReactorsDrawer from "#lib/components/ReactorsDrawer.svelte"
   import { mediaUrl } from "#lib/domain/images.ts"
   import { possessive } from "#lib/domain/names.ts"
   import { isCurrent, NAV } from "#lib/nav.ts"
@@ -225,6 +226,9 @@
     {/if}
   </DrawerContent>
 </Drawer>
+
+<!-- Who reacted: one drawer for every reaction bar on the page. -->
+<ReactorsDrawer />
 
 <Drawer id="fh-nav-drawer" aria-label={m.nav_main()}>
   <DrawerHeader closeLabel={m.close()}>

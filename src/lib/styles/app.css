@@ -462,15 +462,79 @@
     max-inline-size: min(100vw - 2rem, 26rem);
   }
 
+  /* Holding a pill shows who reacted: no text selection or callout instead. */
+  .fh-reactions .ui-reaction {
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
   .fh-who {
     font-size: var(--ui-font-size-small, 0.875rem);
   }
 
+  /*
+   * "Who reacted?" is a visible link only where there's a mouse (and the bar
+   * asks for it), or no JavaScript. Elsewhere holding a pill does it, and
+   * the link shows when focused, for keyboards and screen readers.
+   */
+  @media (scripting: enabled) {
+    .fh-who:not(.fh-who-shown, :focus-visible) {
+      block-size: 1px;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      overflow: hidden;
+      position: absolute;
+      white-space: nowrap;
+    }
+  }
+
+  @media (scripting: enabled) and ((hover: none) or (pointer: coarse)) {
+    .fh-who:not(:focus-visible) {
+      block-size: 1px;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      overflow: hidden;
+      position: absolute;
+      white-space: nowrap;
+    }
+  }
+
+  /* The drawer of who reacted: as tall as its names, up to most of the screen. */
+  .fh-reactors-drawer {
+    --_block-size: auto;
+
+    min-block-size: 30dvb;
+  }
+
+  /* On a wide screen: a sheet in the middle, not a band across it. */
+  @media (width >= 40rem) {
+    .fh-reactors-drawer {
+      border-inline: var(--_border-width) solid var(--_edge-border-color);
+      border-start-end-radius: var(--ui-radius, 0.5rem);
+      border-start-start-radius: var(--ui-radius, 0.5rem);
+      inline-size: 28rem;
+      margin-inline: auto;
+    }
+  }
+
+  .fh-reactor-group + .fh-reactor-group {
+    margin-block-start: var(--ui-space-3, 0.75rem);
+  }
+
+  .fh-reactor-heading {
+    font-family: var(--ui-font-body);
+    font-size: var(--ui-font-size-small, 0.875rem);
+    font-weight: 700;
+    margin: 0;
+  }
+
+  /* The card's own gap separates the comments from what's above the line. */
   .fh-comments {
     border-block-start: 1px dashed var(--ui-border-color);
     display: grid;
-    gap: var(--ui-space-2, 0.5rem);
-    margin-block-start: var(--ui-space-3, 0.75rem);
+    gap: var(--ui-space-3, 0.75rem);
     padding-block-start: var(--ui-space-3, 0.75rem);
   }
 
@@ -500,13 +564,29 @@
     margin: 0;
   }
 
+  /* The name reads as a name (like the post's author), the time as a detail. */
+  .fh-comment-meta {
+    line-height: var(--ui-line-height-tight, 1.25);
+  }
+
+  .fh-comment-meta a {
+    color: inherit;
+  }
+
+  .fh-comment-meta .fh-muted {
+    font-size: var(--ui-font-size-small, 0.875rem);
+    white-space: nowrap;
+  }
+
   .fh-comment .fh-reactions {
     margin-block-start: 0;
   }
 
+  /* The field takes the row and shrinks; the send button keeps its size. */
   .fh-comment-form {
-    grid-template-columns: 1fr auto;
     align-items: end;
+    gap: var(--ui-space-2, 0.5rem);
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .fh-comment-form > .ui-textarea {
@@ -516,6 +596,17 @@
   /* One line to start with; autoFit grows it as you write. */
   .fh-comment-form textarea {
     min-block-size: calc(var(--_field-padding-block-fit, 0.5rem) * 2 + 1lh);
+    resize: none;
+  }
+
+  /*
+   * autoFit sizes the field by its content, the placeholder included, in
+   * both directions. Here only the height follows: the width is the row's,
+   * however narrow the screen or large the text.
+   */
+  .fh-comment-form :is(.ui-field, textarea) {
+    inline-size: 100%;
+    min-inline-size: 0;
   }
 
   /* Unread counts */

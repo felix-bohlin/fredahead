@@ -293,6 +293,8 @@
   "reactions_title": "Reaktioner",
   "reactions_none": "Inga reaktioner än.",
   "reactions_back": "Tillbaka",
+  "reactions_failed": "Det gick inte att hämta reaktionerna.",
+  "reactions_open_page": "Visa på en egen sida",
   "comment_label": "Skriv en kommentar",
   "comment_send": "Kommentera",
   "comment_problem_empty": "Skriv något först.",

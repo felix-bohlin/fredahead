@@ -293,6 +293,8 @@
   "reactions_title": "Reactions",
   "reactions_none": "No reactions yet.",
   "reactions_back": "Back",
+  "reactions_failed": "Couldn't load the reactions.",
+  "reactions_open_page": "Open them on their own page",
   "comment_label": "Write a comment",
   "comment_send": "Comment",
   "comment_problem_empty": "Write something first.",
