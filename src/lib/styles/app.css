@@ -861,6 +861,18 @@
     color: inherit;
   }
 
+  /* A person's name as a link: bold, not underlined; the underline only
+     comes back on hover/focus so it still reads as clickable. */
+  .fh-name {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .fh-name:is(:hover, :focus-visible) {
+    text-decoration: underline;
+  }
+
   .fh-rich-text {
     overflow-wrap: anywhere;
   }

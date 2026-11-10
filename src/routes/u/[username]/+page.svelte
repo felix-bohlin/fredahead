@@ -108,10 +108,10 @@
         {#if !placeholder}<span>{m.profile_member_since({ date: since })}</span>{/if}
         {#if birthday}<span>{m.profile_birthday({ date: birthday })}</span>{/if}
         {#if p.bestFriendUsername}
-          <span>{m.profile_best_friend()} <a href="/u/{p.bestFriendUsername}">{p.bestFriendName}</a> 💖</span>
+          <span>{m.profile_best_friend()} <a class="fh-name" href="/u/{p.bestFriendUsername}">{p.bestFriendName}</a> 💖</span>
         {/if}
         {#if p.invitedByUsername}
-          <span>{m.profile_invited_by()} <a href="/u/{p.invitedByUsername}">{p.invitedByName}</a></span>
+          <span>{m.profile_invited_by()} <a class="fh-name" href="/u/{p.invitedByUsername}">{p.invitedByName}</a></span>
         {/if}
       </p>
       {#if data.isMe}
@@ -162,7 +162,7 @@
         {#each data.visitors as visitor (visitor.username)}
           <li>
             <UserAvatar name={visitor.displayName} size="small" avatarKey={visitor.avatarKey} />
-            <a href="/u/{visitor.username}">{visitor.displayName}</a>
+            <a class="fh-name" href="/u/{visitor.username}">{visitor.displayName}</a>
             <span class="fh-muted"><RelativeTime time={visitor.visitedAt} now={data.now} /></span>
           </li>
         {/each}

@@ -84,12 +84,12 @@
       />
       <hgroup>
         <h3 class="fh-post-author">
-          {#if gone}{name}{:else}<a href="/u/{post.author.username}">{name}</a>{/if}
+          {#if gone}{name}{:else}<a class="fh-name" href="/u/{post.author.username}">{name}</a>{/if}
           {#if showWall && post.wallOwner}
             <span class="fh-post-wall">
               <Sentence
                 text={m.post_on_wall({ owner: slot("owner") })}
-                links={{ owner: { href: `/u/${post.wallOwner.username}`, label: possessive(post.wallOwner.displayName, getLocale()) } }}
+                links={{ owner: { href: `/u/${post.wallOwner.username}`, label: possessive(post.wallOwner.displayName, getLocale()), name: true } }}
               />
             </span>
           {/if}

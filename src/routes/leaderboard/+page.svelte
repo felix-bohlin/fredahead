@@ -34,7 +34,7 @@
           <td>
             <span class="fh-leaderboard-member">
               <UserAvatar name={row.displayName} size="x-small" avatarKey={row.avatarKey} crown={row.isBirthdayPerson} />
-              <a href="/u/{row.username}">{row.displayName}</a>
+              <a class="fh-name" href="/u/{row.username}">{row.displayName}</a>
             </span>
           </td>
           <td>{m.level_line({ number: row.number, title: row.level[getLocale()] })}</td>

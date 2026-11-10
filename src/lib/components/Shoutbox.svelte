@@ -105,7 +105,7 @@
             <UserAvatar {name} size="x-small" avatarKey={gone ? null : shout.author.avatarKey} />
             <div class="fh-shout-body">
               <p class="fh-shout-meta">
-                {#if gone}<strong>{name}</strong>{:else}<a href="/u/{shout.author.username}"><strong>{name}</strong></a>{/if}
+                {#if gone}<strong>{name}</strong>{:else}<a class="fh-name" href="/u/{shout.author.username}">{name}</a>{/if}
                 <time class="fh-muted" datetime={new Date(shout.createdAt).toISOString()}>{shortTime(shout.createdAt, now, getLocale())}</time>
               </p>
               <RichText text={shout.body} />
