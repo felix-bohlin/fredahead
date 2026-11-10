@@ -22,6 +22,7 @@
   import { shoutbox } from "#lib/client/shoutbox.svelte.ts"
   import Icon from "#lib/components/Icon.svelte"
   import NotificationsMenu from "#lib/components/NotificationsMenu.svelte"
+  import ReactorsDrawer from "#lib/components/ReactorsDrawer.svelte"
   import { mediaUrl } from "#lib/domain/images.ts"
   import { possessive } from "#lib/domain/names.ts"
   import { formatDay } from "#lib/format.ts"
@@ -255,6 +256,9 @@
     {/if}
   </DrawerContent>
 </Drawer>
+
+<!-- Who reacted: one drawer for every reaction bar on the page. -->
+<ReactorsDrawer />
 
 <Drawer id="fh-nav-drawer" aria-label={m.nav_main()}>
   <DrawerHeader closeLabel={m.close()}>

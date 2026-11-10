@@ -1,5 +1,6 @@
 import {
   type Browser,
+  devices,
   expect,
   type Locator,
   type Page,
@@ -102,14 +103,25 @@ test("react and comment with JavaScript; who reacted; owners tidy up", async ({
     commentBar.getByRole("button", { name: "Skratt, 1" }),
   ).toBeVisible()
 
-  // Who reacted?
-  await post.getByRole("link", { name: "Vem reagerade?" }).click()
-  await expect(
-    erik.page.getByRole("heading", { name: "Reaktioner" }),
-  ).toBeVisible()
-  await expect(erik.page.getByRole("region", { name: "Gilla" })).toContainText(
+  // Who reacted? With a mouse the link is there, and opens the drawer in place.
+  const drawer = erik.page.getByRole("dialog", { name: "Reaktioner" })
+  await post.getByRole("link", { name: "Vem reagerade?" }).first().click()
+  await expect(drawer.getByRole("region", { name: "Gilla" })).toContainText(
     "Erik Reakt",
   )
+  await expect(erik.page).not.toHaveURL(/\/reactions$/)
+  await drawer.getByRole("button", { name: "Stäng" }).click()
+  await expect(drawer).toBeHidden()
+
+  // A right click on a pill opens it too, for a comment's reactions as well.
+  await commentBar
+    .getByRole("button", { name: "Skratt, 1" })
+    .click({ button: "right" })
+  await expect(drawer.getByRole("region", { name: "Skratt" })).toContainText(
+    "Erik Reakt",
+  )
+  await erik.page.keyboard.press("Escape")
+  await expect(drawer).toBeHidden()
   await erik.context.close()
 
   // Anna owns the post, so she can remove Erik's comment.
@@ -126,6 +138,72 @@ test("react and comment with JavaScript; who reacted; owners tidy up", async ({
   await expect(toast(anna.page, "Kommentaren är borttagen.")).toBeVisible()
   await expect(annasPost.locator("li.fh-comment")).toHaveCount(0)
   await anna.context.close()
+})
+
+test("holding a reaction shows who reacted, without pressing it", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    ...devices["Pixel 7"],
+    locale: "sv-SE",
+  })
+  const page = await context.newPage()
+  await page.goto(adminLink("rx_hold", "Hilda Håll"))
+  await page.getByRole("button", { name: "Logga in som Hilda Håll" }).click()
+  await expect(page).toHaveURL(/\/settings\/security/)
+  await visit(page, "/")
+
+  const post = postWith(page, "Kalas på lördag!")
+  const bar = post.locator("form.ui-reactions").first()
+  await bar.getByRole("button", { name: "Reagera" }).tap()
+  await bar.getByRole("button", { name: "Hjärta", exact: true }).tap()
+  const heart = bar.getByRole("button", { name: "Hjärta, 1" })
+  await expect(heart).toHaveAttribute("aria-pressed", "true")
+  await expect(bar).not.toHaveAttribute("aria-busy")
+
+  // On a touch screen there is no link to look at: holding a pill is the way.
+  const link = post.getByRole("link", { name: "Vem reagerade?" }).first()
+  await expect(link).not.toBeInViewport()
+
+  // A real finger: down, held past the long-press time, then lifted.
+  const box = (await heart.boundingBox())!
+  const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  const cdp = await context.newCDPSession(page)
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [point],
+  })
+  // It opens while the finger is still down, with the held reaction first.
+  const drawer = page.getByRole("dialog", { name: "Reaktioner" })
+  await expect(drawer.getByRole("region").first()).toHaveAccessibleName(
+    "Hjärta",
+  )
+  await expect(drawer.getByRole("region", { name: "Hjärta" })).toContainText(
+    "Hilda Håll",
+  )
+  await expect(drawer.getByRole("region", { name: "Gilla" })).toContainText(
+    "Erik Reakt",
+  )
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  })
+
+  // Letting go neither closes the drawer nor takes the reaction back.
+  await page.waitForTimeout(600)
+  await expect(drawer).toBeVisible()
+  await expect(heart).toHaveAttribute("aria-pressed", "true")
+
+  // A tap outside closes it, and doesn't press what was under the finger.
+  await page.touchscreen.tap(point.x, point.y)
+  await expect(drawer).toBeHidden()
+  await page.waitForTimeout(600)
+  await expect(heart).toHaveAttribute("aria-pressed", "true")
+
+  // A short tap is still a press.
+  await heart.tap()
+  await expect(bar.getByRole("button", { name: /^Hjärta/ })).toHaveCount(0)
+  await context.close()
 })
 
 test("reactions and comments work without JavaScript", async ({ browser }) => {
@@ -166,5 +244,18 @@ test("reactions and comments work without JavaScript", async ({ browser }) => {
       .locator("li.fh-comment")
       .filter({ hasText: "Funkar fint!" }),
   ).toBeVisible()
+
+  // Who reacted is a plain page here: nothing can be held without JavaScript.
+  await tap(
+    postWith(olle.page, "Utan JavaScript då?")
+      .getByRole("link", { name: "Vem reagerade?" })
+      .first(),
+  )
+  await expect(
+    olle.page.getByRole("heading", { name: "Reaktioner" }),
+  ).toBeVisible()
+  await expect(olle.page.getByRole("region", { name: "Hjärta" })).toContainText(
+    "Olle Utan",
+  )
   await olle.context.close()
 })
