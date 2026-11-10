@@ -1,0 +1,8 @@
+/* Open Props UI v6: layers, palette, theme, normalize, every component, browser fallbacks, utils. */
+@import "opui-css/css/imports.css";
+/* Starting point for the nostalgic look: hard borders and shadows. Tokens only. */
+@import "opui-css/themes/brutalist.css";
+/* Fredahead's own tokens on top (@layer theme.custom). */
+@import "./lib/styles/theme.css";
+/* App-level styles live in their own layer after OPUI's utils. */
+@import "./lib/styles/app.css";

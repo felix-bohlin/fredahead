@@ -1,0 +1,10 @@
+{
+  "extends": "$app/tsconfig",
+  "compilerOptions": {
+    "resolveJsonModule": true,
+    "types": ["$app/types", "@cloudflare/workers-types"],
+    "checkJs": false
+  },
+  "include": ["src", "test", "tests", "*"],
+  "exclude": ["src/service-worker", "workers"]
+}

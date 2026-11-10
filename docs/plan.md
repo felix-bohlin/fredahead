@@ -1,0 +1,345 @@
+# Fredahead: plan
+
+## Context
+
+A small, invite-only, nostalgic social network built as a birthday present. At most about 50 friends will use it. Inspiration: 2000s Swedish communities (Playahead, stajlplejs) crossed with a Facebook-style timeline. It doubles as a real-world stress test of the user's own **Open Props UI v6** (`opui-css` 6.0.0-rc.2, repo `felix-bohlin/ui`).
+
+- Repo `felix-bohlin/fredahead` is empty. Dev branch: `claude/loving-archimedes-561p64`.
+- **Birthday / reveal: 3 Dec 2026.** Seed release around 22 Nov 2026. Today is 10 Nov 2026, so 23 days in all.
+- The site must live **for years** at low traffic on free tiers that never pause.
+
+## Decision log (after planning)
+
+- **10 Nov — Vite+ adopted** (user asked "does it make sense to use vite plus?"). Probe: Vite+ 1.5.1 (MIT) bundles Vite 8.3.7 + Vitest 5.1 + Oxlint + Oxfmt; `vp build` / `vp dev` / `vp test` / `vp check` all pass with SvelteKit 3.2, adapter-cloudflare 8, Paraglide 3 and wrangler. `vite` is aliased to `@voidzero-dev/vite-plus-core` (peer warnings silenced). Oxfmt uses the same settings as felix-bohlin/ui (`semi: false`, width 80), so upstream ports need no reformatting.
+- **10 Nov — SvelteKit 3 removed `$lib`**: imports use `#lib/...` subpath imports with explicit extensions.
+- **10 Nov — adapter-cloudflare 8 no longer passes `platform`**: bindings and vars come from `import { env } from "cloudflare:workers"` (typed via `Cloudflare.Env` in `src/app.d.ts`). Anything in this plan that says `platform.env` means that `env`. Found because the dev-route guard silently never fired.
+- **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
+
+## Decisions (from the grilling session)
+
+### Product
+
+- **Seeded surprise:**
+  - Friends get invites first and fill the birthday person's (BP) wall and albums.
+  - BP's profile is **pre-created by the admin** (name, avatar) so friends can write on the wall.
+  - Until the reveal, invite screens say "Don't invite <BP>! 🤫".
+  - On 3 Dec, BP gets a **printed card** (a printable page we build) whose QR opens a claim link: create a passkey → confetti "Grattis!" splash → their wall.
+  - BP becomes **co-admin** with a permanent crown. A site-wide birthday banner shows that day.
+- **Releases:**
+  - **Seed (~22 Nov):** invites, passkey auth + helpers, profiles + walls, timeline, photos/albums, comments, reactions, theme, sv/en, BP pre-creation, notifications.
+  - **By 3 Dec:** everything else (status, visitor log, shoutbox, friends + best friends, points & leaderboard, @mentions, PMs, polls, profile theming, reveal/claim, birthdays).
+  - The BP sees the full site on the day.
+- **Seeding mode (seed release → reveal):** a banner on every page ("Shh! Fredahead opens for <BP> on 3 Dec. Write on their wall, add photos, invite friends (not <BP>!)") plus a shared progress meter (wall posts / photos). It disappears on reveal.
+- **Access:**
+  - **Anyone can create invite links, anytime.** Links are single-use with a **14-day expiry** and no count limit. The profile shows "Invited by <name>".
+  - No public signup. Members-only, `noindex`, mobile-first, installable PWA manifest (no push).
+- **Language:** sv + en with a switcher. Default is the browser language if it's sv or en, else sv. The choice is saved on the account, with a cookie before login.
+- **Look:** OPUI components used as they are, themed hard via tokens toward a 2000s-community feel.
+  - **I draft `theme.css`** in `@layer theme.custom`, starting from OPUI's `themes/brutalist.css` (hard borders and shadows). The user art-directs.
+
+### Features
+
+- **Profile:**
+  - avatar, display name, username slug, plain-text "presentation", status/mood line, optional birthday (day + month)
+  - **wall** (others post here; replaces the guestbook)
+  - personal albums
+  - friends list + count, best friend, level/title
+  - **visitor log: last 10 unique visitors, visible to everyone**, own visits excluded
+  - **profile theming**
+- **Profile theming:** source color (`--ui-palette-source`), light/dark/auto, a heading font from a curated list, and a "vibe" preset (soft / brutalist / glossy → radius, borders, shadows). Scoped to the profile (`.ui-palette` + knobs).
+- **Shared home timeline:**
+  - Your own posts appear there. Wall posts stay on the wall and appear only as a compact event ("Anna wrote on Erik's wall").
+  - One feed: posts as cards, events as compact rows between them, OPUI Tabs filter (All / Posts / Events).
+  - Events: new member, now friends, best-friend changes (meme card), status change, photos added, wall post, level up, birthdays, polls.
+- **Posts:** plain text plus extras (line breaks, auto-links, @mentions, emoji), up to about 6 photos, or **poll mode** (question, 2–6 options, single choice, optional end time, results after voting). Polls are timeline posts only.
+- **Comments:** flat, on posts, wall posts and photos.
+- **Reactions:**
+  - Slack-style (PR #422 model): several per person, a count per emoji, 👍 is the one-tap "like", a + button opens a horizontal Menu.
+  - Set: 👍 ❤️ 😂 😮 😢 🎉 🎂 🔥 🍑 🍆.
+  - On posts, wall posts, comments, photos and PM messages.
+  - A "who reacted" popover.
+- **@mentions:** custom autocomplete (OPUI gap) in posts, wall posts, comments and the shoutbox.
+- **Shoutbox:** global. Desktop side column / mobile OPUI Drawer from a floating button. Latest 200 shown. Polls about every 10 s while open.
+- **PMs:** 1:1 only. OPUI Message bubbles + Inbox block, unread badge, "seen" marker, polling.
+- **Photos:**
+  - Personal albums + **shared albums** anyone can add to (e.g. "Birthday 2026"). Images only.
+  - Resized and compressed in the browser (WebP, about 2048 px plus a thumbnail), stored in R2.
+- **Friends:** mutual requests, for fun (counts, "now friends" events). No content gating. Anyone can write on any wall.
+- **Best friend** (one, mutual, exclusive, must already be friends):
+  - Requesting warns you if you'd drop your current best friend. If the recipient has one, they're told "accepting ends your best friendship with C".
+  - On accept: the exes get 💔 notifications, and the timeline posts a generated card in the "Friendship ended with Mudasir" meme format: "Friendship ended with C. Now A is my best friend." (avatars shaking hands, ex crossed out), one per side that dropped someone.
+  - Pairing again with an ex posts a "Friendship regained" card. A solo breakup posts "Friendship ended with C."
+- **Points & levels:**
+  - A data-driven engine with **one config file the user fills in** (actions → points, thresholds → sv/en titles). It ships with placeholders.
+  - Level shown on profile and avatar, plus a **leaderboard** page.
+- **Birthdays:** yearly for all members. Temporary crown, home banner, "write on their wall" event. The BP keeps a permanent crown.
+- **Notifications:** in-app only (polling badge + list). Triggers: wall post, comment, reaction (one notification per item that updates itself and returns to unread: "Anna, Erik and 3 others reacted 🎂"), mention, friend and best-friend requests, being dropped as best friend 💔, PM, birthdays.
+- **Moderation:** edit or delete your own content anytime ("edited" marker). Wall owners can delete posts on their wall. Admins can delete anything. A deleted account's content shows as "Former member". No report queue.
+- **Removed:** forum (the user changed their mind), diary.
+
+### Auth
+
+- **Passkeys** (WebAuthn) as the main login, created during invite redemption. Cheap on CPU, so it fits the Workers free plan's 10 ms CPU.
+- **"Phone approves computer":** the computer shows a short code + QR, the logged-in phone approves, then it offers to save a passkey on the computer.
+- **Admin one-time login links** (sent over SMS/WhatsApp) for recovery. **Year-long rolling sessions.** Plain-language sv/en copy.
+- No passwords, no email provider.
+
+### Stack and ops
+
+- **SvelteKit (Svelte 5)** + `@sveltejs/adapter-cloudflare`, on **Cloudflare Workers + D1 + R2**.
+- Domain **fredahead.se** (bought at a .se registrar, nameservers moved to Cloudflare).
+- **`opui-css@6.0.0-rc.2` pinned exactly.** The user publishes rc.2 to `next` first.
+  - OPUI only, no other UI/CSS library. Gaps are built from Open Props tokens in the OPUI style.
+  - **Friction log** at `docs/opui-friction.md` for the user to triage.
+- **Reactions upstream:**
+  - Prototype in fredahead from PR #422's `elements/reactions.js`, adding progressive-enhancement `<form>` + `aria-pressed` buttons, a pending state, standalone styling, who-reacted, and Svelte types.
+  - **In parallel**, port the improvements to felix-bohlin/ui as a **new branch + PR from the v6 head that supersedes #422**:
+    - re-apply the Menu orientation, Message actions slot and Reactions in `.astro`, then `pnpm build-components`;
+    - add the hand-written React wrapper to the ledger;
+    - oxfmt; move the CHANGELOG entry to 6.1;
+    - pass test:apps.
+  - Needs push access to felix-bohlin/ui added to the session.
+- **Other upstream contributions** (OPUI gap components built in fredahead):
+  - **One PR per component** on felix-bohlin/ui, each on its own branch from the v6 head.
+  - Each PR is **full upstream-ready**: `.astro` source, `pnpm build-components` (Svelte/Vue/React), generated examples, a docs page, Playwright + parity tests, oxfmt, a CHANGELOG entry under 6.1. The PR description names fredahead as the real-world use case.
+  - Candidates, all on OPUI's planned list in issue #441:
+    - **Skeleton**
+    - **Empty state**
+    - **Pagination / Load more** (cursor-based, plain-link fallback without JS)
+    - **Combobox** (generic, with @mention as a docs example)
+    - **File upload / photo picker** (previews, progress, a hook for resizing before upload)
+  - RelativeTime is excluded, because OPUI's TODO says it isn't planned.
+  - To make porting a copy, these are built in fredahead under `src/lib/opui-next/` in upstream shape: a Svelte component plus CSS in OPUI's layers and `--_*` input conventions.
+  - **Timing:** open each PR once its fredahead version has settled, timeboxed, with a **25 Nov cutoff**. Anything not ready by then waits until after 3 Dec.
+  - Realistically before the cutoff: Skeleton, Empty state, Pagination, File upload (built 15–19 Nov). Combobox can't make it, because the @mention autocomplete is built on 26 Nov, so its PR comes **after the birthday**.
+- **Quality:** Vitest on the domain logic (best-friend state machine, points, permissions, invites, auth/session, device link). Playwright smoke e2e for the main flows. Weekly D1 export → R2 via a Cron Trigger, on top of D1 Time Travel.
+- **Deploys:** PRs into `main` → GitHub Actions (Node 26) deploys production. Every PR gets a preview deploy with staging D1/R2.
+
+## Known OPUI facts that shape the build
+
+- `engines.node >= 26.10` (the sandbox has 22, so install Node 26 for dev and CI).
+- The Astro build uses `AsyncLocalStorage`; we use the Svelte package. Workers still need `nodejs_compat` for some deps.
+- Vite 8 rewrites `light-dark()`, so `.ui-light`/`.ui-dark`/`--ui-color-scheme` per section need `build.cssTarget: ["chrome123","edge123","firefox120","safari17.5"]`. This is critical for profile theming.
+- Nuxt/SvelteKit setup: `@import "opui-css/css/imports.css"`. Svelte components from `opui-css/svelte` (Svelte ≥ 5.57).
+- Missing in OPUI (build ourselves, log as friction): skeleton, pagination/infinite load, empty state, file upload UI, combobox/@mention, relative time, icons (bring inline SVG), Menu arrow-key nav.
+- Pieces to use: Avatar/AvatarGroup + Badge, Card (`as="article"`, media, `.ui-card-link`), Textarea (autoFit, characterCount), Message, Tabs, Menu, Dialog, Drawer, Toast, Chip, List, Carousel, Timeline, Tooltip/Anchor (hover cards), One-time code (device-link code entry), blocks (Chat, Inbox, Notifications, App shell, User directory, Sign in/up, Account settings).
+
+## Prerequisites the user must do
+
+1. Tag and publish `opui-css@6.0.0-rc.2` to `next`.
+2. Buy `fredahead.se` and point it at Cloudflare.
+3. Create a Cloudflare account and an API token, and add GitHub secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`).
+4. Add push access to `felix-bohlin/ui` to the session when the Reactions port starts.
+5. Fill in the points config.
+6. Give the BP's name and avatar for pre-creation.
+7. Art-direct the theme draft.
+
+## Architecture
+
+### Facts verified 10 Nov
+
+- **opui-css on npm:** `next` = 6.0.0-rc.1, so rc.2 is unpublished. rc.2 (PR #400) has no Menu `orientation`, no Message `actions` slot and no Reactions, so fredahead backports them in `src/lib/opui-next/`, laid out like upstream.
+- **SvelteKit 3.2:** config lives in `sveltekit({...})` inside `vite.config.ts`; `svelte.config.js` is gone. Copy `opui:tests/apps/sveltekit/vite.config.ts`.
+- **adapter-cloudflare 8:** the worker exports only `fetch`, so cron is a separate small Worker in `workers/cron`.
+- **Libraries:** `@simplewebauthn/server` 14 (WebCrypto, no `node:` imports), Paraglide 3 (needs `nodejs_compat`), drizzle-orm 0.45 + drizzle-kit 0.31 (not 1.0 rc), Vitest 5 _without_ the workers pool (it only supports Vitest 4). Integration tests use `getPlatformProxy` (Miniflare).
+- **Node:** 26.13 via `/opt/nvm`.
+- **D1 free plan:** every index entry counts as a row written, so keep indexes minimal.
+
+### Layout (dependency rule: routes → services → domain + repos)
+
+```
+vite.config.ts            paraglide + sveltekit({adapter, csp}) + build.cssTarget
+wrangler.jsonc            app Worker: nodejs_compat, D1 "DB", R2 "MEDIA", env.staging
+workers/cron/             daily cron Worker (birthdays, sweeps), weekly stats reconcile + D1 export → R2 "BACKUPS"
+drizzle/                  0000_init.sql, 0001_triggers.sql (custom)
+messages/{sv,en}.json     project.inlang (baseLocale sv)
+docs/opui-friction.md     docs/runbook.md
+src/lib/domain/           PURE TS (clock/RNG injected), unit-tested: ids, tokens, sessions, invites, admin-links,
+                          device-link, permissions, friends, best-friends, points, reactions (emoji catalog),
+                          text (linebreak/autolink/@mention tokenizer, no {@html}), feed, notifications,
+                          birthdays (Europe/Stockholm, Feb 29), profile-theme, polls, pulse, validation (valibot)
+src/lib/config/points.ts  THE file the user fills in (`satisfies PointsConfig`, validated by a test)
+src/lib/server/           db/schema.ts, repos/*, services/* (read → pure domain fn → ONE db.batch()),
+                          auth/ (webauthn, HMAC signed cookies, sessions), media/ (R2), actions.ts (PE respond helper)
+src/lib/client/           pulse.svelte.ts (single poll loop), image-resize(.worker).ts, webauthn.ts, polyfills.ts
+src/lib/opui-next/        upstream-shaped backports: elements/reactions.js, components/Reactions/*, css/{reactions,
+                          menu-horizontal,message-actions}.css; copied to felix-bohlin/ui for the port
+src/lib/components/       app components from OPUI + gaps/ (Skeleton, EmptyState, RelativeTime, LoadMore, Icon)
+src/lib/styles/           theme.css (@layer theme.custom, from brutalist + vibes), fonts.css
+```
+
+D1 has no interactive transactions. Every write is: read, compute effects, then one `db.batch()`. Preconditions are guarded by an `assert()` row trick (a `batch_guard` table with `CHECK(ok=1)`) plus unique indexes, with one retry. Ids are app-generated and time-ordered integers, which double as cursors.
+
+### Schema (Drizzle/SQLite, highlights)
+
+- **Polymorphic targets via `subjects`** (id, kind post|comment|photo|message, owner_id, reaction_counts JSON, comment_count).
+  - posts, comments, photos and pm_messages share their PK with `subjects` (FK + CASCADE).
+  - reactions, comments, notifications and activities point at `subject_id`.
+  - This gives real cascades for "admins delete anything" and account deletion.
+- **Identity:**
+  - `users`: role, status placeholder|active|deleted, is_birthday_person, claim_token_hash, birthday day/month, locale, profile_theme JSON, status_text, best_friend_id. **UNIQUE(best_friend_id) WHERE NOT NULL**, so exclusivity is a DB guarantee.
+  - `user_stats`: trigger-maintained counters that feed points.
+  - `credentials`, `sessions` (sha256 of token), `device_links`, `admin_login_links`.
+  - `invites` (token hash, inviter, **14-day expiry**, used_by).
+  - `app_settings` (pulse minimum, maintenance banner).
+- **Social:** `friendships` (low/high pair), `friend_requests`, `bf_requests` (one outgoing per user), `bf_history` (to detect "regained"), `profile_visits` (PK profile+visitor, throttled upsert).
+- **Content:** `posts` (wall_owner_id nullable, kind text|poll), `poll_options`/`poll_votes`, `albums` (personal|shared), `photos` (R2 key, state unattached|ready), `post_photos`, `comments`, `reactions` PK(subject,user,emoji) with the 10 emoji ids in a CHECK, `pm_conversations` (read pointers on the row), `pm_messages`, `shouts`, `activities` (kind, feed_class post|event, coalesce_key), `notifications` (UNIQUE(recipient, group_key) for grouping), `r2_trash`.
+- **Points:** derived from `user_stats` + config at read time. No ledger, so filling in the config later applies to all past activity at once.
+- **Triggers:** subject cleanup, reaction_counts, counters, R2 trash.
+
+### Routes (all members-only except auth/token routes; token GETs have no side effects because of link previews)
+
+- **Auth/token routes:** `/login` (conditional UI + button), `/link` (computer side of the device link), `/invite/[token]`, `/claim/[token]`, `/l/[token]` (admin login link), `/media/[...key]` (session-checked R2, immutable private cache).
+- **APIs:** `/api/auth/passkey/{options,register,login}`, `/api/device-link{,/status,/claim}`, `/api/pulse`, `/api/media` (upload), `/api/feed`, `/api/reactions/[subject]` (who reacted).
+- **`(app)`:**
+  - `/` feed with `?tab=all|posts|events&before=`, `/welcome`, `/reveal`, `/approve[/code]`
+  - `/s/[id]` (subject permalink + react/comment/edit/delete actions), `/p/[id]`
+  - `/u/[username]` (wall, visitor log, friend/best-friend/status actions), `/u/[username]/{friends,albums}`, `/albums[/id]`, `/photos/[id]`
+  - `/notifications`, `/messages[/username]`, `/members`, `/leaderboard`, `/invites`
+  - `/settings/{,language,theme,security}`
+  - `/admin/{login-links,bp,bp/card (printable QR card),members/[id],albums,settings}`
+
+### Key flows
+
+- **Passkeys:**
+  - The challenge lives in an HMAC-signed `__Host-` cookie, so there are zero D1 writes before login.
+  - Invite or claim registration ends in one batch: assert token → user + credential + invite used + session + `joined` activity + inviter notification.
+  - Login: `autocomplete="username webauthn"` conditional UI, plus a button. Fallback links go to `/link` and to "ask admin for a link".
+  - Sessions: a 365-day cookie, extended only when fewer than 335 days remain.
+  - **rpID = fredahead.se from the very first real passkey, so nobody is invited before prod runs on the domain.**
+- **Phone approves computer:**
+  - The computer creates a link (6-char code from an unambiguous alphabet, 5-minute TTL), keeps the poll secret in a cookie, shows the code and a QR, and polls every 2.5 s.
+  - The logged-in phone opens `/approve/[code]`, sees device, city and time, and approves.
+  - The computer claims the session only with the matching poll secret, then is offered "save a passkey here".
+  - Creating links is rate-limited.
+- **Best friend:** a pure state machine (`request`, `accept`, `decline`, `cancel`, `end`, `unfriend`).
+  - On accept, each side with an ex gets `endPair` + a 💔 notification, then `pair`, both outgoing requests are cleared, and the activities are written.
+  - Activities: a meme card per side that dropped someone (flagged `regained` if in history); `bf_regained` if nobody was dropped but the pair is in history; otherwise a compact `bf_new` row.
+  - The ex rows are set to NULL before the new pair, because of the unique index.
+  - Meme card: an HTML/CSS component (avatars, handshake SVG, red cross over the ex). Nothing is generated on the server.
+- **Images:**
+  - In the browser: a Web Worker draws onto an OffscreenCanvas and outputs WebP (2048 px q0.82 + 480 px thumbnail; avatar 512/128). If WebP encoding isn't supported (some Safari builds), it lazily loads `@jsquash/webp`. EXIF is stripped.
+  - On the server: `POST /api/media` checks size limits and WebP magic bytes, then puts both files in R2. No processing.
+  - If multipart parsing proves too slow, fall back to raw PUTs, then presigned R2.
+- **Reactions (prototype in `opui-next`):**
+  - `<form method=post action="/s/{id}?/react">` with `aria-pressed` submit buttons. `name=add|remove`, `value=emoji` make it idempotent.
+  - A + button opens a horizontal Menu of submit items, and a "who reacted" popover loads on demand.
+  - The element (from PR #422) sets the pending state on the submitter, ignores repeat clicks, closes the popover and announces the result.
+  - `respond()` returns data to `use:enhance`, or a 303 back without JS. Updates wait for the server; nothing is optimistic.
+- **Profile theming:**
+  - `ThemeScope` on the profile `<main>`: `.ui-palette` + `fh-vibe-*` + optional `.ui-light`/`.ui-dark` + inline `--ui-palette-source` / `--ui-font-heading`.
+  - The values are validated, and the fonts come from a curated self-hosted list.
+  - **`build.cssTarget` is required, and an e2e test against the built Worker guards it.**
+- **Feed:**
+  - Everything shown is a row in `activities`: a timeline post is `feed_class=post`, while wall posts and the rest are events.
+  - Cursor `id < before`, 16 per page; posts, photos, polls, my reactions and the latest 2 comments are loaded in one batch. "Photos added" rows coalesce per hour.
+  - Tabs: OPUI radio Tabs + `goto('?tab=')`. They have no link mode, which goes in the friction log.
+  - Pulse `feedHead` drives a "N new posts" pill.
+
+### Budgets (Workers free: 100k req/day, 10 ms CPU; D1 100k writes/day, 5M reads/day)
+
+- **One polling loop** `GET /api/pulse`: one SQL statement, about 10 rows read, 0 writes.
+  - Intervals: paused when the tab is hidden; 6 s with a PM thread open; 10–15 s with the shoutbox open; otherwise 30 s, backing off to 60 s and 120 s when idle.
+  - The server sends a `next` minimum, adjustable via `app_settings` without a deploy.
+- **Estimates:**
+
+  | Day        | Requests | D1 writes |
+  | ---------- | -------- | --------- |
+  | Normal     | ~5k      |           |
+  | Seed week  | ~20k     |           |
+  | Reveal day | ~64k     | ~45k      |
+
+  Reads are about 120 per feed view.
+
+- **CPU targets (p99):** pulse and media < 1 ms, passkey < 3 ms, feed SSR < 5 ms.
+- **Escape hatches:** raise the server pulse minimum, move media to an R2 custom domain, or Workers Paid ($5) for December only.
+
+## Schedule (Tue 10 Nov → Thu 3 Dec)
+
+| Date       | Focus                                                                                                                                                                                                                                                                                                                        |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **10 Nov** | Node 26.13; scaffold SvelteKit 3.2 + adapter-cloudflare 8; opui-css (registry rc.2, else a tarball packed from PR #400 into `vendor/`); cssTarget; Paraglide; Drizzle + local D1; wrangler (prod + staging); CI on Node 26; friction log. **Spike:** deploy to workers.dev with SSR + a passkey round trip, and measure CPU. |
+| 11 Nov     | Schema + triggers; domain (ids, tokens, sessions, invites, admin-links, permissions) + tests; hooks/CSP/guard; Miniflare harness                                                                                                                                                                                             |
+| 12 Nov     | Passkeys: invite redemption, login, add/remove, admin links, bootstrap script; Playwright + virtual authenticator                                                                                                                                                                                                            |
+| 13 Nov     | Device link (two-context e2e); App shell/nav; **theme.css v1**; language switcher                                                                                                                                                                                                                                            |
+| 14 Nov     | Profiles, walls, wall events, avatar; **BP placeholder admin**; invites page + "Don't invite <BP>!" + seeding banner/meter                                                                                                                                                                                                   |
+| 15 Nov     | Photos: resize worker, `/api/media`, `/media`, personal + shared albums; real iPhone WebP test                                                                                                                                                                                                                               |
+| 16 Nov     | Timeline: composer, activities, Tabs, cursor, post detail, `/s/[id]`, edit/delete, text tokenizer                                                                                                                                                                                                                            |
+| 17 Nov     | Comments + Reactions prototype on posts, wall posts, photos and comments (JS + no-JS e2e)                                                                                                                                                                                                                                    |
+| 18 Nov     | Notifications + pulse + badges; **first prod deploy on fredahead.se**; PR preview pipeline. **Upstream port starts.**                                                                                                                                                                                                        |
+| 19 Nov     | Gap components, PWA manifest, noindex/robots, error pages, axe pass, full Seed e2e; cron Worker; pure best-friend + points modules early if ahead                                                                                                                                                                            |
+| **20 Nov** | **Seed code freeze.** Real-device pass; create BP placeholder + "Födelsedag 2026" shared album in prod                                                                                                                                                                                                                       |
+| 21 Nov     | Buffer; restore drill on staging; user bootstraps the admin in prod                                                                                                                                                                                                                                                          |
+| **22 Nov** | **Seed release.** First invites. Monitor budgets.                                                                                                                                                                                                                                                                            |
+| 23 Nov     | Feedback fixes; friends; status line                                                                                                                                                                                                                                                                                         |
+| 24 Nov     | Best friends + meme cards + 💔 + regained (3-user e2e)                                                                                                                                                                                                                                                                       |
+| 25 Nov     | PMs (bubbles, inbox, seen, reactions). **Upstream port timebox ends.**                                                                                                                                                                                                                                                       |
+| 26 Nov     | Shoutbox; @mention autocomplete everywhere; mention notifications                                                                                                                                                                                                                                                            |
+| 27 Nov     | Points + leaderboard + level-ups; visitor log. **Checkpoint**: protect claim/reveal, then best friends, PMs, shoutbox, theming, mentions, points, polls, visitor log, status                                                                                                                                                 |
+| 28 Nov     | Polls; profile theming + cssTarget e2e guard                                                                                                                                                                                                                                                                                 |
+| 29 Nov     | Reveal: claim, printable card, splash, co-admin + crown; birthdays (banner, cron, crowns); fake-time rehearsal on staging                                                                                                                                                                                                    |
+| **30 Nov** | **Feature freeze.** Regression, devices, budgets, translation review                                                                                                                                                                                                                                                         |
+| 1 Dec      | Buffer; user rehearses the claim on staging; generate the real claim token and **print the card**                                                                                                                                                                                                                            |
+| **2 Dec**  | **Code freeze 12:00**; final prod deploy; Time Travel bookmark                                                                                                                                                                                                                                                               |
+| **3 Dec**  | **Reveal.** Hotfixes only via PR + preview.                                                                                                                                                                                                                                                                                  |
+
+**Upstream Reactions port (18–25 Nov, about 1.5 dev-days, off the critical path):**
+
+- New branch from the felix-bohlin/ui v6 head that supersedes #422.
+- Re-apply Menu `orientation`, the Message `actions` slot and Reactions in `.astro`, then `pnpm build-components`.
+- Hand-written React ledger entry, oxfmt, CHANGELOG under 6.1, upstream style rules, `test:apps`.
+- fredahead stays on rc.2 until after 3 Dec.
+
+**Gap-component PRs (18–25 Nov, same upstream session, after Reactions):**
+
+- Order: Skeleton → Empty state → Pagination → File upload.
+- Each is one PR.
+- Whatever misses the 25 Nov cutoff, plus Combobox, moves to the week after 3 Dec.
+- The upstream work never blocks a fredahead milestone.
+
+**Critical path:** scaffold/spike → sessions → passkeys → media → feed → reactions → prod on the domain (**the domain must be live by 16 Nov**) → seed freeze → best friends → claim/reveal → printed card.
+
+## Top risks → mitigations
+
+| Risk                      | Mitigation                                                                                                                       |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| rc.2 unpublished          | Vendored tarball from PR #400 until it is published; swap before the seed freeze                                                 |
+| Node 26                   | nvm in the sandbox; `.node-version` + `setup-node` in CI; a single tool falls back to Node 24 if it breaks                       |
+| 10 ms CPU                 | Day-1 spike, per-route targets, no heavy dependencies, Observability, upload fallbacks                                           |
+| 100k requests/day         | Free static assets, adaptive pulse with a server-controlled minimum, immutable media, daily monitoring                           |
+| D1 writes                 | Minimal indexes, trigger counters, throttled visits and session refresh, who-reacted on demand                                   |
+| Passkeys on older devices | Device link + admin links + a help page; test matrix iOS 16+, Android 9+, Windows Hello, Mac                                     |
+| Old browsers              | Conditional `invokers-polyfill`; "update your browser" notice where `light-dark()` is missing                                    |
+| Surprise leak             | No BP name on public pages, titles or OG tags; noindex + `X-Robots-Tag`; strict Referrer-Policy; invite warning + seeding banner |
+| Data loss                 | D1 Time Travel + weekly export to R2 (90 days); bookmark before migrations; restore drill on 21 Nov                              |
+| Phase-2 overrun           | Domain logic written early, 27 Nov checkpoint, protect order                                                                     |
+
+## Verification
+
+- **Vitest unit tests** (`src/lib/domain/*.test.ts`, ≥90% coverage):
+  - best-friend machine: table-driven, plus random-sequence invariants (symmetric, exclusive, friends-only)
+  - points config validation and levels
+  - permissions matrix; invites (14-day expiry, single use) and admin links
+  - sessions; device-link transitions
+  - text tokenizer; feed cursor; notification grouping; Stockholm birthdays/DST/Feb 29
+  - profile-theme validation; polls; pulse intervals
+- **Vitest integration tests** (`getPlatformProxy` Miniflare D1/R2 + migrations): invite race atomicity, claim, device-link claim guard, `subjects` cascades, trigger counters, best-friend batch incl. a unique-violation path, notification aggregation, feed filters, reconcile = triggers.
+- **Playwright smoke tests:**
+  - Setup: `vite build` + `wrangler dev`; projects for desktop, Pixel 7, and no-JS; WebAuthn virtual authenticator over CDP; axe on the key pages.
+  - Flows:
+    1. invite → register → welcome
+    2. logout → passkey login
+    3. device link (two contexts)
+    4. admin link
+    5. post with photos (WebP + `Cache-Control`)
+    6. comment + reaction with JS and without JS
+    7. wall post on BP → feed event
+    8. language persists
+    9. cssTarget themed-profile guard
+    10. best friends with 3 users → meme card + 💔
+    11. PM + seen
+    12. shoutbox
+    13. BP claim → splash → wall
+- **Local:** `pnpm dev` (Vite + platformProxy), `pnpm preview` (build + wrangler dev for realistic CPU and CSS), `ALLOW_FAKE_NOW` on staging/e2e for birthday and reveal rehearsals, phones via PR preview URLs.
+- **CI:** `ci.yml` (check, lint, vitest, build, Playwright); `preview.yml` (staging D1 migrations + `wrangler versions upload --preview-alias pr-<n>`); `deploy.yml` on main (bookmark → migrations → deploy app + cron → smoke `GET /login`).
+- **Done per feature:** domain tests + one integration test + an e2e step for user flows + clean `svelte-check` + a friction-log entry for any OPUI gap.

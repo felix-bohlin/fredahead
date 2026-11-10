@@ -1,0 +1,16 @@
+node_modules
+/.svelte-kit
+/build
+/.wrangler
+/.cloudflare
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+/src/lib/paraglide
+/test-results
+/playwright-report
+/coverage
+.DS_Store
+vite.config.ts.timestamp-*
