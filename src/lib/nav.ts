@@ -6,11 +6,19 @@ export interface NavItem {
   label: () => string
   icon: IconName
   adminOnly?: boolean
+  /** Shows the unread-notifications count. */
+  unreadBadge?: boolean
 }
 
 /** The app's main navigation. Grows as features land (members, messages, albums…). */
 export const NAV: NavItem[] = [
   { href: "/", label: m.nav_home, icon: "home" },
+  {
+    href: "/notifications",
+    label: m.nav_notifications,
+    icon: "bell",
+    unreadBadge: true,
+  },
   { href: "/members", label: m.nav_members, icon: "people" },
   { href: "/albums", label: m.nav_photos, icon: "photos" },
   { href: "/invites", label: m.nav_invites, icon: "invite" },

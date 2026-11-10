@@ -3,9 +3,10 @@
   and an account menu, a sidebar on wide screens and a Drawer on narrow ones.
 -->
 <script lang="ts">
-  import type { Snippet } from "svelte"
+  import { type Snippet, untrack } from "svelte"
   import {
     Avatar,
+    Badge,
     Button,
     Drawer,
     DrawerContent,
@@ -16,6 +17,7 @@
     Menu,
   } from "opui-css/svelte"
   import { page } from "$app/state"
+  import { pulse } from "#lib/client/pulse.svelte.ts"
   import Icon from "#lib/components/Icon.svelte"
   import { mediaUrl } from "#lib/domain/images.ts"
   import { possessive } from "#lib/domain/names.ts"
@@ -26,6 +28,7 @@
   let {
     user,
     seeding,
+    pulseData,
     children,
   }: {
     user: {
@@ -39,8 +42,19 @@
       wallPosts: number
       members: number
     } | null
+    pulseData: { unread: number; head: number | null; minMs: number } | null
     children: Snippet
   } = $props()
+
+  // Start the poll loop once; fresh server values arrive with each navigation.
+  // untrack: start() reads the store, and the effect must only follow pulseData
+  // (otherwise every poll would re-run it and reset the badge to stale data).
+  $effect(() => {
+    const data = pulseData
+    if (data) untrack(() => pulse.start(data))
+  })
+  $effect(() => () => pulse.stop())
+  const unread = $derived(pulse.live ? pulse.unread : (pulseData?.unread ?? 0))
 
   const items = $derived(NAV.filter((item) => !item.adminOnly || user.role === "admin"))
   const initials = $derived(
@@ -59,6 +73,11 @@
       <ListItem href={item.href} aria-current={isCurrent(item.href, page.url.pathname) ? "page" : undefined}>
         {#snippet start()}<Icon name={item.icon} />{/snippet}
         {item.label()}
+        {#snippet end()}
+          {#if item.unreadBadge && unread > 0}
+            <span class="fh-count"><span aria-hidden="true">{unread}</span><span class="ui-sr-only">{m.nav_unread({ count: unread })}</span></span>
+          {/if}
+        {/snippet}
       </ListItem>
     {/each}
   </List>
@@ -77,6 +96,13 @@
       <Icon name="menu" />
     </Button>
     <a class="fh-brand" href="/">{m.site_name()}</a>
+
+    <Badge class="fh-bell" color="critical" label={m.nav_unread({ count: unread })} hideLabel invisible={unread === 0}>
+      <Button href="/notifications" size="small" variant="transparent" aria-label={m.nav_notifications()}>
+        <Icon name="bell" />
+      </Button>
+      {#snippet indicator()}{unread}{/snippet}
+    </Badge>
 
     {#if user.avatarKey}
       <Avatar
