@@ -439,5 +439,33 @@
   "thread_unavailable": "You can't send messages to {name}.",
   "thread_delete_confirm": "Delete the message?",
   "thread_deleted": "Message deleted.",
-  "profile_message": "Send a message"
+  "profile_message": "Send a message",
+  "shoutbox_title": "Shoutbox",
+  "shoutbox_intro": "Say something to everyone. The latest 200 show here.",
+  "shoutbox_label": "Write in the shoutbox",
+  "shoutbox_placeholder": "Say something…",
+  "shoutbox_send": "Send",
+  "shoutbox_empty": "Quiet so far. Say something!",
+  "shoutbox_delete": "Delete",
+  "shoutbox_delete_confirm": "Delete this?",
+  "shoutbox_deleted": "Deleted.",
+  "shoutbox_new": "new in the shoutbox",
+  "shoutbox_problem_too_long": "At most {max} characters.",
+  "shoutbox_problem_too_soon": "Easy there! Wait a second.",
+  "mention_suggestions": "Members to mention",
+  "mention_suggestions_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 suggestion. Pick with the arrow keys and Enter.",
+        "countPlural=other": "{count} suggestions. Pick with the arrow keys and Enter."
+      }
+    }
+  ],
+  "notif_mention_post": "{actor} mentioned you in a post",
+  "notif_mention_wall": "{actor} mentioned you on a wall",
+  "notif_mention_comment": "{actor} mentioned you in a comment",
+  "notif_mention_shout": "{actor} mentioned you in the shoutbox",
+  "shoutbox_open": "Open the shoutbox"
 }

@@ -9,6 +9,7 @@ type PulseData = {
   unread: number
   pmUnread: number
   head: number | null
+  shoutHead: number | null
   minMs: number
 }
 
@@ -16,6 +17,7 @@ class Pulse {
   unread = $state(0)
   pmUnread = $state(0)
   head = $state<number | null>(null)
+  shoutHead = $state<number | null>(null)
   /** True once started in the browser; before that (and on the server) use the page's data. */
   live = $state(false)
   #timer: ReturnType<typeof setTimeout> | undefined
@@ -53,11 +55,13 @@ class Pulse {
     const changed =
       data.unread !== this.unread ||
       data.pmUnread !== this.pmUnread ||
-      data.head !== this.head
+      data.head !== this.head ||
+      data.shoutHead !== this.shoutHead
     this.#unchanged = changed ? 0 : this.#unchanged + 1
     this.unread = data.unread
     this.pmUnread = data.pmUnread
     this.head = data.head
+    this.shoutHead = data.shoutHead
     this.#minMs = data.minMs
   }
 

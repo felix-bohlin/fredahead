@@ -10,6 +10,7 @@ import { can, canPostOnWall, type Viewer } from "#lib/domain/permissions.ts"
 import { cleanBody } from "#lib/domain/text.ts"
 import type { Db } from "../db/client.ts"
 import { assertInBatch, isGuardFailure } from "../db/guard.ts"
+import { mentionNotifications, mentionRecipients } from "./mentions.ts"
 import {
   activities,
   notifications,
@@ -104,6 +105,10 @@ export async function writeOnWall(
     .where(eq(users.id, input.wallOwnerId))
   if (!owner || !canPostOnWall(author, owner))
     return { ok: false, problem: "not_allowed" }
+  // The wall owner hears about it as a wall post already.
+  const mentioned = await mentionRecipients(db, body, author.id, [
+    input.wallOwnerId,
+  ])
 
   const postId = newId(now)
   const statements = [
@@ -131,6 +136,11 @@ export async function writeOnWall(
       subjectId: postId,
       createdAt: now,
       updatedAt: now,
+    }),
+    ...mentionNotifications(db, mentioned, {
+      actorId: author.id,
+      subjectId: postId,
+      now,
     }),
   ] as const
   try {

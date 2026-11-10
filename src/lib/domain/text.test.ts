@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vite-plus/test"
-import { cleanBody, mentionsIn, tokenize } from "./text.ts"
+import {
+  cleanBody,
+  MAX_MENTIONS,
+  mentionQueryAt,
+  suggestMentions,
+  mentionsIn,
+  mentionTargets,
+  tokenize,
+} from "./text.ts"
 
 describe("tokenize", () => {
   it("keeps plain text as one token", () => {
@@ -73,5 +81,62 @@ describe("cleanBody", () => {
   it("rejects empty and too long", () => {
     expect(cleanBody("   \n ", 100)).toBe(null)
     expect(cleanBody("x".repeat(101), 100)).toBe(null)
+  })
+})
+
+describe("mentions to notify", () => {
+  it("dedupes, skips the author and caps the list", () => {
+    expect(
+      mentionTargets("Hej @anna och @Erik, och @anna igen, från @me", "me"),
+    ).toEqual(["anna", "erik"])
+    const many = Array.from({ length: 15 }, (_, i) => `@user_${i}`).join(" ")
+    expect(mentionTargets(many, "me")).toHaveLength(MAX_MENTIONS)
+  })
+})
+
+describe("mentionQueryAt", () => {
+  it("finds the @word under the cursor", () => {
+    expect(mentionQueryAt("Hej @an", 7)).toEqual({ start: 4, query: "an" })
+    expect(mentionQueryAt("@", 1)).toEqual({ start: 0, query: "" })
+    expect(mentionQueryAt("Hej @Anna_B", 11)).toEqual({
+      start: 4,
+      query: "anna_b",
+    })
+  })
+
+  it("ignores emails and finished words", () => {
+    expect(mentionQueryAt("mejla a@b", 9)).toBeNull()
+    expect(mentionQueryAt("Hej @anna ", 10)).toBeNull()
+    expect(mentionQueryAt("Hej", 3)).toBeNull()
+  })
+})
+
+describe("suggestMentions", () => {
+  const people = [
+    { username: "anna", displayName: "Anna Andersson" },
+    { username: "bo", displayName: "Bo Ek" },
+    { username: "ase", displayName: "Åse Öberg" },
+    { username: "fredrik", displayName: "Fredrik Berg Anker" },
+    { username: "xanna", displayName: "Xavier Nilsson" },
+  ]
+  const names = (query: string, limit?: number) =>
+    suggestMentions(people, query, limit).map((p) => p.username)
+
+  it("puts usernames first, then name words, then the rest", () => {
+    expect(names("an")).toEqual(["anna", "fredrik", "xanna"])
+  })
+
+  it("ignores accents and case", () => {
+    expect(names("ÖBE")).toEqual(["ase"])
+    expect(names("ase")).toEqual(["ase"])
+  })
+
+  it("offers everyone (in Swedish order, Å last) for a bare @, up to the limit", () => {
+    expect(names("", 3)).toEqual(["anna", "bo", "fredrik"])
+    expect(names("").at(-1)).toBe("ase")
+  })
+
+  it("finds nobody for nonsense", () => {
+    expect(names("zzz")).toEqual([])
   })
 })

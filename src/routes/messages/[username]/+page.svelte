@@ -9,20 +9,13 @@
   import RichText from "#lib/components/RichText.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { MESSAGE_MAX, THREAD_POLL_MS } from "#lib/domain/messages.ts"
+  import { shortTime } from "#lib/domain/time.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
 
   let { data, form } = $props()
 
-  // Today: just the time. Older: day, month and time.
-  const time = (at: number) => {
-    const sameDay = new Date(at).toDateString() === new Date(data.now).toDateString()
-    return new Intl.DateTimeFormat(getLocale() === "sv" ? "sv-SE" : "en-GB", {
-      ...(sameDay ? {} : { day: "numeric", month: "short" }),
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(at)
-  }
+  const time = (at: number) => shortTime(at, data.now, getLocale())
 
   // Mark what's shown as read (and refresh the badge).
   let lastMarked = 0

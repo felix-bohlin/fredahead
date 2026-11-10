@@ -6,6 +6,7 @@
 <script lang="ts">
   import { Button, Textarea } from "opui-css/svelte"
   import { enhance } from "$app/forms"
+  import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
   import { invalidateAll } from "$app/navigation"
   import ReactionBar from "#lib/components/ReactionBar.svelte"
   import RelativeTime from "#lib/components/RelativeTime.svelte"
@@ -109,6 +110,7 @@
       required
       error={!!problem}
       endText={problem === "too_long" ? m.comment_problem_too_long() : problem ? m.comment_problem_empty() : undefined}
+      {@attach mentionAutocomplete()}
     />
     <Button type="submit" size="small" variant="outlined">{m.comment_send()}</Button>
   </form>

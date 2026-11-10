@@ -18,7 +18,9 @@
   } from "opui-css/svelte"
   import { page } from "$app/state"
   import { pulse } from "#lib/client/pulse.svelte.ts"
+  import { shoutbox } from "#lib/client/shoutbox.svelte.ts"
   import Icon from "#lib/components/Icon.svelte"
+  import Shoutbox from "#lib/components/Shoutbox.svelte"
   import { mediaUrl } from "#lib/domain/images.ts"
   import { possessive } from "#lib/domain/names.ts"
   import { isCurrent, NAV } from "#lib/nav.ts"
@@ -42,7 +44,13 @@
       wallPosts: number
       members: number
     } | null
-    pulseData: { unread: number; pmUnread: number; head: number | null; minMs: number } | null
+    pulseData: {
+      unread: number
+      pmUnread: number
+      head: number | null
+      shoutHead: number | null
+      minMs: number
+    } | null
     children: Snippet
   } = $props()
 
@@ -68,6 +76,18 @@
       .join(""),
   )
   const here = $derived(page.url.pathname + page.url.search)
+
+  // The shoutbox: a floating button opens it in a drawer (a link to /shouts
+  // without JavaScript). On the home page's wide layout it's a side column.
+  let shoutsOpen = $state(false)
+  const newShouts = $derived(pulse.live && shoutbox.hasNew(pulse.shoutHead))
+  function openShouts(event: MouseEvent) {
+    const drawer = document.getElementById("fh-shout-drawer")
+    if (!(drawer instanceof HTMLDialogElement)) return
+    event.preventDefault()
+    drawer.showModal()
+    shoutsOpen = true
+  }
 </script>
 
 {#snippet navList()}
@@ -166,8 +186,32 @@
   </div>
 </div>
 
+{#if page.url.pathname !== "/shouts"}
+  <Button
+    class={["fh-shout-fab", page.url.pathname === "/" && "fh-shout-fab-home"]}
+    href="/shouts"
+    variant="filled"
+    color="primary"
+    onclick={openShouts}
+  >
+    <span aria-hidden="true">📣</span>
+    {m.shoutbox_title()}
+    {#if newShouts}<span class="fh-dot"></span><span class="ui-sr-only">({m.shoutbox_new()})</span>{/if}
+  </Button>
+{/if}
+
+<Drawer id="fh-shout-drawer" side="block-end" class="fh-shout-drawer" onclose={() => (shoutsOpen = false)}>
+  <DrawerHeader closeLabel={m.close()}>
+    <DrawerTitle>📣 {m.shoutbox_title()}</DrawerTitle>
+  </DrawerHeader>
+  <DrawerContent>
+    <!-- Only while open: one shoutbox on the page at a time (shout ids stay unique). -->
+    {#if shoutsOpen}<Shoutbox me={user} />{/if}
+  </DrawerContent>
+</Drawer>
+
 <Drawer id="fh-nav-drawer" aria-label={m.nav_main()}>
-  <DrawerHeader>
+  <DrawerHeader closeLabel={m.close()}>
     <DrawerTitle>{m.site_name()}</DrawerTitle>
   </DrawerHeader>
   <DrawerContent>

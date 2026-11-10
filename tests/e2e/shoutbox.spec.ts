@@ -1,0 +1,120 @@
+import {
+  type Browser,
+  expect,
+  type Locator,
+  type Page,
+  test,
+} from "@playwright/test"
+import { adminLink, visit } from "./helpers.ts"
+
+test.describe.configure({ mode: "serial" })
+
+async function loginAs(
+  browser: Browser,
+  username: string,
+  name: string,
+  options: { javaScriptEnabled?: boolean } = {},
+) {
+  const context = await browser.newContext({ locale: "sv-SE", ...options })
+  const page = await context.newPage()
+  await page.goto(adminLink(username, name))
+  await page.getByRole("button", { name: `Logga in som ${name}` }).click()
+  await expect(page).toHaveURL(/\/settings\/security/)
+  return { context, page }
+}
+
+async function pollNow(page: Page) {
+  await page.bringToFront()
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("visibilitychange")),
+  )
+}
+
+const shout = (scope: Locator | Page, text: string) =>
+  scope.locator("li.fh-shout").filter({ hasText: text })
+
+test("shout with an @mention picked from the autocomplete; drawer, dot and notification", async ({
+  browser,
+}) => {
+  const gustav = await loginAs(browser, "sb_gustav", "Gustav Rop")
+  const hanna = await loginAs(browser, "sb_hanna", "Hanna Rop")
+
+  // Wide screens: the shoutbox sits beside the feed on the home page.
+  await visit(hanna.page, "/")
+  const side = hanna.page.getByRole("complementary", { name: /Shoutbox/ })
+  const field = side.getByRole("textbox", { name: "Skriv i shoutboxen" })
+  await field.click()
+  await field.pressSequentially("Hej @sb_g")
+  const suggestions = hanna.page.getByRole("listbox", {
+    name: "Medlemmar att nämna",
+  })
+  await expect(
+    suggestions.getByRole("option", { name: /Gustav Rop/ }),
+  ).toHaveAttribute("aria-selected", "true")
+  await field.press("Enter")
+  await expect(suggestions).toBeHidden()
+  await expect(field).toHaveValue("Hej @sb_gustav ")
+  await field.pressSequentially("kolla här!")
+  await side.getByRole("button", { name: "Skicka" }).click()
+  await expect(shout(side, "Hej @sb_gustav kolla här!")).toBeVisible()
+  await expect(field).toHaveValue("")
+
+  // Elsewhere: a floating button with a dot for news opens it in a drawer.
+  await visit(gustav.page, "/members")
+  await pollNow(gustav.page)
+  const button = gustav.page.getByRole("link", { name: /Shoutbox/ })
+  await expect(button).toContainText("nytt i shoutboxen")
+  await button.click()
+  const drawer = gustav.page.getByRole("dialog", { name: /Shoutbox/ })
+  const fromHanna = shout(drawer, "kolla här!")
+  await expect(fromHanna).toBeVisible()
+  await expect(
+    fromHanna.getByRole("link", { name: "@sb_gustav" }),
+  ).toHaveAttribute("href", "/u/sb_gustav")
+  await drawer
+    .getByRole("textbox", { name: "Skriv i shoutboxen" })
+    .fill("Tjena Hanna!")
+  await drawer.getByRole("button", { name: "Skicka" }).click()
+  await expect(shout(drawer, "Tjena Hanna!")).toBeVisible()
+  await drawer.getByRole("button", { name: "Stäng" }).click()
+  // Seen: the dot is gone.
+  await expect(button).not.toContainText("nytt i shoutboxen")
+
+  // Hanna's open side column picks up Gustav's reply on its own.
+  await hanna.page.bringToFront()
+  await expect(shout(side, "Tjena Hanna!")).toBeVisible({ timeout: 20_000 })
+
+  // The mention is a notification that leads to the shout.
+  await visit(gustav.page, "/notifications")
+  await gustav.page
+    .getByRole("link", { name: /Hanna Rop nämnde dig i shoutboxen/ })
+    .click()
+  await expect(gustav.page).toHaveURL(/\/shouts#shout-\d+$/)
+  await expect(shout(gustav.page, "kolla här!")).toBeVisible()
+
+  // Authors can take their shouts back.
+  gustav.page.once("dialog", (dialog) => dialog.accept())
+  await shout(gustav.page, "Tjena Hanna!")
+    .getByRole("button", { name: "Ta bort" })
+    .click()
+  await expect(shout(gustav.page, "Tjena Hanna!")).toHaveCount(0)
+
+  await gustav.context.close()
+  await hanna.context.close()
+})
+
+test("the shoutbox works without JavaScript", async ({ browser }) => {
+  const ivar = await loginAs(browser, "sb_nojs", "Ivar Utan", {
+    javaScriptEnabled: false,
+  })
+  await ivar.page.goto("/members")
+  await ivar.page.getByRole("link", { name: /Shoutbox/ }).click({ force: true })
+  await expect(ivar.page).toHaveURL("/shouts")
+  await expect(shout(ivar.page, "kolla här!")).toBeVisible()
+  await ivar.page
+    .getByRole("textbox", { name: "Skriv i shoutboxen" })
+    .fill("Hej från en gammal webbläsare")
+  await ivar.page.getByRole("button", { name: "Skicka" }).click({ force: true })
+  await expect(shout(ivar.page, "Hej från en gammal webbläsare")).toBeVisible()
+  await ivar.context.close()
+})
