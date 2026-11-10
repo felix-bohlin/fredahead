@@ -9,6 +9,7 @@ import {
 import {
   birthdayPerson,
   saveBirthdayPerson,
+  saveRevealDate,
   seedingProgress,
 } from "../../src/lib/server/services/birthday.ts"
 import {
@@ -307,8 +308,18 @@ describe("the birthday person", () => {
     expect(progress).toMatchObject({
       bp: { username: "freda_f" },
       wallPosts: 1,
+      // No launch day yet: the banner says "soon".
+      revealDate: null,
     })
     expect(progress!.members).toBeGreaterThan(0)
+    await saveRevealDate(env.db, "2027-05-14")
+    expect(await seedingProgress(env.db, Date.now(), 0)).toMatchObject({
+      revealDate: "2027-05-14",
+    })
+    await saveRevealDate(env.db, null)
+    expect(await seedingProgress(env.db, Date.now(), 0)).toMatchObject({
+      revealDate: null,
+    })
 
     // Once claimed: no more renaming, and no banner.
     await env.db

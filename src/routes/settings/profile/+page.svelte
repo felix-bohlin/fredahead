@@ -71,7 +71,7 @@
     />
     <Fieldset>
       <FieldLegend>{m.edit_birthday()}</FieldLegend>
-      <FieldDescription>{m.edit_birthday_hint()}</FieldDescription>
+      <FieldDescription>{form?.problem === "birthday" ? m.problem_birthday() : m.edit_birthday_hint()}</FieldDescription>
       <FieldGroup orientation="horizontal">
         <Select label={m.edit_birthday_day()} name="birthdayDay" items={days} value={String(data.me.birthdayDay ?? "")} error={form?.problem === "birthday"} />
         <Select label={m.edit_birthday_month()} name="birthdayMonth" items={months} value={String(data.me.birthdayMonth ?? "")} error={form?.problem === "birthday"} />

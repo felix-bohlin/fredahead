@@ -77,6 +77,16 @@ test("the reveal: the card's link, a passkey, the splash, and everyone is told",
     ).toBeVisible()
   }
 
+  // Launch day is set in advance; here it's also their birthday.
+  await admin.page.getByLabel("Datum").fill("2026-12-03")
+  await admin.page.getByLabel("Dag", { exact: true }).selectOption("3")
+  await admin.page.getByLabel("Månad", { exact: true }).selectOption("12")
+  await admin.page
+    .getByRole("form", { name: "Den stora dagen" })
+    .getByRole("button", { name: "Spara" })
+    .click()
+  await expect(toast(admin.page, "Den stora dagen är sparad.")).toBeVisible()
+
   // On the day, the whole site says so.
   await expect(
     admin.page.getByRole("complementary", { name: "Födelsedag", exact: true }),

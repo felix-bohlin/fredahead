@@ -1,11 +1,26 @@
 <script lang="ts">
-  import { Button, Callout, CalloutContent, Card, CardContent, CardHeader, Copy, TextField } from "opui-css/svelte"
+  import {
+    Button,
+    Callout,
+    CalloutContent,
+    Card,
+    CardContent,
+    CardHeader,
+    Copy,
+    FieldDescription,
+    FieldGroup,
+    FieldLegend,
+    Fieldset,
+    Select,
+    TextField,
+  } from "opui-css/svelte"
   import { enhance } from "$app/forms"
   import { page } from "$app/state"
   import { confirmToast, withToast } from "#lib/client/toast.ts"
   import AvatarUploader from "#lib/components/AvatarUploader.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { m } from "#lib/paraglide/messages.js"
+  import { getLocale } from "#lib/paraglide/runtime.js"
 
   let { data, form } = $props()
 
@@ -15,6 +30,18 @@
     reserved_username: m.problem_reserved_username,
     username_taken: m.problem_username_taken,
   }
+  const none = { value: "", label: m.edit_birthday_none() }
+  const days = [none, ...Array.from({ length: 31 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))]
+  const months = $derived([
+    none,
+    ...Array.from({ length: 12 }, (_, i) => ({
+      value: String(i + 1),
+      label: new Intl.DateTimeFormat(getLocale() === "sv" ? "sv-SE" : "en-GB", { month: "long", timeZone: "UTC" }).format(
+        Date.UTC(2000, i, 1),
+      ),
+    })),
+  ])
+  const revealProblem = $derived(form && "problem" in form ? form.problem : null)
   const claimed = $derived(data.bp && data.bp.status !== "placeholder")
   const claimUrl = $derived(form && "claimToken" in form && form.claimToken ? `${page.url.origin}/claim/${form.claimToken}` : null)
 </script>
@@ -63,6 +90,40 @@
     </CardContent>
   </Card>
   {#if data.bp && !claimed}
+    <section class="ui-layout-column" aria-labelledby="bp-reveal-title">
+      <h2 id="bp-reveal-title">🎁 {m.admin_reveal_title()}</h2>
+      <p>{m.admin_reveal_lead({ name: data.bp.displayName })}</p>
+      <form
+        method="post"
+        action="?/reveal"
+        aria-labelledby="bp-reveal-title"
+        class="ui-form"
+        use:enhance={() =>
+          async ({ result, update }) => {
+            await update({ reset: false })
+            if (result.type === "success") confirmToast(m.admin_reveal_saved())
+          }}
+      >
+        <TextField
+          label={m.admin_reveal_date()}
+          name="revealDate"
+          type="date"
+          value={data.revealDate ?? ""}
+          error={revealProblem === "bad_date"}
+          endText={revealProblem === "bad_date" ? m.problem_bad_date() : m.admin_reveal_date_hint()}
+        />
+        <Fieldset>
+          <FieldLegend>{m.admin_reveal_birthday()}</FieldLegend>
+          <FieldDescription>{revealProblem === "birthday" ? m.problem_birthday() : m.admin_reveal_birthday_hint()}</FieldDescription>
+          <FieldGroup orientation="horizontal">
+            <Select label={m.edit_birthday_day()} name="birthdayDay" items={days} value={String(data.bp.birthdayDay ?? "")} error={revealProblem === "birthday"} />
+            <Select label={m.edit_birthday_month()} name="birthdayMonth" items={months} value={String(data.bp.birthdayMonth ?? "")} error={revealProblem === "birthday"} />
+          </FieldGroup>
+        </Fieldset>
+        <Button type="submit" variant="filled" color="primary">{m.admin_bp_save()}</Button>
+      </form>
+    </section>
+
     <section class="ui-layout-column" aria-labelledby="bp-card-title">
       <h2 id="bp-card-title">🎂 {m.admin_card_title()}</h2>
       <p>{m.admin_card_lead({ name: data.bp.displayName })}</p>

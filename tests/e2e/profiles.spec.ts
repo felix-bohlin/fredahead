@@ -34,7 +34,7 @@ test("admin creates the birthday person; friends fill the wall while the banner 
   await visit(page, "/members")
   const banner = page.getByRole("complementary", { name: "Födelsedagsbarnet" })
   await expect(banner).toContainText(
-    "Fredahead öppnar för Freda Födelsedag den 3 december",
+    "Fredahead öppnar snart för Freda Födelsedag",
   )
 
   // The placeholder has a wall anyone can write on.

@@ -14,6 +14,7 @@ import {
   createClaimLink,
   revealStats,
   saveBirthdayPerson,
+  saveRevealDate,
   seedingProgress,
 } from "../../src/lib/server/services/birthday.ts"
 import {
@@ -188,15 +189,31 @@ describe("birthdays", () => {
     expect(events).toEqual([{ key: `birthday:${cia}:2026` }])
   })
 
-  it("put the birthday person's banner up on the reveal day only", async () => {
+  it("put the birthday person's banner up on launch day only", async () => {
     forgetBirthdays()
-    expect((await celebrations(env.db, revealMorning)).revealDay).toMatchObject(
-      {
-        username: "fredrik",
-      },
-    )
+    // No launch day set: no banner.
+    await saveRevealDate(env.db, null)
+    expect((await celebrations(env.db, revealMorning)).revealDay).toBeNull()
+
+    await saveRevealDate(env.db, "2026-12-03")
+    // Their birthday isn't known: a belated present.
+    expect((await celebrations(env.db, revealMorning)).revealDay).toEqual({
+      username: "fredrik",
+      displayName: "Fredrik Berg Anker",
+      birthday: false,
+    })
     expect(
       (await celebrations(env.db, revealMorning + 86_400_000)).revealDay,
     ).toBeNull()
+
+    // Launch day on their birthday: "happy birthday".
+    await env.db
+      .update(users)
+      .set({ birthdayDay: 3, birthdayMonth: 12 })
+      .where(eq(users.username, "fredrik"))
+    expect(
+      (await celebrations(env.db, revealMorning)).revealDay?.birthday,
+    ).toBe(true)
+    await saveRevealDate(env.db, null)
   })
 })
