@@ -4,6 +4,7 @@
   import Sentence, { slot } from "#lib/components/Sentence.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { mediaUrl } from "#lib/domain/images.ts"
+  import { POINTS_CONFIG } from "#lib/config/points.ts"
   import { possessive } from "#lib/domain/names.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
@@ -60,6 +61,13 @@
           text={m.event_bf_new({ actor: slot("actor"), target: slot("target") })}
           links={{ actor: person(item.actor), target: person(item.target) }}
         />
+      {:else if item.kind === "level_up"}
+        {@const level = POINTS_CONFIG.levels[item.level - 1]}
+        <Sentence
+          text={m.event_level_up({ actor: slot("actor"), level: item.level, title: level ? level[getLocale()] : "" })}
+          links={{ actor: person(item.actor) }}
+        />
+        🎉
       {:else if item.kind === "status"}
         <Sentence
           text={m.event_status({ actor: slot("actor"), text: slot("text") })}

@@ -1,0 +1,76 @@
+import { type Browser, expect, test } from "@playwright/test"
+import { adminLink, visit } from "./helpers.ts"
+
+test.describe.configure({ mode: "serial" })
+
+async function loginAs(browser: Browser, username: string, name: string) {
+  const context = await browser.newContext({ locale: "sv-SE" })
+  const page = await context.newPage()
+  await page.goto(adminLink(username, name))
+  await page.getByRole("button", { name: `Logga in som ${name}` }).click()
+  await expect(page).toHaveURL(/\/settings\/security/)
+  return { context, page }
+}
+
+test("visits are logged, posting levels you up, and the leaderboard ranks everyone", async ({
+  browser,
+}) => {
+  const petra = await loginAs(browser, "pt_petra", "Petra Poäng")
+  const olof = await loginAs(browser, "pt_olof", "Olof Ostört")
+
+  // Olof looks at Petra's profile; she sees him in her visitor log.
+  await visit(olof.page, "/u/pt_petra")
+  await expect(olof.page.getByText("Nivå 1: Nykomling")).toBeVisible()
+  await expect
+    .poll(async () => {
+      await petra.page.goto("/u/pt_petra")
+      return petra.page
+        .getByRole("region", { name: "Senaste besökare" })
+        .getByRole("link", { name: "Olof Ostört" })
+        .count()
+    })
+    .toBe(1)
+  // Your own visits don't count.
+  await visit(olof.page, "/u/pt_olof")
+  await expect(
+    olof.page
+      .getByRole("region", { name: "Senaste besökare" })
+      .getByText("Inga besök än."),
+  ).toBeVisible()
+
+  // Three posts (10 points each) take Petra to level 2, announced in the feed.
+  await visit(petra.page, "/")
+  for (const text of ["Ett", "Två", "Tre"]) {
+    await petra.page.getByLabel("Vad händer, Petra?").fill(`Poängjakt ${text}`)
+    await petra.page.getByRole("button", { name: "Publicera" }).click()
+    await expect(
+      petra.page
+        .locator('article[id^="s-"]')
+        .filter({ hasText: `Poängjakt ${text}` }),
+    ).toBeVisible()
+  }
+  await petra.page.reload()
+  await expect(
+    petra.page
+      .locator(".fh-event")
+      .filter({ hasText: "Petra Poäng nådde nivå 2: Hälsar på" }),
+  ).toBeVisible()
+
+  // The profile shows the level and the way to the next one.
+  await visit(petra.page, "/u/pt_petra")
+  await expect(
+    petra.page.getByRole("link", { name: "Nivå 2: Hälsar på" }),
+  ).toBeVisible()
+  await expect(petra.page.getByText(/poäng kvar till Stammis/)).toBeVisible()
+
+  // The leaderboard has her, with level and points.
+  await petra.page.getByRole("link", { name: "Nivå 2: Hälsar på" }).click()
+  await expect(petra.page).toHaveURL("/leaderboard")
+  const row = petra.page.getByRole("row").filter({ hasText: "Petra Poäng" })
+  await expect(row).toContainText("Nivå 2: Hälsar på")
+  await expect(row.getByRole("cell").last()).toHaveText("31")
+  await expect(row).toHaveAttribute("aria-current", "true")
+
+  await petra.context.close()
+  await olof.context.close()
+})

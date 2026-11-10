@@ -467,5 +467,42 @@
   "notif_mention_wall": "{actor} nämnde dig på en vägg",
   "notif_mention_comment": "{actor} nämnde dig i en kommentar",
   "notif_mention_shout": "{actor} nämnde dig i shoutboxen",
-  "shoutbox_open": "Öppna shoutboxen"
+  "shoutbox_open": "Öppna shoutboxen",
+  "nav_leaderboard": "Topplista",
+  "leaderboard_title": "Topplista",
+  "leaderboard_intro": "Poäng för allt du gör här: inlägg, kommentarer, reaktioner, foton, vänner och besök.",
+  "leaderboard_rank": "Plats",
+  "leaderboard_member": "Medlem",
+  "leaderboard_level": "Nivå",
+  "leaderboard_points": "Poäng",
+  "leaderboard_levels": "Alla nivåer",
+  "level_line": "Nivå {number}: {title}",
+  "points_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 poäng",
+        "countPlural=other": "{count} poäng"
+      }
+    }
+  ],
+  "level_progress_label": "På väg mot {title}",
+  "level_to_next": [
+    {
+      "declarations": [
+        "input count",
+        "input title",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 poäng kvar till {title}",
+        "countPlural=other": "{count} poäng kvar till {title}"
+      }
+    }
+  ],
+  "visitors_title": "Senaste besökare",
+  "visitors_none": "Inga besök än.",
+  "event_level_up": "{actor} nådde nivå {level}: {title}"
 }

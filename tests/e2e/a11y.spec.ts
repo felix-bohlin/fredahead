@@ -43,6 +43,7 @@ for (const scheme of ["light", "dark"] as const) {
       "/",
       `/u/a11y_${scheme}`,
       "/members",
+      "/leaderboard",
       "/albums",
       "/invites",
       "/notifications",

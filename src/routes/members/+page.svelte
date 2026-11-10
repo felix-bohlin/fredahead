@@ -1,7 +1,10 @@
 <script lang="ts">
   import { List, ListItem } from "opui-css/svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
+  import { POINTS_CONFIG } from "#lib/config/points.ts"
+  import { levelFor } from "#lib/domain/points.ts"
   import { m } from "#lib/paraglide/messages.js"
+  import { getLocale } from "#lib/paraglide/runtime.js"
 
   let { data } = $props()
 </script>
@@ -26,6 +29,12 @@
       >
         {#snippet start()}
           <UserAvatar name={member.displayName} size="small" avatarKey={member.avatarKey} crown={member.isBirthdayPerson} />
+        {/snippet}
+        {#snippet end()}
+          {#if member.status === "active"}
+            {@const level = levelFor(member.points, POINTS_CONFIG)}
+            <span class="fh-muted">{m.level_line({ number: level.number, title: level.level[getLocale()] })}</span>
+          {/if}
         {/snippet}
       </ListItem>
     {/each}

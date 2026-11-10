@@ -26,6 +26,7 @@ export const NAV: NavItem[] = [
     unreadBadge: "messages",
   },
   { href: "/members", label: m.nav_members, icon: "people" },
+  { href: "/leaderboard", label: m.nav_leaderboard, icon: "trophy" },
   { href: "/albums", label: m.nav_photos, icon: "photos" },
   { href: "/invites", label: m.nav_invites, icon: "invite" },
   { href: "/admin", label: m.nav_admin, icon: "shield", adminOnly: true },

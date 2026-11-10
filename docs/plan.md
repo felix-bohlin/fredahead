@@ -118,6 +118,21 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
     - Freshness: one shared client store polls `/api/shouts?after=<id>` every 12 s, only while a shoutbox is mounted and the tab is visible. The pulse carries the newest shout id, so the button shows a dot for news (last seen is kept in localStorage).
     - Only the visible shoutbox is mounted, so shout ids stay unique.
   - Chat-style times are Stockholm time on server and browser alike (`shortTime`), so they don't shift at hydration; the message thread uses the same helper.
+  - The shoutbox component is loaded on first open (drawer) or when the wide home layout shows it, so it isn't in every page's JavaScript.
+- **Day 16 notes (points, levels, leaderboard, visitor log):**
+  - **Points:**
+    - `src/lib/config/points.ts` is the one file to tune: points per counted thing (posts, comments, reactions given and received, photos, friends, unique visitors, votes, shouts, …) and levels with Swedish/English titles.
+    - **It ships with placeholder values until the real ones are chosen.** A unit test validates it: whole numbers, levels in order starting at 0, both titles.
+    - Points are worked out from `user_stats` when shown, in SQL for the leaderboard (`pointsSql`/`levelSql`) and in TypeScript elsewhere, so a config change re-scores all past activity at once.
+  - **Level-ups:**
+    - `users.level_reached` (migration 0005) remembers the highest announced level, so each level-up is posted once, as a `level_up` feed event: "Anna nådde nivå 3: Stammis 🎉".
+    - Checks run in the root layout (full page loads and after form posts) for the viewer, and in the nightly cron for everyone.
+    - When the config changes (a hash kept in `app_settings`), everyone's level is quietly re-baselined instead of flooding the feed.
+  - **Where levels show:** the profile ("Nivå 2: Hälsar på · 31 poäng" with an OPUI Progress bar and "n poäng kvar till …"), the members list, and `/leaderboard` (OPUI Table: shared places on ties, medals, your row marked, plus every level listed). The nav has a new 🏆 "Topplista".
+  - **Visitor log:**
+    - The last 10 unique visitors, visible to everyone, with times; your own visits don't count, and deleted members are left out.
+    - The page records the visit with a POST after it's shown, because hovering a link preloads the page and that isn't a visit.
+    - A repeat visit moves the visitor up at most once per 15 minutes to save D1 writes, and the first visit counts toward "unique visitors" points.
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)

@@ -5,7 +5,9 @@
  */
 import { and, desc, eq, lt, ne, sql } from "drizzle-orm"
 import { alias } from "drizzle-orm/sqlite-core"
+import { POINTS_CONFIG } from "#lib/config/points.ts"
 import { newId } from "#lib/domain/ids.ts"
+import { pointsSql } from "#lib/domain/points.ts"
 import { can, canPostOnWall, type Viewer } from "#lib/domain/permissions.ts"
 import { cleanBody } from "#lib/domain/text.ts"
 import type { Db } from "../db/client.ts"
@@ -196,6 +198,7 @@ export function members(db: Db) {
       avatarKey: users.avatarKey,
       statusText: users.statusText,
       friends: userStats.friends,
+      points: sql<number>`coalesce(${sql.raw(pointsSql(POINTS_CONFIG))}, 0)`,
     })
     .from(users)
     .leftJoin(userStats, eq(userStats.userId, users.id))

@@ -95,6 +95,8 @@ export const users = sqliteTable(
       (): AnySQLiteColumn => users.id,
     ),
     bestFriendSince: integer("best_friend_since"),
+    /** The highest level announced so far (domain/points.ts), so each level-up is posted once. */
+    levelReached: integer("level_reached").notNull().default(1),
     invitedBy: integer("invited_by").references(
       (): AnySQLiteColumn => users.id,
     ),
