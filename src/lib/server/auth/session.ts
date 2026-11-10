@@ -4,7 +4,7 @@
  * (domain/sessions.ts), so a normal request costs one indexed read, and
  * often none thanks to a short per-isolate cache.
  */
-import { eq } from "drizzle-orm"
+import { and, eq, ne } from "drizzle-orm"
 import {
   type SessionVia,
   sessionExpiry,
@@ -159,4 +159,18 @@ export async function endAllSessions(db: Db, userId: number): Promise<void> {
   for (const [id, entry] of cache)
     if (entry.user.id === userId) cache.delete(id)
   await db.delete(sessions).where(eq(sessions.userId, userId))
+}
+
+/** "Log out all other devices." */
+export async function endOtherSessions(
+  db: Db,
+  userId: number,
+  keepSessionId: string,
+): Promise<void> {
+  for (const [id, entry] of cache) {
+    if (entry.user.id === userId && id !== keepSessionId) cache.delete(id)
+  }
+  await db
+    .delete(sessions)
+    .where(and(eq(sessions.userId, userId), ne(sessions.id, keepSessionId)))
 }

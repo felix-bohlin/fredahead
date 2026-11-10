@@ -1,4 +1,6 @@
 import { type SQL, sql } from "drizzle-orm"
+import type { Db } from "./client.ts"
+import { batchGuard } from "./schema.ts"
 
 /**
  * D1 has no interactive transactions, but a batch is atomic. To make a write
@@ -6,7 +8,7 @@ import { type SQL, sql } from "drizzle-orm"
  * assertion first in the batch:
  *
  *   await db.batch([
- *     db.run(assertInBatch(sql`(SELECT used_at FROM invites WHERE …) IS NULL`)),
+ *     assertInBatch(db, sql`(SELECT used_at FROM invites WHERE …) IS NULL`),
  *     db.insert(users).values(…),
  *     …
  *   ])
@@ -14,9 +16,14 @@ import { type SQL, sql } from "drizzle-orm"
  * If the condition is false, the INSERT violates batch_guard's CHECK and the
  * whole batch rolls back. Services catch that with isGuardFailure() and retry
  * once with fresh state, or report a conflict.
+ *
+ * Built as INSERT … SELECT (not db.run(sql)): drizzle-orm 0.45's D1 batch
+ * can't bind parameters of raw db.run() items.
  */
-export function assertInBatch(condition: SQL): SQL {
-  return sql`INSERT INTO batch_guard (ok) SELECT 0 WHERE NOT (${condition})`
+export function assertInBatch(db: Db, condition: SQL) {
+  return db
+    .insert(batchGuard)
+    .select(sql`SELECT 0 AS ok WHERE NOT (${condition})`)
 }
 
 export function isGuardFailure(error: unknown): boolean {

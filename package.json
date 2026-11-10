@@ -21,10 +21,11 @@
     "test": "vp test run",
     "test:unit": "vp test run --project unit",
     "test:integration": "vp test run --project integration",
-    "test:e2e": "playwright test",
+    "test:e2e": "vp build && playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply DB --local --env dev",
-    "db:migrate:prod": "wrangler d1 migrations apply DB --remote"
+    "db:migrate:prod": "wrangler d1 migrations apply DB --remote",
+    "admin:link": "node scripts/admin-link.ts --target local"
   },
   "dependencies": {
     "opui-css": "6.0.0-rc.2"

@@ -18,18 +18,20 @@ as a birthday present. Also a real-world stress test of
 
 ## Commands
 
-| Command                 | What it does                                            |
-| ----------------------- | ------------------------------------------------------- |
-| `pnpm dev`              | Vite dev server with local D1/R2 via Wrangler's proxy   |
-| `pnpm check`            | `svelte-check` + `vp check` (format, lint)              |
-| `pnpm fix`              | Format and auto-fix lint issues                         |
-| `pnpm test`             | All tests: unit + integration (real D1 via Miniflare)   |
-| `pnpm test:unit`        | Pure domain logic only (fast)                           |
-| `pnpm test:integration` | Schema, triggers, sessions against an in-memory D1      |
-| `pnpm build`            | Production build for Cloudflare Workers                 |
-| `pnpm preview`          | Build, then run the real Worker locally on `:8787`      |
-| `pnpm db:generate`      | Generate a migration from `src/lib/server/db/schema.ts` |
-| `pnpm db:migrate:local` | Apply migrations to the local D1                        |
+| Command                                            | What it does                                                                          |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `pnpm dev`                                         | Vite dev server with local D1/R2 via Wrangler's proxy                                 |
+| `pnpm check`                                       | `svelte-check` + `vp check` (format, lint)                                            |
+| `pnpm fix`                                         | Format and auto-fix lint issues                                                       |
+| `pnpm test`                                        | All tests: unit + integration (real D1 via Miniflare)                                 |
+| `pnpm test:unit`                                   | Pure domain logic only (fast)                                                         |
+| `pnpm test:integration`                            | Schema, triggers, sessions against an in-memory D1                                    |
+| `pnpm build`                                       | Production build for Cloudflare Workers                                               |
+| `pnpm preview`                                     | Build, then run the real Worker locally on `:8787`                                    |
+| `pnpm db:generate`                                 | Generate a migration from `src/lib/server/db/schema.ts`                               |
+| `pnpm db:migrate:local`                            | Apply migrations to the local D1                                                      |
+| `pnpm test:e2e`                                    | Build, then Playwright against the real Worker (passkeys via a virtual authenticator) |
+| `pnpm admin:link --username <u> [--name "<Name>"]` | One-time login link on the local D1 (creates an admin if new)                         |
 
 ## Environments
 
@@ -45,6 +47,16 @@ as a birthday present. Also a real-world stress test of
 - Both workflows need the GitHub secrets `CLOUDFLARE_API_TOKEN` (Workers, R2
   and D1 edit) and `CLOUDFLARE_ACCOUNT_ID`. D1 and R2 are created by name on
   the first run; D1 ids are looked up and pinned in CI, never committed.
+
+## Logging in
+
+- **Production / previews:** GitHub → Actions → **Admin login link** → Run
+  workflow (target, username, display name for a new account). The one-time
+  link (24 h) is in the run summary. Open it on your phone, then "Spara en
+  passkey på den här enheten".
+- **Locally:** `pnpm dev`, then `pnpm admin:link --username you --name "You"`
+  and open the printed link. `node scripts/dev-invite.ts --from you` makes an
+  invite link for trying sign-up.
 
 ## Notes
 

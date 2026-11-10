@@ -1,0 +1,110 @@
+<script lang="ts">
+  import { Button, Callout, CalloutContent, Card, CardContent, CardHeader, TextField } from "opui-css/svelte"
+  import { page } from "$app/state"
+  import { signUpWithPasskey } from "#lib/client/passkeys.ts"
+  import { suggestUsername } from "#lib/domain/usernames.ts"
+  import { m } from "#lib/paraglide/messages.js"
+
+  let { data } = $props()
+
+  let displayName = $state("")
+  let username = $state("")
+  let usernameTouched = $state(false)
+  let busy = $state(false)
+  let problem = $state<string | null>(null)
+
+  // Suggest a username from the name until the person edits it themselves.
+  $effect(() => {
+    if (!usernameTouched) username = displayName.trim() ? suggestUsername(displayName) : ""
+  })
+
+  const problems: Record<string, () => string> = {
+    bad_name: m.problem_bad_name,
+    bad_username: m.problem_bad_username,
+    reserved_username: m.problem_reserved_username,
+    username_taken: m.problem_username_taken,
+    used: m.invite_used,
+    expired: m.invite_expired,
+    unknown: m.invite_unknown,
+    cancelled: m.login_cancelled,
+  }
+
+  async function submit(event: SubmitEvent) {
+    event.preventDefault()
+    busy = true
+    problem = null
+    const result = await signUpWithPasskey({ invite: page.params.token!, displayName, username })
+    if (result.ok) {
+      window.location.assign(result.redirect ?? "/")
+      return
+    }
+    busy = false
+    problem = result.error === "aborted" ? null : (problems[result.error] ?? m.security_add_failed)()
+  }
+</script>
+
+<svelte:head>
+  <title>{m.invite_title()} · {m.site_name()}</title>
+</svelte:head>
+
+<main class="fh-page">
+  <Card as="section" variant="outlined" density="spacious" class="fh-hero">
+    {#if data.status === "ok"}
+      <CardHeader>
+        <h1>{m.invite_title()}</h1>
+        <p>{m.invite_lead({ name: data.inviterName ?? "" })}</p>
+      </CardHeader>
+      <CardContent>
+        <Callout severity="info"><CalloutContent><p>{m.invite_secret()}</p></CalloutContent></Callout>
+        <form class="ui-form" onsubmit={submit}>
+          <TextField
+            label={m.invite_name()}
+            endText={m.invite_name_hint()}
+            name="displayName"
+            autocomplete="name"
+            maxlength={40}
+            required
+            bind:value={displayName}
+          />
+          <TextField
+            label={m.invite_username()}
+            endText={m.invite_username_hint()}
+            name="username"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            pattern={"[a-z][a-z0-9_]{2,19}"}
+            maxlength={20}
+            required
+            error={problem === m.problem_username_taken() || problem === m.problem_bad_username()}
+            bind:value={username}
+            oninput={() => (usernameTouched = true)}
+          />
+          <p class="fh-muted">{m.invite_passkey_explain()}</p>
+          <Button type="submit" variant="filled" color="primary" disabled={busy} aria-busy={busy}>
+            {busy ? m.login_working() : m.invite_create()}
+          </Button>
+          <noscript><p>{m.js_required()}</p></noscript>
+        </form>
+        {#if problem}
+          <p role="alert" class="fh-error">{problem}</p>
+        {/if}
+      </CardContent>
+    {:else}
+      <CardHeader><h1>{m.invite_title()}</h1></CardHeader>
+      <CardContent>
+        <Callout severity="warning">
+          <CalloutContent>
+            <p>
+              {data.status === "used"
+                ? m.invite_used()
+                : data.status === "expired"
+                  ? m.invite_expired()
+                  : m.invite_unknown()}
+            </p>
+          </CalloutContent>
+        </Callout>
+      </CardContent>
+    {/if}
+  </Card>
+</main>
