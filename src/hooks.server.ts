@@ -1,7 +1,9 @@
 import type { Handle } from "@sveltejs/kit/hooks"
 import { sequence } from "@sveltejs/kit/hooks"
 import { paraglideMiddleware } from "#lib/paraglide/server.js"
+import { env } from "cloudflare:workers"
 import { LOCALE_COOKIE, localeCookieOptions } from "#lib/domain/locale.ts"
+import { canonicalRedirect } from "#lib/domain/origins.ts"
 
 /**
  * Resolves the locale (cookie → browser language → Swedish) for this request
@@ -36,4 +38,13 @@ const securityHeaders: Handle = async ({ event, resolve }) => {
   return response
 }
 
-export const handle = sequence(i18n, securityHeaders)
+/** Production answers on fredahead.party only; workers.dev redirects there. */
+const canonicalHost: Handle = ({ event, resolve }) => {
+  const target = canonicalRedirect(event.url, env.CANONICAL_ORIGIN)
+  if (target) {
+    return new Response(null, { status: 308, headers: { location: target } })
+  }
+  return resolve(event)
+}
+
+export const handle = sequence(canonicalHost, i18n, securityHeaders)

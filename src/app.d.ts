@@ -16,11 +16,13 @@ declare global {
       DB: D1Database
       MEDIA: R2Bucket
       ASSETS: Fetcher
-      /** Comma-separated list of origins allowed for WebAuthn and CSRF checks. */
+      ENVIRONMENT: "production" | "preview" | "development"
+      /** Origin other hosts redirect to (production only), e.g. https://fredahead.party */
+      CANONICAL_ORIGIN: string
+      /** Comma-separated origins allowed for WebAuthn and CSRF; "*-" wildcard for previews. */
       ORIGINS: string
-      /** WebAuthn relying party id, e.g. fredahead.se */
+      /** WebAuthn relying party id; empty means the request's hostname. */
       RP_ID: string
-      ENVIRONMENT: "production" | "staging" | "development"
     }
   }
 }

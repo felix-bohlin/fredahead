@@ -14,7 +14,10 @@ export default defineConfig({
     }),
     sveltekit({
       adapter: adapter({
-        platformProxy: { persist: { path: ".wrangler/state/v3" } },
+        platformProxy: {
+          environment: "dev",
+          persist: { path: ".wrangler/state/v3" },
+        },
       }),
       csp: {
         mode: "auto",

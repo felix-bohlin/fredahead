@@ -12,8 +12,8 @@ importers:
   .:
     dependencies:
       opui-css:
-        specifier: file:vendor/opui-css-6.0.0-rc.2.tgz
-        version: file:vendor/opui-css-6.0.0-rc.2.tgz(svelte@5.57.3)
+        specifier: 6.0.0-rc.2
+        version: 6.0.0-rc.2(svelte@5.57.3)
     devDependencies:
       '@cloudflare/workers-types':
         specifier: 5.20261110.1
@@ -2107,9 +2107,8 @@ packages:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
 
-  opui-css@file:vendor/opui-css-6.0.0-rc.2.tgz:
-    resolution: {integrity: sha512-BDkHUjcumERQzlazPijbEwzlDBNlbd1ns0tAC71RzittN2yEc4JsC7S/cQDB5WIlBxPxlWpQX5nOG+Umg+EpWg==, tarball: file:vendor/opui-css-6.0.0-rc.2.tgz}
-    version: 6.0.0-rc.2
+  opui-css@6.0.0-rc.2:
+    resolution: {integrity: sha512-BDkHUjcumERQzlazPijbEwzlDBNlbd1ns0tAC71RzittN2yEc4JsC7S/cQDB5WIlBxPxlWpQX5nOG+Umg+EpWg==}
     engines: {node: '>=26.10.0'}
     hasBin: true
     peerDependencies:
@@ -3897,7 +3896,7 @@ snapshots:
 
   obug@3.0.0: {}
 
-  opui-css@file:vendor/opui-css-6.0.0-rc.2.tgz(svelte@5.57.3):
+  opui-css@6.0.0-rc.2(svelte@5.57.3):
     optionalDependencies:
       svelte: 5.57.3
 

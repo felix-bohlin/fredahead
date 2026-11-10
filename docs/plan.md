@@ -13,6 +13,10 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
 - **10 Nov — Vite+ adopted** (user asked "does it make sense to use vite plus?"). Probe: Vite+ 1.5.1 (MIT) bundles Vite 8.3.7 + Vitest 5.1 + Oxlint + Oxfmt; `vp build` / `vp dev` / `vp test` / `vp check` all pass with SvelteKit 3.2, adapter-cloudflare 8, Paraglide 3 and wrangler. `vite` is aliased to `@voidzero-dev/vite-plus-core` (peer warnings silenced). Oxfmt uses the same settings as felix-bohlin/ui (`semi: false`, width 80), so upstream ports need no reformatting.
 - **10 Nov — SvelteKit 3 removed `$lib`**: imports use `#lib/...` subpath imports with explicit extensions.
 - **10 Nov — adapter-cloudflare 8 no longer passes `platform`**: bindings and vars come from `import { env } from "cloudflare:workers"` (typed via `Cloudflare.Env` in `src/app.d.ts`). Anything in this plan that says `platform.env` means that `env`. Found because the dev-route guard silently never fired.
+- **10 Nov — domain is fredahead.party** (not fredahead.se), registered on Cloudflare and attached to the `fredahead` Worker. Previews are Worker Previews at `https://pr-<n>-fredahead.felix-bohlin.workers.dev` with their own D1/R2 (`previews` block in `wrangler.jsonc`); the separate `staging` env is gone. `fredahead.felix-bohlin.workers.dev` redirects to the custom domain so passkeys only see one RP ID in production. Local dev uses wrangler env `dev`.
+- **10 Nov — opui-css 6.0.0-rc.2 published to `next`**; installed from npm (byte-identical to the vendored tarball, which is removed).
+- **10 Nov — friction log moved to [felix-bohlin/ui#443](https://github.com/felix-bohlin/ui/issues/443)** (user's request). The issue body is the log and gets updated as the build goes; `docs/opui-friction.md` is gone.
+- **10 Nov — `main` will be created by the user**; this branch gets rebased onto it and opened as a PR. D1/R2 are created by name in CI on the first deploy (no IDs in config).
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)
@@ -87,10 +91,10 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
 ### Stack and ops
 
 - **SvelteKit (Svelte 5)** + `@sveltejs/adapter-cloudflare`, on **Cloudflare Workers + D1 + R2**.
-- Domain **fredahead.se** (bought at a .se registrar, nameservers moved to Cloudflare).
+- Domain **fredahead.party** (bought at a .se registrar, nameservers moved to Cloudflare).
 - **`opui-css@6.0.0-rc.2` pinned exactly.** The user publishes rc.2 to `next` first.
   - OPUI only, no other UI/CSS library. Gaps are built from Open Props tokens in the OPUI style.
-  - **Friction log** at `docs/opui-friction.md` for the user to triage.
+  - **Friction log** in [felix-bohlin/ui#443](https://github.com/felix-bohlin/ui/issues/443), kept up to date.
 - **Reactions upstream:**
   - Prototype in fredahead from PR #422's `elements/reactions.js`, adding progressive-enhancement `<form>` + `aria-pressed` buttons, a pending state, standalone styling, who-reacted, and Svelte types.
   - **In parallel**, port the improvements to felix-bohlin/ui as a **new branch + PR from the v6 head that supersedes #422**:
@@ -113,7 +117,7 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - **Timing:** open each PR once its fredahead version has settled, timeboxed, with a **25 Nov cutoff**. Anything not ready by then waits until after 3 Dec.
   - Realistically before the cutoff: Skeleton, Empty state, Pagination, File upload (built 15–19 Nov). Combobox can't make it, because the @mention autocomplete is built on 26 Nov, so its PR comes **after the birthday**.
 - **Quality:** Vitest on the domain logic (best-friend state machine, points, permissions, invites, auth/session, device link). Playwright smoke e2e for the main flows. Weekly D1 export → R2 via a Cron Trigger, on top of D1 Time Travel.
-- **Deploys:** PRs into `main` → GitHub Actions (Node 26) deploys production. Every PR gets a preview deploy with staging D1/R2.
+- **Deploys:** PRs into `main` → GitHub Actions (Node 26) deploys production. Every PR gets a Worker Preview with its own D1/R2.
 
 ## Known OPUI facts that shape the build
 
@@ -127,7 +131,7 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
 ## Prerequisites the user must do
 
 1. Tag and publish `opui-css@6.0.0-rc.2` to `next`.
-2. Buy `fredahead.se` and point it at Cloudflare.
+2. Buy `fredahead.party` and point it at Cloudflare.
 3. Create a Cloudflare account and an API token, and add GitHub secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`).
 4. Add push access to `felix-bohlin/ui` to the session when the Reactions port starts.
 5. Fill in the points config.
@@ -149,11 +153,11 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
 
 ```
 vite.config.ts            paraglide + sveltekit({adapter, csp}) + build.cssTarget
-wrangler.jsonc            app Worker: nodejs_compat, D1 "DB", R2 "MEDIA", env.staging
+wrangler.jsonc            app Worker: nodejs_compat, D1 "DB", R2 "MEDIA", previews block (own D1/R2), env.dev (local)
 workers/cron/             daily cron Worker (birthdays, sweeps), weekly stats reconcile + D1 export → R2 "BACKUPS"
 drizzle/                  0000_init.sql, 0001_triggers.sql (custom)
 messages/{sv,en}.json     project.inlang (baseLocale sv)
-docs/opui-friction.md     docs/runbook.md
+docs/runbook.md           (friction log lives in felix-bohlin/ui#443)
 src/lib/domain/           PURE TS (clock/RNG injected), unit-tested: ids, tokens, sessions, invites, admin-links,
                           device-link, permissions, friends, best-friends, points, reactions (emoji catalog),
                           text (linebreak/autolink/@mention tokenizer, no {@html}), feed, notifications,
@@ -206,7 +210,7 @@ D1 has no interactive transactions. Every write is: read, compute effects, then 
   - Invite or claim registration ends in one batch: assert token → user + credential + invite used + session + `joined` activity + inviter notification.
   - Login: `autocomplete="username webauthn"` conditional UI, plus a button. Fallback links go to `/link` and to "ask admin for a link".
   - Sessions: a 365-day cookie, extended only when fewer than 335 days remain.
-  - **rpID = fredahead.se from the very first real passkey, so nobody is invited before prod runs on the domain.**
+  - **rpID = fredahead.party from the very first real passkey, so nobody is invited before prod runs on the domain.**
 - **Phone approves computer:**
   - The computer creates a link (6-char code from an unambiguous alphabet, 5-minute TTL), keeps the poll secret in a cookie, shows the code and a QR, and polls every 2.5 s.
   - The logged-in phone opens `/approve/[code]`, sees device, city and time, and approves.
@@ -266,10 +270,10 @@ D1 has no interactive transactions. Every write is: read, compute effects, then 
 | 15 Nov     | Photos: resize worker, `/api/media`, `/media`, personal + shared albums; real iPhone WebP test                                                                                                                                                                                                                               |
 | 16 Nov     | Timeline: composer, activities, Tabs, cursor, post detail, `/s/[id]`, edit/delete, text tokenizer                                                                                                                                                                                                                            |
 | 17 Nov     | Comments + Reactions prototype on posts, wall posts, photos and comments (JS + no-JS e2e)                                                                                                                                                                                                                                    |
-| 18 Nov     | Notifications + pulse + badges; **first prod deploy on fredahead.se**; PR preview pipeline. **Upstream port starts.**                                                                                                                                                                                                        |
+| 18 Nov     | Notifications + pulse + badges; **first prod deploy on fredahead.party**; PR preview pipeline. **Upstream port starts.**                                                                                                                                                                                                     |
 | 19 Nov     | Gap components, PWA manifest, noindex/robots, error pages, axe pass, full Seed e2e; cron Worker; pure best-friend + points modules early if ahead                                                                                                                                                                            |
 | **20 Nov** | **Seed code freeze.** Real-device pass; create BP placeholder + "Födelsedag 2026" shared album in prod                                                                                                                                                                                                                       |
-| 21 Nov     | Buffer; restore drill on staging; user bootstraps the admin in prod                                                                                                                                                                                                                                                          |
+| 21 Nov     | Buffer; restore drill on the preview database; user bootstraps the admin in prod                                                                                                                                                                                                                                             |
 | **22 Nov** | **Seed release.** First invites. Monitor budgets.                                                                                                                                                                                                                                                                            |
 | 23 Nov     | Feedback fixes; friends; status line                                                                                                                                                                                                                                                                                         |
 | 24 Nov     | Best friends + meme cards + 💔 + regained (3-user e2e)                                                                                                                                                                                                                                                                       |
@@ -277,9 +281,9 @@ D1 has no interactive transactions. Every write is: read, compute effects, then 
 | 26 Nov     | Shoutbox; @mention autocomplete everywhere; mention notifications                                                                                                                                                                                                                                                            |
 | 27 Nov     | Points + leaderboard + level-ups; visitor log. **Checkpoint**: protect claim/reveal, then best friends, PMs, shoutbox, theming, mentions, points, polls, visitor log, status                                                                                                                                                 |
 | 28 Nov     | Polls; profile theming + cssTarget e2e guard                                                                                                                                                                                                                                                                                 |
-| 29 Nov     | Reveal: claim, printable card, splash, co-admin + crown; birthdays (banner, cron, crowns); fake-time rehearsal on staging                                                                                                                                                                                                    |
+| 29 Nov     | Reveal: claim, printable card, splash, co-admin + crown; birthdays (banner, cron, crowns); fake-time rehearsal on a PR preview                                                                                                                                                                                               |
 | **30 Nov** | **Feature freeze.** Regression, devices, budgets, translation review                                                                                                                                                                                                                                                         |
-| 1 Dec      | Buffer; user rehearses the claim on staging; generate the real claim token and **print the card**                                                                                                                                                                                                                            |
+| 1 Dec      | Buffer; user rehearses the claim on a PR preview; generate the real claim token and **print the card**                                                                                                                                                                                                                       |
 | **2 Dec**  | **Code freeze 12:00**; final prod deploy; Time Travel bookmark                                                                                                                                                                                                                                                               |
 | **3 Dec**  | **Reveal.** Hotfixes only via PR + preview.                                                                                                                                                                                                                                                                                  |
 
@@ -340,6 +344,6 @@ D1 has no interactive transactions. Every write is: read, compute effects, then 
     11. PM + seen
     12. shoutbox
     13. BP claim → splash → wall
-- **Local:** `pnpm dev` (Vite + platformProxy), `pnpm preview` (build + wrangler dev for realistic CPU and CSS), `ALLOW_FAKE_NOW` on staging/e2e for birthday and reveal rehearsals, phones via PR preview URLs.
-- **CI:** `ci.yml` (check, lint, vitest, build, Playwright); `preview.yml` (staging D1 migrations + `wrangler versions upload --preview-alias pr-<n>`); `deploy.yml` on main (bookmark → migrations → deploy app + cron → smoke `GET /login`).
+- **Local:** `pnpm dev` (Vite + platformProxy), `pnpm preview` (build + wrangler dev for realistic CPU and CSS), `ALLOW_FAKE_NOW` on previews/e2e for birthday and reveal rehearsals, phones via PR preview URLs.
+- **CI:** `ci.yml` (check, lint, vitest, build, Playwright); `preview.yml` (preview D1 migrations + `wrangler preview --name pr-<n>`); `deploy.yml` on main (bookmark → migrations → deploy app + cron → smoke `GET /login`).
 - **Done per feature:** domain tests + one integration test + an e2e step for user flows + clean `svelte-check` + a friction-log entry for any OPUI gap.

@@ -9,43 +9,78 @@
     "directory": ".svelte-kit/cloudflare",
   },
   "observability": { "enabled": true },
+
+  // Production: https://fredahead.party (custom domain). The workers.dev URL
+  // stays on but redirects to the custom domain (see hooks.server.ts), so
+  // passkeys only ever see one relying party.
+  "routes": [{ "pattern": "fredahead.party", "custom_domain": true }],
   "workers_dev": true,
-  "preview_urls": false,
+  // Preview URLs: https://<name>-fredahead.felix-bohlin.workers.dev
+  "preview_urls": true,
+
   "vars": {
-    "ORIGINS": "https://fredahead.se",
-    "RP_ID": "fredahead.se",
     "ENVIRONMENT": "production",
+    "CANONICAL_ORIGIN": "https://fredahead.party",
+    "ORIGINS": "https://fredahead.party",
+    "RP_ID": "fredahead.party",
   },
+
+  // No database_id / bucket ids on purpose: CI creates the resources by name
+  // on the first deploy, and wrangler looks D1 up by name after that.
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "fredahead",
-      "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "drizzle",
     },
   ],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "fredahead-media" }],
+
+  // Worker Previews (`wrangler preview`, one per PR) get their own database,
+  // bucket and vars, so a preview can never touch production data.
+  "previews": {
+    "vars": {
+      "ENVIRONMENT": "preview",
+      "CANONICAL_ORIGIN": "",
+      // A leading "*-" matches any preview name.
+      "ORIGINS": "https://*-fredahead.felix-bohlin.workers.dev",
+      // Empty: use the request's hostname, so each preview is its own
+      // relying party (passkeys are per preview, which is fine for testing).
+      "RP_ID": "",
+    },
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "fredahead-preview",
+        "migrations_dir": "drizzle",
+      },
+    ],
+    "r2_buckets": [
+      { "binding": "MEDIA", "bucket_name": "fredahead-media-preview" },
+    ],
+  },
+
+  // Local development only (vite dev via the platform proxy, wrangler dev
+  // --env dev). Same local D1/R2 state as the top level; never deployed.
   "env": {
-    "staging": {
-      "name": "fredahead-staging",
-      "workers_dev": true,
-      "preview_urls": true,
+    "dev": {
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [],
       "vars": {
-        "ORIGINS": "https://fredahead-staging.workers.dev",
-        "RP_ID": "fredahead-staging.workers.dev",
-        "ENVIRONMENT": "staging",
+        "ENVIRONMENT": "development",
+        "CANONICAL_ORIGIN": "",
+        "ORIGINS": "http://localhost:5173,http://localhost:8787",
+        "RP_ID": "localhost",
       },
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "fredahead-staging",
-          "database_id": "00000000-0000-0000-0000-000000000000",
+          "database_name": "fredahead",
           "migrations_dir": "drizzle",
         },
       ],
-      "r2_buckets": [
-        { "binding": "MEDIA", "bucket_name": "fredahead-media-staging" },
-      ],
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "fredahead-media" }],
     },
   },
 }

@@ -1,0 +1,93 @@
+name: Preview
+
+# One Worker Preview per pull request:
+# https://pr-<number>-fredahead.felix-bohlin.workers.dev
+# Previews use their own D1 database and R2 bucket (see "previews" in
+# wrangler.jsonc), never production data.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+  PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
+
+jobs:
+  preview:
+    # Forks don't get secrets.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+      - name: Ensure preview D1 and R2 exist
+        run: |
+          pnpm exec wrangler d1 info fredahead-preview >/dev/null 2>&1 \
+            || pnpm exec wrangler d1 create fredahead-preview
+          pnpm exec wrangler r2 bucket info fredahead-media-preview >/dev/null 2>&1 \
+            || pnpm exec wrangler r2 bucket create fredahead-media-preview
+
+      # `wrangler d1` reads only top-level bindings, so point a throwaway
+      # config at the preview database to migrate it.
+      - name: Migrate preview D1
+        run: |
+          cat > "$RUNNER_TEMP/wrangler.preview-db.json" <<JSON
+          {
+            "name": "fredahead",
+            "d1_databases": [
+              {
+                "binding": "DB",
+                "database_name": "fredahead-preview",
+                "migrations_dir": "$GITHUB_WORKSPACE/drizzle"
+              }
+            ]
+          }
+          JSON
+          pnpm exec wrangler d1 migrations apply DB --remote \
+            --config "$RUNNER_TEMP/wrangler.preview-db.json"
+
+      - name: Deploy preview
+        id: deploy
+        env:
+          # Via env, never interpolated into the script (PR titles are untrusted).
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pnpm exec wrangler preview --name "$PREVIEW_NAME" \
+            --message "$PR_TITLE" | tee preview.log
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' preview.log | head -1)
+          echo "url=${url:-https://$PREVIEW_NAME-fredahead.felix-bohlin.workers.dev}" >> "$GITHUB_OUTPUT"
+
+      - name: Comment preview URL
+        uses: actions/github-script@v8
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        with:
+          script: |
+            const marker = "<!-- fredahead-preview -->"
+            const body = `${marker}\nPreview: ${process.env.URL}\n\nCommit ${context.sha.slice(0, 7)}. Uses the preview database, not production.`
+            const { owner, repo } = context.repo
+            const issue_number = context.payload.pull_request.number
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number })
+            const existing = comments.find((c) => c.body?.includes(marker))
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body })
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body })
+            }

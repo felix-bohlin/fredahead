@@ -6,8 +6,8 @@ as a birthday present. Also a real-world stress test of
 
 - **Stack:** SvelteKit 3 (Svelte 5) on Cloudflare Workers + D1 + R2, built
   with [Vite+](https://viteplus.dev) (Vite, Vitest, Oxlint, Oxfmt).
-- **UI:** `opui-css` 6.0.0-rc.2 only. Gaps and bugs go in
-  [`docs/opui-friction.md`](docs/opui-friction.md).
+- **UI:** `opui-css` 6.0.0-rc.2 only. Gaps and bugs are logged in
+  [felix-bohlin/ui#443](https://github.com/felix-bohlin/ui/issues/443).
 - **i18n:** Swedish + English via Paraglide.
 - **Plan and schedule:** [`docs/plan.md`](docs/plan.md).
 
@@ -31,13 +31,12 @@ as a birthday present. Also a real-world stress test of
 
 ## Notes
 
-- `opui-css` is installed from `vendor/` until rc.2 is published to npm.
 - Imports use SvelteKit 3's `#lib/...` subpath imports with explicit file
   extensions (`#lib/domain/redirects.ts`); `$lib` no longer exists.
 - Cloudflare bindings (D1, R2, vars) come from
   `import { env } from "cloudflare:workers"`; adapter-cloudflare 8 no longer
   passes `platform`. Types live in `src/app.d.ts` (`Cloudflare.Env`).
 - `/dev/*` routes are developer-only and 404 when `ENVIRONMENT` is
-  `production`. Run them with `wrangler dev --var ENVIRONMENT:development`.
+  `production`. `pnpm dev` and `pnpm preview` run with `ENVIRONMENT=development`.
 - Paraglide's message-format plugin is loaded from `node_modules` (see
   `project.inlang/settings.json`) so builds don't depend on a CDN.
