@@ -128,7 +128,9 @@ const base =
 const link = `${base}/l/${token}`
 const about = `${user.display_name} (@${user.username}, ${user.role}) on ${target}`
 
-if (process.env.GITHUB_STEP_SUMMARY) {
+// Remote links go to the (private) run summary, never the log. Local links
+// are printed, also in CI, where the e2e tests read them.
+if (process.env.GITHUB_STEP_SUMMARY && target !== "local") {
   appendFileSync(
     process.env.GITHUB_STEP_SUMMARY,
     [
