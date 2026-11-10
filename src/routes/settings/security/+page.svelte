@@ -11,6 +11,7 @@
     ListItem,
   } from "opui-css/svelte"
   import { enhance } from "$app/forms"
+  import { once } from "#lib/client/once.ts"
   import { invalidateAll } from "$app/navigation"
   import { addPasskey } from "#lib/client/passkeys.ts"
   import { formatDate } from "#lib/format.ts"
@@ -83,7 +84,7 @@
               .join(" · ")}
           >
             {#snippet end()}
-              <form method="post" action="?/removePasskey" use:enhance>
+              <form method="post" action="?/removePasskey" use:enhance={once()}>
                 <input type="hidden" name="id" value={passkey.id} />
                 <Button type="submit" size="small" variant="outlined" disabled={data.passkeys.length < 2}>
                   {m.security_remove()}
@@ -115,7 +116,7 @@
           >
             {#snippet end()}
               {#if !session.current}
-                <form method="post" action="?/endSession" use:enhance>
+                <form method="post" action="?/endSession" use:enhance={once()}>
                   <input type="hidden" name="id" value={session.id} />
                   <Button type="submit" size="small" variant="outlined">{m.security_end_session()}</Button>
                 </form>
@@ -125,7 +126,7 @@
         {/each}
       </List>
       {#if data.sessions.length > 1}
-        <form method="post" action="?/endOthers" use:enhance>
+        <form method="post" action="?/endOthers" use:enhance={once()}>
           <Button type="submit" variant="outlined">{m.security_end_others()}</Button>
         </form>
       {/if}

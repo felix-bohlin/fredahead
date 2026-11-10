@@ -82,3 +82,47 @@ test("a private conversation: unread badge, reply, seen, a reaction", async ({
   await anna.context.close()
   await bo.context.close()
 })
+
+test("a second press on send while the first is on its way sends nothing more", async ({
+  browser,
+}) => {
+  const anna = await loginAs(browser, "pm_anna", "Anna Brev")
+  await visit(anna.page, "/messages/pm_bo")
+
+  // A slow connection: hold the answer until the test lets go.
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  let posts = 0
+  await anna.page.route("**/messages/pm_bo?/send", async (route) => {
+    posts += 1
+    await held
+    await route.continue()
+  })
+
+  const field = anna.page.getByRole("textbox", { name: "Skriv till Bo Brev" })
+  const send = anna.page.getByRole("button", { name: "Skicka" })
+  await field.fill("Bara en gång, tack")
+  await send.click()
+  await expect(send).toHaveAttribute("aria-disabled", "true")
+  // Again, by pointer and from the keyboard (Enter on the button).
+  await send.click({ force: true })
+  await send.press("Enter")
+  await anna.page.evaluate(() =>
+    document
+      .querySelector<HTMLFormElement>("form[data-sending]")
+      ?.requestSubmit(),
+  )
+
+  release()
+  await expect(anna.page.getByText("Bara en gång, tack")).toHaveCount(1)
+  await expect(send).not.toHaveAttribute("aria-disabled")
+  await expect(field).toHaveValue("")
+  expect(posts).toBe(1)
+
+  // And the form works again afterwards.
+  await anna.page.unroute("**/messages/pm_bo?/send")
+  await field.fill("En till går bra")
+  await send.click()
+  await expect(anna.page.getByText("En till går bra")).toBeVisible()
+  await anna.context.close()
+})

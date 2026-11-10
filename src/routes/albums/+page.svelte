@@ -2,6 +2,7 @@
   import EmptyState from "#lib/opui-next/components/EmptyState/EmptyState.svelte"
   import { Button, Card, CardContent, Checkbox, TextField } from "opui-css/svelte"
   import { enhance } from "$app/forms"
+  import { once } from "#lib/client/once.ts"
   import AlbumCard from "#lib/components/AlbumCard.svelte"
   import { m } from "#lib/paraglide/messages.js"
 
@@ -47,7 +48,7 @@
   <Card as="section" variant="outlined" aria-labelledby="new-album-title">
     <CardContent>
       <h2 id="new-album-title">{m.album_new()}</h2>
-      <form method="post" action="?/create" class="ui-form fh-composer" use:enhance>
+      <form method="post" action="?/create" class="ui-form fh-composer" use:enhance={once()}>
         <TextField
           label={m.album_name()}
           name="title"

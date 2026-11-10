@@ -46,11 +46,11 @@ describe("profile themes", () => {
   it("make the scope classes and custom properties", () => {
     expect(themeScope(null)).toBeNull()
     const scope = themeScope(parseTheme(good))!
-    expect(scope.class).toBe("ui-palette fh-vibe-glossy ui-dark")
+    expect(scope.class).toBe("ui-palette fh-vibe-glossy fh-font-pixel ui-dark")
     expect(scope.style).toContain("--ui-palette-source: #4f6ef7")
     expect(scope.style).toContain('"Press Start 2P"')
     expect(themeScope(DEFAULT_THEME)!.class).toBe(
-      "ui-palette fh-vibe-brutalist",
+      "ui-palette fh-vibe-brutalist fh-font-fredoka",
     )
   })
 

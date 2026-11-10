@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Button, Callout, CalloutContent, Card, CardContent, CardHeader, Copy, TextField } from "opui-css/svelte"
   import { enhance } from "$app/forms"
+  import { once } from "#lib/client/once.ts"
   import { page } from "$app/state"
   import { confirmToast, withToast } from "#lib/client/toast.ts"
   import AvatarUploader from "#lib/components/AvatarUploader.svelte"
@@ -35,12 +36,12 @@
           method="post"
           action="?/save"
           class="ui-form"
-          use:enhance={() =>
+          use:enhance={once(() =>
             async ({ result, update }) => {
               await update({ reset: false })
               if (result.type === "success")
                 confirmToast(result.data?.result === "created" ? m.admin_bp_created() : m.admin_bp_updated())
-            }}
+            })}
         >
           <TextField label={m.admin_bp_name()} name="displayName" value={data.bp?.displayName ?? ""} maxlength={40} required />
           <TextField

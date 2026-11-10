@@ -2,6 +2,7 @@
   import { Button, Message, Messages, Textarea } from "opui-css/svelte"
   import { onMount } from "svelte"
   import { enhance } from "$app/forms"
+  import { once } from "#lib/client/once.ts"
   import { invalidate } from "$app/navigation"
   import { pulse } from "#lib/client/pulse.svelte.ts"
   import { withToast } from "#lib/client/toast.ts"
@@ -103,7 +104,7 @@
   {/if}
 
   {#if data.other.canReceive}
-    <form method="post" action="?/send" class="ui-form fh-composer fh-comment-form" use:enhance>
+    <form method="post" action="?/send" class="ui-form fh-composer fh-comment-form" use:enhance={once()}>
       <Textarea
         label={m.thread_label({ name: data.other.displayName })}
         hideLabel

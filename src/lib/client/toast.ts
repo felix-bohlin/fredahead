@@ -5,6 +5,7 @@
 import type { SubmitFunction } from "$app/forms"
 import { invalidateAll } from "$app/navigation"
 import { toast } from "opui-css/svelte"
+import { once } from "./once.ts"
 import type { Toaster } from "opui-css/elements/toaster.js"
 
 let current: HTMLLIElement | null = null
@@ -22,6 +23,7 @@ export function confirmToast(message: string) {
 /**
  * `use:enhance` that shows a success toast once the action succeeded (or
  * redirected), after the page has updated. With `confirm`, it asks first.
+ * One submit at a time (client/once.ts).
  * (enhance ignores preventDefault() from an onsubmit handler, so asking
  * has to happen here, through cancel().)
  */
@@ -29,7 +31,7 @@ export function withToast(
   message: () => string,
   options: { reset?: boolean; confirm?: () => string } = {},
 ): SubmitFunction {
-  return ({ cancel }) => {
+  return once(({ cancel }) => {
     if (options.confirm && !window.confirm(options.confirm())) {
       cancel()
       return
@@ -46,7 +48,7 @@ export function withToast(
       if (result.type === "success" || result.type === "redirect")
         confirmToast(message())
     }
-  }
+  })
 }
 
 function samePage(target: string, here: string) {

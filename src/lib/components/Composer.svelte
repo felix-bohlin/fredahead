@@ -8,6 +8,7 @@
   import { untrack } from "svelte"
   import { enhance } from "$app/forms"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
+  import { once } from "#lib/client/once.ts"
   import { confirmToast } from "#lib/client/toast.ts"
   import PhotoUploader from "#lib/components/PhotoUploader.svelte"
   import { MAX_POST_PHOTOS, POST_MAX } from "#lib/domain/feed.ts"
@@ -59,7 +60,7 @@
   method="post"
   action="?/post"
   class="ui-form fh-composer"
-  use:enhance={() =>
+  use:enhance={once(() =>
     async ({ result, update }) => {
       await update()
       if (result.type === "success") {
@@ -68,7 +69,7 @@
         pollOpen = false
         confirmToast(m.post_published())
       }
-    }}
+    })}
 >
   <Textarea
     label={m.composer_label({ name })}
