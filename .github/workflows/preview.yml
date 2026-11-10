@@ -22,6 +22,11 @@ env:
   PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
   PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
 
+# `bash` (not the default `bash -e`) adds pipefail, so `cmd | tee` can't hide a failure.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   preview:
     # Forks don't get secrets.
@@ -43,6 +48,11 @@ jobs:
             || pnpm exec wrangler d1 create fredahead-preview
           pnpm exec wrangler r2 bucket info fredahead-media-preview >/dev/null 2>&1 \
             || pnpm exec wrangler r2 bucket create fredahead-media-preview
+
+      # Deploys and previews need database_id; look it up by name and pin it
+      # into this checkout's wrangler.jsonc (ids are not committed).
+      - name: Pin D1 ids
+        run: node scripts/ci/pin-d1-ids.ts fredahead-preview --optional fredahead
 
       # `wrangler d1` reads only top-level bindings, so point a throwaway
       # config at the preview database to migrate it.

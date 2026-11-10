@@ -25,8 +25,9 @@
     "RP_ID": "fredahead.party",
   },
 
-  // No database_id / bucket ids on purpose: CI creates the resources by name
-  // on the first deploy, and wrangler looks D1 up by name after that.
+  // No database_id on purpose: CI creates the database by name on the first
+  // deploy, then pins its id into the runner's copy of this file
+  // (scripts/ci/pin-d1-ids.ts). `wrangler d1` commands look it up by name.
   "d1_databases": [
     {
       "binding": "DB",
