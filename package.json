@@ -19,6 +19,8 @@
     "check": "pnpm paraglide && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && vp check",
     "fix": "vp check --fix",
     "test": "vp test run",
+    "test:unit": "vp test run --project unit",
+    "test:integration": "vp test run --project integration",
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply DB --local --env dev",

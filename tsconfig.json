@@ -5,6 +5,6 @@
     "types": ["$app/types", "@cloudflare/workers-types"],
     "checkJs": false
   },
-  "include": ["src", "test", "tests", "*"],
-  "exclude": ["src/service-worker", "workers"]
+  "include": ["src", "*"],
+  "exclude": ["src/service-worker", "workers", "tests", "scripts"]
 }
