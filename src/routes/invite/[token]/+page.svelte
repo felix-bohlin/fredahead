@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Button, Callout, CalloutContent, Card, CardContent, CardHeader, TextField } from "opui-css/svelte"
+  import { untrack } from "svelte"
   import { page } from "$app/state"
   import { signUpWithPasskey } from "#lib/client/passkeys.ts"
   import { suggestUsername } from "#lib/domain/usernames.ts"
@@ -9,13 +10,17 @@
 
   let displayName = $state("")
   let username = $state("")
-  let usernameTouched = $state(false)
   let busy = $state(false)
   let problem = $state<string | null>(null)
 
-  // Suggest a username from the name until the person edits it themselves.
+  // Suggest a username from the name, but only replace our own suggestion:
+  // whatever the person typed stays, even if they typed it before the page
+  // had hydrated (when no input event could tell us).
+  let lastSuggestion = ""
   $effect(() => {
-    if (!usernameTouched) username = displayName.trim() ? suggestUsername(displayName) : ""
+    const next = displayName.trim() ? suggestUsername(displayName) : ""
+    if (untrack(() => username) === lastSuggestion) username = next
+    lastSuggestion = next
   })
 
   const problems: Record<string, () => string> = {
@@ -78,7 +83,6 @@
             required
             error={problem === m.problem_username_taken() || problem === m.problem_bad_username()}
             bind:value={username}
-            oninput={() => (usernameTouched = true)}
           />
           <p class="fh-muted">{m.invite_passkey_explain()}</p>
           <Button type="submit" variant="filled" color="primary" disabled={busy} aria-busy={busy}>
