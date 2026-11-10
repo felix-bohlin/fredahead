@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vite-plus/test"
-import { canonicalRedirect, isAllowedOrigin, parseOrigins } from "./origins.ts"
+import {
+  canonicalRedirect,
+  isAllowedOrigin,
+  isSameOriginRequest,
+  parseOrigins,
+  relyingPartyFor,
+} from "./origins.ts"
 
 const PROD = parseOrigins("https://fredahead.party")
 const PREVIEW = parseOrigins(
@@ -86,5 +92,53 @@ describe("canonicalRedirect", () => {
         "",
       ),
     ).toBe(null)
+  })
+})
+
+describe("relyingPartyFor", () => {
+  const prod = { ORIGINS: "https://fredahead.party", RP_ID: "fredahead.party" }
+  const preview = { ORIGINS: "https://*.fredahead.party", RP_ID: "" }
+
+  it("uses the configured RP ID for an allowed origin", () => {
+    expect(
+      relyingPartyFor(new URL("https://fredahead.party/login"), prod),
+    ).toEqual({
+      origin: "https://fredahead.party",
+      rpID: "fredahead.party",
+    })
+  })
+
+  it("falls back to the hostname when RP_ID is empty", () => {
+    expect(
+      relyingPartyFor(new URL("https://pr-3.fredahead.party/x"), preview),
+    ).toEqual({
+      origin: "https://pr-3.fredahead.party",
+      rpID: "pr-3.fredahead.party",
+    })
+  })
+
+  it("refuses origins that aren't allowed", () => {
+    expect(relyingPartyFor(new URL("https://evil.example/"), prod)).toBe(null)
+    expect(
+      relyingPartyFor(new URL("https://pr-3.fredahead.party/"), prod),
+    ).toBe(null)
+  })
+})
+
+describe("isSameOriginRequest", () => {
+  const url = new URL("https://fredahead.party/api/auth/passkey/login")
+  it("needs a matching Origin header", () => {
+    const ok = new Request(url, {
+      method: "POST",
+      headers: { origin: "https://fredahead.party" },
+    })
+    const cross = new Request(url, {
+      method: "POST",
+      headers: { origin: "https://evil.example" },
+    })
+    const none = new Request(url, { method: "POST" })
+    expect(isSameOriginRequest(ok, url)).toBe(true)
+    expect(isSameOriginRequest(cross, url)).toBe(false)
+    expect(isSameOriginRequest(none, url)).toBe(false)
   })
 })

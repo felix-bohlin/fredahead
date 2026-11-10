@@ -18,7 +18,7 @@ const COOKIE = { path: "/dev", httpOnly: true, sameSite: "strict" } as const
 
 export const POST: RequestHandler = async ({ request, url, cookies }) => {
   // +layout.server.ts guards pages only; endpoints need their own check.
-  if (env.ENVIRONMENT === "production") error(404)
+  if (env.ENVIRONMENT !== "development") error(404)
   const body = (await request.json()) as { step: string; response?: unknown }
   const rpID = url.hostname
   const origin = url.origin

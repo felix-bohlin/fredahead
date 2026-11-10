@@ -51,3 +51,21 @@ export function canonicalRedirect(
   if (url.hostname === "localhost" || url.hostname === "127.0.0.1") return null
   return canonicalOrigin + url.pathname + url.search
 }
+
+/**
+ * The WebAuthn relying party for a request: its origin must be allowed, and
+ * the RP ID is the configured one or, if empty (previews), the hostname.
+ * Null means "refuse": the request came from somewhere we don't serve.
+ */
+export function relyingPartyFor(
+  url: URL,
+  config: { ORIGINS: string; RP_ID: string },
+): { origin: string; rpID: string } | null {
+  if (!isAllowedOrigin(url.origin, parseOrigins(config.ORIGINS))) return null
+  return { origin: url.origin, rpID: config.RP_ID || url.hostname }
+}
+
+/** For JSON endpoints: SvelteKit's CSRF check only covers form posts. */
+export function isSameOriginRequest(request: Request, url: URL): boolean {
+  return request.headers.get("origin") === url.origin
+}

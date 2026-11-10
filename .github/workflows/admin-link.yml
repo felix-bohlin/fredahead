@@ -1,0 +1,65 @@
+name: Admin login link
+
+# Run by hand (Actions → Admin login link → Run workflow). Makes a one-time
+# login link (24 h) and puts it in this run's summary, which only people with
+# access to the private repo can see. Creates the account as an admin if the
+# username doesn't exist yet.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which database
+        type: choice
+        options: [production, preview]
+        default: production
+      username:
+        description: Username (lowercase), e.g. felix
+        type: string
+        required: true
+      display_name:
+        description: Display name, only used if the account is created now
+        type: string
+        required: false
+      preview_url:
+        description: For preview, the PR's preview URL (optional)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admin-link
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      - name: Make the link
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Inputs via env, never interpolated into the script.
+          TARGET: ${{ inputs.target }}
+          USERNAME: ${{ inputs.username }}
+          DISPLAY_NAME: ${{ inputs.display_name }}
+          PREVIEW_URL: ${{ inputs.preview_url }}
+        run: |
+          args=(--target "$TARGET" --username "$USERNAME")
+          [ -n "$DISPLAY_NAME" ] && args+=(--name "$DISPLAY_NAME")
+          [ "$TARGET" = preview ] && [ -n "$PREVIEW_URL" ] && args+=(--base "$PREVIEW_URL")
+          node scripts/admin-link.ts "${args[@]}"

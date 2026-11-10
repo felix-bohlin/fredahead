@@ -1,0 +1,68 @@
+import { execFileSync } from "node:child_process"
+import type { BrowserContext, Page } from "@playwright/test"
+
+const PERSIST = ".wrangler/e2e"
+const BASE = "http://localhost:8787"
+
+function run(script: string, args: string[]): string {
+  return execFileSync(
+    "node",
+    [script, ...args, "--persist-to", PERSIST, "--base", BASE],
+    {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "inherit"],
+    },
+  )
+}
+
+/** A one-time admin login link; creates the account (as admin) if needed. */
+export function adminLink(username: string, name = username): string {
+  const out = run("scripts/admin-link.ts", [
+    "--target",
+    "local",
+    "--username",
+    username,
+    "--name",
+    name,
+  ])
+  const link = out.match(/http:\/\/\S+\/l\/[\w-]+/)?.[0]
+  if (!link) throw new Error(`no link in: ${out}`)
+  return link
+}
+
+export function inviteFrom(username: string): string {
+  return run("scripts/dev-invite.ts", ["--from", username]).trim()
+}
+
+/**
+ * A Chromium virtual authenticator for this page: platform-style, with
+ * resident keys and user verification, answering prompts automatically.
+ */
+export async function virtualAuthenticator(
+  context: BrowserContext,
+  page: Page,
+) {
+  const cdp = await context.newCDPSession(page)
+  await cdp.send("WebAuthn.enable")
+  const { authenticatorId } = await cdp.send(
+    "WebAuthn.addVirtualAuthenticator",
+    {
+      options: {
+        protocol: "ctap2",
+        transport: "internal",
+        hasResidentKey: true,
+        hasUserVerification: true,
+        isUserVerified: true,
+        automaticPresenceSimulation: true,
+      },
+    },
+  )
+  return {
+    async credentialCount() {
+      const { credentials } = await cdp.send("WebAuthn.getCredentials", {
+        authenticatorId,
+      })
+      return credentials.length
+    },
+  }
+}

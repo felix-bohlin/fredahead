@@ -26,7 +26,6 @@ import {
   sqliteTable,
   text,
   uniqueIndex,
-  blob,
 } from "drizzle-orm/sqlite-core"
 import { REACTION_IDS } from "../../domain/reactions.ts"
 
@@ -166,7 +165,8 @@ export const credentials = sqliteTable(
     userId: integer("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    publicKey: blob("public_key", { mode: "buffer" }).notNull(),
+    /** COSE public key, base64url (TEXT round-trips the same in D1, Miniflare and Node). */
+    publicKey: text("public_key").notNull(),
     counter: integer("counter").notNull().default(0),
     transports: text("transports", { mode: "json" }).$type<string[]>(),
     deviceType: text("device_type"),

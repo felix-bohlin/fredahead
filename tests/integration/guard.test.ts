@@ -28,10 +28,10 @@ describe("assertInBatch", () => {
     const newcomer = nextId()
 
     await db.batch([
-      db.run(
-        assertInBatch(
-          sql`(SELECT used_at FROM invites WHERE token_hash = 'h1') IS NULL`,
-        ),
+      // Parameterized on purpose: that's what drizzle's raw db.run() broke on.
+      assertInBatch(
+        db,
+        sql`(SELECT used_at FROM invites WHERE token_hash = ${"h1"}) IS NULL`,
       ),
       db
         .update(invites)
@@ -63,10 +63,9 @@ describe("assertInBatch", () => {
     const newcomer = nextId()
 
     const attempt = db.batch([
-      db.run(
-        assertInBatch(
-          sql`(SELECT used_at FROM invites WHERE token_hash = 'h2') IS NULL`,
-        ),
+      assertInBatch(
+        db,
+        sql`(SELECT used_at FROM invites WHERE token_hash = ${"h2"}) IS NULL`,
       ),
       db.insert(users).values({
         id: newcomer,
@@ -95,7 +94,7 @@ describe("assertInBatch", () => {
           webauthnHandle: `h${before}`,
           createdAt: 1,
         }),
-        db.run(assertInBatch(sql`1 = 0`)),
+        assertInBatch(db, sql`1 = 0`),
       ])
       .catch((e: unknown) => e)
     expect(isGuardFailure(error)).toBe(true)

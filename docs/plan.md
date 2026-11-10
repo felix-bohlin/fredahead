@@ -24,6 +24,13 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - Deleting a subject: a `BEFORE DELETE ON subjects` trigger takes back what it earned its owner from others; the cascaded reactions/comments then can't find the owner, so nothing is counted twice (covered by an integration test that would catch a double decrement).
   - The route guard returns plain Responses (303 to `/login?next=…` for pages, 401 otherwise) so `securityHeaders` still decorates them.
   - `tests/` and `scripts/` are excluded from svelte-check (Node types would clash with Workers types); Vitest runs them and Oxlint lints them.
+- **Day 3 notes:**
+  - Passkey public keys are stored as base64url TEXT (migration 0003 rebuilt the then-empty table; D1 rejects `PRAGMA foreign_keys=OFF`, so the generated PRAGMAs were removed).
+  - drizzle-orm 0.45's D1 `batch()` can't bind parameters of raw `db.run(sql)` items, so `assertInBatch(db, cond)` is built as `INSERT … SELECT`.
+  - WebAuthn challenges live in a signed 5-minute cookie (HMAC key generated once into `app_settings`), so nothing touches D1 before a ceremony succeeds.
+  - `/dev/*` exists only when `ENVIRONMENT=development` (previews are public URLs).
+  - E2E: Chromium's virtual authenticator answers passkey autofill (conditional UI) by itself, so the tests cover autofill login and, separately, the button with autofill switched off.
+  - Admin login links: `scripts/admin-link.ts` backs `pnpm admin:link`, the "Admin login link" workflow and the e2e tests.
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)
