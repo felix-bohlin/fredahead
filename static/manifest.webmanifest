@@ -1,0 +1,9 @@
+{
+  "name": "Fredahead",
+  "short_name": "Fredahead",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fff8f0",
+  "theme_color": "#f08a2c",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

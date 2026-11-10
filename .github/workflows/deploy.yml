@@ -1,0 +1,68 @@
+name: Deploy
+
+# Production: every push to main deploys https://fredahead.party.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+# `bash` (not the default `bash -e`) adds pipefail, so `cmd | tee` can't hide a failure.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://fredahead.party
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm test
+      - run: pnpm build
+
+      # Idempotent: creates the database and bucket on the very first deploy.
+      - name: Ensure D1 and R2 exist
+        run: |
+          pnpm exec wrangler d1 info fredahead >/dev/null 2>&1 \
+            || pnpm exec wrangler d1 create fredahead
+          pnpm exec wrangler r2 bucket info fredahead-media >/dev/null 2>&1 \
+            || pnpm exec wrangler r2 bucket create fredahead-media
+
+      # Deploys and previews need database_id; look it up by name and pin it
+      # into this checkout's wrangler.jsonc (ids are not committed).
+      - name: Pin D1 ids
+        run: node scripts/ci/pin-d1-ids.ts fredahead
+
+      # Before the deploy, so new code never runs against an old schema.
+      # Migrations must be additive (expand, deploy, then contract later).
+      - name: Migrate D1
+        run: pnpm exec wrangler d1 migrations apply DB --remote
+
+      - name: Deploy Worker
+        run: pnpm exec wrangler deploy
+
+      - name: Smoke test
+        run: |
+          for i in 1 2 3 4 5; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://fredahead.party/) && [ "$code" = 200 ] && exit 0
+            echo "got $code, retrying"; sleep 5
+          done
+          exit 1

@@ -1,0 +1,88 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "fredahead",
+  "main": ".svelte-kit/cloudflare/_worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": ".svelte-kit/cloudflare",
+  },
+  "observability": { "enabled": true },
+
+  // Production: https://fredahead.party (custom domain). The workers.dev URL
+  // stays on but redirects to the custom domain (see hooks.server.ts), so
+  // passkeys only ever see one relying party.
+  "routes": [{ "pattern": "fredahead.party", "custom_domain": true }],
+  "workers_dev": true,
+  // Previews: https://<name>.fredahead.party (+ <name>-fredahead.felix-bohlin.workers.dev)
+  "preview_urls": true,
+
+  "vars": {
+    "ENVIRONMENT": "production",
+    "CANONICAL_ORIGIN": "https://fredahead.party",
+    "ORIGINS": "https://fredahead.party",
+    "RP_ID": "fredahead.party",
+  },
+
+  // No database_id on purpose: CI creates the database by name on the first
+  // deploy, then pins its id into the runner's copy of this file
+  // (scripts/ci/pin-d1-ids.ts). `wrangler d1` commands look it up by name.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fredahead",
+      "migrations_dir": "drizzle",
+    },
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "fredahead-media" }],
+
+  // Worker Previews (`wrangler preview`, one per PR) get their own database,
+  // bucket and vars, so a preview can never touch production data.
+  "previews": {
+    "vars": {
+      "ENVIRONMENT": "preview",
+      "CANONICAL_ORIGIN": "",
+      // Previews answer on https://<name>.fredahead.party (and on
+      // workers.dev); "*" stands for one DNS label.
+      "ORIGINS": "https://*.fredahead.party,https://*-fredahead.felix-bohlin.workers.dev",
+      // Empty: use the request's hostname, so each preview is its own
+      // relying party (passkeys are per preview, which is fine for testing).
+      "RP_ID": "",
+    },
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "fredahead-preview",
+        "migrations_dir": "drizzle",
+      },
+    ],
+    "r2_buckets": [
+      { "binding": "MEDIA", "bucket_name": "fredahead-media-preview" },
+    ],
+  },
+
+  // Local development only (vite dev via the platform proxy, wrangler dev
+  // --env dev). Same local D1/R2 state as the top level; never deployed.
+  "env": {
+    "dev": {
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [],
+      "vars": {
+        "ENVIRONMENT": "development",
+        "CANONICAL_ORIGIN": "",
+        "ORIGINS": "http://localhost:5173,http://localhost:8787",
+        "RP_ID": "localhost",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "fredahead",
+          "migrations_dir": "drizzle",
+        },
+      ],
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "fredahead-media" }],
+    },
+  },
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "site_name": "Fredahead",
+  "tagline": "A tiny community for friends.",
+  "coming_soon": "The doors open soon. Stay tuned!",
+  "language": "Language",
+  "language_sv": "Svenska",
+  "language_en": "English",
+  "log_in": "Log in",
+  "skip_to_content": "Skip to content"
+}

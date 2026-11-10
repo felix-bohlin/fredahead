@@ -1,0 +1,28 @@
+/*
+ * Fredahead theme, draft 0 (art direction pending).
+ *
+ * Builds on opui-css/themes/brutalist.css (hard borders and shadows) and swaps its
+ * pinned blue for a warm 2000s-community orange. Every color role below is derived
+ * from --ui-palette-source with relative colors, so a profile that sets its own
+ * source color inside a .ui-palette scope recolors surfaces too, not just buttons.
+ */
+@layer theme.custom {
+  :where(html, .ui-palette, .ui-contrast-more) {
+    --ui-palette-source: oklch(0.7 0.18 50);
+    --ui-primary-source: var(--ui-palette-source);
+    --ui-gray-hue: 70;
+    --ui-gray-chroma: 0.012;
+
+    --ui-surface: light-dark(
+      oklch(from var(--ui-palette-source) 0.96 0.025 h),
+      oklch(from var(--ui-palette-source) 0.27 0.02 h)
+    );
+    --ui-surface-tonal: light-dark(
+      oklch(from var(--ui-palette-source) 0.88 0.08 h),
+      oklch(from var(--ui-palette-source) 0.35 0.05 h)
+    );
+
+    --ui-font-heading: "Trebuchet MS", "Verdana", system-ui, sans-serif;
+    --ui-font-body: "Verdana", "Segoe UI", system-ui, sans-serif;
+  }
+}

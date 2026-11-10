@@ -1,0 +1,19 @@
+@layer app {
+  .fh-page {
+    min-block-size: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: var(--ui-space-4, 1rem);
+  }
+
+  .fh-hero {
+    inline-size: min(100%, 32rem);
+  }
+
+  .fh-logo {
+    font-family: var(--ui-font-heading);
+    font-size: var(--ui-font-size-800, 2.5rem);
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+}
