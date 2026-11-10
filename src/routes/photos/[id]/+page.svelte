@@ -69,7 +69,7 @@
   <div class="ui-layout-row ui-small">
     <UserAvatar name={photo.uploaderName} size="small" avatarKey={photo.uploaderAvatar} href="/u/{photo.uploaderUsername}" />
     <p>
-      {m.photo_by()} <a href="/u/{photo.uploaderUsername}">{photo.uploaderName}</a>
+      {m.photo_by()} <a class="fh-name" href="/u/{photo.uploaderUsername}">{photo.uploaderName}</a>
       · <RelativeTime time={photo.createdAt} now={data.now} />
     </p>
   </div>

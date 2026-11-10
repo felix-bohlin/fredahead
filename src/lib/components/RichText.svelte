@@ -12,6 +12,6 @@
         href={token.href}
         rel="noopener noreferrer nofollow ugc"
         target="_blank">{token.text}</a
-      >{:else}<a class="fh-mention" href="/u/{token.username}">{token.text}</a>{/if}
+      >{:else}<a class="fh-mention fh-name" href="/u/{token.username}">{token.text}</a>{/if}
   {/each}
 </p>

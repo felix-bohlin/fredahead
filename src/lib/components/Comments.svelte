@@ -60,7 +60,7 @@
           <UserAvatar {name} size="x-small" avatarKey={gone ? null : comment.author.avatarKey} />
           <div class="fh-comment-body">
             <p class="fh-comment-meta">
-              {#if gone}<strong>{name}</strong>{:else}<a href="/u/{comment.author.username}"><strong>{name}</strong></a>{/if}
+              {#if gone}<strong>{name}</strong>{:else}<a class="fh-name" href="/u/{comment.author.username}">{name}</a>{/if}
               <span class="fh-muted">· <RelativeTime time={comment.createdAt} {now} /></span>
             </p>
             <RichText text={comment.body} />
