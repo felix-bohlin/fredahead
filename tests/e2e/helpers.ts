@@ -77,3 +77,9 @@ export async function logOut(page: Page) {
 export function toast(page: Page, text: string | RegExp) {
   return page.locator("opui-toaster li").filter({ hasText: text })
 }
+
+/** Go somewhere and wait until the page is hydrated (enhanced forms work). */
+export async function visit(page: Page, path: string) {
+  await page.goto(path)
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" })
+}

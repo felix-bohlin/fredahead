@@ -1,10 +1,17 @@
 <script lang="ts">
   import "../app.css"
   import { Toaster } from "opui-css/svelte"
+  import { onMount } from "svelte"
   import AppShell from "#lib/components/AppShell.svelte"
   import { m } from "#lib/paraglide/messages.js"
 
   let { children, data } = $props()
+
+  // Marks the page as interactive (the e2e tests wait for it before clicking
+  // enhanced forms; before hydration they post the no-JavaScript way).
+  onMount(() => {
+    document.documentElement.dataset.hydrated = ""
+  })
 </script>
 
 {#if data.user}

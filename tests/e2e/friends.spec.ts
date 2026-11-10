@@ -1,5 +1,5 @@
 import { type Browser, expect, test } from "@playwright/test"
-import { adminLink, toast } from "./helpers.ts"
+import { adminLink, toast, visit } from "./helpers.ts"
 
 test.describe.configure({ mode: "serial" })
 
@@ -18,7 +18,7 @@ test("ask, accept, see it in the feed, set a status, unfriend", async ({
   const asa = await loginAs(browser, "fr_asa", "Åsa Fråga")
   const bo = await loginAs(browser, "fr_bo", "Bo Svar")
 
-  await asa.page.goto("/u/fr_bo")
+  await visit(asa.page, "/u/fr_bo")
   await asa.page.getByRole("button", { name: "Lägg till som vän" }).click()
   await expect(toast(asa.page, "Vänförfrågan skickad!")).toBeVisible()
   await expect(
@@ -31,6 +31,7 @@ test("ask, accept, see it in the feed, set a status, unfriend", async ({
     .getByRole("link", { name: /Åsa Fråga vill bli din vän/ })
     .click()
   await expect(bo.page).toHaveURL("/u/fr_asa")
+  await bo.page.locator("html[data-hydrated]").waitFor({ state: "attached" })
   await expect(bo.page.getByText("Åsa Fråga vill bli din vän")).toBeVisible()
   await bo.page.getByRole("button", { name: "Acceptera" }).click()
   await expect(bo.page.getByText("Ni är vänner 🤝")).toBeVisible()
@@ -47,7 +48,7 @@ test("ask, accept, see it in the feed, set a status, unfriend", async ({
   ).toContainText("Bo Svar och Åsa Fråga är nu vänner 🤝")
 
   // A status line on Åsa's profile and in the feed.
-  await asa.page.goto("/u/fr_asa")
+  await visit(asa.page, "/u/fr_asa")
   await asa.page.getByLabel("Din status").fill("Bakar tårta 🎂")
   await asa.page.getByRole("button", { name: "Uppdatera" }).click()
   await expect(toast(asa.page, "Statusen är uppdaterad.")).toBeVisible()
@@ -58,7 +59,7 @@ test("ask, accept, see it in the feed, set a status, unfriend", async ({
   ).toContainText("Åsa Fråga har ny status: ”Bakar tårta 🎂”")
 
   // Unfriending asks first.
-  await asa.page.goto("/u/fr_bo")
+  await visit(asa.page, "/u/fr_bo")
   asa.page.once("dialog", (dialog) => dialog.accept())
   await asa.page.getByRole("button", { name: "Ta bort som vän" }).click()
   await expect(
