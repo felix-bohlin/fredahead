@@ -1,7 +1,6 @@
 name: Preview
 
-# One Worker Preview per pull request:
-# https://pr-<number>-fredahead.felix-bohlin.workers.dev
+# One Worker Preview per pull request: https://pr-<number>.fredahead.party
 # Previews use their own D1 database and R2 bucket (see "previews" in
 # wrangler.jsonc), never production data.
 on:
@@ -81,8 +80,24 @@ jobs:
         run: |
           pnpm exec wrangler preview --name "$PREVIEW_NAME" \
             --message "$PR_TITLE" | tee preview.log
-          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' preview.log | head -1)
-          echo "url=${url:-https://$PREVIEW_NAME-fredahead.felix-bohlin.workers.dev}" >> "$GITHUB_OUTPUT"
+          # wrangler prints "Preview URL: https://pr-1.fredahead.party"
+          url=$(sed -n 's/^Preview URL: *//p' preview.log | head -1)
+          if [ -z "$url" ]; then
+            echo "::error::No 'Preview URL:' line in wrangler output"
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test preview
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$URL/" || true)
+            [ "$code" = 200 ] && exit 0
+            echo "got $code, retrying"; sleep 10
+          done
+          exit 1
 
       - name: Comment preview URL
         uses: actions/github-script@v8

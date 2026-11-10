@@ -2,7 +2,9 @@ import { describe, expect, it } from "vite-plus/test"
 import { canonicalRedirect, isAllowedOrigin, parseOrigins } from "./origins.ts"
 
 const PROD = parseOrigins("https://fredahead.party")
-const PREVIEW = parseOrigins(" https://*-fredahead.felix-bohlin.workers.dev ,")
+const PREVIEW = parseOrigins(
+  " https://*.fredahead.party, https://*-fredahead.felix-bohlin.workers.dev ,",
+)
 
 describe("parseOrigins", () => {
   it("trims and drops empties", () => {
@@ -21,6 +23,8 @@ describe("isAllowedOrigin", () => {
   })
 
   it.each([
+    "https://pr-12.fredahead.party",
+    "https://1e56e3a8.fredahead.party",
     "https://pr-12-fredahead.felix-bohlin.workers.dev",
     "https://a1b2c3d4-fredahead.felix-bohlin.workers.dev",
   ])("accepts preview origin %s", (origin) => {
@@ -28,6 +32,13 @@ describe("isAllowedOrigin", () => {
   })
 
   it.each([
+    // the production apex is not a preview
+    "https://fredahead.party",
+    // two labels, lookalikes, wrong scheme on the custom domain
+    "https://a.pr-12.fredahead.party",
+    "https://pr-12.fredahead.party.evil.example",
+    "https://evilfredahead.party",
+    "http://pr-12.fredahead.party",
     // bare worker host has no preview label
     "https://fredahead.felix-bohlin.workers.dev",
     // two labels in front

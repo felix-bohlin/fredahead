@@ -1,8 +1,11 @@
 /**
  * Allowed-origin handling for CSRF checks, WebAuthn and the canonical-host
- * redirect. ORIGINS is a comma-separated list; an entry whose host starts with
- * "*-" matches exactly one extra DNS label in front, which is how Worker
- * Preview URLs look: https://<name>-fredahead.felix-bohlin.workers.dev
+ * redirect. ORIGINS is a comma-separated list of exact origins or wildcards
+ * that stand for exactly one DNS label:
+ * - "https://*.fredahead.party" matches https://pr-12.fredahead.party
+ *   (Worker Previews on the custom domain)
+ * - "https://*-fredahead.felix-bohlin.workers.dev" matches
+ *   https://pr-12-fredahead.felix-bohlin.workers.dev
  */
 
 export function parseOrigins(list: string): string[] {
@@ -25,12 +28,12 @@ export function isAllowedOrigin(origin: string, patterns: string[]): boolean {
   if (url.origin !== origin) return false
 
   return patterns.some((pattern) => {
-    const wildcard = pattern.match(/^(https?):\/\/\*-(.+)$/)
+    const wildcard = pattern.match(/^(https?):\/\/\*([.-])(.+)$/)
     if (!wildcard) return pattern === origin
-    const [, scheme, suffix] = wildcard
+    const [, scheme, separator, suffix] = wildcard
     if (url.protocol !== `${scheme}:` || url.port) return false
-    if (!url.hostname.endsWith(`-${suffix}`)) return false
-    const label = url.hostname.slice(0, -(suffix.length + 1))
+    if (!url.hostname.endsWith(separator + suffix)) return false
+    const label = url.hostname.slice(0, -(separator.length + suffix.length))
     return LABEL.test(label)
   })
 }

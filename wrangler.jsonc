@@ -15,7 +15,7 @@
   // passkeys only ever see one relying party.
   "routes": [{ "pattern": "fredahead.party", "custom_domain": true }],
   "workers_dev": true,
-  // Preview URLs: https://<name>-fredahead.felix-bohlin.workers.dev
+  // Previews: https://<name>.fredahead.party (+ <name>-fredahead.felix-bohlin.workers.dev)
   "preview_urls": true,
 
   "vars": {
@@ -43,8 +43,9 @@
     "vars": {
       "ENVIRONMENT": "preview",
       "CANONICAL_ORIGIN": "",
-      // A leading "*-" matches any preview name.
-      "ORIGINS": "https://*-fredahead.felix-bohlin.workers.dev",
+      // Previews answer on https://<name>.fredahead.party (and on
+      // workers.dev); "*" stands for one DNS label.
+      "ORIGINS": "https://*.fredahead.party,https://*-fredahead.felix-bohlin.workers.dev",
       // Empty: use the request's hostname, so each preview is its own
       // relying party (passkeys are per preview, which is fine for testing).
       "RP_ID": "",
