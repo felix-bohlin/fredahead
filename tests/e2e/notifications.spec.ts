@@ -34,7 +34,7 @@ test("wall posts, reactions and comments notify; reading clears the badge", asyn
   await expect(
     nora.page.locator('article[id^="s-"]').filter({ hasText: "Fika imorgon?" }),
   ).toBeVisible()
-  const bell = nora.page.getByRole("link", { name: "Notiser" }).first()
+  const bell = nora.page.getByRole("button", { name: "Notiser" })
 
   const sam = await loginAs(browser, "nt_sam", "Sam Svar")
   await sam.page.goto("/u/nt_nora")
@@ -72,20 +72,23 @@ test("wall posts, reactions and comments notify; reading clears the badge", asyn
     nora.page.getByText("Sam Svar skrev på Nora Notis vägg"),
   ).toBeVisible()
 
+  // The bell opens a popover with the newest ones; opening it reads them.
   await bell.click()
+  const popover = nora.page.locator("#fh-notif-menu")
+  await expect(popover).toBeVisible()
+  await expect(popover.locator("a[data-unread]")).toHaveCount(3)
+  await expect(popover).toContainText("Sam Svar kommenterade ditt inlägg")
+  await expect(popover).toContainText("Sam Svar reagerade 🎂 på ditt inlägg")
+  await expect(popover).toContainText("Sam Svar skrev på din vägg")
+  await expect(nora.page.locator(".fh-bell .ui-indicator")).toBeHidden()
+
+  // The full list is a link away, and the popover closes on the way.
+  await popover.getByRole("link", { name: "Visa alla notiser" }).click()
   await expect(nora.page).toHaveURL("/notifications")
+  await expect(popover).toBeHidden()
   const list = nora.page.locator(".fh-notifications")
   await expect(list.locator("li")).toHaveCount(3)
-  await expect(list).toContainText("Sam Svar kommenterade ditt inlägg")
-  await expect(list).toContainText("Sam Svar reagerade 🎂 på ditt inlägg")
-  await expect(list).toContainText("Sam Svar skrev på din vägg")
-  await expect(list.locator("li[data-unread]")).toHaveCount(3)
-  // Opening the page reads them: the badge goes away.
-  await expect(nora.page.locator(".fh-bell .ui-indicator")).toBeHidden()
-  await nora.page.reload()
-  await expect(
-    nora.page.locator(".fh-notifications li[data-unread]"),
-  ).toHaveCount(0)
+  await expect(list.locator("li[data-unread]")).toHaveCount(0)
 
   // Each one links to what it's about.
   await list.getByRole("link", { name: /reagerade/ }).click()

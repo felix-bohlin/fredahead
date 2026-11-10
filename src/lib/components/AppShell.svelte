@@ -20,6 +20,7 @@
   import { pulse } from "#lib/client/pulse.svelte.ts"
   import { shoutbox } from "#lib/client/shoutbox.svelte.ts"
   import Icon from "#lib/components/Icon.svelte"
+  import NotificationsMenu from "#lib/components/NotificationsMenu.svelte"
   import { mediaUrl } from "#lib/domain/images.ts"
   import { possessive } from "#lib/domain/names.ts"
   import { isCurrent, NAV } from "#lib/nav.ts"
@@ -123,11 +124,18 @@
     <a class="fh-brand" href="/">{m.site_name()}</a>
 
     <Badge class="fh-bell" color="critical" label={m.nav_unread({ count: unread })} hideLabel invisible={unread === 0}>
-      <Button href="/notifications" size="small" variant="transparent" aria-label={m.nav_notifications()}>
+      <Button
+        size="small"
+        variant="transparent"
+        command="toggle-popover"
+        commandfor="fh-notif-menu"
+        aria-label={m.nav_notifications()}
+      >
         <Icon name="bell" />
       </Button>
       {#snippet indicator()}{unread}{/snippet}
     </Badge>
+    <NotificationsMenu id="fh-notif-menu" />
 
     {#if user.avatarKey}
       <Avatar
