@@ -13,7 +13,7 @@
     item,
     now,
   }: {
-    item: Exclude<FeedItem, { kind: "post" }>
+    item: Exclude<FeedItem, { kind: "post" | "bf_ended" | "bf_regained" }>
     now: number
   } = $props()
 
@@ -53,6 +53,11 @@
       {:else if item.kind === "friends"}
         <Sentence
           text={m.event_friends({ actor: slot("actor"), target: slot("target") })}
+          links={{ actor: person(item.actor), target: person(item.target) }}
+        />
+      {:else if item.kind === "bf_new"}
+        <Sentence
+          text={m.event_bf_new({ actor: slot("actor"), target: slot("target") })}
           links={{ actor: person(item.actor), target: person(item.target) }}
         />
       {:else if item.kind === "status"}

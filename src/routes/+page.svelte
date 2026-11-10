@@ -5,6 +5,7 @@
   import { pulse } from "#lib/client/pulse.svelte.ts"
   import Composer from "#lib/components/Composer.svelte"
   import FeedEvent from "#lib/components/FeedEvent.svelte"
+  import MemeCard from "#lib/components/MemeCard.svelte"
   import PostCard from "#lib/components/PostCard.svelte"
   import { FEED_TABS, type FeedTab } from "#lib/domain/feed.ts"
   import { hasNewActivity } from "#lib/domain/pulse.ts"
@@ -83,6 +84,10 @@
       {#each items as item (item.id)}
         {#if item.kind === "post"}
           <PostCard post={item.post} now={data.now} />
+        {:else if item.kind === "bf_ended"}
+          <MemeCard id={item.id} actor={item.actor} ex={item.target} next={item.next} regained={item.regained} at={item.createdAt} now={data.now} />
+        {:else if item.kind === "bf_regained"}
+          <MemeCard id={item.id} actor={item.actor} ex={null} next={item.target} regained at={item.createdAt} now={data.now} />
         {:else}
           <FeedEvent {item} now={data.now} />
         {/if}

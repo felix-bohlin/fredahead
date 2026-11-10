@@ -86,6 +86,25 @@ export type FeedItem =
       actor: FeedUser
       text: string
     }
+  | {
+      id: number
+      kind: "bf_new" | "bf_regained"
+      createdAt: number
+      actor: FeedUser
+      target: FeedUser
+    }
+  | {
+      id: number
+      kind: "bf_ended"
+      createdAt: number
+      /** Who moved on. */
+      actor: FeedUser
+      /** The ex. */
+      target: FeedUser
+      /** The new best friend, or null for a solo breakup. */
+      next: FeedUser | null
+      regained: boolean
+    }
 
 const userColumns = {
   id: users.id,
@@ -122,6 +141,9 @@ export async function feedPage(
   for (const row of page) {
     if (row.actorId) userIds.add(row.actorId)
     if (row.targetUserId) userIds.add(row.targetUserId)
+    const next = (row.data as { newBestFriendId?: unknown } | null)
+      ?.newBestFriendId
+    if (row.kind === "bf_ended" && typeof next === "number") userIds.add(next)
     if ((row.kind === "post" || row.kind === "wall_post") && row.subjectId)
       postIds.add(row.subjectId)
     if (row.kind === "photos") {
@@ -257,6 +279,31 @@ export async function feedPage(
         ? usersById.get(row.targetUserId)
         : undefined
       if (target) items.push({ ...base, kind: "friends", actor, target })
+    } else if ((row.kind === "bf_new" || row.kind === "bf_regained") && actor) {
+      const target = row.targetUserId
+        ? usersById.get(row.targetUserId)
+        : undefined
+      if (target) items.push({ ...base, kind: row.kind, actor, target })
+    } else if (row.kind === "bf_ended" && actor) {
+      const target = row.targetUserId
+        ? usersById.get(row.targetUserId)
+        : undefined
+      const data = (row.data ?? {}) as {
+        newBestFriendId?: number | null
+        regained?: boolean
+      }
+      const next = data.newBestFriendId
+        ? (usersById.get(data.newBestFriendId) ?? null)
+        : null
+      if (target)
+        items.push({
+          ...base,
+          kind: "bf_ended",
+          actor,
+          target,
+          next,
+          regained: Boolean(data.regained),
+        })
     } else if (row.kind === "status" && actor) {
       const text = (row.data as { text?: unknown } | null)?.text
       // Only the latest status is news; edits within the hour merged into this row.

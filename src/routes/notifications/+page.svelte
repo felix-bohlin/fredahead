@@ -44,6 +44,12 @@
         return m.notif_friend_request({ actor })
       case "friend_accepted":
         return m.notif_friend_accepted({ actor })
+      case "bf_request":
+        return m.notif_bf_request({ actor })
+      case "bf_accepted":
+        return m.notif_bf_accepted({ actor })
+      case "bf_dropped":
+        return m.notif_bf_dropped({ actor })
       case "new_login":
         return m.notif_new_login()
       default:
@@ -53,7 +59,11 @@
 
   function href(item: Item) {
     if (item.kind === "new_login") return "/settings/security"
-    if (["joined_via_invite", "friend_request", "friend_accepted"].includes(item.kind))
+    if (
+      ["joined_via_invite", "friend_request", "friend_accepted", "bf_request", "bf_accepted", "bf_dropped"].includes(
+        item.kind,
+      )
+    )
       return `/u/${item.actorUsername}`
     return item.subjectId ? `/s/${item.subjectId}` : "/"
   }
