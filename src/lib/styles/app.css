@@ -192,7 +192,9 @@
     font-family: var(--ui-font-heading);
     font-weight: 700;
     font-size: var(--ui-font-size-600, 1.5rem);
-    color: var(--ui-primary);
+    /* The text shade of the primary: the plain orange fails contrast on the
+       light header (found by the axe e2e pass). */
+    color: var(--ui-primary-text, var(--ui-primary));
     text-decoration: none;
     letter-spacing: -0.01em;
   }
@@ -503,6 +505,15 @@
 
   .fh-notification-link:is(:hover, :focus-visible) strong {
     text-decoration: underline;
+  }
+
+  .fh-error-code {
+    color: var(--ui-primary);
+    font-family: var(--ui-font-heading);
+    font-size: var(--ui-font-size-800, 3rem);
+    font-weight: 700;
+    line-height: 1;
+    margin: 0;
   }
 
   .fh-facts {

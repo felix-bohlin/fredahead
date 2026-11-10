@@ -1,0 +1,59 @@
+import AxeBuilder from "@axe-core/playwright"
+import { expect, type Page, test } from "@playwright/test"
+import { adminLink } from "./helpers.ts"
+
+/** Serious and critical axe violations on the page, as readable lines. */
+async function violations(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze()
+  return results.violations
+    .filter((v) => v.impact === "serious" || v.impact === "critical")
+    .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)
+}
+
+test("the login page has no serious accessibility problems", async ({
+  page,
+}) => {
+  await page.goto("/login")
+  expect(await violations(page)).toEqual([])
+})
+
+for (const scheme of ["light", "dark"] as const) {
+  test(`key member pages have no serious accessibility problems (${scheme})`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      locale: "sv-SE",
+      colorScheme: scheme,
+    })
+    const page = await context.newPage()
+    await page.goto(adminLink(`a11y_${scheme}`, "Ally Axe"))
+    await page.getByRole("button", { name: "Logga in som Ally Axe" }).click()
+    await expect(page).toHaveURL(/\/settings\/security/)
+    await page.goto("/")
+    await page.getByLabel("Vad händer, Ally?").fill("Tillgänglighet!")
+    await page.getByRole("button", { name: "Publicera" }).click()
+    await expect(
+      page.locator('article[id^="s-"]').filter({ hasText: "Tillgänglighet!" }),
+    ).toBeVisible()
+
+    const found: Record<string, string[]> = {}
+    for (const path of [
+      "/",
+      `/u/a11y_${scheme}`,
+      "/members",
+      "/albums",
+      "/invites",
+      "/notifications",
+      "/settings/profile",
+      "/settings/security",
+    ]) {
+      await page.goto(path)
+      const problems = await violations(page)
+      if (problems.length) found[path] = problems
+    }
+    expect(found).toEqual({})
+    await context.close()
+  })
+}

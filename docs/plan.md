@@ -76,6 +76,12 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - Feed: a "Det finns nytt i flödet · Visa" pill when the pulse sees a newer activity than the page loaded with; it refreshes in place.
   - Bug caught by the e2e test: an `$effect` that called `pulse.start()` subscribed to the store it reads, so every poll re-ran it and reset the badge to stale data; it runs untracked now.
   - Ids: with the default random source, `newId()` only goes up within an isolate (Workers freeze `Date.now()` per request), so rows built together can't collide (it was a CI flake).
+- **Day 10 notes:**
+  - Cron: adapter-cloudflare writes the app Worker with `fetch` only, so a second small Worker (`workers/cron`, same D1 and R2) runs at 03:17 UTC. It sweeps never-posted composer photos, expired sessions, old device links and the R2 trash; on Mondays it writes a logical JSON backup of every table to `fredahead-backups` (90 days kept). Not GitHub scheduled workflows: those stop after 60 days without repo activity, and the site should last years. The logic is in `services/maintenance.ts` with integration tests; CI dry-runs the bundle and `deploy.yml` deploys it.
+  - Backups aren't gzipped (CPU: a free cron run gets 10 ms). If data outgrows that, split the dump per table.
+  - Friendly bilingual error page (404, 403, other).
+  - Accessibility: axe (WCAG 2.1 A/AA, serious and critical) on the login page and eight member pages in light and dark mode is part of the e2e suite. It found one problem: the orange wordmark on the light header, which now uses `--ui-primary-text`.
+  - `docs/runbook.md`: deploys, admin login, the birthday person, the polling brake, backups and restores.
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)

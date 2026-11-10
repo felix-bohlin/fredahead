@@ -349,5 +349,12 @@
         "countPlural=other": "{count} kommentarer"
       }
     }
-  ]
+  ],
+  "error_404": "Sidan finns inte",
+  "error_404_lead": "Den kan ha tagits bort, eller så är länken fel.",
+  "error_403": "Det här får du inte göra",
+  "error_403_lead": "Om du tror att det är fel, säg till en admin.",
+  "error_other": "Något gick fel",
+  "error_other_lead": "Försök igen om en stund. Det är inte ditt fel.",
+  "error_home": "Till startsidan"
 }
