@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Button, Card, CardActions, CardContent, CardHeader, Tabs, TabsItem, TabsLabel } from "opui-css/svelte"
+  import { MediaQuery } from "svelte/reactivity"
   import { goto, invalidateAll, preloadData } from "$app/navigation"
   import { page } from "$app/state"
   import { pulse } from "#lib/client/pulse.svelte.ts"
@@ -45,6 +46,9 @@
     loadedStatus = m.more_loaded()
   }
 
+  // Matches the side column's breakpoint in app.css: only poll while it shows.
+  const wide = new MediaQuery("width >= 76rem", false)
+
   // Something newer than what this page loaded with (from the pulse).
   const fresh = $derived(!data.feed?.older && hasNewActivity(pulse.head, data.pulse?.head ?? null))
 </script>
@@ -54,6 +58,7 @@
 </svelte:head>
 
 {#if data.user && data.feed}
+<div class="fh-home">
   <main class="fh-main ui-layout-column">
     <h1>{m.hello({ name: data.user.displayName })}</h1>
     {#if !data.feed.older}
@@ -109,6 +114,22 @@
       />
     {/if}
   </main>
+
+  <!-- Wide screens: the shoutbox beside the feed (narrow ones use the floating button). -->
+  <aside class="fh-home-shouts" aria-labelledby="fh-home-shouts-title">
+    <h2 id="fh-home-shouts-title">📣 {m.shoutbox_title()}</h2>
+    {#if wide.current}
+      {#await import("#lib/components/Shoutbox.svelte")}
+        <p class="fh-muted">{m.loading()}</p>
+      {:then { default: Shoutbox }}
+        <Shoutbox me={data.user} />
+      {/await}
+    {:else}
+      <!-- Before hydration and without JavaScript. -->
+      <a href="/shouts">{m.shoutbox_open()} →</a>
+    {/if}
+  </aside>
+</div>
 {:else}
 <main class="fh-page">
     <Card as="section" variant="outlined" density="spacious" class="fh-hero">

@@ -5,6 +5,7 @@
 <script lang="ts">
   import { Button, Textarea } from "opui-css/svelte"
   import { enhance } from "$app/forms"
+  import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
   import { confirmToast } from "#lib/client/toast.ts"
   import PhotoUploader from "#lib/components/PhotoUploader.svelte"
   import { MAX_POST_PHOTOS, POST_MAX } from "#lib/domain/feed.ts"
@@ -53,6 +54,7 @@
     value={form?.body ?? ""}
     error={!!problem}
     endText={problem}
+    {@attach mentionAutocomplete()}
   />
   <input type="hidden" name="photoIds" value={photoIds.join(",")} />
   {#if showPhotos}

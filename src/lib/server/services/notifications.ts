@@ -16,6 +16,7 @@ export async function pulse(db: Db, userId: number) {
     unread: number
     pm: number
     head: number | null
+    shout: number | null
     min: string | null
   }>(sql`SELECT
       (SELECT count(*) FROM notifications WHERE recipient_id = ${userId} AND read_at IS NULL) AS unread,
@@ -23,6 +24,7 @@ export async function pulse(db: Db, userId: number) {
         WHERE (user_low = ${userId} AND last_sender_id <> ${userId} AND last_message_id > low_last_read_id)
            OR (user_high = ${userId} AND last_sender_id <> ${userId} AND last_message_id > high_last_read_id)) AS pm,
       (SELECT max(id) FROM activities) AS head,
+      (SELECT max(id) FROM shouts) AS shout,
       (SELECT value FROM app_settings WHERE key = 'pulse_min_ms') AS min`)
   const min = Number(row?.min ? JSON.parse(row.min) : 0)
   return {
@@ -30,6 +32,8 @@ export async function pulse(db: Db, userId: number) {
     /** Conversations with unread messages. */
     pmUnread: row?.pm ?? 0,
     head: row?.head ?? null,
+    /** The newest shout, for the shoutbox button's "something new" dot. */
+    shoutHead: row?.shout ?? null,
     minMs: Number.isFinite(min) ? min : 0,
   }
 }

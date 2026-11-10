@@ -1,5 +1,5 @@
 import { type Browser, expect, test } from "@playwright/test"
-import { adminLink } from "./helpers.ts"
+import { adminLink, visit } from "./helpers.ts"
 
 test.describe.configure({ mode: "serial" })
 
@@ -7,7 +7,7 @@ test.describe.configure({ mode: "serial" })
 async function loggedInPhone(browser: Browser, username: string, name: string) {
   const phone = await browser.newContext({ locale: "sv-SE" })
   const page = await phone.newPage()
-  await page.goto(adminLink(username, name))
+  await visit(page, adminLink(username, name))
   await page.getByRole("button", { name: `Logga in som ${name}` }).click()
   await expect(page).toHaveURL(/\/settings\/security/)
   return { phone, page }
@@ -23,7 +23,7 @@ test("the phone approves the computer, which gets logged in", async ({
     "Petra Telefon",
   )
 
-  await computer.goto("/login")
+  await visit(computer, "/login")
   await computer.getByRole("link", { name: "Logga in med telefonen" }).click()
   await expect(computer).toHaveURL("/link")
   await computer.getByRole("button", { name: "Visa en kod" }).click()
@@ -32,7 +32,7 @@ test("the phone approves the computer, which gets logged in", async ({
   await expect(computer.getByRole("figure", { name: /QR-kod/ })).toBeVisible()
 
   // On the phone: type the code (OPUI OneTimeCode), check the details, approve.
-  await page.goto("/approve")
+  await visit(page, "/approve")
   await page.getByLabel("Kod").fill(code.replace("-", ""))
   await page.getByRole("button", { name: "Fortsätt" }).click()
   await expect(page).toHaveURL(`/approve/${code.replace("-", "")}`)
@@ -50,13 +50,13 @@ test("the phone approves the computer, which gets logged in", async ({
   await expect(
     computer.getByRole("heading", { name: "Inloggning" }),
   ).toBeVisible()
-  await computer.goto("/")
+  await visit(computer, "/")
   await expect(
     computer.getByRole("heading", { name: "Hej Petra Telefon!" }),
   ).toBeVisible()
 
   // The code is used up.
-  await page.goto(`/approve/${code.replace("-", "")}`)
+  await visit(page, `/approve/${code.replace("-", "")}`)
   await expect(
     page.getByText("Den koden finns inte eller har gått ut."),
   ).toBeVisible()
@@ -73,13 +73,13 @@ test("denying on the phone keeps the computer logged out", async ({
     "Dennis Nej",
   )
 
-  await computer.goto("/link")
+  await visit(computer, "/link")
   await computer.getByRole("button", { name: "Visa en kod" }).click()
   const code = (await computer.getByTestId("device-code").textContent())!
     .trim()
     .replace("-", "")
 
-  await page.goto(`/approve/${code}`)
+  await visit(page, `/approve/${code}`)
   await page.getByRole("button", { name: "Neka" }).click()
   await expect(page.getByText("Nekat. Datorn loggas inte in.")).toBeVisible()
 
@@ -87,7 +87,7 @@ test("denying on the phone keeps the computer logged out", async ({
     "Inloggningen nekades på telefonen.",
     { timeout: 10_000 },
   )
-  await computer.goto("/settings/security")
+  await visit(computer, "/settings/security")
   await expect(computer).toHaveURL(/\/login\?next=/)
   await phone.close()
 })
@@ -98,7 +98,7 @@ test("a wrong code is refused", async ({ browser }) => {
     "wrong_code_e2e",
     "Vera Fel",
   )
-  await page.goto("/approve")
+  await visit(page, "/approve")
   await page.getByLabel("Kod").fill("ABCDEF")
   await page.getByRole("button", { name: "Fortsätt" }).click()
   await expect(

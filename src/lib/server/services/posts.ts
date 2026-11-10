@@ -10,6 +10,7 @@ import { can, isActive, type Viewer } from "#lib/domain/permissions.ts"
 import { cleanBody } from "#lib/domain/text.ts"
 import type { Db } from "../db/client.ts"
 import { assertInBatch, isGuardFailure } from "../db/guard.ts"
+import { mentionNotifications, mentionRecipients } from "./mentions.ts"
 import {
   activities,
   photos,
@@ -31,6 +32,7 @@ export async function createPost(
   const checked = checkPost(input)
   if (!checked.ok) return checked
   const { body, photoIds } = checked
+  const mentioned = await mentionRecipients(db, body, author.id)
 
   const postId = newId(now)
   const statements = [
@@ -48,6 +50,11 @@ export async function createPost(
       subjectId: postId,
       createdAt: now,
       updatedAt: now,
+    }),
+    ...mentionNotifications(db, mentioned, {
+      actorId: author.id,
+      subjectId: postId,
+      now,
     }),
   ] as const
   try {
@@ -173,9 +180,22 @@ export async function editPost(
     if (cleaned === null) return "too_long"
     body = cleaned
   }
-  await db
-    .update(posts)
-    .set({ body, editedAt: input.now })
-    .where(and(eq(posts.id, input.postId), eq(posts.authorId, input.viewer.id)))
+  // Newly mentioned people hear about it (the others were told already).
+  const mentioned = await mentionRecipients(db, body, input.viewer.id, [
+    post.wallOwnerId,
+  ])
+  await db.batch([
+    db
+      .update(posts)
+      .set({ body, editedAt: input.now })
+      .where(
+        and(eq(posts.id, input.postId), eq(posts.authorId, input.viewer.id)),
+      ),
+    ...mentionNotifications(db, mentioned, {
+      actorId: input.viewer.id,
+      subjectId: input.postId,
+      now: input.now,
+    }),
+  ])
   return "saved"
 }

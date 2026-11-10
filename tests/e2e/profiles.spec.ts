@@ -1,12 +1,12 @@
 import { type Browser, expect, type Page, test } from "@playwright/test"
-import { adminLink, virtualAuthenticator, toast } from "./helpers.ts"
+import { adminLink, toast, virtualAuthenticator, visit } from "./helpers.ts"
 
 test.describe.configure({ mode: "serial" })
 
 async function loginAs(browser: Browser, username: string, name: string) {
   const context = await browser.newContext({ locale: "sv-SE" })
   const page = await context.newPage()
-  await page.goto(adminLink(username, name))
+  await visit(page, adminLink(username, name))
   await page.getByRole("button", { name: `Logga in som ${name}` }).click()
   await expect(page).toHaveURL(/\/settings\/security/)
   return { context, page }
@@ -22,7 +22,7 @@ test("admin creates the birthday person; friends fill the wall while the banner 
 }) => {
   const { context, page } = await loginAs(browser, "bp_admin", "Bo Admin")
 
-  await page.goto("/admin")
+  await visit(page, "/admin")
   await page.getByRole("link", { name: /Födelsedagsbarnet/ }).click()
   await page.getByLabel("Namn", { exact: true }).fill("Freda Födelsedag")
   // OPUI puts the hint inside the <label>, so it joins the name (logged in ui#443).
@@ -31,7 +31,7 @@ test("admin creates the birthday person; friends fill the wall while the banner 
   await expect(toast(page, "Profilen är skapad.")).toBeVisible()
 
   // The seeding banner shows up for everyone (cached up to 30 s, so reload a new page).
-  await page.goto("/members")
+  await visit(page, "/members")
   const banner = page.getByRole("complementary", { name: "Födelsedagsbarnet" })
   await expect(banner).toContainText(
     "Fredahead öppnar för Freda Födelsedag den 3 december",
@@ -67,7 +67,7 @@ test("invites warn about the surprise and work end to end", async ({
   browser,
 }) => {
   const { context, page } = await loginAs(browser, "inviter_p", "Ivar Inbjud")
-  await page.goto("/invites")
+  await visit(page, "/invites")
   await expect(
     page.getByText("Bjud inte in Freda Födelsedag! 🤫"),
   ).toBeVisible()
@@ -86,7 +86,7 @@ test("invites warn about the surprise and work end to end", async ({
   const saga = await browser.newContext({ locale: "sv-SE" })
   const sagaPage = await saga.newPage()
   await virtualAuthenticator(saga, sagaPage)
-  await sagaPage.goto(link)
+  await visit(sagaPage, link)
   await sagaPage.getByLabel("Ditt namn").fill("Saga Svensson")
   await sagaPage
     .getByRole("button", { name: "Skapa konto med passkey" })
@@ -96,18 +96,18 @@ test("invites warn about the surprise and work end to end", async ({
   ).toBeVisible()
 
   // Saga's profile says who invited her, and the members list has everyone.
-  await sagaPage.goto("/u/saga_svensson")
+  await visit(sagaPage, "/u/saga_svensson")
   await expect(sagaPage.getByText("Inbjuden av")).toBeVisible()
   await expect(
     sagaPage.getByRole("link", { name: "Ivar Inbjud" }),
   ).toHaveAttribute("href", "/u/inviter_p")
-  await sagaPage.goto("/members")
+  await visit(sagaPage, "/members")
   await expect(
     sagaPage.getByRole("main").getByRole("link", { name: /Freda Födelsedag/ }),
   ).toContainText("Inte här än")
 
   // A plain member can't delete someone else's post on someone else's wall.
-  await sagaPage.goto("/u/freda")
+  await visit(sagaPage, "/u/freda")
   const firstPost = sagaPage.locator('article[id^="s-"]').first()
   await expect(firstPost).toBeVisible()
   await expect(firstPost.getByRole("button", { name: "Ta bort" })).toHaveCount(
@@ -126,7 +126,7 @@ test("members edit their profile and delete their own wall posts", async ({
   browser,
 }) => {
   const { context, page } = await loginAs(browser, "editor_p", "Eda Redig")
-  await page.goto("/settings/profile")
+  await visit(page, "/settings/profile")
   await page
     .getByLabel("Presentation")
     .fill("Jag gillar tårta.\nVän med @inviter_p")
@@ -135,7 +135,7 @@ test("members edit their profile and delete their own wall posts", async ({
   await page.getByRole("button", { name: "Spara" }).click()
   await expect(toast(page, "Sparat!")).toBeVisible()
 
-  await page.goto("/u/editor_p")
+  await visit(page, "/u/editor_p")
   await expect(page.getByText("Fyller år 3 december")).toBeVisible()
   await expect(page.getByRole("link", { name: "@inviter_p" })).toBeVisible()
 
@@ -151,7 +151,7 @@ test("members edit their profile and delete their own wall posts", async ({
   ).toHaveCount(0)
 
   // Accounts made by the admin-link script are admins: they can delete any post.
-  await page.goto("/u/freda")
+  await visit(page, "/u/freda")
   await expect(
     page
       .locator('article[id^="s-"]')

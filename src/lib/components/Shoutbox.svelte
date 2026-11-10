@@ -1,0 +1,143 @@
+<!--
+  The shoutbox: one global stream of short lines, newest at the bottom, and a
+  one-line form. The same component sits in the home page's side column, in
+  the drawer behind the floating button and on /shouts; they share one list
+  (client/shoutbox.svelte.ts), kept fresh while one is mounted. Mount only
+  the visible one, so shout ids stay unique on the page.
+-->
+<script lang="ts">
+  import { Button, TextField } from "opui-css/svelte"
+  import { onMount, tick, untrack } from "svelte"
+  import { enhance, type SubmitFunction } from "$app/forms"
+  import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
+  import { shoutbox } from "#lib/client/shoutbox.svelte.ts"
+  import { confirmToast } from "#lib/client/toast.ts"
+  import RichText from "#lib/components/RichText.svelte"
+  import UserAvatar from "#lib/components/UserAvatar.svelte"
+  import { SHOUT_MAX, type ShoutView } from "#lib/domain/shouts.ts"
+  import { shortTime } from "#lib/domain/time.ts"
+  import { m } from "#lib/paraglide/messages.js"
+  import { getLocale } from "#lib/paraglide/runtime.js"
+
+  let {
+    me,
+    initial,
+    now = Date.now(),
+    form = null,
+  }: {
+    me: { username: string; role: "member" | "admin" }
+    /** Server-rendered shouts (the /shouts page); otherwise loaded on show. */
+    initial?: ShoutView[]
+    now?: number
+    /** The page's action result (no JavaScript). */
+    form?: { problem?: string; body?: string } | null
+  } = $props()
+
+  // Load (unless the server sent the list) and keep fresh while mounted.
+  onMount(() => shoutbox.show(initial))
+
+  // Before hydration (and without JavaScript) show what the server sent.
+  const shouts = $derived(shoutbox.loaded ? shoutbox.shouts : (initial ?? []))
+  const loaded = $derived(shoutbox.loaded || initial !== undefined)
+
+  let problem = $state<string | undefined>(untrack(() => form?.problem))
+  const problemText = $derived(
+    problem === "too_long"
+      ? m.shoutbox_problem_too_long({ max: SHOUT_MAX })
+      : problem === "too_soon"
+        ? m.shoutbox_problem_too_soon()
+        : undefined,
+  )
+
+  let log = $state<HTMLElement>()
+  // Keep the newest shout in view, unless someone scrolled up to read.
+  let pinned = true
+  const onScroll = () => {
+    if (log) pinned = log.scrollHeight - log.scrollTop - log.clientHeight < 48
+  }
+  $effect(() => {
+    void shouts.length
+    if (!pinned) return
+    void tick().then(() => log && (log.scrollTop = log.scrollHeight))
+  })
+
+  const send: SubmitFunction = () => {
+    return async ({ result, formElement, update }) => {
+      if (result.type === "success") {
+        problem = undefined
+        formElement.reset()
+        pinned = true
+        await shoutbox.refresh()
+      } else if (result.type === "failure") {
+        problem = String(result.data?.problem ?? "")
+      } else {
+        await update()
+      }
+    }
+  }
+
+  const remove =
+    (id: number): SubmitFunction =>
+    ({ cancel }) => {
+      if (!window.confirm(m.shoutbox_delete_confirm())) {
+        cancel()
+        return
+      }
+      return async ({ result }) => {
+        if (result.type !== "success") return
+        shoutbox.remove(id)
+        confirmToast(m.shoutbox_deleted())
+      }
+    }
+</script>
+
+<div class="fh-shoutbox">
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex (a scrolling box must be reachable by keyboard) -->
+  <div class="fh-shouts" role="log" aria-label={m.shoutbox_title()} bind:this={log} onscroll={onScroll} tabindex="0">
+    {#if !loaded}
+      <p class="fh-muted">{m.loading()}</p>
+    {:else if shouts.length}
+      <ol>
+        {#each shouts as shout (shout.id)}
+          {@const gone = shout.author.status === "deleted"}
+          {@const name = gone ? m.former_member() : shout.author.displayName}
+          <li class="fh-shout" id="shout-{shout.id}">
+            <UserAvatar {name} size="x-small" avatarKey={gone ? null : shout.author.avatarKey} />
+            <div class="fh-shout-body">
+              <p class="fh-shout-meta">
+                {#if gone}<strong>{name}</strong>{:else}<a href="/u/{shout.author.username}"><strong>{name}</strong></a>{/if}
+                <time class="fh-muted" datetime={new Date(shout.createdAt).toISOString()}>{shortTime(shout.createdAt, now, getLocale())}</time>
+              </p>
+              <RichText text={shout.body} />
+            </div>
+            {#if shout.author.username === me.username || me.role === "admin"}
+              <form method="post" action="/shouts?/delete" use:enhance={remove(shout.id)}>
+                <input type="hidden" name="id" value={shout.id} />
+                <Button type="submit" size="x-small" variant="transparent" aria-label={m.shoutbox_delete()}>×</Button>
+              </form>
+            {/if}
+          </li>
+        {/each}
+      </ol>
+    {:else}
+      <p class="fh-muted">{m.shoutbox_empty()}</p>
+    {/if}
+  </div>
+
+  <form method="post" action="/shouts?/shout" class="fh-shout-form" use:enhance={send}>
+    <TextField
+      label={m.shoutbox_label()}
+      hideLabel
+      placeholder={m.shoutbox_placeholder()}
+      name="body"
+      maxlength={SHOUT_MAX}
+      autocomplete="off"
+      required
+      value={form?.body ?? ""}
+      error={Boolean(problemText)}
+      endText={problemText}
+      {@attach mentionAutocomplete()}
+    />
+    <Button type="submit" variant="filled" color="primary">{m.shoutbox_send()}</Button>
+  </form>
+</div>

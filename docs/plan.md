@@ -103,6 +103,21 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - `/messages`: the inbox (newest first, unread in bold with a dot, "Du:" prefix) and a "new message" picker; `/messages/<name>`: OPUI Messages/Message bubbles (outgoing on the right), reactions on messages (only the two in the conversation can react or see who did), delete your own, "Sett ✓" under your last message once read. Profiles get "Skicka meddelande".
   - Freshness: the open thread refreshes every 6 s while visible (`depends("pm:thread")`); unread conversations are part of the one pulse statement and badge "Meddelanden" in the nav.
   - The birthday person's placeholder can't receive messages (they can't log in yet).
+- **Day 15 notes (shoutbox and @mentions):**
+  - **@mentions notify:**
+    - Posts, wall posts, comments and shouts notify the active members they name: once each, at most 10 per text, never the author.
+    - People who already get a notification for the same thing are skipped (the wall owner, the author of what's commented on).
+    - Editing a post notifies only the newly named.
+    - Placeholders (the birthday person) can be named but aren't notified.
+  - **Autocomplete:** `client/mention-autocomplete.ts`, attached to the post, wall post, comment, post edit and shout fields.
+    - A listbox popover in the ARIA "list autocomplete" pattern, using `aria-activedescendant` (the field keeps focus); arrow keys, Enter/Tab and Escape (Escape closes the list, not the drawer).
+    - Members come from `/api/members`, fetched once per page load. Usernames match first, then name words; accents don't matter.
+    - It stands in for OPUI's planned Combobox (upstream after the birthday).
+  - **Shoutbox:** one line per shout (300 chars), latest 200 shown, a 1.5 s per-person cooldown; authors and admins delete.
+    - Placement: a side column on the home page from 76rem, a floating "📣 Shoutbox" button opening a bottom Drawer elsewhere, and `/shouts`, which is what the button links to without JavaScript.
+    - Freshness: one shared client store polls `/api/shouts?after=<id>` every 12 s, only while a shoutbox is mounted and the tab is visible. The pulse carries the newest shout id, so the button shows a dot for news (last seen is kept in localStorage).
+    - Only the visible shoutbox is mounted, so shout ids stay unique.
+  - Chat-style times are Stockholm time on server and browser alike (`shortTime`), so they don't shift at hydration; the message thread uses the same helper.
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)

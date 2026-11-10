@@ -79,3 +79,76 @@ export function cleanBody(input: string, maxLength: number): string | null {
   if (!body || body.length > maxLength) return null
   return body
 }
+
+/** Most people one text can notify by @mention (no spamming the whole site). */
+export const MAX_MENTIONS = 10
+
+/** Who to notify for a text: mentioned usernames, minus the author, capped. */
+export function mentionTargets(text: string, authorUsername: string): string[] {
+  return mentionsIn(text)
+    .map((username) => username.toLowerCase())
+    .filter(
+      (username, i, all) =>
+        username !== authorUsername && all.indexOf(username) === i,
+    )
+    .slice(0, MAX_MENTIONS)
+}
+
+/** The @word being typed at the cursor, for autocomplete ("" right after "@"). */
+export function mentionQueryAt(
+  text: string,
+  cursor: number,
+): { start: number; query: string } | null {
+  const before = text.slice(0, cursor)
+  const match = /(^|[^\w@])@([a-z0-9_]{0,20})$/i.exec(before)
+  if (!match) return null
+  return { start: cursor - match[2].length - 1, query: match[2].toLowerCase() }
+}
+
+export interface Mentionable {
+  username: string
+  displayName: string
+}
+
+const fold = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+
+/**
+ * Autocomplete for "@query": usernames that start with it first, then names
+ * with a word that does, then usernames that contain it. Accents don't
+ * matter ("@ase" finds Åse).
+ */
+export function suggestMentions<T extends Mentionable>(
+  people: T[],
+  query: string,
+  limit = 6,
+): T[] {
+  const q = fold(query)
+  const rank = (person: T) => {
+    const username = fold(person.username)
+    if (username.startsWith(q)) return 0
+    if (
+      fold(person.displayName)
+        .split(/[\s-]+/)
+        .some((word) => word.startsWith(q))
+    )
+      return 1
+    if (username.includes(q)) return 2
+    return null
+  }
+  return people
+    .map((person) => ({ person, rank: rank(person) }))
+    .filter(
+      (entry): entry is { person: T; rank: number } => entry.rank !== null,
+    )
+    .sort(
+      (a, b) =>
+        a.rank - b.rank ||
+        a.person.displayName.localeCompare(b.person.displayName, "sv"),
+    )
+    .slice(0, limit)
+    .map((entry) => entry.person)
+}

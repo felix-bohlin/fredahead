@@ -38,6 +38,11 @@
         return (on === "photo" ? m.notif_comment_photo : on === "wall" ? m.notif_comment_wall : m.notif_comment_post)({
           actor,
         })
+      case "mention":
+        if (shoutOf(item)) return m.notif_mention_shout({ actor })
+        return (on === "comment" ? m.notif_mention_comment : on === "wall" ? m.notif_mention_wall : m.notif_mention_post)({
+          actor,
+        })
       case "joined_via_invite":
         return m.notif_joined_via_invite({ actor })
       case "friend_request":
@@ -57,8 +62,12 @@
     }
   }
 
+  const shoutOf = (item: Item) => (item.data as { shoutId?: number } | null)?.shoutId
+
   function href(item: Item) {
     if (item.kind === "new_login") return "/settings/security"
+    const shout = shoutOf(item)
+    if (shout) return `/shouts#shout-${shout}`
     if (
       ["joined_via_invite", "friend_request", "friend_accepted", "bf_request", "bf_accepted", "bf_dropped"].includes(
         item.kind,

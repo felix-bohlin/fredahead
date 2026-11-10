@@ -439,5 +439,33 @@
   "thread_unavailable": "Det går inte att skicka meddelanden till {name}.",
   "thread_delete_confirm": "Ta bort meddelandet?",
   "thread_deleted": "Meddelandet är borttaget.",
-  "profile_message": "Skicka meddelande"
+  "profile_message": "Skicka meddelande",
+  "shoutbox_title": "Shoutbox",
+  "shoutbox_intro": "Säg något till alla. De senaste 200 syns här.",
+  "shoutbox_label": "Skriv i shoutboxen",
+  "shoutbox_placeholder": "Säg något…",
+  "shoutbox_send": "Skicka",
+  "shoutbox_empty": "Tyst här än så länge. Säg något!",
+  "shoutbox_delete": "Ta bort",
+  "shoutbox_delete_confirm": "Ta bort det här?",
+  "shoutbox_deleted": "Borttaget.",
+  "shoutbox_new": "nytt i shoutboxen",
+  "shoutbox_problem_too_long": "Max {max} tecken.",
+  "shoutbox_problem_too_soon": "Lugn i stormen! Vänta en sekund.",
+  "mention_suggestions": "Medlemmar att nämna",
+  "mention_suggestions_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 förslag. Välj med pilarna och Enter.",
+        "countPlural=other": "{count} förslag. Välj med pilarna och Enter."
+      }
+    }
+  ],
+  "notif_mention_post": "{actor} nämnde dig i ett inlägg",
+  "notif_mention_wall": "{actor} nämnde dig på en vägg",
+  "notif_mention_comment": "{actor} nämnde dig i en kommentar",
+  "notif_mention_shout": "{actor} nämnde dig i shoutboxen",
+  "shoutbox_open": "Öppna shoutboxen"
 }

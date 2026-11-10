@@ -10,6 +10,7 @@ import { cleanBody } from "#lib/domain/text.ts"
 import type { Db } from "../db/client.ts"
 import { assertInBatch, isGuardFailure } from "../db/guard.ts"
 import { comments, notifications, subjects, users } from "../db/schema.ts"
+import { mentionNotifications, mentionRecipients } from "./mentions.ts"
 import { myReactions } from "./reactions.ts"
 
 export const COMMENT_MAX = 1000
@@ -55,6 +56,10 @@ export async function addComment(
   // Flat: posts and photos take comments, comments don't.
   if (!parent || (parent.kind !== "post" && parent.kind !== "photo"))
     return { ok: false, problem: "not_found" }
+  // The parent's owner hears about it as a comment already.
+  const mentioned = await mentionRecipients(db, body, author.id, [
+    parent.ownerId,
+  ])
 
   const id = newId(now)
   const statements = [
@@ -68,6 +73,11 @@ export async function addComment(
     db
       .insert(comments)
       .values({ id, parentId, authorId: author.id, body, createdAt: now }),
+    ...mentionNotifications(db, mentioned, {
+      actorId: author.id,
+      subjectId: id,
+      now,
+    }),
   ] as const
   const notify =
     parent.ownerId !== null &&

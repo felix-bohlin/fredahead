@@ -46,6 +46,8 @@ for (const scheme of ["light", "dark"] as const) {
       "/albums",
       "/invites",
       "/notifications",
+      "/messages",
+      "/shouts",
       "/settings/profile",
       "/settings/security",
     ]) {
@@ -53,6 +55,23 @@ for (const scheme of ["light", "dark"] as const) {
       const problems = await violations(page)
       if (problems.length) found[path] = problems
     }
+    // The shoutbox drawer with the @mention suggestions open.
+    await page.goto("/members")
+    await page.locator("html[data-hydrated]").waitFor({ state: "attached" })
+    await page.getByRole("link", { name: /Shoutbox/ }).click()
+    const field = page
+      .getByRole("dialog", { name: /Shoutbox/ })
+      .getByRole("textbox", { name: "Skriv i shoutboxen" })
+    await field.click()
+    await field.pressSequentially("Hej @a11y")
+    await expect(page.getByRole("listbox")).toBeVisible()
+    // Measure once the drawer has slid in (mid-fade colors aren't real).
+    await page.waitForFunction(() =>
+      document.getAnimations().every((a) => a.playState !== "running"),
+    )
+    const drawerProblems = await violations(page)
+    if (drawerProblems.length) found["shoutbox drawer"] = drawerProblems
+
     expect(found).toEqual({})
     await context.close()
   })

@@ -11,6 +11,7 @@
     TextField,
   } from "opui-css/svelte"
   import { enhance } from "$app/forms"
+  import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
   import { withToast } from "#lib/client/toast.ts"
   import RichText from "#lib/components/RichText.svelte"
   import AlbumCard from "#lib/components/AlbumCard.svelte"
@@ -149,6 +150,7 @@
           value={form?.body ?? ""}
           error={!!form?.problem}
           endText={form?.problem ? problems[form.problem]?.() : undefined}
+          {@attach mentionAutocomplete()}
         />
         <Button type="submit" variant="filled" color="primary">{m.wall_post()}</Button>
       </form>

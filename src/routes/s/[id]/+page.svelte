@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Button, Textarea } from "opui-css/svelte"
   import { enhance } from "$app/forms"
+  import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
   import PostCard from "#lib/components/PostCard.svelte"
   import { withToast } from "#lib/client/toast.ts"
   import { POST_MAX } from "#lib/domain/feed.ts"
@@ -33,6 +34,7 @@
         value={form?.body ?? post.body}
         error={!!problem}
         endText={problem}
+        {@attach mentionAutocomplete()}
       />
       <div class="ui-layout-row fh-composer-actions">
         <Button href="/s/{post.id}" variant="outlined">{m.cancel()}</Button>
