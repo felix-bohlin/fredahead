@@ -87,6 +87,11 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - **Load more** (`LoadMore` + `load-more.css`): a link to the next cursor page (works without JavaScript); with `onloadmore` it appends in place, is busy while loading and announces "Fler har laddats." The feed uses SvelteKit's `preloadData()` for the next page's data.
   - **Skeleton** (`Skeleton` + `skeleton.css`): text lines, circle, rect; shimmer only without reduced motion. Behind lazy photo tiles and queued upload previews.
   - Confirmation toasts now replace each other (`confirmToast` dismisses the previous one): a burst of saves stacked toasts over the page and covered buttons (found by an e2e test; OPUI's Toaster has no limit).
+- **Day 12 notes (friends and status):**
+  - Friend requests: request, accept, decline, cancel, unfriend (pure transitions in `domain/friends.ts`). Asking someone who already asked you accepts. Placeholders (the birthday person before the reveal) can't be asked. Unfriending also ends a best friendship between the two.
+  - Requests notify (`friend_request`, removed once answered); accepting notifies the asker (`friend_accepted`) and writes a "now friends" event.
+  - Profiles: friend buttons for each state, a "Vänner · N" row of avatars (12, then "Visa alla" → `/u/<name>/friends`).
+  - Status line (80 characters, one line) set from your own profile; shown under your name and as a feed event, merged per person and hour so tinkering doesn't flood the feed.
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)

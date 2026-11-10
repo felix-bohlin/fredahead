@@ -363,5 +363,39 @@
   "albums_none_hint": "Create an album below.",
   "notifications_empty_hint": "When someone writes on your wall, reacts or comments, it shows up here.",
   "loading": "Loading…",
-  "more_loaded": "More loaded."
+  "more_loaded": "More loaded.",
+  "friend_add": "Add as friend",
+  "friend_sent": "Friend request sent",
+  "friend_cancel": "Undo",
+  "friend_wants": "{name} wants to be your friend",
+  "friend_accept": "Accept",
+  "friend_decline": "No thanks",
+  "friend_are": "You're friends 🤝",
+  "friend_remove": "Unfriend",
+  "friend_remove_confirm": "Unfriend?",
+  "friend_toast_sent": "Friend request sent!",
+  "friend_toast_done": "Done!",
+  "friends_title": "Friends",
+  "friends_all": "Show all",
+  "friends_none": "No friends yet.",
+  "friends_page_title": "{owner} friends",
+  "status_label": "Your status",
+  "status_placeholder": "What are you up to?",
+  "status_save": "Update",
+  "status_saved": "Status updated.",
+  "status_too_long": "At most 80 characters.",
+  "event_friends": "{actor} and {target} are now friends 🤝",
+  "event_status": "{actor} has a new status: “{text}”",
+  "notif_friend_request": "{actor} wants to be your friend",
+  "notif_friend_accepted": "{actor} accepted your friend request 🤝",
+  "friends_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} friend",
+        "countPlural=other": "{count} friends"
+      }
+    }
+  ]
 }

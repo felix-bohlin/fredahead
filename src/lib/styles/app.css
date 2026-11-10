@@ -516,6 +516,30 @@
     margin: 0;
   }
 
+  /* Friends and status */
+  .fh-status {
+    font-style: italic;
+    margin: var(--ui-space-1, 0.25rem) 0 0;
+  }
+
+  .fh-status-form {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+
+  .fh-friend-buttons form {
+    display: inline;
+  }
+
+  .fh-friend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2, 0.5rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
   .fh-facts {
     display: flex;
     flex-wrap: wrap;

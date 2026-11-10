@@ -36,6 +36,7 @@ export async function profileByUsername(db: Db, username: string) {
       isBirthdayPerson: users.isBirthdayPerson,
       presentation: users.presentation,
       statusText: users.statusText,
+      statusAt: users.statusAt,
       avatarKey: users.avatarKey,
       birthdayDay: users.birthdayDay,
       birthdayMonth: users.birthdayMonth,
