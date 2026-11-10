@@ -9,12 +9,9 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
   "preview_urls": false,
-  // Every night at 03:17 UTC (backups on Mondays).
+  // Every night at 03:17 UTC.
   "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": true },
   "d1_databases": [{ "binding": "DB", "database_name": "fredahead" }],
-  "r2_buckets": [
-    { "binding": "MEDIA", "bucket_name": "fredahead-media" },
-    { "binding": "BACKUPS", "bucket_name": "fredahead-backups" },
-  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "fredahead-media" }],
 }

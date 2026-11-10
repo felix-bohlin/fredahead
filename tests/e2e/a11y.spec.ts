@@ -54,6 +54,7 @@ for (const scheme of ["light", "dark"] as const) {
       "/shouts",
       "/settings/profile",
       "/settings/theme",
+      "/settings/account",
       "/admin/bp",
       "/settings/security",
     ]) {

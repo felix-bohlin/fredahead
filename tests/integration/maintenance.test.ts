@@ -6,7 +6,7 @@ import {
   r2Trash,
   sessions,
 } from "../../src/lib/server/db/schema.ts"
-import { backup, sweep } from "../../src/lib/server/services/maintenance.ts"
+import { sweep } from "../../src/lib/server/services/maintenance.ts"
 import { addComposerPhoto } from "../../src/lib/server/services/photos.ts"
 import { createPost } from "../../src/lib/server/services/posts.ts"
 import { freshDb } from "./d1.ts"
@@ -103,23 +103,5 @@ describe("sweep", () => {
         (d) => d.id,
       ),
     ).toEqual(["dl-new"])
-  })
-})
-
-describe("backup", () => {
-  it("writes every table as JSON to R2", async () => {
-    const result = await backup(env.d1, env.media, now)
-    expect(result.key).toBe("d1/2026-11-25.json")
-    expect(result.tables).toBeGreaterThan(25)
-    const object = await env.media.get(result.key)
-    const text = await object!.text()
-    const parsed = JSON.parse(text) as {
-      version: number
-      tables: Record<string, unknown[]>
-    }
-    expect(parsed.version).toBe(1)
-    expect(parsed.tables.users.length).toBeGreaterThan(0)
-    expect(Object.keys(parsed.tables)).toContain("reactions")
-    expect(Object.keys(parsed.tables)).not.toContain("sqlite_sequence")
   })
 })

@@ -49,6 +49,14 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       # Builds, then runs the real Worker (wrangler dev) on a fresh local D1.
       - run: pnpm test:e2e
+      # Every PR proves a backup restores: export the database the e2e tests
+      # filled (`d1 export` only reads the default local state) and run the
+      # drill on it, as the weekly backup does with production's.
+      - name: Restore drill on the e2e database
+        run: |
+          rm -rf .wrangler/state && cp -r .wrangler/e2e .wrangler/state
+          pnpm exec wrangler d1 export DB --local --env dev --output e2e-backup.sql
+          node scripts/restore-drill.ts e2e-backup.sql >> "$GITHUB_STEP_SUMMARY"
       - name: Keep the report when something fails
         if: failure()
         uses: actions/upload-artifact@v4

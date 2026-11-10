@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from "$app/state"
   import { onMount } from "svelte"
   import { Button, Callout, CalloutContent, Card, CardActions, CardContent, CardHeader, TextField } from "opui-css/svelte"
   import {
@@ -63,6 +64,9 @@
       <p>{m.login_lead()}</p>
     </CardHeader>
     <CardContent>
+      {#if page.url.searchParams.has("bye")}
+        <Callout severity="success"><CalloutContent><p>{m.account_deleted()}</p></CalloutContent></Callout>
+      {/if}
       <noscript><p>{m.js_required()}</p></noscript>
       {#if unsupported}
         <Callout severity="warning"><CalloutContent><p>{m.login_no_webauthn()}</p></CalloutContent></Callout>

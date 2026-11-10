@@ -54,6 +54,7 @@ export default defineConfig({
           include: [
             "src/lib/domain/**/*.test.ts",
             "src/lib/server/**/*.test.ts",
+            "src/lib/client/**/*.test.ts",
             "scripts/**/*.test.ts",
           ],
           environment: "node",
