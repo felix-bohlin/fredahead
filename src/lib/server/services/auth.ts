@@ -308,7 +308,7 @@ export async function consumeAdminLink(
   db: Db,
   input: { token: string; uaLabel: string | null; now: number },
 ): Promise<
-  | { ok: true; userId: number; token: string }
+  | { ok: true; userId: number; token: string; locale: "sv" | "en" }
   | { ok: false; problem: OneTimeStatus }
 > {
   const { now } = input
@@ -346,7 +346,16 @@ export async function consumeAdminLink(
     if (isGuardFailure(error)) return { ok: false, problem: "used" }
     throw error
   }
-  return { ok: true, userId: link.userId, token: session.token }
+  const [user] = await db
+    .select({ locale: users.locale })
+    .from(users)
+    .where(eq(users.id, link.userId))
+  return {
+    ok: true,
+    userId: link.userId,
+    token: session.token,
+    locale: user?.locale ?? "sv",
+  }
 }
 
 // ─── Managing passkeys and sessions ─────────────────────────────────────────

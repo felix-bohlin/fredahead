@@ -84,10 +84,11 @@
       {/if}
     </CardContent>
     <CardActions>
-      <p class="fh-muted">
-        <strong>{m.login_other_ways()}</strong>
-        {m.login_help_admin()}
-      </p>
+      <div class="ui-layout-column">
+        <p class="fh-muted"><strong>{m.login_other_ways()}</strong></p>
+        <Button href="/link" variant="outlined">{m.login_with_phone()}</Button>
+        <p class="fh-muted">{m.login_help_admin()}</p>
+      </div>
     </CardActions>
   </Card>
 </main>

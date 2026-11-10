@@ -23,37 +23,119 @@
     padding-block: var(--ui-space-6, 2rem);
   }
 
-  .fh-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--ui-space-2, 0.5rem);
-    padding: var(--ui-space-2, 0.5rem) var(--ui-space-4, 1rem);
-    border-block-end: var(--ui-border-width, 1px) solid var(--ui-border-color);
-    background: var(--ui-surface-elevated);
-  }
-
-  .fh-brand {
-    font-family: var(--ui-font-heading);
-    font-weight: 700;
-    font-size: var(--ui-font-size-500, 1.25rem);
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .fh-nav {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--ui-space-1, 0.25rem);
-  }
-
   .fh-muted {
     color: var(--ui-text-subtle);
   }
 
   .fh-error {
     color: var(--ui-invalid-text, var(--ui-critical));
+  }
+
+  .fh-link-code {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-space-4, 1rem);
+  }
+
+  .fh-qr {
+    margin: 0;
+    inline-size: 10rem;
+    padding: var(--ui-space-2, 0.5rem);
+    background: oklch(1 0 0);
+    border-radius: var(--ui-radius);
+  }
+
+  .fh-qr svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .fh-code {
+    display: block;
+    font-family: var(--ui-font-code, ui-monospace, monospace);
+    font-size: var(--ui-font-size-700, 2rem);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+
+  /* A faint dotted "paper" behind everything. */
+  body {
+    background-color: var(--ui-surface);
+    background-image: radial-gradient(
+      color-mix(in oklch, var(--ui-text) 9%, transparent) 1px,
+      transparent 1.5px
+    );
+    background-size: 18px 18px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--ui-font-heading);
+    font-weight: 600;
+  }
+
+  /* ─── App shell (after OPUI's App shell block) ─── */
+
+  .fh-shell {
+    container-type: inline-size;
+    min-block-size: 100dvh;
+  }
+
+  .fh-shell-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    padding: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
+    border-block-end: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    background: var(--ui-surface-elevated);
+  }
+
+  .fh-brand {
+    margin-inline-end: auto;
+    font-family: var(--ui-font-heading);
+    font-weight: 700;
+    font-size: var(--ui-font-size-600, 1.5rem);
+    color: var(--ui-primary);
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+
+  .fh-shell-body {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .fh-shell-sidebar {
+    display: none;
+  }
+
+  @container (inline-size >= 56rem) {
+    .fh-shell-menu {
+      display: none;
+    }
+
+    .fh-shell-body {
+      grid-template-columns: 15rem 1fr;
+    }
+
+    .fh-shell-sidebar {
+      display: block;
+      position: sticky;
+      inset-block-start: 3.5rem;
+      align-self: start;
+      padding: var(--ui-space-3, 0.75rem);
+    }
+  }
+
+  .fh-shell-main {
+    min-inline-size: 0;
+  }
+
+  .fh-shell-main > .fh-page {
+    min-block-size: auto;
+    padding-block: var(--ui-space-6, 2rem);
   }
 }

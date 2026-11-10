@@ -1,0 +1,27 @@
+import type { IconName } from "#lib/components/Icon.svelte"
+import { m } from "#lib/paraglide/messages.js"
+
+export interface NavItem {
+  href: string
+  label: () => string
+  icon: IconName
+  adminOnly?: boolean
+}
+
+/** The app's main navigation. Grows as features land (members, messages, albums…). */
+export const NAV: NavItem[] = [
+  { href: "/", label: m.nav_home, icon: "home" },
+  { href: "/settings/security", label: m.nav_security, icon: "key" },
+  {
+    href: "/admin/login-links",
+    label: m.nav_admin,
+    icon: "shield",
+    adminOnly: true,
+  },
+]
+
+export function isCurrent(itemHref: string, pathname: string): boolean {
+  return itemHref === "/"
+    ? pathname === "/"
+    : pathname === itemHref || pathname.startsWith(`${itemHref}/`)
+}

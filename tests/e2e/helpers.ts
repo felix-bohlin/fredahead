@@ -66,3 +66,9 @@ export async function virtualAuthenticator(
     },
   }
 }
+
+/** Log out through the account menu (an OPUI Menu popover on the avatar). */
+export async function logOut(page: Page) {
+  await page.getByRole("button", { name: /^Kontomeny för/ }).click()
+  await page.getByRole("button", { name: "Logga ut" }).click()
+}
