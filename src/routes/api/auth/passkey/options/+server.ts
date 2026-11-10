@@ -9,7 +9,12 @@ import {
 } from "@simplewebauthn/server"
 import { json } from "@sveltejs/kit"
 import { isSameOriginRequest } from "#lib/domain/origins.ts"
-import { fromBase64Url, randomToken } from "#lib/domain/tokens.ts"
+import {
+  fromBase64Url,
+  isWellFormedToken,
+  randomToken,
+  sha256Hex,
+} from "#lib/domain/tokens.ts"
 import { startCeremony } from "#lib/server/auth/challenge.ts"
 import { db } from "#lib/server/db/index.ts"
 import { isSecure, jsonError, relyingParty } from "#lib/server/http.ts"
@@ -18,6 +23,7 @@ import {
   listCredentials,
   userHandle,
 } from "#lib/server/services/auth.ts"
+import { claimInfo } from "#lib/server/services/birthday.ts"
 import type { RequestHandler } from "./$types"
 
 // EdDSA, ES256, RS256: what phones, laptops and security keys use.
@@ -32,6 +38,7 @@ type Body =
       username: string
     }
   | { purpose: "add" }
+  | { purpose: "claim"; claim: string }
 
 export const POST: RequestHandler = async ({
   request,
@@ -133,6 +140,37 @@ export const POST: RequestHandler = async ({
           purpose: "add",
           challenge: options.challenge,
           userId: locals.user.id,
+        },
+        now,
+      )
+      return json(options)
+    }
+
+    case "claim": {
+      const token = String(body.claim ?? "")
+      const bp = isWellFormedToken(token) ? await claimInfo(db(), token) : null
+      if (!bp) return jsonError(400, "used")
+      const options = await generateRegistrationOptions({
+        rpName: "Fredahead",
+        rpID: rp.rpID,
+        userName: bp.username,
+        userDisplayName: bp.displayName,
+        userID: fromBase64Url(bp.handle),
+        attestationType: "none",
+        authenticatorSelection: {
+          residentKey: "required",
+          userVerification: "preferred",
+        },
+        supportedAlgorithmIDs: ALGORITHMS,
+      })
+      await startCeremony(
+        db(),
+        cookies,
+        secure,
+        {
+          purpose: "claim",
+          challenge: options.challenge,
+          claimHash: await sha256Hex(token),
         },
         now,
       )

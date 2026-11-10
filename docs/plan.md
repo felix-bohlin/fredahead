@@ -150,6 +150,22 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
     - The profile's `<main>` becomes a `.ui-palette` scope (plus `.ui-dark`/`.ui-light` and `fh-vibe-*`) with `--ui-palette-source` and `--ui-font-heading` inline.
     - Values are validated strictly (`#rrggbb` and fixed lists), on save and again when read, since they end up in a style attribute.
     - **The cssTarget guard:** `theme.spec.ts` checks that a dark-themed profile on a light page really is dark. That only holds while Vite keeps `light-dark()` (`build.cssTarget`).
+- **Day 18 notes (the reveal and birthdays):**
+  - **The card:**
+    - `/admin/bp` → "Skapa kortet" makes a one-time claim link (`users.claim_token_hash`); a new card cancels the old one.
+    - `/admin/bp/card#<token>` is a printable A6 card ("Grattis, Fredrik!", QR code, "Skanna koden med mobilkameran"). The token travels in the URL fragment, so it never reaches the server or its logs, and the QR is drawn in the browser (uqr).
+    - Print styles hide everything but the card.
+  - **The claim:**
+    - `/claim/<token>` (public, GET without side effects) greets the birthday person, and "Kom in!" runs a passkey registration with purpose "claim" on their existing account (its WebAuthn handle).
+    - One batch, guarded on the token: the account turns active, becomes a co-admin (the crown was already permanent), gets the passkey and a session; a "🎂 … är här!" feed event; a `bp_arrived` notification for every member.
+    - The card works once. Afterwards the link says "already used, log in as usual".
+  - **The splash:** `/reveal` (for the birthday person only) has CSS-only emoji confetti (off with reduced motion) and what the friends made (members, wall posts and writers, photos; zeros hidden), then "Till din vägg".
+  - **Birthdays:**
+    - Stockholm days; 29 Feb birthdays move to the 28th in other years (`domain/birthdays.ts`).
+    - The nightly cron (03:17 UTC) posts "🎂 Anna fyller år idag! Skriv på väggen" once a year.
+    - The home page shows a banner per birthday (a different one for yourself), and the profile shows a crown and "Fyller år idag!".
+    - On 3 Dec a site-wide banner says "Idag fyller Fredrik år! Grattis!".
+  - **Rehearsals:** outside production, `/dev/now?at=2026-12-03T09:00+01:00` sets a cookie that moves this browser's clock for the banners and crowns (`?reset` clears it). Production always uses the real time.
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)

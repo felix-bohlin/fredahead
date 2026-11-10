@@ -74,7 +74,14 @@ export type FeedItem =
       count: number
       photos: { id: number; key: string }[]
     }
-  | { id: number; kind: "joined"; createdAt: number; actor: FeedUser }
+  | {
+      id: number
+      kind: "joined"
+      createdAt: number
+      actor: FeedUser
+      /** The birthday person arriving (the reveal). */
+      birthdayPerson: boolean
+    }
   | {
       id: number
       kind: "friends"
@@ -95,6 +102,12 @@ export type FeedItem =
       createdAt: number
       actor: FeedUser
       post: FeedPost
+    }
+  | {
+      id: number
+      kind: "birthday"
+      createdAt: number
+      actor: FeedUser
     }
   | {
       id: number
@@ -307,7 +320,14 @@ export async function feedPage(
         photos: shown,
       })
     } else if (row.kind === "joined" && actor) {
-      items.push({ ...base, kind: "joined", actor })
+      items.push({
+        ...base,
+        kind: "joined",
+        actor,
+        birthdayPerson: Boolean(
+          (row.data as { birthdayPerson?: unknown } | null)?.birthdayPerson,
+        ),
+      })
     } else if (row.kind === "friends" && actor) {
       const target = row.targetUserId
         ? usersById.get(row.targetUserId)
@@ -356,8 +376,9 @@ export async function feedPage(
       const level = (row.data as { level?: unknown } | null)?.level
       if (typeof level === "number")
         items.push({ ...base, kind: "level_up", actor, level })
+    } else if (row.kind === "birthday" && actor) {
+      items.push({ ...base, kind: "birthday", actor })
     }
-    // Birthdays arrive with their feature.
   }
   return { items, next }
 }

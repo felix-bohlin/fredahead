@@ -23,12 +23,19 @@ import {
   bfRequest,
   bfStatus,
 } from "#lib/server/services/best-friends.ts"
+import { isBirthday } from "#lib/domain/birthdays.ts"
 import { storedTheme } from "#lib/domain/profile-theme.ts"
+import { requestNow } from "#lib/server/clock.ts"
 import { pointsOf } from "#lib/server/services/points.ts"
 import { recentVisitors, recordVisit } from "#lib/server/services/visits.ts"
 import type { Actions, PageServerLoad } from "./$types"
 
-export const load: PageServerLoad = async ({ params, locals, url }) => {
+export const load: PageServerLoad = async ({
+  params,
+  locals,
+  url,
+  cookies,
+}) => {
   const profile = await profileByUsername(db(), params.username)
   if (!profile) error(404)
   const me = locals.user!
@@ -57,6 +64,13 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
       .slice(0, 12),
     friendCount: friends.length,
     theme: storedTheme(profile.profileTheme),
+    /** A crown for the day (the birthday person wears theirs always). */
+    birthdayToday:
+      profile.status === "active" &&
+      isBirthday(
+        { day: profile.birthdayDay, month: profile.birthdayMonth },
+        requestNow(cookies),
+      ),
     visitors,
     points: {
       points: points.points,

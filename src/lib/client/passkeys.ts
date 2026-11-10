@@ -114,3 +114,8 @@ export function signUpWithPasskey(details: {
 export function addPasskey() {
   return register({ purpose: "add" })
 }
+
+/** The birthday person's first passkey, from the claim link on the card. */
+export function claimWithPasskey(claim: string) {
+  return register({ purpose: "claim", claim })
+}

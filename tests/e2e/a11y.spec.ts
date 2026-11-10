@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, type Page, test } from "@playwright/test"
-import { adminLink } from "./helpers.ts"
+import { adminLink, visit } from "./helpers.ts"
 
 /** Serious and critical axe violations on the page, as readable lines. */
 async function violations(page: Page) {
@@ -31,11 +31,13 @@ for (const scheme of ["light", "dark"] as const) {
     await page.goto(adminLink(`a11y_${scheme}`, "Ally Axe"))
     await page.getByRole("button", { name: "Logga in som Ally Axe" }).click()
     await expect(page).toHaveURL(/\/settings\/security/)
-    await page.goto("/")
-    await page.getByLabel("Vad händer, Ally?").fill("Tillgänglighet!")
+    await visit(page, "/")
+    // Each run its own words: both runs share the feed (and a retry posts again).
+    const words = `Tillgänglighet (${scheme}, ${Date.now()})!`
+    await page.getByLabel("Vad händer, Ally?").fill(words)
     await page.getByRole("button", { name: "Publicera" }).click()
     await expect(
-      page.locator('article[id^="s-"]').filter({ hasText: "Tillgänglighet!" }),
+      page.locator('article[id^="s-"]').filter({ hasText: words }),
     ).toBeVisible()
 
     const found: Record<string, string[]> = {}
@@ -51,6 +53,7 @@ for (const scheme of ["light", "dark"] as const) {
       "/shouts",
       "/settings/profile",
       "/settings/theme",
+      "/admin/bp",
       "/settings/security",
     ]) {
       await page.goto(path)

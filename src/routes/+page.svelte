@@ -8,6 +8,7 @@
   import FeedEvent from "#lib/components/FeedEvent.svelte"
   import MemeCard from "#lib/components/MemeCard.svelte"
   import PostCard from "#lib/components/PostCard.svelte"
+  import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { FEED_TABS, type FeedTab } from "#lib/domain/feed.ts"
   import { hasNewActivity } from "#lib/domain/pulse.ts"
   import EmptyState from "#lib/opui-next/components/EmptyState/EmptyState.svelte"
@@ -61,6 +62,15 @@
 <div class="fh-home">
   <main class="fh-main ui-layout-column">
     <h1>{m.hello({ name: data.user.displayName })}</h1>
+    {#each data.celebrations?.birthdays ?? [] as person (person.id)}
+      <aside class="fh-birthday-banner" aria-label={m.birthday_banner_label()}>
+        <UserAvatar name={person.displayName} size="small" avatarKey={person.avatarKey} crown href="/u/{person.username}" />
+        <p>
+          {person.id === data.user.id ? m.birthday_banner_you() : m.birthday_banner({ name: person.displayName })}
+          {#if person.id !== data.user.id}<a href="/u/{person.username}">{m.birthday_banner_wall()} →</a>{/if}
+        </p>
+      </aside>
+    {/each}
     {#if !data.feed.older}
       <Composer name={firstName} {form} />
     {/if}

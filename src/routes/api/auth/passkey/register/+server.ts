@@ -1,4 +1,7 @@
-/** Step 2 of sign-up (from an invite) and "save a passkey on this device". */
+/**
+ * Step 2 of sign-up (from an invite), "save a passkey on this device", and
+ * the birthday person's claim (from the printed card).
+ */
 import { verifyRegistrationResponse } from "@simplewebauthn/server"
 import { isoBase64URL } from "@simplewebauthn/server/helpers"
 import { json } from "@sveltejs/kit"
@@ -18,6 +21,7 @@ import {
   registerFromInvite,
   type VerifiedCredential,
 } from "#lib/server/services/auth.ts"
+import { claimAccount } from "#lib/server/services/birthday.ts"
 import type { RequestHandler } from "./$types"
 
 export const POST: RequestHandler = async ({
@@ -69,6 +73,19 @@ export const POST: RequestHandler = async ({
     if (locals.user?.id !== ceremony.userId) return jsonError(401, "login")
     await addCredential(db(), ceremony.userId, credential, now)
     return json({ ok: true })
+  }
+
+  if (ceremony.purpose === "claim") {
+    const claimed = await claimAccount(db(), {
+      claimHash: ceremony.claimHash,
+      credential,
+      locale: getLocale(),
+      uaLabel: credential.label,
+      now,
+    })
+    if (!claimed.ok) return jsonError(409, claimed.problem)
+    setSessionCookie(cookies, url, claimed.token)
+    return json({ redirect: "/reveal" })
   }
 
   const result = await registerFromInvite(db(), {

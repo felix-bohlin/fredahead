@@ -1012,4 +1012,184 @@
     outline: 2px solid var(--ui-primary);
     outline-offset: -2px;
   }
+
+  /* ─── The reveal: claim page, splash, banners, the printed card ─── */
+
+  .fh-claim-cake {
+    font-size: 4rem;
+    line-height: 1;
+    margin: 0;
+  }
+
+  .fh-reveal {
+    position: relative;
+    text-align: center;
+    justify-items: center;
+  }
+
+  .fh-reveal-lead {
+    font-size: var(--ui-font-size-500, 1.25rem);
+  }
+
+  .fh-reveal-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-3, 0.75rem);
+    justify-content: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .fh-reveal-stats li {
+    background: var(--ui-surface-elevated);
+    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    border-radius: var(--ui-radius);
+    box-shadow: var(--ui-shadow-control);
+    padding: var(--ui-space-3, 0.75rem) var(--ui-space-4, 1rem);
+  }
+
+  .fh-reveal-stats strong {
+    display: block;
+    font-family: var(--ui-font-heading);
+    font-size: 2rem;
+  }
+
+  .fh-confetti {
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    position: fixed;
+    z-index: 3;
+  }
+
+  .fh-confetti span {
+    animation: fh-fall linear infinite;
+    font-size: 1.5rem;
+    inset-block-start: -2rem;
+    position: absolute;
+  }
+
+  @keyframes fh-fall {
+    to {
+      transform: translateY(110vh) rotate(540deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fh-confetti {
+      display: none;
+    }
+  }
+
+  .fh-party-banner,
+  .fh-birthday-banner {
+    align-items: center;
+    background: var(--ui-surface-tonal);
+    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    border-radius: var(--ui-radius);
+    box-shadow: var(--ui-shadow-control);
+    display: flex;
+    gap: var(--ui-space-3, 0.75rem);
+    padding: var(--ui-space-3, 0.75rem) var(--ui-space-4, 1rem);
+  }
+
+  .fh-party-banner {
+    margin: var(--ui-space-3, 0.75rem);
+    font-weight: 600;
+  }
+
+  .fh-party-banner p,
+  .fh-birthday-banner p {
+    margin: 0;
+  }
+
+  .fh-birthday-today {
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .fh-card-tools {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-3, 0.75rem);
+    justify-content: space-between;
+  }
+
+  .fh-card-tools p {
+    margin: 0;
+  }
+
+  /* A6 portrait; on screen a preview of the same size. */
+  .fh-birthday-card {
+    align-items: center;
+    aspect-ratio: 105 / 148;
+    background: oklch(1 0 0);
+    border: 2px dashed var(--ui-border-color);
+    color: oklch(0.2 0.03 50);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    inline-size: min(100%, 105mm);
+    justify-content: center;
+    margin-inline: auto;
+    padding: 10mm;
+    text-align: center;
+  }
+
+  .fh-birthday-card > * {
+    margin: 0;
+  }
+
+  .fh-birthday-card h1 {
+    font-size: 1.75rem;
+  }
+
+  .fh-birthday-card-cake {
+    font-size: 2.5rem;
+  }
+
+  .fh-birthday-card-qr {
+    inline-size: 45mm;
+  }
+
+  .fh-birthday-card-how,
+  .fh-birthday-card-from {
+    font-size: 0.9rem;
+  }
+
+  @page {
+    margin: 0;
+    size: A6 portrait;
+  }
+
+  @media print {
+    .fh-shell-header,
+    .fh-shell-sidebar,
+    .fh-seeding,
+    .fh-party-banner,
+    .fh-shout-fab,
+    .fh-card-tools,
+    opui-toaster {
+      display: none !important;
+    }
+
+    .fh-shell-body {
+      display: block;
+    }
+
+    .fh-shell-main,
+    .fh-main {
+      inline-size: auto;
+      margin: 0;
+      padding: 0;
+    }
+
+    .fh-birthday-card {
+      block-size: 148mm;
+      border: none;
+      inline-size: 105mm;
+    }
+  }
 }

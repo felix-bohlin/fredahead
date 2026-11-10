@@ -20,6 +20,8 @@ export type Ceremony =
       handle: string
     }
   | { purpose: "add"; challenge: string; exp: number; userId: number }
+  /** The birthday person taking over their account (the printed card). */
+  | { purpose: "claim"; challenge: string; exp: number; claimHash: string }
 
 const TTL = 5 * MINUTE
 

@@ -43,6 +43,8 @@
         return (on === "comment" ? m.notif_mention_comment : on === "wall" ? m.notif_mention_wall : m.notif_mention_post)({
           actor,
         })
+      case "bp_arrived":
+        return m.notif_bp_arrived({ actor })
       case "poll_ended":
         return m.notif_poll_ended()
       case "joined_via_invite":
@@ -71,7 +73,7 @@
     const shout = shoutOf(item)
     if (shout) return `/shouts#shout-${shout}`
     if (
-      ["joined_via_invite", "friend_request", "friend_accepted", "bf_request", "bf_accepted", "bf_dropped"].includes(
+      ["joined_via_invite", "bp_arrived", "friend_request", "friend_accepted", "bf_request", "bf_accepted", "bf_dropped"].includes(
         item.kind,
       )
     )

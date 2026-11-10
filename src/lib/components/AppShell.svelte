@@ -30,6 +30,7 @@
     user,
     seeding,
     pulseData,
+    revealDay = null,
     children,
   }: {
     user: {
@@ -50,6 +51,8 @@
       shoutHead: number | null
       minMs: number
     } | null
+    /** On 3 Dec (Stockholm): the birthday person, for the site-wide banner. */
+    revealDay?: { username: string; displayName: string } | null
     children: Snippet
   } = $props()
 
@@ -172,6 +175,11 @@
       {@render navList()}
     </nav>
     <div class="fh-shell-main">
+      {#if revealDay}
+        <aside class="fh-party-banner" aria-label={m.party_banner_label()}>
+          <p>🎉 {m.party_banner({ name: revealDay.displayName })} <a href="/u/{revealDay.username}">{m.party_banner_wall({ owner: possessive(revealDay.displayName, getLocale()) })} →</a></p>
+        </aside>
+      {/if}
       {#if seeding}
         <aside class="fh-seeding" aria-label={m.birthday_crown()}>
           <p>🤫 {m.seeding_banner({ name: seeding.bp.displayName })}</p>
@@ -186,7 +194,8 @@
   </div>
 </div>
 
-{#if page.url.pathname !== "/shouts"}
+<!-- Not where it would be in the way: the shoutbox page, the splash, the card. -->
+{#if !["/shouts", "/reveal", "/admin/bp/card"].includes(page.url.pathname)}
   <Button
     class={["fh-shout-fab", page.url.pathname === "/" && "fh-shout-fab-home"]}
     href="/shouts"
