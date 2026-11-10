@@ -7,6 +7,7 @@
   import { Button, Textarea } from "opui-css/svelte"
   import { enhance } from "$app/forms"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
+  import { once } from "#lib/client/once.ts"
   import { invalidateAll } from "$app/navigation"
   import ReactionBar from "#lib/components/ReactionBar.svelte"
   import RelativeTime from "#lib/components/RelativeTime.svelte"
@@ -86,7 +87,7 @@
     method="post"
     action="/s/{parentId}?/comment"
     class="ui-form fh-composer fh-comment-form"
-    use:enhance={({ formElement }) =>
+    use:enhance={once(({ formElement }) =>
       async ({ result, update }) => {
         if (result.type === "redirect") {
           // Back to this page: refresh in place (no jump to the top).
@@ -97,7 +98,7 @@
         }
         problem = result.type === "failure" ? String(result.data?.problem ?? "empty") : null
         await update({ reset: false })
-      }}
+      })}
   >
     <input type="hidden" name="back" value={back} />
     <Textarea

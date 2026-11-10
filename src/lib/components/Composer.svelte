@@ -8,6 +8,7 @@
   import { tick, untrack } from "svelte"
   import { enhance } from "$app/forms"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
+  import { once } from "#lib/client/once.ts"
   import { confirmToast } from "#lib/client/toast.ts"
   import PhotoUploader from "#lib/components/PhotoUploader.svelte"
   import { MAX_POST_PHOTOS, POST_MAX } from "#lib/domain/feed.ts"
@@ -68,7 +69,7 @@
   action="?/post"
   class="ui-form fh-composer"
   bind:this={composer}
-  use:enhance={() =>
+  use:enhance={once(() =>
     async ({ result, update, formElement }) => {
       await update()
       if (result.type === "success") {
@@ -81,7 +82,7 @@
       // next post, or the error, is right where the keyboard is.
       await tick()
       formElement.querySelector("textarea")?.focus()
-    }}
+    })}
 >
   <Textarea
     label={m.composer_label({ name })}

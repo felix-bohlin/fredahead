@@ -10,6 +10,7 @@
   import { onMount, tick, untrack } from "svelte"
   import { enhance, type SubmitFunction } from "$app/forms"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
+  import { once } from "#lib/client/once.ts"
   import { shoutbox } from "#lib/client/shoutbox.svelte.ts"
   import RichText from "#lib/components/RichText.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
@@ -76,7 +77,7 @@
     void tick().then(() => log && (log.scrollTop = log.scrollHeight))
   })
 
-  const send: SubmitFunction = () => {
+  const send: SubmitFunction = once(() => {
     return async ({ result, formElement, update }) => {
       if (result.type === "success") {
         problem = undefined
@@ -89,11 +90,10 @@
         await update()
       }
     }
-  }
+  })
 
-  const remove =
-    (id: number): SubmitFunction =>
-    ({ cancel }) => {
+  const remove = (id: number): SubmitFunction =>
+    once(({ cancel }) => {
       if (!window.confirm(m.shoutbox_delete_confirm())) {
         cancel()
         return
@@ -111,7 +111,7 @@
           next.focus()
         } else log?.focus()
       }
-    }
+    })
 </script>
 
 <div class="fh-shoutbox">

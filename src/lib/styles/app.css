@@ -121,6 +121,21 @@
     color: var(--ui-text-subtle);
   }
 
+  /* A form on its way to the server (client/once.ts): no second press. */
+  form[data-sending] button[aria-disabled="true"] {
+    opacity: var(--ui-disabled-opacity, 0.5);
+    pointer-events: none;
+  }
+
+  /* iOS Safari zooms the page in when a focused field's text is under 16px,
+     and the brutalist theme makes controls 14px. OPUI only guards its small
+     sizes, with that same token (logged upstream in felix-bohlin/ui#443). */
+  @media (pointer: coarse) {
+    :is(.ui-text-field, .ui-textarea, .ui-select, .ui-number-field) {
+      --_font-size: max(16px, var(--ui-font-size-control, 1rem));
+    }
+  }
+
   .fh-error {
     color: var(--ui-invalid-text, var(--ui-critical));
   }
@@ -634,6 +649,24 @@
     padding: 0;
   }
 
+  /* The top of a profile: the avatar beside the name, the name wrapping. */
+  .fh-profile-head {
+    align-items: start;
+  }
+
+  .fh-profile-head h1 {
+    font-size: var(--ui-font-size-h2, 1.5rem);
+    overflow-wrap: anywhere;
+  }
+
+  /* A small aside in a heading ("Vänner · 3"): body text, not heading type. */
+  .fh-heading-note {
+    font-family: var(--ui-font-body);
+    font-size: var(--ui-font-size-body, 1rem);
+    font-weight: var(--ui-font-weight-normal, 400);
+    white-space: nowrap;
+  }
+
   /* A profile in its owner's theme (domain/profile-theme.ts) */
   .fh-profile-theme {
     background: var(--ui-surface);
@@ -641,6 +674,35 @@
     color: var(--ui-text);
     margin-block: var(--ui-space-4, 1rem);
     padding: var(--ui-space-6, 2rem) var(--ui-space-4, 1rem);
+  }
+
+  /* On a phone the themed profile fills the screen's width: a box inside the
+     page, with the card inside that, left too little room for the words. */
+  @container (inline-size < 40rem) {
+    .fh-main.fh-profile-theme {
+      border-radius: 0;
+      inline-size: 100%;
+      margin-block: 0;
+      padding: var(--ui-space-4, 1rem) var(--ui-space-3, 0.75rem);
+    }
+  }
+
+  /* Press Start 2P is a full em wide per letter: at the usual heading sizes
+     a name or "Senaste besökare" breaks over several lines on a phone. */
+  .fh-font-pixel :is(h1, h2, h3) {
+    line-height: 1.4;
+  }
+
+  .fh-font-pixel h1 {
+    font-size: clamp(1.125rem, 0.8rem + 1.6vw, 1.75rem);
+  }
+
+  .fh-font-pixel h2 {
+    font-size: clamp(0.9375rem, 0.75rem + 1vw, 1.25rem);
+  }
+
+  .fh-font-pixel h3 {
+    font-size: 0.875rem;
   }
 
   .fh-profile-theme.fh-vibe-glossy {
@@ -726,7 +788,6 @@
   .fh-level {
     display: grid;
     gap: var(--ui-space-1, 0.25rem);
-    margin-block: var(--ui-space-3, 0.75rem);
     max-inline-size: 24rem;
   }
 
