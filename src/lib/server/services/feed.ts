@@ -21,6 +21,7 @@ import {
   users,
 } from "../db/schema.ts"
 import { type CommentItem, interactionsFor } from "./comments.ts"
+import { type PollView, pollsFor } from "./polls.ts"
 import { type PostPhoto, photosOfPosts } from "./posts.ts"
 import type { ReactionId } from "#lib/domain/reactions.ts"
 
@@ -44,6 +45,8 @@ export type FeedPost = {
   author: FeedUser
   wallOwner: FeedUser | null
   photos: PostPhoto[]
+  /** For polls: options, results and the viewer's vote. */
+  poll: PollView | null
   reactionCounts: Partial<Record<string, number>>
   commentCount: number
   canEdit: boolean
@@ -85,6 +88,13 @@ export type FeedItem =
       createdAt: number
       actor: FeedUser
       text: string
+    }
+  | {
+      id: number
+      kind: "poll_ended"
+      createdAt: number
+      actor: FeedUser
+      post: FeedPost
     }
   | {
       id: number
@@ -152,7 +162,12 @@ export async function feedPage(
     const next = (row.data as { newBestFriendId?: unknown } | null)
       ?.newBestFriendId
     if (row.kind === "bf_ended" && typeof next === "number") userIds.add(next)
-    if ((row.kind === "post" || row.kind === "wall_post") && row.subjectId)
+    if (
+      (row.kind === "post" ||
+        row.kind === "wall_post" ||
+        row.kind === "poll_ended") &&
+      row.subjectId
+    )
       postIds.add(row.subjectId)
     if (row.kind === "photos") {
       for (const id of photoIdsOf(row.data).slice(-EVENT_PHOTOS))
@@ -167,6 +182,8 @@ export async function feedPage(
       ? db
           .select({
             id: posts.id,
+            kind: posts.kind,
+            pollEndsAt: posts.pollEndsAt,
             body: posts.body,
             createdAt: posts.createdAt,
             editedAt: posts.editedAt,
@@ -202,7 +219,7 @@ export async function feedPage(
     userIds.add(post.authorId)
     if (post.wallOwnerId) userIds.add(post.wallOwnerId)
   }
-  const [userRows, extras] = await Promise.all([
+  const [userRows, extras, polls] = await Promise.all([
     userIds.size
       ? db
           .select(userColumns)
@@ -214,6 +231,14 @@ export async function feedPage(
       input.viewer,
       postRows.map((post) => ({ id: post.id, ownerId: post.authorId })),
       { latest: 2 },
+    ),
+    pollsFor(
+      db,
+      input.viewer.id,
+      postRows
+        .filter((post) => post.kind === "poll")
+        .map((post) => ({ id: post.id, endsAt: post.pollEndsAt })),
+      Date.now(),
     ),
   ])
   const usersById = new Map(userRows.map((user) => [user.id, user]))
@@ -238,6 +263,7 @@ export async function feedPage(
         ? (usersById.get(row.wallOwnerId) ?? null)
         : null,
       photos: photosByPost.get(row.id) ?? [],
+      poll: polls.get(row.id) ?? null,
       reactionCounts: row.reactionCounts ?? {},
       commentCount: row.commentCount,
       canEdit: can(input.viewer, "edit", resource),
@@ -323,12 +349,15 @@ export async function feedPage(
           actor,
           text,
         })
+    } else if (row.kind === "poll_ended" && actor) {
+      const post = row.subjectId ? postById.get(row.subjectId) : undefined
+      if (post) items.push({ ...base, kind: "poll_ended", actor, post })
     } else if (row.kind === "level_up" && actor) {
       const level = (row.data as { level?: unknown } | null)?.level
       if (typeof level === "number")
         items.push({ ...base, kind: "level_up", actor, level })
     }
-    // Other kinds (birthdays, polls) arrive with their features.
+    // Birthdays arrive with their feature.
   }
   return { items, next }
 }

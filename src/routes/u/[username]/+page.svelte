@@ -23,6 +23,7 @@
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import PostCard from "#lib/components/PostCard.svelte"
   import { possessive } from "#lib/domain/names.ts"
+  import { themeScope } from "#lib/domain/profile-theme.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
 
@@ -48,6 +49,8 @@
   }
   const lastId = $derived(data.wall.posts.at(-1)?.id)
   const level = $derived(data.points)
+  // The member's own look (color, light/dark, heading font, vibe) for this page.
+  const scope = $derived(themeScope(data.theme))
 
   // A visit counts once the page is actually shown (not when a link
   // preloads it). Without JavaScript nobody is logged, which is fine.
@@ -65,7 +68,7 @@
   <title>{m.profile_title({ owner: possessive(p.displayName, getLocale()) })} · {m.site_name()}</title>
 </svelte:head>
 
-<main class="fh-main ui-layout-column">
+<main class={["fh-main", "ui-layout-column", scope && "fh-profile-theme", scope?.class]} style={scope?.style} data-theme-scope={scope ? "" : undefined}>
   <Card as="section" variant="outlined">
     <CardHeader as="div">
       <div class="ui-layout-row">
@@ -124,6 +127,7 @@
           <Button type="submit" size="small" variant="outlined">{m.status_save()}</Button>
         </form>
         <Button href="/settings/profile" size="small" variant="outlined">{m.nav_edit_profile()}</Button>
+        <Button href="/settings/theme" size="small" variant="outlined">🎨 {m.nav_theme()}</Button>
       {:else if !placeholder && p.status === "active"}
         <FriendButtons relation={data.relation} name={p.displayName} />
         <Button href="/messages/{p.username}" size="small" variant="outlined">💬 {m.profile_message()}</Button>

@@ -267,6 +267,69 @@
     justify-self: end;
   }
 
+  .fh-poll-builder {
+    display: grid;
+    gap: var(--ui-space-2, 0.5rem);
+  }
+
+  .fh-poll-builder > summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .fh-poll-builder[open] > summary {
+    margin-block-end: var(--ui-space-1, 0.25rem);
+  }
+
+  .fh-poll-builder p {
+    margin: 0;
+  }
+
+  .fh-poll {
+    display: grid;
+    gap: var(--ui-space-2, 0.5rem);
+    margin-block: var(--ui-space-2, 0.5rem);
+  }
+
+  .fh-poll > p {
+    margin: 0;
+  }
+
+  .fh-poll-form {
+    display: grid;
+    gap: var(--ui-space-2, 0.5rem);
+    justify-items: start;
+  }
+
+  .fh-poll-results {
+    display: grid;
+    gap: var(--ui-space-2, 0.5rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .fh-poll-results li {
+    display: grid;
+    gap: var(--ui-space-1, 0.25rem);
+  }
+
+  .fh-poll-results li[data-leading] .fh-poll-option > :first-child {
+    font-weight: 700;
+  }
+
+  .fh-poll-option {
+    display: flex;
+    gap: var(--ui-space-2, 0.5rem);
+    justify-content: space-between;
+  }
+
+  .fh-poll-mine {
+    color: var(--ui-primary-text, var(--ui-primary));
+    font-size: var(--ui-font-size-small, 0.875rem);
+    margin-inline-start: var(--ui-space-1, 0.25rem);
+  }
+
   .fh-composer-actions {
     justify-content: flex-end;
   }
@@ -542,6 +605,94 @@
     list-style: none;
     margin: 0;
     padding: 0;
+  }
+
+  /* A profile in its owner's theme (domain/profile-theme.ts) */
+  .fh-profile-theme {
+    background: var(--ui-surface);
+    border-radius: var(--ui-radius);
+    color: var(--ui-text);
+    margin-block: var(--ui-space-4, 1rem);
+    padding: var(--ui-space-6, 2rem) var(--ui-space-4, 1rem);
+  }
+
+  .fh-profile-theme.fh-vibe-glossy {
+    background: linear-gradient(
+      160deg,
+      var(--ui-surface-tonal),
+      var(--ui-surface) 45%
+    );
+  }
+
+  /* Theme settings */
+  .fh-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2, 0.5rem);
+  }
+
+  .fh-swatch {
+    align-items: center;
+    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    border-radius: var(--ui-radius-round, 999px);
+    cursor: pointer;
+    display: inline-flex;
+    gap: var(--ui-space-1, 0.25rem);
+    min-block-size: 2.5rem;
+    min-inline-size: 2.5rem;
+    position: relative;
+  }
+
+  .fh-swatch:not(.fh-swatch-custom) {
+    background: var(--fh-swatch);
+  }
+
+  .fh-swatch-custom {
+    padding-inline: var(--ui-space-2, 0.5rem);
+  }
+
+  .fh-swatch > input[type="radio"] {
+    appearance: none;
+    inset: 0;
+    margin: 0;
+    position: absolute;
+    border-radius: inherit;
+    cursor: pointer;
+  }
+
+  .fh-swatch:has(> input[type="radio"]:checked) {
+    outline: 3px solid var(--ui-text);
+    outline-offset: 2px;
+  }
+
+  .fh-swatch:has(> input[type="radio"]:focus-visible) {
+    outline: var(--ui-focus-ring-width, 2px) solid
+      var(--ui-focus-ring-color, var(--ui-primary));
+    outline-offset: 4px;
+  }
+
+  .fh-swatch-custom > span,
+  .fh-swatch-custom > input[type="color"] {
+    position: relative;
+  }
+
+  .fh-swatch-custom > input[type="color"] {
+    block-size: 1.75rem;
+    border: none;
+    inline-size: 2.5rem;
+    padding: 0;
+  }
+
+  .fh-theme-preview {
+    display: grid;
+    gap: var(--ui-space-2, 0.5rem);
+    justify-items: start;
+    margin-block: 0;
+    padding: var(--ui-space-4, 1rem);
+  }
+
+  .fh-theme-preview > * {
+    margin: 0;
   }
 
   /* Level on the profile, and the visitor log */

@@ -133,6 +133,23 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
     - The last 10 unique visitors, visible to everyone, with times; your own visits don't count, and deleted members are left out.
     - The page records the visit with a POST after it's shown, because hovering a link preloads the page and that isn't a visit.
     - A repeat visit moves the visitor up at most once per 15 minutes to save D1 writes, and the first visit counts toward "unique visitors" points.
+- **Day 17 notes (polls and profile theming):**
+  - **Polls:**
+    - A poll is a timeline post of kind "poll": its question is the post text, so reactions, comments and @mentions work as usual.
+    - The composer has a `<details>` "📊 Gör en omröstning" with six option fields and "Pågår" (until further notice, 1 day, 3 days, 1 week). It works without JavaScript; filling in any option makes the post a poll.
+    - Rules (`domain/polls.ts`): 2–6 options of ≤80 characters, no duplicates, no photos. One vote per person, final. Results show once you've voted, or for everyone after the end.
+    - Results are OPUI Progress bars whose percentages add up to exactly 100, with the leader in bold and your vote marked.
+    - The nightly cron posts a "poll ended" feed event and notifies the author once.
+  - **Profile theming:**
+    - `/settings/theme` (account menu and a 🎨 button on your own profile) offers:
+      - a color (8 named swatches or your own via `<input type=color>`);
+      - light, dark or follow the visitor;
+      - a heading font: Fredoka, Nunito, Playfair Display, Pacifico, Comic Neue or Press Start 2P (self-hosted, latin subsets);
+      - a vibe: chunky (the site's), soft or glossy.
+    - It works as a plain form, with a live preview when JavaScript is on, and can be reset to the site's look.
+    - The profile's `<main>` becomes a `.ui-palette` scope (plus `.ui-dark`/`.ui-light` and `fh-vibe-*`) with `--ui-palette-source` and `--ui-font-heading` inline.
+    - Values are validated strictly (`#rrggbb` and fixed lists), on save and again when read, since they end up in a style attribute.
+    - **The cssTarget guard:** `theme.spec.ts` checks that a dark-themed profile on a light page really is dark. That only holds while Vite keeps `light-dark()` (`build.cssTarget`).
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)

@@ -23,6 +23,7 @@ import {
   bfRequest,
   bfStatus,
 } from "#lib/server/services/best-friends.ts"
+import { storedTheme } from "#lib/domain/profile-theme.ts"
 import { pointsOf } from "#lib/server/services/points.ts"
 import { recentVisitors, recordVisit } from "#lib/server/services/visits.ts"
 import type { Actions, PageServerLoad } from "./$types"
@@ -55,6 +56,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
       .filter((friend) => friend.status !== "deleted")
       .slice(0, 12),
     friendCount: friends.length,
+    theme: storedTheme(profile.profileTheme),
     visitors,
     points: {
       points: points.points,

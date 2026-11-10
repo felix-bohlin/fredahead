@@ -61,6 +61,15 @@
           text={m.event_bf_new({ actor: slot("actor"), target: slot("target") })}
           links={{ actor: person(item.actor), target: person(item.target) }}
         />
+      {:else if item.kind === "poll_ended"}
+        <Sentence
+          text={m.event_poll_ended({ actor: slot("actor"), question: slot("question") })}
+          links={{
+            actor: person(item.actor, possessive(item.actor.displayName, getLocale())),
+            question: { href: `/s/${item.post.id}`, label: excerpt(item.post.body) },
+          }}
+        />
+        📊
       {:else if item.kind === "level_up"}
         {@const level = POINTS_CONFIG.levels[item.level - 1]}
         <Sentence

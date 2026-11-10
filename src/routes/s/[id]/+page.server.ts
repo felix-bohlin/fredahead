@@ -22,6 +22,7 @@ import {
 import { deletePhoto } from "#lib/server/services/photos.ts"
 import { editPost, postById } from "#lib/server/services/posts.ts"
 import { deletePost } from "#lib/server/services/profiles.ts"
+import { pollsFor, vote } from "#lib/server/services/polls.ts"
 import { react } from "#lib/server/services/reactions.ts"
 import type { Actions, PageServerLoad } from "./$types"
 
@@ -65,9 +66,14 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
     wallOwnerId: post.wallOwnerId,
   } as const
   const canEdit = can(me, "edit", resource)
-  const extras = (
-    await interactionsFor(db(), me, [{ id, ownerId: post.authorId }])
-  ).get(id)!
+  const now = Date.now()
+  const [interactions, polls] = await Promise.all([
+    interactionsFor(db(), me, [{ id, ownerId: post.authorId }]),
+    post.kind === "poll"
+      ? pollsFor(db(), me.id, [{ id, endsAt: post.pollEndsAt }], now)
+      : null,
+  ])
+  const extras = interactions.get(id)!
   return {
     now: Date.now(),
     editing: canEdit && url.searchParams.has("edit"),
@@ -89,6 +95,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
           }
         : null,
       photos: post.photos,
+      poll: polls?.get(id) ?? null,
       canEdit,
       canDelete: can(me, "delete", resource),
       reactionCounts: post.reactionCounts ?? {},
@@ -100,6 +107,25 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 }
 
 export const actions: Actions = {
+  vote: async ({ params, locals, request }) => {
+    const id = subjectId(params.id)
+    const form = await request.formData()
+    const optionId = Number(form.get("option"))
+    if (!Number.isSafeInteger(optionId) || optionId <= 0)
+      return fail(400, { problem: "poll_option" as const })
+    const result = await vote(db(), {
+      viewer: locals.user!,
+      postId: id,
+      optionId,
+      now: Date.now(),
+    })
+    if (result === "not_found") error(404)
+    if (result === "not_allowed") error(403)
+    if (result === "closed")
+      return fail(409, { problem: "poll_closed" as const })
+    // "already" counts as done: a vote is final.
+    redirect(303, safeBack(form.get("back"), `/s/${id}`))
+  },
   edit: async ({ params, locals, request }) => {
     const id = subjectId(params.id)
     const body = String((await request.formData()).get("body") ?? "")

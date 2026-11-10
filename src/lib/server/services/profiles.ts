@@ -8,6 +8,7 @@ import { alias } from "drizzle-orm/sqlite-core"
 import { POINTS_CONFIG } from "#lib/config/points.ts"
 import { newId } from "#lib/domain/ids.ts"
 import { pointsSql } from "#lib/domain/points.ts"
+import type { ProfileTheme } from "#lib/domain/profile-theme.ts"
 import { can, canPostOnWall, type Viewer } from "#lib/domain/permissions.ts"
 import { cleanBody } from "#lib/domain/text.ts"
 import type { Db } from "../db/client.ts"
@@ -44,6 +45,7 @@ export async function profileByUsername(db: Db, username: string) {
       avatarKey: users.avatarKey,
       birthdayDay: users.birthdayDay,
       birthdayMonth: users.birthdayMonth,
+      profileTheme: users.profileTheme,
       createdAt: users.createdAt,
       invitedByUsername: inviter.username,
       invitedByName: inviter.displayName,
@@ -204,6 +206,18 @@ export function members(db: Db) {
     .leftJoin(userStats, eq(userStats.userId, users.id))
     .where(ne(users.status, "deleted"))
     .orderBy(users.displayName)
+}
+
+/** Saves (or with null, clears) a member's profile theme. */
+export async function setProfileTheme(
+  db: Db,
+  userId: number,
+  theme: ProfileTheme | null,
+) {
+  await db
+    .update(users)
+    .set({ profileTheme: theme })
+    .where(eq(users.id, userId))
 }
 
 export async function updateProfile(
