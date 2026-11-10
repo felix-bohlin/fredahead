@@ -109,7 +109,8 @@
     {#if !showPhotos}
       <Button type="button" variant="outlined" onclick={() => (showPhotos = true)}>📷 {m.composer_add_photos()}</Button>
     {/if}
-    {#if busy}<span class="fh-muted" role="status">{m.composer_wait()}</span>{/if}
+    <!-- Always present, so the change is announced. -->
+    <span class="fh-muted" role="status">{busy ? m.composer_wait() : ""}</span>
     <Button type="submit" variant="filled" color="primary" disabled={busy}>{m.composer_post()}</Button>
   </div>
 </form>

@@ -71,7 +71,8 @@ test("the reveal: the card's link, a passkey, the splash, and everyone is told",
       .getByLabel("Namn", { exact: true })
       .fill("Freda Födelsedag")
     await admin.page.getByLabel(/^Användarnamn/).fill("freda")
-    await admin.page.getByRole("button", { name: "Spara" }).click()
+    // The profile form comes first; the big day's form has its own.
+    await admin.page.getByRole("button", { name: "Spara" }).first().click()
     await expect(
       toast(admin.page, /Profilen är skapad\.|Sparat\./),
     ).toBeVisible()
@@ -116,6 +117,14 @@ test("the reveal: the card's link, a passkey, the splash, and everyone is told",
 
   // Freda scans the card.
   const freda = await browser.newContext({ locale: "sv-SE" })
+  // Their phone is on the same (rehearsed) day: launch day is their birthday.
+  await freda.addCookies([
+    {
+      name: "fh_now",
+      value: String(REVEAL_MORNING),
+      url: `http://localhost:${PORT}`,
+    },
+  ])
   const fredaPage = await freda.newPage()
   await virtualAuthenticator(freda, fredaPage)
   await visit(fredaPage, `/claim/${token}`)

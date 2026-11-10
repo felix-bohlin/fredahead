@@ -70,14 +70,45 @@ test("write a post with photos, edit it, filter the feed and delete it", async (
   ])
   const publish = page.getByRole("button", { name: "Publicera" })
   await expect(publish).toBeEnabled()
+  const rows = page.locator(".ui-file-upload-item")
   await expect(
     page.locator(".ui-file-upload-item[data-state=done]"),
   ).toHaveCount(2)
+
+  // The same photo again is skipped; more than fit are left out, out loud.
+  const extra = await Promise.all(
+    ["c", "d", "e", "f", "g"].map(async (name, i) => ({
+      name: `${name}.png`,
+      mimeType: "image/png",
+      buffer: await png(page, 300 + i, 200, "#8fb339"),
+    })),
+  )
+  await page.getByLabel(/Välj foton/).setInputFiles([
+    {
+      name: "a.png",
+      mimeType: "image/png",
+      buffer: await png(page, 1200, 800, "#e4572e"),
+    },
+    ...extra,
+  ])
+  await expect(
+    toast(page, "Max 6 foton åt gången. 1 kom inte med."),
+  ).toBeVisible()
+  await expect(rows).toHaveCount(6)
+  // Removing works at any stage, uploading included.
+  for (const name of ["c", "d", "e", "f"])
+    await page.getByRole("button", { name: `Ta bort ${name}.png` }).click()
+  await expect(rows).toHaveCount(2)
+  await expect(publish).toBeEnabled()
   await publish.click()
   const photoPost = feed(page)
     .locator('article[id^="s-"]')
     .filter({ has: page.locator(".fh-post-photos") })
   await expect(photoPost.locator(".fh-post-photos img")).toHaveCount(2)
+  // In the order they were listed (a is the wide one), not the order they finished.
+  await expect(
+    photoPost.locator(".fh-post-photos img").first(),
+  ).toHaveAttribute("width", "1200")
   await expect(page.locator(".ui-file-upload")).toHaveCount(0)
 
   // Tabs: posts only, events only.
@@ -193,15 +224,37 @@ test("older posts load in place, and the empty album says what to do", async ({
   })
   await page.getByRole("link", { name: "Visa äldre" }).click()
   await expect(postWith(page, "Sida-test 0")).toBeVisible()
-  await expect(page).toHaveURL("/")
   await expect(postWith(page, "Sida-test 16")).toBeVisible()
+  // What was loaded is in the URL: a refresh (or a reaction's reload) keeps it.
+  await expect(page).toHaveURL("/?pages=2")
+  // Nothing older: the end of the feed takes focus and says so.
+  await expect(page.getByText("Det var allt.")).toBeFocused()
+  await page.reload()
+  await expect(postWith(page, "Sida-test 0")).toBeVisible()
 
+  // Without JavaScript: plain pages, older and back up.
+  const nojs = await browser.newContext({
+    locale: "sv-SE",
+    javaScriptEnabled: false,
+    storageState: await context.storageState(),
+  })
+  const plain = await nojs.newPage()
+  await plain.goto("/")
+  await plain.getByRole("link", { name: "Visa äldre" }).click()
+  await expect(plain).toHaveURL(/\/\?before=\d+$/)
+  await expect(postWith(plain, "Sida-test 0")).toBeVisible()
+  await expect(postWith(plain, "Sida-test 16")).toHaveCount(0)
+  await plain.getByRole("link", { name: "Visa nyare" }).click()
+  await expect(postWith(plain, "Sida-test 16")).toBeVisible()
+  await nojs.close()
+
+  // An empty album you can add to: one drop zone that says it's empty.
   await page.goto("/albums")
   await page.getByLabel("Namn på albumet").fill("Tomt album")
   await page.getByRole("button", { name: "Skapa album" }).click()
-  await expect(page.getByText("Inga foton här än")).toBeVisible()
   await expect(
-    page.getByText("Lägg till de första fotona ovanför."),
+    page.getByText("Inga foton här än! Släpp de första här."),
   ).toBeVisible()
+  await expect(page.locator(".ui-empty-state")).toHaveCount(0)
   await context.close()
 })

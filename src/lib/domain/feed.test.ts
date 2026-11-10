@@ -3,7 +3,9 @@ import {
   checkPost,
   feedClassFor,
   MAX_POST_PHOTOS,
+  FEED_MAX_PAGES,
   parseCursor,
+  parsePages,
   parsePhotoIds,
   parseTab,
   photoCountOf,
@@ -29,6 +31,15 @@ describe("tabs and cursors", () => {
     expect(parseCursor("12abc")).toBeUndefined()
     expect(parseCursor("99999999999999999999")).toBeUndefined()
     expect(parseCursor(null)).toBeUndefined()
+  })
+
+  it("grows the newest page up to a cap", () => {
+    expect(parsePages(null)).toBe(1)
+    expect(parsePages("3")).toBe(3)
+    expect(parsePages("0")).toBe(1)
+    expect(parsePages("99")).toBe(FEED_MAX_PAGES)
+    expect(parsePages("2.5")).toBe(1)
+    expect(parsePages("x")).toBe(1)
   })
 })
 

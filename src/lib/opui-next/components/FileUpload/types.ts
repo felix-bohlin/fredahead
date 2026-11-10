@@ -27,4 +27,9 @@ export type Props = {
   removeLabel?: string
   /** Accessible name of each item's progress bar; `{name}` is replaced. */
   progressLabel?: string
+  /**
+   * Text for the list's polite live region, e.g. "2 photos failed". Rows show
+   * their own message; this is what gets announced.
+   */
+  status?: string
 }

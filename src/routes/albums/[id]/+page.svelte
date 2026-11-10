@@ -34,7 +34,10 @@
 
   {#if data.canAdd}
     <section aria-label={m.album_add_photos()}>
-      <PhotoUploader fields={{ albumId: String(album.id) }} />
+      <PhotoUploader
+        fields={{ albumId: String(album.id) }}
+        description={data.photos.length ? undefined : m.album_empty_hint()}
+      />
     </section>
   {/if}
 
@@ -54,8 +57,8 @@
         </li>
       {/each}
     </ul>
-  {:else}
-    <EmptyState title={m.album_empty()} description={data.canAdd ? m.album_empty_hint() : undefined}>
+  {:else if !data.canAdd}
+    <EmptyState label={m.album_empty()}>
       {#snippet icon()}📷{/snippet}
     </EmptyState>
   {/if}

@@ -9,6 +9,7 @@
 <script lang="ts">
   import { onDestroy } from "svelte"
   import { invalidateAll } from "$app/navigation"
+  import { toast } from "opui-css/svelte"
   import FileUpload from "#lib/opui-next/components/FileUpload/FileUpload.svelte"
   import type { FileUploadItem } from "#lib/opui-next/components/FileUpload/types.ts"
   import { prepareImage, uploadImage } from "#lib/client/images.ts"
@@ -32,7 +33,13 @@
     busy?: boolean
   } = $props()
 
-  type Entry = FileUploadItem & { file: File; started: boolean; photoId?: number }
+  type Entry = FileUploadItem & {
+    file: File
+    started: boolean
+    photoId?: number
+    /** Cancels the upload when the photo is removed mid-way. */
+    abort?: AbortController
+  }
   let entries = $state<Entry[]>([])
   let running = 0
   let counter = 0
@@ -40,6 +47,20 @@
   $effect(() => {
     busy = entries.some((entry) => entry.state === "queued" || entry.state === "uploading")
   })
+
+  // One polite announcement for failures, not an alert per row.
+  const failures = $derived(entries.filter((entry) => entry.state === "error").length)
+  const status = $derived(failures ? m.upload_failed_count({ count: failures }) : "")
+
+  /** Uploaded ids in the order they're listed (not the order they finished). */
+  function syncUploaded() {
+    uploaded = entries.flatMap((entry) => (entry.state === "done" && entry.photoId ? [entry.photoId] : []))
+  }
+
+  const removed = (entry: Entry) => !entries.includes(entry)
+  // Same name and size: the same photo picked again (lastModified isn't
+  // reliable: some pickers hand over a fresh copy each time).
+  const sameFile = (a: File, b: File) => a.name === b.name && a.size === b.size
 
   function problemText(problem: string) {
     if (problem === "type") return m.upload_unreadable()
@@ -57,6 +78,8 @@
       entry.message = m.upload_unreadable()
       return
     }
+    // Removed while it was being made smaller: don't upload it.
+    if (removed(entry)) return
     entry.preview = URL.createObjectURL(prepared.thumb)
     entry.state = "uploading"
     entry.progress = 0
@@ -65,18 +88,19 @@
     for (const [name, value] of Object.entries(fields)) form.set(name, value)
     form.set("full", prepared.full, "full")
     form.set("thumb", prepared.thumb, "thumb")
-    const result = await uploadImage(form, (fraction) => (entry.progress = fraction))
+    entry.abort = new AbortController()
+    const result = await uploadImage(form, (fraction) => (entry.progress = fraction), entry.abort.signal)
+    // Removed while uploading: don't use it.
+    if (removed(entry)) return
     if (!result.ok) {
       entry.state = "error"
       entry.message = problemText(result.problem)
       return
     }
-    // Removed while uploading: don't use it.
-    if (!entries.includes(entry)) return
     entry.state = "done"
     entry.photoId = result.data.id
     if (!refresh) entry.message = undefined
-    if (result.data.id) uploaded = [...uploaded, result.data.id]
+    syncUploaded()
   }
 
   function forget(entry: Entry) {
@@ -106,21 +130,29 @@
   }
 
   function onselect(files: File[]) {
-    const room = max - entries.filter((entry) => entry.state !== "error").length
-    for (const file of files.slice(0, Math.max(0, room))) {
+    const kept = entries.filter((entry) => entry.state !== "error")
+    // The same photo picked twice is added once.
+    const fresh = files.filter(
+      (file, i) => !kept.some((entry) => sameFile(entry.file, file)) && files.findIndex((other) => sameFile(other, file)) === i,
+    )
+    const room = Math.max(0, max - kept.length)
+    for (const file of fresh.slice(0, room)) {
       entries.push({ id: `f${++counter}`, name: file.name, state: "queued", file, started: false })
     }
+    // Say so when some didn't fit, instead of dropping them quietly.
+    if (fresh.length > room) toast.warning(m.upload_too_many({ max, count: fresh.length - room }))
     pump()
   }
 
   function onremove(id: string) {
     const entry = entries.find((e) => e.id === id)
-    if (!entry || entry.state === "uploading") return
-    // A queued file that hasn't started is simply skipped.
+    if (!entry) return
+    // A queued file that hasn't started is simply skipped; one on its way is cancelled.
     entry.started = true
-    if (entry.photoId) uploaded = uploaded.filter((photoId) => photoId !== entry.photoId)
+    entry.abort?.abort()
     forget(entry)
     entries = entries.filter((e) => e.id !== id)
+    syncUploaded()
   }
 
   /** Empties the list (after the post was published). */
@@ -140,6 +172,7 @@
   multiple
   items={entries}
   removeLabel={m.upload_remove({ name: "{name}" })}
+  {status}
   progressLabel={m.upload_progress({ name: "{name}" })}
   {onselect}
   {onremove}

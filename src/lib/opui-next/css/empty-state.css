@@ -1,6 +1,6 @@
 /*
  * Empty state (upstream-shaped for Open Props UI, see felix-bohlin/ui#441):
- * a centered note with an optional icon, a title, a line of help and actions.
+ * a centered note with an optional icon, a label, a line of help and actions.
  */
 @layer components.extended {
   :where(.ui-empty-state) {
@@ -32,7 +32,7 @@
       }
     }
 
-    :where(.ui-empty-state-title) {
+    :where(.ui-empty-state-label) {
       font-size: var(--ui-font-size-500, 1.125rem);
       font-weight: var(--ui-font-weight-semibold, 600);
       margin: 0;

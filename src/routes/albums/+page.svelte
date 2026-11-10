@@ -38,7 +38,7 @@
         {/each}
       </div>
     {:else}
-      <EmptyState title={m.albums_none()} description={m.albums_none_hint()} dense>
+      <EmptyState label={m.albums_none()} description={m.albums_none_hint()} dense>
         {#snippet icon()}🖼️{/snippet}
       </EmptyState>
     {/if}

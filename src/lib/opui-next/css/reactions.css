@@ -15,6 +15,13 @@
     flex-wrap: wrap;
     gap: var(--_gap);
 
+    :where(.ui-reactions-group) {
+      align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--_gap);
+    }
+
     :where(.ui-reaction) {
       font-variant-numeric: tabular-nums;
       gap: var(--ui-space-1);
@@ -27,6 +34,14 @@
 
         background-color: var(--_pressed-bg-color);
         border-color: var(--_pressed-border-color);
+
+        /* Forced colors drop the tinted fill: pressed would look like the rest. */
+        @media (forced-colors: active) {
+          background-color: Highlight;
+          border-color: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
       }
     }
 

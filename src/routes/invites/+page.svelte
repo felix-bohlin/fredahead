@@ -60,6 +60,7 @@
 
   <section class="ui-layout-column" aria-labelledby="your-invites">
     <h2 id="your-invites">{m.invites_yours()}</h2>
+    {#if data.invites.length}
     <List bordered>
       {#each data.invites as invite (invite.id)}
         <ListItem
@@ -80,9 +81,10 @@
             {/if}
           {/snippet}
         </ListItem>
-      {:else}
-        <li class="fh-muted">{m.invites_none()}</li>
       {/each}
     </List>
+    {:else}
+      <p class="fh-muted">{m.invites_none()}</p>
+    {/if}
   </section>
 </main>

@@ -211,7 +211,7 @@
     {#each data.wall.posts as post (post.id)}
       <PostCard {post} now={data.now} deleteAction="?/deletePost" />
     {:else}
-      <EmptyState title={m.wall_empty()} description={data.canWrite ? m.wall_empty_hint() : undefined} dense>
+      <EmptyState label={m.wall_empty()} description={data.canWrite ? m.wall_empty_hint() : undefined} dense>
         {#snippet icon()}✍️{/snippet}
       </EmptyState>
     {/each}

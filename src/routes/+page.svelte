@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Button, Card, CardActions, CardContent, CardHeader, Tabs, TabsItem, TabsLabel } from "opui-css/svelte"
+  import { tick } from "svelte"
   import { MediaQuery } from "svelte/reactivity"
   import { goto, invalidateAll, preloadData } from "$app/navigation"
   import { page } from "$app/state"
@@ -9,7 +10,7 @@
   import MemeCard from "#lib/components/MemeCard.svelte"
   import PostCard from "#lib/components/PostCard.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
-  import { FEED_TABS, type FeedTab } from "#lib/domain/feed.ts"
+  import { FEED_MAX_PAGES, FEED_TABS, type FeedTab } from "#lib/domain/feed.ts"
   import { hasNewActivity } from "#lib/domain/pulse.ts"
   import EmptyState from "#lib/opui-next/components/EmptyState/EmptyState.svelte"
   import LoadMore from "#lib/opui-next/components/LoadMore/LoadMore.svelte"
@@ -25,26 +26,30 @@
   }
   const firstName = $derived(data.user?.displayName.split(/\s+/)[0] ?? "")
   const tabHref = (tab: FeedTab) => (tab === "all" ? "/" : `/?tab=${tab}`)
-  // Older pages loaded in place (with JavaScript); reset when the page's data changes.
-  type Item = NonNullable<typeof data.feed>["items"][number]
-  let older = $state<{ items: Item[]; next: number | null } | null>(null)
-  $effect(() => {
-    void data.feed
-    older = null
-  })
-  const items = $derived([...(data.feed?.items ?? []), ...(older?.items ?? [])])
-  const next = $derived(older ? older.next : (data.feed?.next ?? null))
+  const tabQuery = $derived(data.feed?.tab && data.feed.tab !== "all" ? `tab=${data.feed.tab}&` : "")
+  // Without JavaScript, "show older" is a link to the next page. With it, the
+  // newest page grows (?pages=N, kept in the URL so a refresh, Back or a
+  // reaction's reload keeps what was loaded), up to a cap.
   let loadedStatus = $state("")
+  let reachedEnd = $state(false)
+  let end = $state<HTMLElement>()
 
   async function loadOlder(href: string) {
-    const result = await preloadData(href)
-    const feed = result.type === "loaded" ? (result.data as typeof data).feed : null
-    if (!feed) {
+    const pages = data.feed?.pages ?? 1
+    if (data.feed?.older || pages >= FEED_MAX_PAGES) {
       await goto(href)
       return
     }
-    older = { items: [...(older?.items ?? []), ...feed.items], next: feed.next }
+    const url = new URL(page.url.href)
+    url.searchParams.set("pages", String(pages + 1))
+    await goto(url, { replace: true, reset: false })
     loadedStatus = m.more_loaded()
+    if (!data.feed?.next) {
+      // The button is gone: move focus to where the feed ends, and say so.
+      reachedEnd = true
+      await tick()
+      end?.focus()
+    }
   }
 
   // Matches the side column's breakpoint in app.css: only poll while it shows.
@@ -96,7 +101,12 @@
     {/if}
 
     <section class="ui-layout-column fh-feed" aria-label={m.feed_label()}>
-      {#each items as item (item.id)}
+      {#if data.feed.older}
+        <Button href="/?{data.feed.newer ? `${tabQuery}before=${data.feed.newer}` : tabQuery.slice(0, -1)}" variant="outlined" size="small">
+          ← {m.feed_newer()}
+        </Button>
+      {/if}
+      {#each data.feed.items as item (item.id)}
         {#if item.kind === "post"}
           <PostCard post={item.post} now={data.now} />
         {:else if item.kind === "bf_ended"}
@@ -107,21 +117,33 @@
           <FeedEvent {item} now={data.now} />
         {/if}
       {:else}
-        <EmptyState title={m.feed_empty()} description={m.feed_empty_hint()}>
-          {#snippet icon()}🎈{/snippet}
-          {#snippet actions()}<Button href="/invites" variant="outlined">{m.nav_invites()}</Button>{/snippet}
-        </EmptyState>
+        {#if data.feed.tab === "posts"}
+          <EmptyState label={m.feed_empty_posts()} description={m.feed_empty_posts_hint()}>
+            {#snippet icon()}📝{/snippet}
+          </EmptyState>
+        {:else if data.feed.tab === "events"}
+          <EmptyState label={m.feed_empty_events()} description={m.feed_empty_events_hint()}>
+            {#snippet icon()}✨{/snippet}
+          </EmptyState>
+        {:else}
+          <EmptyState label={m.feed_empty()} description={m.feed_empty_hint()}>
+            {#snippet icon()}🎈{/snippet}
+            {#snippet actions()}<Button href="/invites" variant="outlined">{m.nav_invites()}</Button>{/snippet}
+          </EmptyState>
+        {/if}
       {/each}
     </section>
 
-    {#if next}
+    {#if data.feed.next}
       <LoadMore
-        href="/?{data.feed.tab === 'all' ? '' : `tab=${data.feed.tab}&`}before={next}"
+        href="/?{tabQuery}before={data.feed.next}"
         label={m.feed_more()}
         loadingLabel={m.loading()}
         status={loadedStatus}
         onloadmore={loadOlder}
       />
+    {:else if reachedEnd}
+      <p class="fh-muted fh-feed-end" tabindex="-1" bind:this={end}>{m.feed_end()}</p>
     {/if}
   </main>
 

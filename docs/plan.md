@@ -5,7 +5,8 @@
 A small, invite-only, nostalgic social network built as a birthday present. At most about 50 friends will use it. Inspiration: 2000s Swedish communities (Playahead, stajlplejs) crossed with a Facebook-style timeline. It doubles as a real-world stress test of the user's own **Open Props UI v6** (`opui-css` 6.0.0-rc.2, repo `felix-bohlin/ui`).
 
 - Repo `felix-bohlin/fredahead` is empty. Dev branch: `claude/loving-archimedes-561p64`.
-- **Birthday / reveal: 3 Dec 2026.** Seed release around 22 Nov 2026. Today is 10 Nov 2026, so 23 days in all.
+- ~~Birthday / reveal: 3 Dec 2026.~~ **Launch moved (10 Nov):** no fixed date yet, maybe Q2 2027. The reveal is on launch day, set by an admin on `/admin/bp`; see the decision log.
+- **Free tier only:** nothing that adds to the Cloudflare bill (user's rule, 10 Nov). No Durable Objects, Queues or paid plans; polling stays.
 - The site must live **for years** at low traffic on free tiers that never pause.
 
 ## Decision log (after planning)
@@ -166,6 +167,19 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
     - The home page shows a banner per birthday (a different one for yourself), and the profile shows a crown and "Fyller år idag!".
     - On 3 Dec a site-wide banner says "Idag fyller Fredrik år! Grattis!".
   - **Rehearsals:** outside production, `/dev/now?at=2026-12-03T09:00+01:00` sets a cookie that moves this browser's clock for the banners and crowns (`?reset` clears it). Production always uses the real time.
+- **10 Nov — launch pushed, "as much time as we need"** (user). Decisions:
+  - The reveal is on **launch day** (user's choice over "his next birthday"): a short secret for friends, so less risk of a leak.
+  - Nothing may add Cloudflare cost. Web Push only if it fits the free plan; no live WebSockets.
+  - New feature: **group chat**.
+  - Order: known bugs + the reveal setting → group chat → built to last (deletion, export, restore drill, dependencies) → devices and accessibility → Web Push → a keepsake book → upstream OPUI components as they land.
+- **Day 19 notes (launch day and known bugs):**
+  - **Launch day is a setting:** `app_settings.reveal_date` ("YYYY-MM-DD", Stockholm), set on `/admin/bp` with the birthday person's own birthday. Until it's set, the secret banner says "snart" and no banner shows. A date that has passed is refused.
+    - The splash and the site-wide banner say "Grattis på födelsedagen" only if launch day is their birthday; otherwise "Grattis i efterskott".
+    - `src/lib/config/reveal.ts` is gone; `isRevealDay(now, date)` takes the date.
+  - **Reactions:** pills are keyed by emoji (the value flips between add and remove, and a new element dropped focus); focus moves to the add button when the pill you pressed goes away; the pills are a labelled group (`role=group`, not a labelled form: that would be a landmark per post); pressed pills use Highlight in forced colors.
+  - **Feed paging:** with JavaScript, "Visa äldre" grows the newest page through `?pages=N` (at most 10), so a refresh, Back or a reaction's reload keeps what was loaded, and counts on older posts stay fresh. At the end, focus moves to "Det var allt". Without JavaScript, `?before=` pages have a "Visa nyare" link to the full page above.
+  - **Photo uploads:** a photo removed while it's being made smaller isn't uploaded, and one removed mid-upload is aborted; post photos keep the list's order; the same photo picked twice is added once; when more are picked than fit, a toast says how many were left out; failures are announced once (one polite live region), not as an alert per row.
+  - **Empty states:** `EmptyState` takes `label`/`labelAs` (not `title`, a native attribute); the feed's Inlägg and Händelser tabs have their own copy; no copy says "ovanför"/"nedan"; an empty album you can add to shows one drop zone that says it's empty, not two dashed boxes; the invites page's empty message is a paragraph, not a list item.
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)
@@ -210,7 +224,7 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - Slack-style (PR #422 model): several per person, a count per emoji, 👍 is the one-tap "like", a + button opens a horizontal Menu.
   - Set: 👍 ❤️ 😂 😮 😢 🎉 🎂 🔥 🍑 🍆.
   - On posts, wall posts, comments, photos and PM messages.
-  - A "who reacted" popover.
+  - A "who reacted" page (`/s/<id>/reactions`; planned as a popover).
 - **@mentions:** custom autocomplete (OPUI gap) in posts, wall posts, comments and the shoutbox.
 - **Shoutbox:** global. Desktop side column / mobile OPUI Drawer from a floating button. Latest 200 shown. Polls about every 10 s while open.
 - **PMs:** 1:1 only. OPUI Message bubbles + Inbox block, unread badge, "seen" marker, polling.
@@ -249,12 +263,12 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - **In parallel**, port the improvements to felix-bohlin/ui as a **new branch + PR from the v6 head that supersedes #422**:
     - re-apply the Menu orientation, Message actions slot and Reactions in `.astro`, then `pnpm build-components`;
     - add the hand-written React wrapper to the ledger;
-    - oxfmt; move the CHANGELOG entry to 6.1;
+    - oxfmt; the CHANGELOG entry goes under "6.0.0 - Unreleased" (felix-bohlin/ui's changelog test allows no other unreleased section);
     - pass test:apps.
   - Needs push access to felix-bohlin/ui added to the session.
 - **Other upstream contributions** (OPUI gap components built in fredahead):
   - **One PR per component** on felix-bohlin/ui, each on its own branch from the v6 head.
-  - Each PR is **full upstream-ready**: `.astro` source, `pnpm build-components` (Svelte/Vue/React), generated examples, a docs page, Playwright + parity tests, oxfmt, a CHANGELOG entry under 6.1. The PR description names fredahead as the real-world use case.
+  - Each PR is **full upstream-ready**: `.astro` source, `pnpm build-components` (Svelte/Vue/React), generated examples, a docs page, Playwright + parity tests, oxfmt, a CHANGELOG entry under "6.0.0 - Unreleased". The PR description names fredahead as the real-world use case.
   - Candidates, all on OPUI's planned list in issue #441:
     - **Skeleton**
     - **Empty state**
@@ -376,7 +390,7 @@ D1 has no interactive transactions. Every write is: read, compute effects, then 
   - If multipart parsing proves too slow, fall back to raw PUTs, then presigned R2.
 - **Reactions (prototype in `opui-next`):**
   - `<form method=post action="/s/{id}?/react">` with `aria-pressed` submit buttons. `name=add|remove`, `value=emoji` make it idempotent.
-  - A + button opens a horizontal Menu of submit items, and a "who reacted" popover loads on demand.
+  - A + button opens a horizontal Menu of submit items, and a "who reacted" link goes to a page.
   - The element (from PR #422) sets the pending state on the submitter, ignores repeat clicks, closes the popover and announces the result.
   - `respond()` returns data to `use:enhance`, or a 303 back without JS. Updates wait for the server; nothing is optimistic.
 - **Profile theming:**
@@ -440,7 +454,7 @@ D1 has no interactive transactions. Every write is: read, compute effects, then 
 
 - New branch from the felix-bohlin/ui v6 head that supersedes #422.
 - Re-apply Menu `orientation`, the Message `actions` slot and Reactions in `.astro`, then `pnpm build-components`.
-- Hand-written React ledger entry, oxfmt, CHANGELOG under 6.1, upstream style rules, `test:apps`.
+- Hand-written React ledger entry, oxfmt, CHANGELOG under "6.0.0 - Unreleased", upstream style rules, `test:apps`.
 - fredahead stays on rc.2 until after 3 Dec.
 
 **Gap-component PRs (18–25 Nov, same upstream session, after Reactions):**

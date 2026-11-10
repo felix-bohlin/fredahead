@@ -137,7 +137,7 @@
       {/each}
     </ol>
   {:else}
-    <EmptyState title={m.notifications_empty()} description={m.notifications_empty_hint()}>
+    <EmptyState label={m.notifications_empty()} description={m.notifications_empty_hint()}>
       {#snippet icon()}🔔{/snippet}
     </EmptyState>
   {/if}

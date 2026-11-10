@@ -14,6 +14,7 @@
     action,
     items,
     choices,
+    label,
     addLabel,
     name = "reaction",
     status = "",
@@ -27,7 +28,12 @@
 
 <form class={["ui-reactions", className]} method="post" {action} {id} {...rest}>
   {@render children?.()}
-  {#each items as item (item.value)}
+  <!-- A group, not a labelled form: a form with a name is a landmark, and a
+       feed would have one per post. -->
+  <div class="ui-reactions-group" role="group" aria-label={label}>
+  <!-- Keyed by the emoji, not the value: the value flips between add and
+       remove, and a new element would drop keyboard focus. -->
+  {#each items as item (item.glyph)}
     <button
       class="ui-button ui-outlined ui-small ui-round ui-reaction"
       type="submit"
@@ -55,6 +61,7 @@
       />
     </svg>
   </button>
+  </div>
   <Menu
     id={pickerId}
     class="ui-horizontal"

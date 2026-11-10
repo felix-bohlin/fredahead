@@ -116,13 +116,23 @@ export type UploadResult =
   | { ok: true; data: { id?: number; key: string; url: string } }
   | { ok: false; status: number; problem: string }
 
-/** POSTs to /api/media with upload progress (fetch can't report it yet). */
+/**
+ * POSTs to /api/media with upload progress (fetch can't report it yet).
+ * Aborting resolves with problem "aborted".
+ */
 export function uploadImage(
   form: FormData,
   onProgress: (fraction: number) => void,
+  signal?: AbortSignal,
 ): Promise<UploadResult> {
   return new Promise((resolve) => {
     const xhr = new XMLHttpRequest()
+    if (signal?.aborted) {
+      resolve({ ok: false, status: 0, problem: "aborted" })
+      return
+    }
+    signal?.addEventListener("abort", () => xhr.abort(), { once: true })
+    xhr.onabort = () => resolve({ ok: false, status: 0, problem: "aborted" })
     xhr.open("POST", "/api/media")
     xhr.responseType = "json"
     xhr.upload.onprogress = (event) => {
