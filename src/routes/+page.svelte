@@ -8,7 +8,6 @@
   import FeedEvent from "#lib/components/FeedEvent.svelte"
   import MemeCard from "#lib/components/MemeCard.svelte"
   import PostCard from "#lib/components/PostCard.svelte"
-  import Shoutbox from "#lib/components/Shoutbox.svelte"
   import { FEED_TABS, type FeedTab } from "#lib/domain/feed.ts"
   import { hasNewActivity } from "#lib/domain/pulse.ts"
   import EmptyState from "#lib/opui-next/components/EmptyState/EmptyState.svelte"
@@ -120,7 +119,11 @@
   <aside class="fh-home-shouts" aria-labelledby="fh-home-shouts-title">
     <h2 id="fh-home-shouts-title">📣 {m.shoutbox_title()}</h2>
     {#if wide.current}
-      <Shoutbox me={data.user} />
+      {#await import("#lib/components/Shoutbox.svelte")}
+        <p class="fh-muted">{m.loading()}</p>
+      {:then { default: Shoutbox }}
+        <Shoutbox me={data.user} />
+      {/await}
     {:else}
       <!-- Before hydration and without JavaScript. -->
       <a href="/shouts">{m.shoutbox_open()} →</a>

@@ -5,6 +5,7 @@ import {
   logOut,
   virtualAuthenticator,
   toast,
+  visit,
 } from "./helpers.ts"
 
 test.describe.configure({ mode: "serial" })
@@ -12,7 +13,7 @@ test.describe.configure({ mode: "serial" })
 test("members-only: anonymous visitors are sent to log in", async ({
   page,
 }) => {
-  await page.goto("/settings/security")
+  await visit(page, "/settings/security")
   await expect(page).toHaveURL(/\/login\?next=%2Fsettings%2Fsecurity$/)
   await expect(page.getByRole("heading", { name: "Logga in" })).toBeVisible()
 })
@@ -30,7 +31,7 @@ test("admin link → save a passkey → log out → log in with the passkey", as
   )
 
   // The GET only shows a confirmation; nothing is used up by link previews.
-  await page.goto(link)
+  await visit(page, link)
   await page
     .getByRole("button", { name: "Logga in som Admin Testsson" })
     .click()
@@ -50,7 +51,7 @@ test("admin link → save a passkey → log out → log in with the passkey", as
 
   // The link is single-use.
   const reused = await context.newPage()
-  await reused.goto(link)
+  await visit(reused, link)
   await expect(reused.getByText("redan använts")).toBeVisible()
   await reused.close()
 
@@ -82,7 +83,7 @@ test("invite → create an account with a passkey", async ({ context, page }) =>
   adminLink("inviter_e2e", "Inga Inbjudare")
   const invite = inviteFrom("inviter_e2e")
 
-  await page.goto(invite)
+  await visit(page, invite)
   await expect(page.getByText("Inga Inbjudare har bjudit in dig")).toBeVisible()
   await page.getByLabel("Ditt namn").fill("Lisa Larsson")
   // The username is suggested from the name.
@@ -97,7 +98,7 @@ test("invite → create an account with a passkey", async ({ context, page }) =>
   await expect(page.getByRole("link", { name: "Admin" })).toHaveCount(0)
 
   // The invite is used up.
-  await page.goto(invite)
+  await visit(page, invite)
   await expect(
     page.getByText("Den här inbjudan har redan använts."),
   ).toBeVisible()
@@ -111,7 +112,7 @@ test("taken usernames are refused before the passkey prompt", async ({
   adminLink("taken_e2e")
   const invite = inviteFrom("taken_e2e")
 
-  await page.goto(invite)
+  await visit(page, invite)
   await page.getByLabel("Ditt namn").fill("Någon Annan")
   await page.getByLabel("Användarnamn").fill("taken_e2e")
   await page.getByRole("button", { name: "Skapa konto med passkey" }).click()
@@ -125,11 +126,11 @@ test("admins make login links for members (Select + Copy)", async ({
   page,
 }) => {
   adminLink("member_e2e", "Mia Medlem")
-  await page.goto(adminLink("links_admin", "Lars Länk"))
+  await visit(page, adminLink("links_admin", "Lars Länk"))
   await page.getByRole("button", { name: "Logga in som Lars Länk" }).click()
   await expect(page).toHaveURL(/\/settings\/security/)
 
-  await page.goto("/admin/login-links")
+  await visit(page, "/admin/login-links")
   await page
     .getByLabel("Medlem")
     .selectOption({ label: "Mia Medlem (@member_e2e)" })
@@ -142,7 +143,7 @@ test("admins make login links for members (Select + Copy)", async ({
   const link = await field.inputValue()
   const other = await context.browser()!.newContext({ locale: "sv-SE" })
   const mia = await other.newPage()
-  await mia.goto(link)
+  await visit(mia, link)
   await expect(
     mia.getByRole("button", { name: "Logga in som Mia Medlem" }),
   ).toBeVisible()
@@ -150,7 +151,7 @@ test("admins make login links for members (Select + Copy)", async ({
 })
 
 test("members can't open admin pages", async ({ page }) => {
-  await page.goto(adminLink("plain_admin_check"))
+  await visit(page, adminLink("plain_admin_check"))
   await page.getByRole("button", { name: /Logga in som/ }).click()
   // plain_admin_check was created as an admin by the script; make a member instead.
   const invite = inviteFrom("plain_admin_check")
@@ -168,7 +169,7 @@ test("members can't open admin pages", async ({ page }) => {
       automaticPresenceSimulation: true,
     },
   })
-  await memberPage.goto(invite)
+  await visit(memberPage, invite)
   await memberPage.getByLabel("Ditt namn").fill("Vanlig Medlem")
   await memberPage
     .getByRole("button", { name: "Skapa konto med passkey" })
@@ -182,9 +183,9 @@ test("members can't open admin pages", async ({ page }) => {
 test("the account menu switches language and remembers it on the account", async ({
   page,
 }) => {
-  await page.goto(adminLink("lang_e2e", "Lena Språk"))
+  await visit(page, adminLink("lang_e2e", "Lena Språk"))
   await page.getByRole("button", { name: "Logga in som Lena Språk" }).click()
-  await page.goto("/")
+  await visit(page, "/")
   await page.getByRole("button", { name: /^Kontomeny för/ }).click()
   await page.getByRole("button", { name: "English" }).click()
   await expect(
@@ -196,9 +197,9 @@ test("the account menu switches language and remembers it on the account", async
   // after logging in, because it was saved on the account.
   const fresh = await page.context().browser()!.newContext({ locale: "sv-SE" })
   const other = await fresh.newPage()
-  await other.goto(adminLink("lang_e2e"))
+  await visit(other, adminLink("lang_e2e"))
   await other.getByRole("button", { name: "Logga in som Lena Språk" }).click()
-  await other.goto("/")
+  await visit(other, "/")
   await expect(
     other.getByRole("heading", { name: "Hi Lena Språk!" }),
   ).toBeVisible()

@@ -20,7 +20,6 @@
   import { pulse } from "#lib/client/pulse.svelte.ts"
   import { shoutbox } from "#lib/client/shoutbox.svelte.ts"
   import Icon from "#lib/components/Icon.svelte"
-  import Shoutbox from "#lib/components/Shoutbox.svelte"
   import { mediaUrl } from "#lib/domain/images.ts"
   import { possessive } from "#lib/domain/names.ts"
   import { isCurrent, NAV } from "#lib/nav.ts"
@@ -206,7 +205,14 @@
   </DrawerHeader>
   <DrawerContent>
     <!-- Only while open: one shoutbox on the page at a time (shout ids stay unique). -->
-    {#if shoutsOpen}<Shoutbox me={user} />{/if}
+    <!-- Loaded on first open, so it isn't part of every page's JavaScript. -->
+    {#if shoutsOpen}
+      {#await import("#lib/components/Shoutbox.svelte")}
+        <p class="fh-muted">{m.loading()}</p>
+      {:then { default: Shoutbox }}
+        <Shoutbox me={user} />
+      {/await}
+    {/if}
   </DrawerContent>
 </Drawer>
 
