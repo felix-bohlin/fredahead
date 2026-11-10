@@ -24,6 +24,7 @@ export const PRESENTATION_MAX = 1000
 const WALL_PAGE = 20
 
 const inviter = alias(users, "inviter")
+const bestFriend = alias(users, "best_friend")
 
 export async function profileByUsername(db: Db, username: string) {
   const [row] = await db
@@ -43,11 +44,14 @@ export async function profileByUsername(db: Db, username: string) {
       createdAt: users.createdAt,
       invitedByUsername: inviter.username,
       invitedByName: inviter.displayName,
+      bestFriendUsername: bestFriend.username,
+      bestFriendName: bestFriend.displayName,
       friends: userStats.friends,
       wallPostsReceived: userStats.wallPostsReceived,
     })
     .from(users)
     .leftJoin(inviter, eq(inviter.id, users.invitedBy))
+    .leftJoin(bestFriend, eq(bestFriend.id, users.bestFriendId))
     .leftJoin(userStats, eq(userStats.userId, users.id))
     .where(and(eq(users.username, username), ne(users.status, "deleted")))
   return row ?? null

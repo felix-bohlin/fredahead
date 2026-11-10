@@ -14,6 +14,7 @@
   import { withToast } from "#lib/client/toast.ts"
   import RichText from "#lib/components/RichText.svelte"
   import AlbumCard from "#lib/components/AlbumCard.svelte"
+  import BestFriendButtons from "#lib/components/BestFriendButtons.svelte"
   import FriendButtons from "#lib/components/FriendButtons.svelte"
   import RelativeTime from "#lib/components/RelativeTime.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
@@ -71,6 +72,9 @@
       <p class="fh-muted fh-facts">
         {#if !placeholder}<span>{m.profile_member_since({ date: since })}</span>{/if}
         {#if birthday}<span>{m.profile_birthday({ date: birthday })}</span>{/if}
+        {#if p.bestFriendUsername}
+          <span>{m.profile_best_friend()} <a href="/u/{p.bestFriendUsername}">{p.bestFriendName}</a> 💖</span>
+        {/if}
         {#if p.invitedByUsername}
           <span>{m.profile_invited_by()} <a href="/u/{p.invitedByUsername}">{p.invitedByName}</a></span>
         {/if}
@@ -91,6 +95,7 @@
         <Button href="/settings/profile" size="small" variant="outlined">{m.nav_edit_profile()}</Button>
       {:else if !placeholder && p.status === "active"}
         <FriendButtons relation={data.relation} name={p.displayName} />
+        {#if data.bf}<BestFriendButtons name={p.displayName} bf={data.bf} />{/if}
       {/if}
     </CardContent>
   </Card>

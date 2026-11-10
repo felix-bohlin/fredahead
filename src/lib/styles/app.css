@@ -531,6 +531,10 @@
     display: inline;
   }
 
+  .fh-bf p {
+    margin: 0;
+  }
+
   .fh-friend-row {
     display: flex;
     flex-wrap: wrap;
@@ -538,6 +542,90 @@
     list-style: none;
     margin: 0;
     padding: 0;
+  }
+
+  /* The "Friendship ended with Mudasir" card */
+  .fh-meme {
+    display: grid;
+    gap: var(--ui-space-2, 0.5rem);
+  }
+
+  .fh-meme-caption {
+    margin: 0;
+    padding-inline: var(--ui-space-2, 0.5rem);
+  }
+
+  .fh-meme-panel {
+    background: #1b1b1b;
+    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    border-radius: var(--ui-radius);
+    box-shadow: var(--ui-shadow-control);
+    color: #fff;
+    display: grid;
+    gap: var(--ui-space-4, 1rem);
+    padding: var(--ui-space-4, 1rem);
+  }
+
+  .fh-meme-row {
+    align-items: center;
+    display: grid;
+    gap: var(--ui-space-3, 0.75rem);
+    grid-template-columns: auto 1fr;
+  }
+
+  .fh-meme-line {
+    font-family:
+      Impact, "Haettenschweiler", "Arial Narrow Bold", "Arial Black", sans-serif;
+    font-size: clamp(1.25rem, 4vw, 1.9rem);
+    letter-spacing: 0.02em;
+    line-height: 1.05;
+    margin: 0;
+    text-shadow:
+      2px 2px 0 #000,
+      -2px 2px 0 #000,
+      2px -2px 0 #000,
+      -2px -2px 0 #000;
+    text-transform: uppercase;
+  }
+
+  .fh-meme-ex {
+    position: relative;
+    display: inline-grid;
+  }
+
+  .fh-meme-ex .ui-avatar {
+    filter: grayscale(1);
+  }
+
+  /* The red X over the ex. */
+  .fh-meme-cross::before,
+  .fh-meme-cross::after {
+    background: #e10600;
+    block-size: 5px;
+    border-radius: 3px;
+    content: "";
+    inline-size: 120%;
+    inset-block-start: 50%;
+    inset-inline-start: -10%;
+    position: absolute;
+  }
+
+  .fh-meme-cross::before {
+    rotate: 45deg;
+  }
+
+  .fh-meme-cross::after {
+    rotate: -45deg;
+  }
+
+  .fh-meme-pair {
+    align-items: center;
+    display: inline-flex;
+    gap: var(--ui-space-1, 0.25rem);
+  }
+
+  .fh-meme-shake {
+    font-size: 1.75rem;
   }
 
   .fh-facts {

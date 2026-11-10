@@ -397,5 +397,27 @@
         "countPlural=other": "{count} vänner"
       }
     }
-  ]
+  ],
+  "bf_ask": "Fråga om bästis 💖",
+  "bf_would_drop": "Om {name} säger ja slutar du vara bästis med {current}.",
+  "bf_theirs": "{name} är bästis med {other} just nu.",
+  "bf_sent": "Bästisförfrågan skickad",
+  "bf_wants": "{name} vill bli din bästis! 💖",
+  "bf_accept_drop": "Då slutar du vara bästis med {current}.",
+  "bf_together": "Ni är bästisar 💖",
+  "bf_end": "Avsluta bästisskapet",
+  "bf_end_confirm": "Avsluta bästisskapet? Det syns i flödet.",
+  "bf_toast_sent": "Bästisförfrågan skickad!",
+  "bf_toast_done": "Klart!",
+  "profile_best_friend": "Bästis:",
+  "event_bf_new": "{actor} och {target} är nu bästisar 💖",
+  "meme_caption_ended": "{actor} har en ny bästis",
+  "meme_caption_solo": "{actor} avslutade sitt bästisskap",
+  "meme_caption_regained": "{actor} och {target} är bästisar igen 💖",
+  "meme_line_ended": "Friendship ended with {ex}",
+  "meme_line_now": "Now {name} is my best friend",
+  "meme_line_regained": "Friendship regained with {name}",
+  "notif_bf_request": "{actor} vill bli din bästis 💖",
+  "notif_bf_accepted": "{actor} är nu din bästis 💖",
+  "notif_bf_dropped": "💔 {actor} är inte längre din bästis"
 }

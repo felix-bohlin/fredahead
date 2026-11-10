@@ -16,6 +16,13 @@ import {
   setStatus,
 } from "#lib/server/services/friends.ts"
 import type { FriendAction } from "#lib/domain/friends.ts"
+import {
+  bfAccept,
+  bfDrop,
+  bfEnd,
+  bfRequest,
+  bfStatus,
+} from "#lib/server/services/best-friends.ts"
 import type { Actions, PageServerLoad } from "./$types"
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
@@ -23,11 +30,12 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
   if (!profile) error(404)
   const me = locals.user!
   const before = Number(url.searchParams.get("before")) || undefined
-  const [wall, albums, friends, rel] = await Promise.all([
+  const [wall, albums, friends, rel, bf] = await Promise.all([
     wallPosts(db(), profile.id, before),
     userAlbums(db(), profile.id),
     friendsOf(db(), profile.id),
     relation(db(), me.id, profile.id),
+    bfStatus(db(), me.id, profile.id),
   ])
   const extras = await interactionsFor(
     db(),
@@ -44,6 +52,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
       .slice(0, 12),
     friendCount: friends.length,
     relation: rel,
+    bf,
     isMe: profile.id === me.id,
     canWrite: canPostOnWall(me, profile),
     wall: {
@@ -101,6 +110,29 @@ export const actions: Actions = {
     if (result === "not_found") error(404)
     if (result === "not_allowed") error(403)
     return { friend: action }
+  },
+  bf: async ({ params, locals, request }) => {
+    const profile = await profileByUsername(db(), params.username)
+    if (!profile) error(404)
+    const action = String((await request.formData()).get("do"))
+    const viewer = locals.user!
+    const now = Date.now()
+    const result =
+      action === "request"
+        ? await bfRequest(db(), { viewer, otherId: profile.id, now })
+        : action === "accept"
+          ? await bfAccept(db(), { viewer, fromId: profile.id, now })
+          : action === "decline" || action === "cancel"
+            ? await bfDrop(db(), { viewer, otherId: profile.id, which: action })
+            : action === "end"
+              ? await bfEnd(db(), { viewer, otherId: profile.id, now })
+              : "bad"
+    if (result === "bad") return fail(400)
+    if (result === "not_found") error(404)
+    if (result === "not_allowed") error(403)
+    if (!["requested", "paired", "done"].includes(result))
+      return fail(409, { bfProblem: result })
+    return { bf: result }
   },
   status: async ({ locals, request }) => {
     const text = String((await request.formData()).get("status") ?? "")

@@ -397,5 +397,27 @@
         "countPlural=other": "{count} friends"
       }
     }
-  ]
+  ],
+  "bf_ask": "Ask to be best friends 💖",
+  "bf_would_drop": "If {name} says yes, you stop being best friends with {current}.",
+  "bf_theirs": "{name} is best friends with {other} right now.",
+  "bf_sent": "Best-friend request sent",
+  "bf_wants": "{name} wants to be your best friend! 💖",
+  "bf_accept_drop": "Then you stop being best friends with {current}.",
+  "bf_together": "You're best friends 💖",
+  "bf_end": "End the best friendship",
+  "bf_end_confirm": "End the best friendship? It shows in the feed.",
+  "bf_toast_sent": "Best-friend request sent!",
+  "bf_toast_done": "Done!",
+  "profile_best_friend": "Best friend:",
+  "event_bf_new": "{actor} and {target} are now best friends 💖",
+  "meme_caption_ended": "{actor} has a new best friend",
+  "meme_caption_solo": "{actor} ended their best friendship",
+  "meme_caption_regained": "{actor} and {target} are best friends again 💖",
+  "meme_line_ended": "Friendship ended with {ex}",
+  "meme_line_now": "Now {name} is my best friend",
+  "meme_line_regained": "Friendship regained with {name}",
+  "notif_bf_request": "{actor} wants to be your best friend 💖",
+  "notif_bf_accepted": "{actor} is now your best friend 💖",
+  "notif_bf_dropped": "💔 {actor} is no longer your best friend"
 }

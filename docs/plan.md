@@ -92,6 +92,12 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - Requests notify (`friend_request`, removed once answered); accepting notifies the asker (`friend_accepted`) and writes a "now friends" event.
   - Profiles: friend buttons for each state, a "Vänner · N" row of avatars (12, then "Visa alla" → `/u/<name>/friends`).
   - Status line (80 characters, one line) set from your own profile; shown under your name and as a feed event, merged per person and hour so tinkering doesn't flood the feed.
+- **Day 13 notes (best friends):**
+  - Pure rules in `domain/best-friends.ts` (asking needs friendship; accepting ends both sides' current best friendships; reunions are "regained"; ending alone), with a 500-step random-sequence test that pairs stay mutual and exclusive.
+  - One outgoing request at a time (asking someone else replaces it); asking back accepts. Every change is one guarded batch that lets exes go before the new pair is set (the unique index on `best_friend_id` requires that order), keeps `bf_history`, and refuses if the two stopped being friends meanwhile.
+  - Feed: a "Friendship ended with Mudasir" meme card per side that dropped someone ("Now Erik is my best friend", or "Friendship regained with …" on a reunion), a solo card for a breakup, a compact row for a brand-new pair. The meme lines stay in English (it's the meme); the caption is translated.
+  - Notifications: asked (💖), accepted, and 💔 for the one dropped. Profiles show "Bästis: …" and warn before you ask or accept whom you'd drop.
+  - E2E tests that click right after navigating now wait for `html[data-hydrated]` (set by the root layout): before hydration, enhanced forms post the no-JavaScript way, without toasts.
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)
