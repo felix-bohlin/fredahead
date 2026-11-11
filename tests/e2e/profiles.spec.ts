@@ -125,7 +125,14 @@ test("members edit their profile and delete their own wall posts", async ({
   browser,
 }) => {
   const { context, page } = await loginAs(browser, "editor_p", "Eda Redig")
-  await visit(page, "/settings/profile")
+  // Edited right on the profile: the card turns into the form and back.
+  await visit(page, "/u/editor_p")
+  await page.getByRole("link", { name: "Redigera profil" }).click()
+  await expect(page).toHaveURL("/u/editor_p")
+  await expect(page.getByLabel("Ditt namn")).toBeFocused()
+  await page.getByRole("link", { name: "Avbryt" }).click()
+  await expect(page.getByLabel("Presentation")).toHaveCount(0)
+  await page.getByRole("link", { name: "Redigera profil" }).click()
   await page
     .getByLabel("Presentation")
     .fill("Jag gillar tårta.\nVän med @inviter_p")
@@ -133,8 +140,8 @@ test("members edit their profile and delete their own wall posts", async ({
   await page.getByLabel("Månad", { exact: true }).selectOption("12")
   await page.getByRole("button", { name: "Spara" }).click()
   await expect(toast(page, "Sparat!")).toBeVisible()
-
-  await visit(page, "/u/editor_p")
+  await expect(page).toHaveURL("/u/editor_p")
+  await expect(page.getByLabel("Presentation")).toHaveCount(0)
   await expect(page.getByText("Fyller år 3 december 🎂")).toBeVisible()
   await expect(page.getByRole("link", { name: "@inviter_p" })).toBeVisible()
 

@@ -231,7 +231,7 @@
       align="end"
       items={[
         { label: m.nav_profile(), href: `/u/${user.username}` },
-        { label: m.nav_edit_profile(), href: "/settings/profile" },
+        { label: m.nav_edit_profile(), href: `/u/${user.username}?edit=1` },
         { label: m.nav_theme(), href: "/settings/theme" },
         { label: m.nav_security(), href: "/settings/security" },
         { label: m.nav_push(), href: "/settings/notifications" },

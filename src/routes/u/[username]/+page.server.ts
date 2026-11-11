@@ -1,4 +1,4 @@
-import { error, fail } from "@sveltejs/kit"
+import { error, fail, redirect } from "@sveltejs/kit"
 import { can, canPostOnWall, isActive } from "#lib/domain/permissions.ts"
 import { db } from "#lib/server/db/index.ts"
 import {
@@ -28,6 +28,7 @@ import { storedTheme } from "#lib/domain/profile-theme.ts"
 import { requestNow } from "#lib/server/clock.ts"
 import { pointsOf } from "#lib/server/services/points.ts"
 import { recentVisitors, recordVisit } from "#lib/server/services/visits.ts"
+import { removeAvatar, saveProfile } from "#lib/server/forms/profile.ts"
 import type { Actions, PageServerLoad } from "./$types"
 
 export const load: PageServerLoad = async ({
@@ -82,6 +83,8 @@ export const load: PageServerLoad = async ({
     relation: rel,
     bf,
     isMe: profile.id === me.id,
+    /** ?edit opens the profile editor (the menu's "Redigera profil", no-JS). */
+    editing: profile.id === me.id && url.searchParams.has("edit"),
     canWrite: canPostOnWall(me, profile),
     wall: {
       more: wall.more,
@@ -174,6 +177,27 @@ export const actions: Actions = {
     if (!["requested", "paired", "done"].includes(result))
       return fail(409, { bfProblem: result })
     return { bf: result }
+  },
+  /** Your own name, presentation and birthday, edited right on your profile. */
+  profile: async ({ params, locals, request }) => {
+    const me = locals.user!
+    if (me.username !== params.username) error(403)
+    const form = await request.formData()
+    const problem = await saveProfile(me.id, form)
+    if (problem)
+      return fail(400, {
+        profileProblem: problem,
+        displayName: String(form.get("displayName") ?? ""),
+        presentation: String(form.get("presentation") ?? ""),
+      })
+    redirect(303, `/u/${me.username}`)
+  },
+  removeAvatar: async ({ params, locals }) => {
+    const me = locals.user!
+    if (me.username !== params.username) error(403)
+    await removeAvatar(me.id)
+    // Back into the editor (where the button was).
+    redirect(303, `/u/${me.username}?edit=1`)
   },
   status: async ({ locals, request }) => {
     const text = String((await request.formData()).get("status") ?? "")

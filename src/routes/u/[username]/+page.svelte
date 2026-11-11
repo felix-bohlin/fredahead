@@ -11,7 +11,7 @@
     Textarea,
     TextField,
   } from "opui-css/svelte"
-  import { onMount } from "svelte"
+  import { onMount, tick } from "svelte"
   import { enhance } from "$app/forms"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
   import { withToast } from "#lib/client/toast.ts"
@@ -22,6 +22,7 @@
   import RelativeTime from "#lib/components/RelativeTime.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import PostCard from "#lib/components/PostCard.svelte"
+  import ProfileEditor from "#lib/components/ProfileEditor.svelte"
   import { possessive } from "#lib/domain/names.ts"
   import { themeScope } from "#lib/domain/profile-theme.ts"
   import { m } from "#lib/paraglide/messages.js"
@@ -52,6 +53,25 @@
   // The member's own look (color, light/dark, heading font, vibe) for this page.
   const scope = $derived(themeScope(data.theme))
 
+  // Your own profile is edited right here: the card turns into the form.
+  // ?edit (the menu's link, or no JavaScript) opens it too.
+  let opened = $state(false)
+  const failed = $derived(form && "profileProblem" in form ? { problem: form.profileProblem ?? "name", displayName: form.displayName, presentation: form.presentation } : null)
+  const editing = $derived(data.isMe && (opened || data.editing || !!failed))
+
+  async function startEditing(event: MouseEvent) {
+    event.preventDefault()
+    opened = true
+    await tick()
+    document.querySelector<HTMLInputElement>(".fh-profile-editor input[name=displayName]")?.focus()
+  }
+
+  async function stopEditing() {
+    opened = false
+    await tick()
+    document.querySelector<HTMLElement>(".fh-edit-profile")?.focus()
+  }
+
   // A visit counts once the page is actually shown (not when a link
   // preloads it). Without JavaScript nobody is logged, which is fine.
   onMount(() => {
@@ -70,6 +90,11 @@
 
 <main class={["fh-main", "ui-layout-column", "fh-profile", scope && "fh-profile-theme", scope?.class]} style={scope?.style} data-theme-scope={scope ? "" : undefined}>
   <Card as="section" variant="outlined" class="fh-profile-card">
+    {#if editing}
+    <CardContent>
+      <ProfileEditor profile={p} {failed} onclose={stopEditing} />
+    </CardContent>
+    {:else}
     <CardHeader as="div">
       <div class="ui-layout-media fh-profile-head">
         <UserAvatar name={p.displayName} size="large" avatarKey={p.avatarKey} crown={p.isBirthdayPerson || data.birthdayToday} />
@@ -129,7 +154,7 @@
             <Button type="submit" variant="outlined">{m.status_save()}</Button>
           </form>
           <div class="ui-layout-row ui-small">
-            <Button href="/settings/profile" size="small" variant="outlined">{m.nav_edit_profile()}</Button>
+            <Button href="?edit=1" class="fh-edit-profile" size="small" variant="outlined" aria-expanded={editing} onclick={startEditing}>{m.nav_edit_profile()}</Button>
             <Button href="/settings/theme" size="small" variant="outlined">🎨 {m.nav_theme()}</Button>
             <Button href="/u/{p.username}/book" size="small" variant="outlined">📖 {m.book_link()}</Button>
           </div>
@@ -144,6 +169,7 @@
         </div>
       {/if}
     </CardContent>
+    {/if}
   </Card>
 
   <section class="ui-layout-column fh-panel fh-panel-friends" aria-labelledby="friends-title">

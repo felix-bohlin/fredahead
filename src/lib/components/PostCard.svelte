@@ -161,7 +161,6 @@
           name="body"
           maxlength={POST_MAX}
           value={post.body}
-          autoFit
           error={!!problem}
           endText={problem ? (problems[problem] ?? m.post_problem_empty)() : undefined}
           onkeydown={(event: KeyboardEvent) => {
