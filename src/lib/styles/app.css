@@ -127,15 +127,6 @@
     pointer-events: none;
   }
 
-  /* iOS Safari zooms the page in when a focused field's text is under 16px,
-     and the brutalist theme makes controls 14px. OPUI only guards its small
-     sizes, with that same token (logged upstream in felix-bohlin/ui#443). */
-  @media (pointer: coarse) {
-    :is(.ui-text-field, .ui-textarea, .ui-select, .ui-number-field) {
-      --_font-size: max(16px, var(--ui-font-size-control, 1rem));
-    }
-  }
-
   .fh-error {
     color: var(--ui-invalid-text, var(--ui-critical));
   }
