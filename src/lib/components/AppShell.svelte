@@ -16,6 +16,7 @@
     ListItem,
     Menu,
   } from "opui-css/svelte"
+  import { MediaQuery } from "svelte/reactivity"
   import { onNavigate } from "$app/navigation"
   import { page } from "$app/state"
   import { pulse } from "#lib/client/pulse.svelte.ts"
@@ -25,6 +26,7 @@
   import ReactorsDrawer from "#lib/components/ReactorsDrawer.svelte"
   import { mediaUrl } from "#lib/domain/images.ts"
   import { possessive } from "#lib/domain/names.ts"
+  import { nextScheme, type Scheme, SCHEME_COOKIE, schemeClass, schemeCookieOptions } from "#lib/domain/scheme.ts"
   import { formatDay } from "#lib/format.ts"
   import { isCurrent, NAV } from "#lib/nav.ts"
   import { m } from "#lib/paraglide/messages.js"
@@ -35,6 +37,7 @@
     seeding,
     pulseData,
     revealDay = null,
+    scheme: pinned = null,
     children,
   }: {
     user: {
@@ -58,6 +61,8 @@
     } | null
     /** On launch day (Stockholm): the birthday person, for the site-wide banner. */
     revealDay?: { username: string; displayName: string; birthday: boolean } | null
+    /** Light or dark from the toggle's cookie; null follows the device. */
+    scheme?: Scheme | null
     children: Snippet
   } = $props()
 
@@ -95,6 +100,23 @@
       .join(""),
   )
   const here = $derived(page.url.pathname + page.url.search)
+
+  // Light or dark: the toggle pins one in a cookie (the server puts the class
+  // on <html> from then on). With JavaScript it flips here and now, without a
+  // request; without, the form posts to /scheme.
+  const deviceDark = new MediaQuery("(prefers-color-scheme: dark)")
+  let chosen = $state<Scheme | null>(untrack(() => pinned))
+  const showing = $derived<Scheme>(chosen ?? (deviceDark.current ? "dark" : "light"))
+  function toggleScheme(event: SubmitEvent) {
+    event.preventDefault()
+    const next = nextScheme(showing)
+    chosen = next
+    const root = document.documentElement
+    root.classList.remove(schemeClass("light"), schemeClass("dark"))
+    root.classList.add(schemeClass(next))
+    const secure = location.protocol === "https:" ? "; secure" : ""
+    document.cookie = `${SCHEME_COOKIE}=${next}; path=${schemeCookieOptions.path}; max-age=${schemeCookieOptions.maxAge}; samesite=${schemeCookieOptions.sameSite}${secure}`
+  }
 
   // The shoutbox: a floating button opens it in a drawer (a link to /shouts
   // without JavaScript). On the home page's wide layout it's a side column.
@@ -140,6 +162,23 @@
       <Icon name="menu" />
     </Button>
     <a class="fh-brand" href="/">{m.site_name()}</a>
+
+    <!-- A toggle: one name, and aria-pressed says whether it's on. -->
+    <form method="post" action="/scheme" class="fh-scheme" onsubmit={toggleScheme}>
+      <input type="hidden" name="back" value={here} />
+      <Button
+        type="submit"
+        size="small"
+        variant="transparent"
+        name="scheme"
+        value={nextScheme(showing)}
+        aria-pressed={showing === "dark"}
+        aria-label={m.scheme_dark()}
+        title={m.scheme_dark()}
+      >
+        <Icon name={showing === "dark" ? "sun" : "moon"} />
+      </Button>
+    </form>
 
     <!-- The count is in the button's name (the badge's own label would sit outside it). -->
     <Badge class="fh-bell" color="critical" invisible={unread === 0}>

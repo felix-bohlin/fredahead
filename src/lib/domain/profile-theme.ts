@@ -38,8 +38,8 @@ export type ThemeVibe = (typeof THEME_VIBES)[number]
 
 /** Ready-made colors to pick from (any #rrggbb works too). */
 export const THEME_SWATCHES = [
-  "#f0782b", // the site's orange
-  "#e5486f",
+  "#f43d99", // the site's hot pink
+  "#f0782b",
   "#b04fd6",
   "#4f6ef7",
   "#1ba6b8",
