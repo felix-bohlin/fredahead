@@ -75,7 +75,7 @@
 
 </script>
 
-<Card as="article" variant="outlined" density="dense" id="s-{post.id}">
+<Card as="article" variant="outlined" class="fh-post" id="s-{post.id}">
   <CardHeader as="header">
     <div class="ui-layout-row ui-small">
       <UserAvatar

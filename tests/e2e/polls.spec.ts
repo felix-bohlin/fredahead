@@ -22,12 +22,15 @@ test("make a poll, vote once, see the results", async ({ browser }) => {
   const hugo = await loginAs(browser, "pl_hugo", "Hugo Fråga")
   const ida = await loginAs(browser, "pl_ida", "Ida Svar")
 
-  // The text is the question; options live under "Gör en omröstning".
+  // The text is the question; the poll button opens the options.
   await visit(hugo.page, "/")
   await hugo.page
     .getByLabel("Vad händer, Hugo?")
     .fill("Vilken tårta på festen?")
-  await hugo.page.getByText("Gör en omröstning").click()
+  const toggle = hugo.page.getByRole("button", { name: "📊 Omröstning" })
+  await expect(toggle).toHaveAttribute("aria-expanded", "false")
+  await toggle.click()
+  await expect(toggle).toHaveAttribute("aria-expanded", "true")
   await hugo.page.getByLabel("Alternativ 1").fill("Prinsesstårta")
   await hugo.page.getByLabel("Alternativ 2").fill("Kladdkaka")
   await hugo.page.getByLabel("Pågår").selectOption("1d")
@@ -72,7 +75,7 @@ test("a poll needs at least two options", async ({ browser }) => {
   const hugo = await loginAs(browser, "pl_hugo2", "Hugo Igen")
   await visit(hugo.page, "/")
   await hugo.page.getByLabel("Vad händer, Hugo?").fill("Bara ett svar?")
-  await hugo.page.getByText("Gör en omröstning").click()
+  await hugo.page.getByRole("button", { name: "📊 Omröstning" }).click()
   await hugo.page.getByLabel("Alternativ 1").fill("Ja")
   await hugo.page.getByRole("button", { name: "Publicera" }).click()
   await expect(

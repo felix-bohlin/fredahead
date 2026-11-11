@@ -55,7 +55,7 @@ test("write a post with photos, edit it, filter the feed and delete it", async (
   await expect(toast(page, "Publicerat!")).toBeVisible()
 
   // A post with two photos (and no words).
-  await page.getByRole("button", { name: /Lägg till foton/ }).click()
+  await page.getByRole("button", { name: "📷 Foton" }).click()
   await page.getByLabel(/Välj foton/).setInputFiles([
     {
       name: "a.png",
@@ -252,6 +252,12 @@ test("older posts load in place, and the empty album says what to do", async ({
   await expect(postWith(plain, "Sida-test 16")).toHaveCount(0)
   await plain.getByRole("link", { name: "Visa nyare" }).click()
   await expect(postWith(plain, "Sida-test 16")).toBeVisible()
+  // The poll button needs JavaScript; without it the summary opens the poll.
+  await expect(
+    plain.getByRole("button", { name: "📊 Omröstning" }),
+  ).toBeHidden()
+  await plain.getByText("📊 Gör en omröstning").click()
+  await expect(plain.getByLabel("Alternativ 1")).toBeVisible()
   await nojs.close()
 
   // An empty album you can add to: one drop zone that says it's empty.

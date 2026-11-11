@@ -68,8 +68,8 @@
   <title>{m.profile_title({ owner: possessive(p.displayName, getLocale()) })} · {m.site_name()}</title>
 </svelte:head>
 
-<main class={["fh-main", "ui-layout-column", scope && "fh-profile-theme", scope?.class]} style={scope?.style} data-theme-scope={scope ? "" : undefined}>
-  <Card as="section" variant="outlined">
+<main class={["fh-main", "ui-layout-column", "fh-profile", scope && "fh-profile-theme", scope?.class]} style={scope?.style} data-theme-scope={scope ? "" : undefined}>
+  <Card as="section" variant="outlined" class="fh-profile-card">
     <CardHeader as="div">
       <div class="ui-layout-row">
         <UserAvatar name={p.displayName} size="large" avatarKey={p.avatarKey} crown={p.isBirthdayPerson || data.birthdayToday} />
@@ -127,18 +127,22 @@
           />
           <Button type="submit" size="small" variant="outlined">{m.status_save()}</Button>
         </form>
-        <Button href="/settings/profile" size="small" variant="outlined">{m.nav_edit_profile()}</Button>
-        <Button href="/settings/theme" size="small" variant="outlined">🎨 {m.nav_theme()}</Button>
-        <Button href="/u/{p.username}/book" size="small" variant="outlined">📖 {m.book_link()}</Button>
+        <div class="fh-profile-actions">
+          <Button href="/settings/profile" size="small" variant="outlined">{m.nav_edit_profile()}</Button>
+          <Button href="/settings/theme" size="small" variant="outlined">🎨 {m.nav_theme()}</Button>
+          <Button href="/u/{p.username}/book" size="small" variant="outlined">📖 {m.book_link()}</Button>
+        </div>
       {:else if !placeholder && p.status === "active"}
-        <FriendButtons relation={data.relation} name={p.displayName} />
-        <Button href="/messages/{p.username}" size="small" variant="outlined">💬 {m.profile_message()}</Button>
+        <div class="fh-profile-actions">
+          <FriendButtons relation={data.relation} name={p.displayName} />
+          <Button href="/messages/{p.username}" size="small" variant="outlined">💬 {m.profile_message()}</Button>
+        </div>
         {#if data.bf}<BestFriendButtons name={p.displayName} bf={data.bf} />{/if}
       {/if}
     </CardContent>
   </Card>
 
-  <section class="ui-layout-column" aria-labelledby="friends-title">
+  <section class="ui-layout-column fh-panel fh-panel-friends" aria-labelledby="friends-title">
     <h2 id="friends-title">{m.friends_title()} <span class="fh-muted">· {m.friends_count({ count: data.friendCount })}</span></h2>
     {#if data.friends.length}
       <ul class="fh-friend-row">
@@ -156,7 +160,7 @@
     {/if}
   </section>
 
-  <section class="ui-layout-column" aria-labelledby="visitors-title">
+  <section class="ui-layout-column fh-panel fh-panel-visitors" aria-labelledby="visitors-title">
     <h2 id="visitors-title">{m.visitors_title()}</h2>
     {#if data.visitors.length}
       <ol class="fh-visitors">
@@ -174,7 +178,7 @@
   </section>
 
   {#if data.albums.length || data.isMe}
-    <section class="ui-layout-column" aria-labelledby="albums-title">
+    <section class="ui-layout-column fh-panel fh-panel-albums" aria-labelledby="albums-title">
       <h2 id="albums-title">{m.profile_albums()}</h2>
       {#if data.albums.length}
         <div class="fh-album-grid">
@@ -188,11 +192,11 @@
     </section>
   {/if}
 
-  <section class="ui-layout-column" aria-labelledby="wall-title">
+  <section class="ui-layout-column fh-wall" aria-labelledby="wall-title">
     <h2 id="wall-title">{m.wall_title()}</h2>
 
     {#if data.canWrite}
-      <form method="post" action="?/wallPost" class="ui-form fh-composer" use:enhance={withToast(m.wall_posted)}>
+      <form method="post" action="?/wallPost" class="ui-form fh-composer fh-composer-card" use:enhance={withToast(m.wall_posted)}>
         <Textarea
           label={data.isMe ? m.wall_write_own() : m.wall_write_label({ owner: possessive(p.displayName, getLocale()) })}
           name="body"

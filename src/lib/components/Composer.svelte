@@ -10,15 +10,19 @@
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
   import { confirmToast } from "#lib/client/toast.ts"
   import PhotoUploader from "#lib/components/PhotoUploader.svelte"
+  import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { MAX_POST_PHOTOS, POST_MAX } from "#lib/domain/feed.ts"
   import { POLL_MAX_OPTIONS, POLL_OPTION_MAX } from "#lib/domain/polls.ts"
   import { m } from "#lib/paraglide/messages.js"
 
   let {
     name,
+    me,
     form,
   }: {
+    /** First name, for the prompt. */
     name: string
+    me: { displayName: string; avatarKey: string | null }
     form: { problem?: string; body?: string; options?: string[] } | null | undefined
   } = $props()
 
@@ -66,7 +70,7 @@
 <form
   method="post"
   action="?/post"
-  class="ui-form fh-composer"
+  class="ui-form fh-composer fh-composer-card"
   bind:this={composer}
   use:enhance={() =>
     async ({ result, update, formElement }) => {
@@ -83,17 +87,26 @@
       formElement.querySelector("textarea")?.focus()
     }}
 >
-  <Textarea
-    label={m.composer_label({ name })}
-    name="body"
-    maxlength={POST_MAX}
-    value={form?.body ?? ""}
-    error={!!problem}
-    endText={problem}
-    {@attach mentionAutocomplete()}
-  />
+  <div class="fh-composer-field">
+    <UserAvatar name={me.displayName} avatarKey={me.avatarKey} size="small" />
+    <!-- The prompt is the placeholder; the same words stay the field's name. -->
+    <Textarea
+      label={m.composer_label({ name })}
+      hideLabel
+      placeholder={m.composer_label({ name })}
+      name="body"
+      maxlength={POST_MAX}
+      autoFit
+      value={form?.body ?? ""}
+      error={!!problem}
+      endText={problem}
+      {@attach mentionAutocomplete()}
+    />
+  </div>
   <input type="hidden" name="photoIds" value={photoIds.join(",")} />
-  <details class="fh-poll-builder" bind:open={pollOpen}>
+  <!-- With JavaScript the poll button in the row below opens this; without
+       it, the summary does (fh-poll-builder in app.css). -->
+  <details id="fh-poll-builder" class="fh-poll-builder" bind:open={pollOpen}>
     <summary>📊 {m.poll_make()}</summary>
     <p class="fh-muted">{m.poll_make_hint({ max: POLL_MAX_OPTIONS })}</p>
     {#each { length: POLL_MAX_OPTIONS }, i (i)}
@@ -118,10 +131,21 @@
       description={m.composer_photos_hint()}
     />
   {/if}
-  <div class="ui-layout-row fh-composer-actions">
+  <div class="fh-composer-actions">
     {#if !showPhotos}
-      <Button type="button" variant="outlined" onclick={showUploader}>📷 {m.composer_add_photos()}</Button>
+      <Button type="button" size="small" variant="transparent" onclick={showUploader}>📷 {m.composer_photos()}</Button>
     {/if}
+    <Button
+      type="button"
+      size="small"
+      variant="transparent"
+      class="fh-poll-toggle"
+      aria-expanded={pollOpen}
+      aria-controls="fh-poll-builder"
+      onclick={() => (pollOpen = !pollOpen)}
+    >
+      📊 {m.poll_make_short()}
+    </Button>
     <!-- Always present, so the change is announced. -->
     <span class="fh-muted" role="status">{busy ? m.composer_wait() : ""}</span>
     <Button type="submit" variant="filled" color="primary" disabled={busy}>{m.composer_post()}</Button>

@@ -154,14 +154,56 @@
     letter-spacing: 0.1em;
   }
 
-  /* A faint dotted "paper" behind everything. */
-  body {
-    background-color: var(--ui-surface);
+  /* Dotted scrapbook paper behind everything (theme v2, theme.css). */
+  body,
+  .fh-profile-theme {
+    background-color: var(--fh-page);
     background-image: radial-gradient(
-      color-mix(in oklch, var(--ui-text) 9%, transparent) 1px,
-      transparent 1.5px
+      color-mix(in oklch, var(--ui-text) 10%, transparent) 1.2px,
+      transparent 1.6px
     );
-    background-size: 18px 18px;
+    background-size: 22px 22px;
+  }
+
+  /* Links outside OPUI's rich text: the theme's ink, never browser blue.
+     :where() keeps this below every other link rule here. */
+  :where(a[href]:not([class])) {
+    color: var(--ui-primary-text, var(--ui-text));
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  /* Names read as names: bold ink, underlined on hover. */
+  :is(.fh-event-body > p, .fh-shout-meta, .fh-visitors li, .fh-comment-meta)
+    > a[href^="/u/"],
+  .fh-post-author a {
+    color: var(--ui-text);
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  /* A yellow highlighter swipe behind page and section headings. */
+  :is(
+    .fh-main > h1,
+    .fh-home > main > h1,
+    .fh-wall > h2,
+    .fh-home-shouts > h2
+  ) {
+    background: linear-gradient(
+      transparent 58%,
+      var(--fh-highlight) 58% 90%,
+      transparent 90%
+    );
+    box-decoration-break: clone;
+    inline-size: fit-content;
   }
 
   h1,
@@ -182,21 +224,47 @@
     position: sticky;
     inset-block-start: 0;
     z-index: 1;
-    padding: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
+    padding: 0.4rem var(--ui-space-3, 0.75rem);
     border-block-end: var(--ui-border-width, 2px) solid var(--ui-border-color);
-    background: var(--ui-surface-elevated);
+    background: var(--fh-header);
+    color: var(--fh-on-header);
+
+    & .fh-shell-menu,
+    & .fh-bell .ui-button {
+      color: var(--fh-on-header);
+    }
+
+    & > .ui-avatar {
+      outline: 2px solid var(--fh-ink);
+    }
   }
 
   .fh-brand {
     margin-inline-end: auto;
     font-family: var(--ui-font-heading);
     font-weight: 700;
-    font-size: var(--ui-font-size-600, 1.5rem);
-    /* The text shade of the primary: the plain orange fails contrast on the
-       light header (found by the axe e2e pass). */
-    color: var(--ui-primary-text, var(--ui-primary));
+    font-size: 1.6rem;
+    /* Ink on the orange bar, with a cream sticker edge. */
+    color: var(--fh-on-header);
     text-decoration: none;
+    text-shadow: 2px 2px 0 var(--ui-surface-elevated);
     letter-spacing: -0.01em;
+  }
+
+  /* The main menu (sidebar and drawer): the current page is a yellow sticker. */
+  .fh-nav a {
+    border-radius: var(--ui-button-radius, 999px);
+    font-weight: 600;
+    margin-block: 2px;
+
+    &[aria-current="page"] {
+      background: var(--fh-highlight);
+      box-shadow:
+        inset 0 0 0 var(--ui-border-width, 2px) var(--ui-border-color),
+        var(--ui-shadow-control);
+      color: var(--ui-text);
+      rotate: -1.5deg;
+    }
   }
 
   .fh-shell-body {
@@ -266,13 +334,20 @@
 
   .fh-seeding {
     display: grid;
-    gap: var(--ui-space-1, 0.25rem);
-    margin: var(--ui-space-3, 0.75rem);
-    padding: var(--ui-space-3, 0.75rem) var(--ui-space-4, 1rem);
+    gap: 0.15rem;
+    font-size: var(--ui-font-size-small, 0.875rem);
+    margin: var(--ui-space-3, 0.75rem) var(--ui-space-4, 1rem) 0;
+    padding: 0.55rem 0.9rem;
     border: var(--ui-border-width, 2px) solid var(--ui-border-color);
     border-radius: var(--ui-radius);
-    box-shadow: var(--ui-shadow-control);
-    background: var(--ui-surface-tonal);
+    box-shadow: var(--ui-shadow-surface);
+    background: var(--fh-highlight);
+    rotate: -0.4deg;
+  }
+
+  .fh-seeding-meter a {
+    color: inherit;
+    font-weight: 700;
   }
 
   .fh-seeding p {
@@ -290,7 +365,7 @@
     gap: var(--ui-space-3, 0.75rem);
   }
 
-  .fh-composer > :is(button, .ui-button):last-child {
+  .fh-composer > :is(button, .ui-button)[type="submit"] {
     justify-self: end;
   }
 
@@ -357,11 +432,86 @@
     margin-inline-start: var(--ui-space-1, 0.25rem);
   }
 
+  /* The timeline and wall composers: a card of their own. */
+  .fh-composer-card {
+    background: var(--ui-surface);
+    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    border-radius: calc(var(--ui-radius) + 2px);
+    box-shadow: var(--ui-shadow-surface);
+    gap: var(--ui-space-2, 0.5rem);
+    padding: var(--ui-space-3, 0.75rem);
+  }
+
+  .fh-composer-card textarea {
+    font-size: 1.05rem;
+    min-block-size: 3.25rem;
+  }
+
+  /* The timeline composer: avatar beside the field, tools in one row under it. */
+  .fh-composer-field {
+    align-items: start;
+    display: flex;
+    gap: var(--ui-space-2, 0.5rem);
+  }
+
+  .fh-composer-field > .ui-textarea {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .fh-composer-field > .ui-avatar {
+    margin-block-start: 0.2rem;
+  }
+
   .fh-composer-actions {
-    justify-content: flex-end;
+    align-items: center;
+    border-block-start: 1px solid var(--fh-hairline);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-1, 0.25rem);
+    padding-block-start: var(--ui-space-2, 0.5rem);
+
+    & .ui-button.ui-transparent {
+      color: var(--ui-text);
+      font-weight: 600;
+    }
+  }
+
+  /* Pushes Publish to the end (and holds the "wait for photos" message). */
+  .fh-composer-actions > [role="status"] {
+    margin-inline-start: auto;
+  }
+
+  /* Without JavaScript the <details> summary opens the poll; with it, the
+     button in the row does, and a closed builder takes no room. */
+  .fh-poll-toggle {
+    display: none;
+  }
+
+  @media (scripting: enabled) {
+    .fh-poll-toggle {
+      display: inline-flex;
+    }
+
+    .fh-poll-builder > summary {
+      display: none;
+    }
+
+    .fh-poll-builder:not([open]) {
+      display: none;
+    }
   }
 
   /* Feed */
+  .fh-home > main {
+    gap: var(--ui-space-3, 0.75rem);
+  }
+
+  .fh-home > main > h1 {
+    font-size: var(--ui-font-size-600, 1.6rem);
+    margin-block: var(--ui-space-1, 0.25rem) 0;
+  }
+
   .fh-feed-tabs {
     display: flex;
     align-items: center;
@@ -372,7 +522,7 @@
     display: flex;
     gap: var(--ui-space-2, 0.5rem);
     align-items: start;
-    padding-inline: var(--ui-space-2, 0.5rem);
+    padding: 0.15rem var(--ui-space-2, 0.5rem);
   }
 
   .fh-event p {
@@ -386,12 +536,12 @@
   }
 
   .fh-event-quote {
-    border-inline-start: 3px solid var(--ui-border-color);
+    border-inline-start: 4px solid oklch(from var(--fh-pink) 0.72 0.15 h);
+    border-radius: 2px;
     color: inherit;
     display: block;
     padding-inline-start: var(--ui-space-2, 0.5rem);
     text-decoration: none;
-    font-style: italic;
   }
 
   .fh-event-photos {
@@ -415,8 +565,22 @@
     font-weight: normal;
   }
 
+  .fh-post {
+    --ui-card-padding: 0.9rem;
+  }
+
+  .fh-post hgroup > p {
+    font-size: var(--ui-font-size-small, 0.875rem);
+    margin: 0.1rem 0 0;
+  }
+
   .fh-post-time {
     color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 
   .fh-post-photos {
@@ -481,6 +645,10 @@
 
   .fh-post-tools {
     margin-inline-start: auto;
+
+    & .ui-button {
+      color: color-mix(in oklch, var(--ui-text) 70%, transparent);
+    }
   }
 
   /* The emoji picker wraps instead of running off a phone screen. */
@@ -494,7 +662,7 @@
   }
 
   .fh-comments {
-    border-block-start: 1px dashed var(--ui-border-color);
+    border-block-start: 1px solid var(--fh-hairline);
     display: grid;
     gap: var(--ui-space-2, 0.5rem);
     margin-block-start: var(--ui-space-3, 0.75rem);
@@ -529,6 +697,13 @@
 
   .fh-comment .fh-reactions {
     margin-block-start: 0;
+  }
+
+  /* Comment and shout fields: one-line pills. */
+  .fh-comment-form,
+  .fh-shout-form {
+    --ui-field-border-width: 1.5px;
+    --ui-field-radius: 999px;
   }
 
   .fh-comment-form {
@@ -567,17 +742,46 @@
     z-index: 2;
   }
 
+  /* Page-level lists (members, inbox, notifications) and the leaderboard:
+     one sticker each, rows inside. */
+  .fh-main > :is(.ui-list.ui-bordered, .fh-notifications),
+  .fh-main > section > .ui-list.ui-bordered,
+  .fh-leaderboard {
+    background: var(--ui-surface);
+    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    border-radius: var(--ui-radius);
+    box-shadow: var(--ui-shadow-surface);
+    overflow: hidden;
+  }
+
+  .fh-leaderboard {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .fh-leaderboard-member a {
+    color: var(--ui-text);
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
   .fh-notifications {
     display: grid;
-    gap: var(--ui-space-1, 0.25rem);
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
+  .fh-notification + .fh-notification {
+    border-block-start: 1px solid var(--fh-hairline);
+  }
+
   .fh-notification {
     align-items: center;
-    border-radius: var(--ui-radius);
     display: flex;
     gap: var(--ui-space-3, 0.75rem);
     padding: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
@@ -636,7 +840,6 @@
 
   /* A profile in its owner's theme (domain/profile-theme.ts) */
   .fh-profile-theme {
-    background: var(--ui-surface);
     border-radius: var(--ui-radius);
     color: var(--ui-text);
     margin-block: var(--ui-space-4, 1rem);
@@ -649,6 +852,125 @@
       var(--ui-surface-tonal),
       var(--ui-surface) 45%
     );
+  }
+
+  /* ─── Profile: a cover in the owner's color, then two columns ─── */
+
+  .fh-profile {
+    inline-size: min(100% - 2rem, 62rem);
+  }
+
+  .fh-profile-card {
+    --ui-card-padding: 1.1rem;
+
+    /* The cover: the stripes come from the profile's own palette. */
+    &::before {
+      background: var(--fh-cover);
+      block-size: 8rem;
+      content: "";
+      margin-block-end: -3.5rem;
+    }
+
+    /* Phones: the avatar on the cover, the name under it. */
+    & > .ui-header > .ui-layout-row {
+      align-items: start;
+      flex-direction: column;
+      gap: var(--ui-space-2, 0.5rem);
+    }
+
+    & .ui-avatar.ui-large {
+      block-size: 6rem;
+      border: 4px solid var(--ui-surface);
+      box-shadow: var(--ui-shadow-control);
+      font-size: 2rem;
+      inline-size: 6rem;
+    }
+
+    /* Wider: side by side, the name below the cover's edge. */
+    @media (width >= 40rem) {
+      & > .ui-header > .ui-layout-row {
+        flex-direction: row;
+        gap: var(--ui-space-4, 1rem);
+      }
+
+      & .ui-avatar.ui-large {
+        block-size: 7rem;
+        font-size: 2.25rem;
+        inline-size: 7rem;
+      }
+
+      & hgroup {
+        padding-block-start: 3.9rem;
+      }
+    }
+
+    & h1 {
+      font-size: var(--ui-font-size-700, 2rem);
+      line-height: 1.1;
+      margin: 0;
+    }
+  }
+
+  .fh-profile-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2, 0.5rem);
+  }
+
+  /* Friends, visitors and albums: pastel stickers. */
+  .fh-panel {
+    background: var(--ui-surface);
+    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    border-radius: var(--ui-radius);
+    box-shadow: var(--ui-shadow-surface);
+    gap: var(--ui-space-2, 0.5rem);
+    padding: 0.9rem;
+
+    & > h2 {
+      font-size: var(--ui-font-size-500, 1.15rem);
+      margin: 0;
+    }
+  }
+
+  .fh-panel-friends {
+    background: var(--fh-pink);
+  }
+
+  .fh-panel-visitors {
+    background: var(--fh-mint);
+  }
+
+  .fh-wall > h2 {
+    margin-block: 0;
+  }
+
+  @media (width >= 70rem) {
+    .fh-profile {
+      align-items: start;
+      display: grid;
+      gap: var(--ui-space-4, 1rem);
+      grid-template-columns: 17rem minmax(0, 1fr);
+      grid-template-rows: auto auto auto auto 1fr;
+    }
+
+    .fh-profile-card {
+      grid-column: 1 / -1;
+    }
+
+    .fh-panel {
+      grid-column: 1;
+    }
+
+    .fh-wall {
+      grid-column: 2;
+      grid-row: 2 / 6;
+    }
+
+    /* Two columns of album cards fit the side column. */
+    .fh-panel-albums .fh-album-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   /* Theme settings */
@@ -744,9 +1066,24 @@
 
   .fh-visitors li {
     align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ui-space-2, 0.5rem);
+    column-gap: var(--ui-space-2, 0.5rem);
+    display: grid;
+    grid-template-columns: auto 1fr;
+
+    & > .ui-avatar {
+      grid-row: span 2;
+    }
+
+    & > a {
+      align-self: end;
+      line-height: 1.15;
+    }
+
+    & > .fh-muted {
+      font-size: var(--ui-font-size-small, 0.875rem);
+      grid-column: 2;
+      line-height: 1.15;
+    }
   }
 
   /* The "Friendship ended with Mudasir" card */
@@ -849,6 +1186,23 @@
 
   .fh-message-tools .ui-reactions-add {
     opacity: 0.6;
+  }
+
+  .fh-thread .ui-messages {
+    background: var(--ui-surface);
+    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    border-radius: var(--ui-radius);
+    box-shadow: var(--ui-shadow-surface);
+    padding: var(--ui-space-4, 1rem);
+  }
+
+  .fh-thread .ui-message > .ui-content {
+    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    box-shadow: var(--ui-shadow-control);
+  }
+
+  .fh-thread .ui-message:not(.ui-outgoing) > .ui-content {
+    background: var(--fh-mint);
   }
 
   .fh-seen {
@@ -961,8 +1315,9 @@
     margin: 0;
   }
 
-  .fh-shout-meta a {
-    color: inherit;
+  /* Delete is there for the author and admins, but quiet. */
+  .fh-shout form .ui-button {
+    opacity: 0.55;
   }
 
   .fh-shout-body .fh-rich-text {
@@ -1015,10 +1370,10 @@
     }
 
     .fh-home-shouts {
-      background: var(--ui-surface-elevated);
+      background: var(--fh-mint);
       border: var(--ui-border-width, 2px) solid var(--ui-border-color);
       border-radius: var(--ui-radius);
-      box-shadow: var(--ui-shadow-control);
+      box-shadow: var(--ui-shadow-surface);
       display: block;
       inset-block-start: 4.5rem;
       margin-block: var(--ui-space-6, 2rem);

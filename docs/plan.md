@@ -278,6 +278,17 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - It's a cover page, then the greetings, then the album, each part starting a new page. A greeting never splits over two pages, and the app's frame and the book's tools are hidden in print.
   - "Skriv ut eller spara som PDF" opens the browser's print dialog, so the PDF costs the server nothing but one page load and the photos.
   - Capped at 1000 greetings and 300 album photos.
+- **Day 26 notes (theme v2, "Klistermärke"):**
+  - **Why:** after day 25 the site worked but still wore the day-4 draft theme, so it read as unfinished ("I'm still on day 7 when it comes to what it looks like"). Three directions were mocked as CSS overrides on a seeded local copy (Fräsch: modern and soft; Klistermärke: refined stickers; Glans 2004: glossy). The user picked Klistermärke.
+  - **The look:** cards are stickers (near-white, ink outline, hard 4px offset shadow) on dotted cream paper. There's an orange header bar with ink text, a yellow highlighter behind page headings, the current menu item as a tilted yellow sticker, pill buttons, and mint and pink boxes (the shoutbox, profile panels, incoming messages).
+  - **Tokens:** everything is in `theme.css`, derived from `--ui-palette-source`, including Fredahead's own `--fh-*` tokens (`--fh-page`, `--fh-header`, `--fh-highlight`, `--fh-mint`, `--fh-pink`, `--fh-cover`, `--fh-ink`, `--fh-hairline`). They're declared on the same `:where(html, .ui-palette, …)` selector as OPUI's tokens, so a themed profile recomputes them with its own color: a blue profile gets blue cover stripes and its own accent set. The accents are fixed turns round the color wheel from the source (+45° highlight, +115° mint, +300° pink).
+  - **Page vs. card:** OPUI's outlined Card paints `--ui-surface`, the same token as the page, so cards vanished into the background. `--ui-surface` is now the card color and the page has its own `--fh-page`.
+  - **Links:** OPUI only styles links inside `.ui-rich-text`/`.ui-link`, so every other link was browser blue. App links now get the ink color through a zero-specificity `:where()` rule, and names (posts, events, shouts, visitors, leaderboard) are bold ink that underlines on hover.
+  - **The composer:** your avatar beside a field whose placeholder is the prompt (the label is still there, hidden). Below it is one row of tools: "📷 Foton", "📊 Omröstning" and Publicera.
+    - The poll builder is still a `<details>`. With JavaScript, `@media (scripting: enabled)` hides its summary and the row's button toggles it (`aria-expanded`). Without JavaScript the summary works as before (covered in `feed.spec.ts`).
+  - **The profile:** a striped cover in the owner's color, a 7rem avatar over its edge, and the action buttons in a row. On wide screens friends, visitors and albums sit in a side column next to the wall. The wall's form looks like the timeline composer.
+  - **Vibes:** "soft" and "glossy" now also set `--ui-shadow-surface`, since cards use it.
+  - **Checked by hand:** light and dark, the phone layout, and themed profiles (blue/brutalist, pink/dark/soft, green/light/glossy). The screenshots came from a local copy seeded through the UI.
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)
