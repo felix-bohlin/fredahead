@@ -95,7 +95,7 @@
       </aside>
     {/each}
     {#if !data.feed.older}
-      <Composer name={firstName} {form} />
+      <Composer name={firstName} me={data.user} {form} />
     {/if}
 
     <!-- OPUI Tabs are radios; changing one loads that tab (a plain GET form without

@@ -8,6 +8,7 @@
 -->
 <script lang="ts">
   import {
+    Avatar,
     Button,
     Dialog,
     DialogContent,
@@ -27,16 +28,29 @@
   import Icon from "#lib/components/Icon.svelte"
   import PhotoUploader from "#lib/components/PhotoUploader.svelte"
   import { MAX_POST_PHOTOS, POST_MAX } from "#lib/domain/feed.ts"
+  import { mediaUrl } from "#lib/domain/images.ts"
   import { POLL_MAX_OPTIONS, POLL_OPTION_MAX } from "#lib/domain/polls.ts"
   import { m } from "#lib/paraglide/messages.js"
 
   let {
     name,
+    me,
     form,
   }: {
+    /** First name, for the prompt. */
     name: string
+    /** Your avatar beside the prompt. */
+    me: { displayName: string; avatarKey: string | null }
     form: { problem?: string; body?: string; options?: string[]; ends?: string } | null | undefined
   } = $props()
+
+  const initials = $derived(
+    me.displayName
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? "")
+      .join(""),
+  )
 
   const id = $props.id()
   const uid = `fh-composer-${id}`
@@ -130,7 +144,7 @@
 <form
   method="post"
   action="?/post"
-  class="ui-form fh-composer"
+  class="ui-form fh-composer fh-composer-card"
   use:enhance={once(() =>
     async ({ result, update, formElement }) => {
       await update()
@@ -156,7 +170,17 @@
     aria-labelledby={labelId}
     {@attach mentionAutocomplete()}
   >
-    {#snippet label()}<span id={labelId}>{m.composer_label({ name })}</span>{/snippet}
+    <!-- The avatar is decoration: the field's name is the label text alone. -->
+    {#snippet label()}
+      <span class="fh-composer-prompt">
+        {#if me.avatarKey}
+          <Avatar size="small" src={mediaUrl("avatar", me.avatarKey, "t")} alt="" aria-hidden="true" />
+        {:else}
+          <Avatar size="small" aria-hidden="true">{initials}</Avatar>
+        {/if}
+        <span id={labelId}>{m.composer_label({ name })}</span>
+      </span>
+    {/snippet}
     {#snippet bottom()}
       <Button
         type="button"

@@ -68,8 +68,8 @@
   <title>{m.profile_title({ owner: possessive(p.displayName, getLocale()) })} · {m.site_name()}</title>
 </svelte:head>
 
-<main class={["fh-main", "ui-layout-column", scope && "fh-profile-theme", scope?.class]} style={scope?.style} data-theme-scope={scope ? "" : undefined}>
-  <Card as="section" variant="outlined">
+<main class={["fh-main", "ui-layout-column", "fh-profile", scope && "fh-profile-theme", scope?.class]} style={scope?.style} data-theme-scope={scope ? "" : undefined}>
+  <Card as="section" variant="outlined" class="fh-profile-card">
     <CardHeader as="div">
       <div class="ui-layout-media fh-profile-head">
         <UserAvatar name={p.displayName} size="large" avatarKey={p.avatarKey} crown={p.isBirthdayPerson || data.birthdayToday} />
@@ -146,7 +146,7 @@
     </CardContent>
   </Card>
 
-  <section class="ui-layout-column" aria-labelledby="friends-title">
+  <section class="ui-layout-column fh-panel fh-panel-friends" aria-labelledby="friends-title">
     <h2 id="friends-title">{m.friends_title()} <span class="fh-muted fh-heading-note">· {m.friends_count({ count: data.friendCount })}</span></h2>
     {#if data.friends.length}
       <ul class="fh-friend-row">
@@ -164,7 +164,7 @@
     {/if}
   </section>
 
-  <section class="ui-layout-column" aria-labelledby="visitors-title">
+  <section class="ui-layout-column fh-panel fh-panel-visitors" aria-labelledby="visitors-title">
     <h2 id="visitors-title">{m.visitors_title()}</h2>
     {#if data.visitors.length}
       <ol class="fh-visitors">
@@ -182,7 +182,7 @@
   </section>
 
   {#if data.albums.length || data.isMe}
-    <section class="ui-layout-column" aria-labelledby="albums-title">
+    <section class="ui-layout-column fh-panel fh-panel-albums" aria-labelledby="albums-title">
       <h2 id="albums-title">{m.profile_albums()}</h2>
       {#if data.albums.length}
         <div class="fh-album-grid">
@@ -196,11 +196,11 @@
     </section>
   {/if}
 
-  <section class="ui-layout-column" aria-labelledby="wall-title">
+  <section class="ui-layout-column fh-wall" aria-labelledby="wall-title">
     <h2 id="wall-title">{m.wall_title()}</h2>
 
     {#if data.canWrite}
-      <form method="post" action="?/wallPost" class="ui-form fh-composer" use:enhance={withToast(m.wall_posted)}>
+      <form method="post" action="?/wallPost" class="ui-form fh-composer fh-composer-card" use:enhance={withToast(m.wall_posted)}>
         <Textarea
           label={data.isMe ? m.wall_write_own() : m.wall_write_label({ owner: possessive(p.displayName, getLocale()) })}
           name="body"

@@ -165,7 +165,16 @@ test("holding a reaction shows who reacted, without pressing it", async ({
   const link = post.getByRole("link", { name: "Vem reagerade?" }).first()
   await expect(link).not.toBeInViewport()
 
-  // A real finger: down, held past the long-press time, then lifted.
+  // A real finger: down, held past the long-press time, then lifted. The
+  // pill sits mid-screen first (with room to scroll, however short the
+  // feed), so the spot is above the bottom drawer and the tap there below
+  // lands outside it.
+  await page.evaluate(() => {
+    document.body.style.paddingBlockEnd = "100vh"
+  })
+  await heart.evaluate((pill) =>
+    pill.scrollIntoView({ block: "center", behavior: "instant" }),
+  )
   const box = (await heart.boundingBox())!
   const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
   const cdp = await context.newCDPSession(page)

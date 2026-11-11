@@ -110,7 +110,7 @@
 </script>
 
 {#snippet navList()}
-  <List variant="transparent">
+  <List variant="transparent" class="fh-nav">
     {#each items as item (item.href)}
       <ListItem href={item.href} aria-current={isCurrent(item.href, page.url.pathname) ? "page" : undefined}>
         {#snippet start()}<Icon name={item.icon} />{/snippet}

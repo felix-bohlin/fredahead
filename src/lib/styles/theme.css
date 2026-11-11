@@ -1,14 +1,17 @@
 /*
- * Fredahead theme, v1 (for art direction).
+ * Fredahead theme v2: "Klistermärke" (picked by the user, Nov 2026).
  *
- * Mood: a 2000s Swedish youth community, remembered fondly. Chunky borders
- * and hard offset shadows (from OPUI's brutalist theme), a warm orange that
- * nods to early-web portals, rounded "bubbly" headings, and a faint dotted
- * paper background.
+ * Mood: a 2000s Swedish youth community, remembered fondly, as a scrapbook.
+ * Cards are stickers: near-white, with ink outlines and hard offset shadows
+ * (from OPUI's brutalist theme) on a dotted cream page. An orange header
+ * bar, a yellow highlighter behind headings, a few pastel boxes, pill
+ * buttons, rounded "bubbly" headings.
  *
  * Rules for this file: tokens only, in @layer theme.custom, and every
  * hue-bearing role derives from --ui-palette-source, so a profile that sets
- * its own source color inside a .ui-palette scope recolors everything.
+ * its own source color inside a .ui-palette scope recolors everything. The
+ * --fh-* tokens are Fredahead's own (used in app.css); they sit in the same
+ * block so they're recomputed in every .ui-palette scope too.
  */
 @import "@fontsource-variable/fredoka/index.css";
 @import "@fontsource-variable/nunito/index.css";
@@ -20,18 +23,28 @@
     --ui-gray-hue: 60;
     --ui-gray-chroma: 0.015;
 
+    /* The page: cream, a little warmer than the source, with dots (app.css). */
+    --fh-page: light-dark(
+      oklch(from var(--ui-palette-source) 0.955 0.035 calc(h + 35)),
+      oklch(from var(--ui-palette-source) 0.2 0.018 h)
+    );
+    /* Cards and fields: the stickers on it. */
     --ui-surface: light-dark(
-      oklch(from var(--ui-palette-source) 0.965 0.022 h),
-      oklch(from var(--ui-palette-source) 0.25 0.02 h)
+      oklch(from var(--ui-palette-source) 0.995 0.005 calc(h + 35)),
+      oklch(from var(--ui-palette-source) 0.27 0.02 h)
     );
     --ui-surface-elevated: light-dark(
-      oklch(from var(--ui-palette-source) 0.995 0.006 h),
-      oklch(from var(--ui-palette-source) 0.3 0.022 h)
+      oklch(1 0 0),
+      oklch(from var(--ui-palette-source) 0.31 0.022 h)
     );
     --ui-surface-filled: var(--ui-surface-elevated);
     --ui-surface-tonal: light-dark(
       oklch(from var(--ui-palette-source) 0.89 0.075 h),
       oklch(from var(--ui-palette-source) 0.36 0.05 h)
+    );
+    --ui-field-bg-color: light-dark(
+      oklch(from var(--ui-palette-source) 0.975 0.02 calc(h + 35)),
+      oklch(from var(--ui-palette-source) 0.23 0.018 h)
     );
 
     /* Ink: a warm near-black instead of brutalist's pure black. */
@@ -39,14 +52,48 @@
       oklch(from var(--ui-palette-source) 0.22 0.03 h),
       oklch(from var(--ui-palette-source) 0.95 0.01 h)
     );
-    --ui-border-color: light-dark(
-      oklch(from var(--ui-palette-source) 0.24 0.04 h),
-      oklch(from var(--ui-palette-source) 0.12 0.02 h)
+    --fh-ink: light-dark(
+      oklch(from var(--ui-palette-source) 0.22 0.03 h),
+      oklch(from var(--ui-palette-source) 0.1 0.015 h)
     );
+    --ui-border-color: var(--fh-ink);
     --ui-shadow-control: 3px 3px 0 0 var(--ui-border-color);
+    --ui-shadow-surface: 4px 4px 0 0 var(--ui-border-color);
+    /* Faint lines inside a card (above the comments, the composer's tools). */
+    --fh-hairline: color-mix(in oklch, var(--ui-text) 15%, transparent);
 
-    /* Rounder than brutalist: friendly, not boxy. */
-    --ui-radius: 10px;
+    /* Friendly, not boxy: round cards, pill buttons. */
+    --ui-radius: 14px;
+    --ui-button-radius: 999px;
+    --ui-field-radius: 12px;
+
+    /* The orange bar on top; its text is always ink. */
+    --fh-header: light-dark(
+      oklch(from var(--ui-palette-source) 0.76 0.16 calc(h + 2)),
+      oklch(from var(--ui-palette-source) 0.62 0.16 h)
+    );
+    --fh-on-header: oklch(from var(--ui-palette-source) 0.2 0.03 h);
+
+    /* Accents, turned round the color wheel from the source so a profile's
+       own color brings its own set: orange gives yellow, mint and pink. */
+    --fh-highlight: light-dark(
+      oklch(from var(--ui-palette-source) 0.9 0.13 calc(h + 45)),
+      oklch(from var(--ui-palette-source) 0.42 0.09 calc(h + 45))
+    );
+    --fh-mint: light-dark(
+      oklch(from var(--ui-palette-source) 0.93 0.06 calc(h + 115)),
+      oklch(from var(--ui-palette-source) 0.32 0.05 calc(h + 115))
+    );
+    --fh-pink: light-dark(
+      oklch(from var(--ui-palette-source) 0.93 0.05 calc(h + 300)),
+      oklch(from var(--ui-palette-source) 0.32 0.05 calc(h + 300))
+    );
+    /* The profile cover: candy stripes in the owner's color. */
+    --fh-cover: repeating-linear-gradient(
+      -45deg,
+      oklch(from var(--ui-palette-source) 0.74 0.17 h) 0 22px,
+      oklch(from var(--ui-palette-source) 0.79 0.15 calc(h + 10)) 22px 44px
+    );
 
     --ui-font-heading:
       "Fredoka Variable", "Trebuchet MS", system-ui, sans-serif;
@@ -67,6 +114,7 @@
     );
     --ui-shadow-control: 0 2px 10px
       oklch(from var(--ui-palette-source) 0.3 0.05 h / 0.14);
+    --ui-shadow-surface: var(--ui-shadow-control);
   }
 
   :where(.fh-vibe-glossy) {
@@ -79,5 +127,6 @@
     --ui-shadow-control:
       0 6px 16px oklch(from var(--ui-palette-source) 0.45 0.15 h / 0.3),
       inset 0 1px 0 oklch(1 0 0 / 0.55);
+    --ui-shadow-surface: var(--ui-shadow-control);
   }
 }
