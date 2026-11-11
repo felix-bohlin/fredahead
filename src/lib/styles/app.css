@@ -1540,10 +1540,6 @@
 
   /* ─── @mention autocomplete (a listbox popover under the field) ─── */
 
-  .fh-mention {
-    display: contents;
-  }
-
   .fh-mention-list {
     background: var(--ui-surface-elevated);
     border: var(--ui-border-width, 2px) solid var(--ui-border-color);
