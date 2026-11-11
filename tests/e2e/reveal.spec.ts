@@ -70,7 +70,7 @@ test("the reveal: the card's link, a passkey, the splash, and everyone is told",
     await admin.page
       .getByLabel("Namn", { exact: true })
       .fill("Freda Födelsedag")
-    await admin.page.getByLabel(/^Användarnamn/).fill("freda")
+    await admin.page.getByLabel("Användarnamn", { exact: true }).fill("freda")
     // The profile form comes first; the big day's form has its own.
     await admin.page.getByRole("button", { name: "Spara" }).first().click()
     await expect(

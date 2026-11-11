@@ -25,8 +25,7 @@ test("admin creates the birthday person; friends fill the wall while the banner 
   await visit(page, "/admin")
   await page.getByRole("link", { name: /Födelsedagsbarnet/ }).click()
   await page.getByLabel("Namn", { exact: true }).fill("Freda Födelsedag")
-  // OPUI puts the hint inside the <label>, so it joins the name (logged in ui#443).
-  await page.getByLabel(/^Användarnamn/).fill("freda")
+  await page.getByLabel("Användarnamn", { exact: true }).fill("freda")
   await page.getByRole("button", { name: "Spara" }).click()
   await expect(toast(page, "Profilen är skapad.")).toBeVisible()
 
