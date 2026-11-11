@@ -39,6 +39,28 @@ pnpm exec wrangler d1 execute fredahead --remote --command "INSERT OR REPLACE IN
 
 Delete the row to go back to normal.
 
+## Staying on the free plan
+
+Workers and D1 stop at their free limits (the site errors until the next day) and never bill. **R2 bills past its free tier** (10 GB stored, 1M writes, 10M reads a month), so uploads are capped in `src/lib/domain/limits.ts`:
+
+- 8 GB of photos across the site (everyone, admins too), leaving room for avatars, previews and backups.
+- Per member: 1 GB of photos and 200 uploads per UTC day. Admins are exempt.
+- 10 invites per member in use at once (pending or accepted). At the limit, members can ask for more; admins get a notification and approve on `/admin/invites` (+10 each time). Admins have no limit.
+- The cron Worker deletes R2 objects nothing points at, one page of the bucket a night.
+
+How full is it?
+
+```bash
+pnpm exec wrangler d1 execute fredahead --remote --command "SELECT sum(photo_bytes) / 1e9 AS gb, max(photo_bytes) / 1e9 AS biggest_member_gb FROM user_stats"
+```
+
+Set up once in the Cloudflare dashboard (no code):
+
+1. **R2 usage alert:** Manage account → Notifications → Add → "Usage Based Billing", product R2, storage over 8 GB, so you hear about it before any charge.
+2. **Rate-limit rule** (one is free): fredahead.party → Security → WAF → Rate limiting rules. Match URI path starts with `/api/`, 100 requests per 10 seconds per IP, action Block for 10 seconds. It stops a runaway script before it uses up the Worker's daily requests.
+
+Never move media to a public R2 domain (it would bypass the Worker's request cap and make photos public), and set billing alerts before ever turning on Workers Paid.
+
 ## Backups and restores
 
 - **D1 Time Travel** (built in, the last 7 days on the free plan) is the first choice for undoing a mistake:

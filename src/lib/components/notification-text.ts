@@ -87,6 +87,12 @@ export function notificationText(item: NotificationItem): string {
       return m.notif_bf_dropped({ actor })
     case "new_login":
       return m.notif_new_login()
+    case "invite_request":
+      return m.notif_invite_request({ actor })
+    case "invites_granted":
+      return m.notif_invites_granted({
+        count: Number((item.data as { count?: number } | null)?.count ?? 0),
+      })
     case "group_added":
       return m.notif_group_added({
         actor,
@@ -109,6 +115,8 @@ const ABOUT_SOMEONE = [
 
 export function notificationHref(item: NotificationItem) {
   if (item.kind === "new_login") return "/settings/security"
+  if (item.kind === "invite_request") return "/admin/invites"
+  if (item.kind === "invites_granted") return "/invites"
   const shout = shoutOf(item)
   if (shout) return `/shouts#shout-${shout}`
   if (ABOUT_SOMEONE.includes(item.kind)) return `/u/${item.actorUsername}`

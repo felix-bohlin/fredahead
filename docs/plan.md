@@ -527,7 +527,8 @@ D1 has no interactive transactions. Every write is: read, compute effects, then 
   Reads are about 120 per feed view.
 
 - **CPU targets (p99):** pulse and media < 1 ms, passkey < 3 ms, feed SSR < 5 ms.
-- **Escape hatches:** raise the server pulse minimum, move media to an R2 custom domain, or Workers Paid ($5) for December only.
+- **Escape hatches:** raise the server pulse minimum, or Workers Paid ($5) for December only (set billing alerts first: Paid bills overage). Not an R2 custom domain: it would make media public and uncapped.
+- **R2 is the only service that bills past its free tier** (Workers and D1 just stop). Uploads are capped in `domain/limits.ts` (8 GB site, 1 GB and 200 a day per member), invites at 10 per member until an admin approves more, and the cron deletes orphaned objects. See the runbook, "Staying on the free plan".
 
 ## Schedule (Tue 10 Nov → Thu 3 Dec)
 

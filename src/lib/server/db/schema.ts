@@ -96,6 +96,10 @@ export const users = sqliteTable(
     invitedBy: integer("invited_by").references(
       (): AnySQLiteColumn => users.id,
     ),
+    /** Invites allowed in use at once; null is the default (domain/limits.ts). Raised by admins. */
+    inviteLimit: integer("invite_limit"),
+    /** When the member asked admins for more invites; cleared when answered. */
+    invitesRequestedAt: integer("invites_requested_at"),
     /** Random WebAuthn user handle (never the numeric id). */
     webauthnHandle: text("webauthn_handle").notNull(),
     createdAt: integer("created_at").notNull(),
@@ -134,7 +138,7 @@ export const users = sqliteTable(
   ],
 )
 
-/** Inputs to points and levels; written only by triggers. */
+/** Inputs to points and levels, and upload usage (domain/limits.ts); written only by triggers. */
 export const userStats = sqliteTable("user_stats", {
   userId: integer("user_id")
     .primaryKey()
@@ -153,6 +157,11 @@ export const userStats = sqliteTable("user_stats", {
   votes: integer("votes").notNull().default(0),
   shouts: integer("shouts").notNull().default(0),
   pmsSent: integer("pms_sent").notNull().default(0),
+  /** Bytes of this member's photos in R2 (domain/limits.ts). */
+  photoBytes: integer("photo_bytes").notNull().default(0),
+  /** Uploads (photos and avatars) on UTC day `upload_day` (ms / 86400000). */
+  uploadDay: integer("upload_day").notNull().default(0),
+  uploadsToday: integer("uploads_today").notNull().default(0),
 })
 
 export const credentials = sqliteTable(

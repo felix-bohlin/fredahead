@@ -12,6 +12,7 @@ import {
   mediaUrl,
   sniffImage,
 } from "#lib/domain/images.ts"
+import { checkUploadLimits } from "#lib/domain/limits.ts"
 import { isSameOriginRequest } from "#lib/domain/origins.ts"
 import { randomToken } from "#lib/domain/tokens.ts"
 import { forgetCachedUser } from "#lib/server/auth/session.ts"
@@ -26,6 +27,7 @@ import {
   cleanCaption,
   setAvatar,
 } from "#lib/server/services/photos.ts"
+import { uploadUsage } from "#lib/server/services/uploads.ts"
 import type { RequestHandler } from "./$types"
 
 const HEAD_BYTES = 65_536
@@ -56,6 +58,20 @@ export const POST: RequestHandler = async ({ request, url, locals }) => {
   ])
   const checked = checkUpload(kind, fullInfo, thumbInfo)
   if (!checked.ok) return jsonError(422, checked.problem)
+
+  // Free-plan limits (domain/limits.ts), checked before anything reaches R2.
+  const limits = checkUploadLimits({
+    kind,
+    isAdmin: canAdminister(user),
+    bytes: full.size + thumb.size,
+    usage: await uploadUsage(db(), user.id),
+    now: Date.now(),
+  })
+  if (!limits.ok)
+    return jsonError(
+      limits.problem === "daily_limit" ? 429 : 507,
+      limits.problem,
+    )
 
   let caption: string | null = null
   let albumId = 0

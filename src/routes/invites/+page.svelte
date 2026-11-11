@@ -38,12 +38,28 @@
   {/if}
 
   <Card as="section" variant="outlined">
-    <CardHeader><p>{m.invites_lead()}</p></CardHeader>
+    <CardHeader>
+      <p>{m.invites_lead()}</p>
+      {#if data.invitesLeft !== null && data.invitesLeft > 0}
+        <p class="fh-muted">{m.invites_left({ count: data.invitesLeft })}</p>
+      {/if}
+    </CardHeader>
     <CardContent>
-      <form method="post" action="?/create" class="ui-form fh-composer" use:enhance={keepFocus({ focus: () => document.querySelector<HTMLElement>("#invite-link input") })}>
-        <TextField label={m.invites_note()} name="note" maxlength={60} autocomplete="off" />
-        <Button type="submit" variant="filled" color="primary">{m.invites_create()}</Button>
-      </form>
+      {#if data.invitesLeft === 0}
+        <p><strong>{m.invites_used_up()}</strong></p>
+        {#if data.requested || (form && "requested" in form)}
+          <p class="fh-muted">{m.invites_requested()}</p>
+        {:else}
+          <form method="post" action="?/requestMore" use:enhance={withToast(m.invites_requested)}>
+            <Button type="submit" variant="filled" color="primary">{m.invites_request_more()}</Button>
+          </form>
+        {/if}
+      {:else}
+        <form method="post" action="?/create" class="ui-form fh-composer" use:enhance={keepFocus({ focus: () => document.querySelector<HTMLElement>("#invite-link input") })}>
+          <TextField label={m.invites_note()} name="note" maxlength={60} autocomplete="off" />
+          <Button type="submit" variant="filled" color="primary">{m.invites_create()}</Button>
+        </form>
+      {/if}
       {#if form && "link" in form && form.link}
         <p><strong>{m.invites_new()}</strong> · <span class="fh-muted">{m.invites_new_hint()}</span></p>
         <Copy id="invite-link" copiedLabel={m.copied()} failedLabel={m.copy_failed()}>

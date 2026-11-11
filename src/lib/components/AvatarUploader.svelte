@@ -35,7 +35,7 @@
       if (item) item.progress = fraction
     })
     if (!result.ok) {
-      item = { ...item, state: "error", message: result.problem === "type" ? m.upload_unreadable() : m.upload_failed() }
+      item = { ...item, state: "error", message: result.problem === "type" ? m.upload_unreadable() : result.problem === "daily_limit" ? m.upload_daily_limit() : m.upload_failed() }
       return
     }
     await invalidateAll()

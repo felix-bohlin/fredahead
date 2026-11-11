@@ -68,6 +68,9 @@
     if (problem === "type") return m.upload_unreadable()
     if (problem === "size" || problem === "dimensions") return m.upload_too_big()
     if (problem === "not_allowed" || problem === "gone") return m.upload_not_allowed()
+    if (problem === "daily_limit") return m.upload_daily_limit()
+    if (problem === "member_full") return m.upload_member_full()
+    if (problem === "site_full") return m.upload_site_full()
     return m.upload_failed()
   }
 

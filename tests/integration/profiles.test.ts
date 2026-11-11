@@ -233,11 +233,13 @@ describe("members and profiles", () => {
 describe("invites", () => {
   it("are listed newest first with their status, and can be revoked", async () => {
     const anna = await makeUser(env.db)
-    const first = await createInvite(env.db, {
+    const created = await createInvite(env.db, {
       inviterId: anna,
       note: "Till Lisa",
       now,
     })
+    if (!created.ok) throw new Error("invite")
+    const first = created.token
     await createInvite(env.db, { inviterId: anna, note: null, now: now + 1 })
     let list = await myInvites(env.db, anna, now + 2)
     expect(list.map((i) => [i.note, i.status])).toEqual([
@@ -258,11 +260,13 @@ describe("invites", () => {
   it("can't be revoked by someone else", async () => {
     const anna = await makeUser(env.db)
     const erik = await makeUser(env.db)
-    const token = await createInvite(env.db, {
+    const created = await createInvite(env.db, {
       inviterId: anna,
       note: null,
       now,
     })
+    if (!created.ok) throw new Error("invite")
+    const { token } = created
     await revokeInvite(env.db, {
       inviterId: erik,
       tokenHash: await sha256Hex(token),
