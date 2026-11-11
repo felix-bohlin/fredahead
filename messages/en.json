@@ -515,7 +515,7 @@
   "friends_none": "No friends here yet!",
   "friends_page_title": "{owner} friends",
   "status_label": "Your status",
-  "status_placeholder": "What are you up to right now?",
+  "status_placeholder": "What are you up to?",
   "status_save": "Update",
   "status_saved": "Sweet! Status updated.",
   "status_too_long": "Whoa, too long! At most 80 characters.",

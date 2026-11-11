@@ -1064,8 +1064,47 @@
   }
 
   .fh-status-form {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
+  }
+
+  /* Your own profile: the status line, then your shortcuts, set apart
+     from the facts above by a line. */
+  .fh-profile-own {
+    border-block-start: var(--ui-border-width, 2px) dashed
+      var(--ui-border-color);
+    gap: var(--ui-space-4, 1rem);
+    margin-block-start: var(--ui-space-2, 0.5rem);
+    padding-block-start: var(--ui-space-4, 1rem);
+  }
+
+  /* The shortcuts: a tidy row on wide screens. On phones three equal
+     tiles, the emoji over the label, instead of pills wrapping raggedly. */
+  .fh-profile-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2, 0.5rem);
+
+    @media (width < 40rem) {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+
+      & > .ui-button {
+        block-size: auto;
+        border-radius: var(--ui-radius);
+        flex-direction: column;
+        gap: var(--ui-space-1, 0.25rem);
+        line-height: 1.2;
+        padding: var(--ui-space-2, 0.5rem) var(--ui-space-1, 0.25rem);
+        text-align: center;
+        white-space: normal;
+
+        & > [aria-hidden] {
+          font-size: 1.3em;
+          line-height: 1;
+        }
+      }
+    }
   }
 
   .fh-friend-buttons form {

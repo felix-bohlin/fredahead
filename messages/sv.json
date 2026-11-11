@@ -515,7 +515,7 @@
   "friends_none": "Inga vänner här än!",
   "friends_page_title": "{owner} vänner",
   "status_label": "Din status",
-  "status_placeholder": "Vad pysslar du med just nu?",
+  "status_placeholder": "Vad pysslar du med?",
   "status_save": "Uppdatera",
   "status_saved": "Snyggt! Statusen är uppdaterad.",
   "status_too_long": "Oj, för långt! Högst 80 tecken.",

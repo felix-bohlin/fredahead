@@ -140,7 +140,7 @@
         {/if}
       </p>
       {#if data.isMe}
-        <div class="ui-layout-column ui-small">
+        <div class="ui-layout-column fh-profile-own">
           <form method="post" action="?/status" class="ui-form fh-composer fh-status-form" use:enhance={withToast(m.status_saved, { reset: false })}>
             <TextField
               label={m.status_label()}
@@ -153,10 +153,10 @@
             />
             <Button type="submit" variant="outlined">{m.status_save()}</Button>
           </form>
-          <div class="ui-layout-row ui-small">
-            <Button href="?edit=1" class="fh-edit-profile" size="small" variant="outlined" aria-expanded={editing} onclick={startEditing}>{m.nav_edit_profile()}</Button>
-            <Button href="/settings/theme" size="small" variant="outlined">🎨 {m.nav_theme()}</Button>
-            <Button href="/u/{p.username}/book" size="small" variant="outlined">📖 {m.book_link()}</Button>
+          <div class="fh-profile-tools">
+            <Button href="?edit=1" class="fh-edit-profile" size="small" variant="tonal" aria-expanded={editing} onclick={startEditing}><span aria-hidden="true">✏️</span> <span class="ui-text">{m.nav_edit_profile()}</span></Button>
+            <Button href="/settings/theme" size="small" variant="tonal"><span aria-hidden="true">🎨</span> <span class="ui-text">{m.nav_theme()}</span></Button>
+            <Button href="/u/{p.username}/book" size="small" variant="tonal"><span aria-hidden="true">📖</span> <span class="ui-text">{m.book_link()}</span></Button>
           </div>
         </div>
       {:else if !placeholder && p.status === "active"}
