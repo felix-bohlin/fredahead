@@ -10,7 +10,7 @@ async function loginAs(browser: Browser, username: string, name: string) {
   return { context, page }
 }
 
-test("the wall book: every greeting oldest first, ready to print", async ({
+test("the guestbook: every greeting oldest first, ready to print", async ({
   browser,
 }) => {
   const vera = await loginAs(browser, "book_vera", "Vera Vägg")
@@ -29,7 +29,7 @@ test("the wall book: every greeting oldest first, ready to print", async ({
   await vera.page.getByRole("link", { name: /Gästboken/ }).click()
   await expect(vera.page).toHaveURL("/u/book_vera/book")
   await expect(
-    vera.page.getByRole("heading", { name: "Vera Väggs vägg", level: 1 }),
+    vera.page.getByRole("heading", { name: "Vera Väggs gästbok", level: 1 }),
   ).toBeVisible()
   await expect(vera.page.getByText("2 hälsningar · 0 foton")).toBeVisible()
   const posts = vera.page.locator("article.fh-book-post")
