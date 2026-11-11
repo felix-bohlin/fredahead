@@ -90,6 +90,8 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
   return {
     now: Date.now(),
     editing: canEdit && url.searchParams.has("edit"),
+    /** Where saving or cancelling an edit goes (where "Edit" was pressed). */
+    back: safeBack(url.searchParams.get("back"), `/s/${id}`),
     post: {
       id: post.id,
       body: post.body,
@@ -141,7 +143,8 @@ export const actions: Actions = {
   },
   edit: async ({ params, locals, request }) => {
     const id = subjectId(params.id)
-    const body = String((await request.formData()).get("body") ?? "")
+    const form = await request.formData()
+    const body = String(form.get("body") ?? "")
     const result = await editPost(db(), {
       viewer: locals.user!,
       postId: id,
@@ -151,7 +154,8 @@ export const actions: Actions = {
     if (result === "not_found") error(404)
     if (result === "not_allowed") error(403)
     if (result !== "saved") return fail(400, { problem: result, body })
-    redirect(303, `/s/${id}`)
+    // Back where the post was edited (the feed, a wall), not its own page.
+    redirect(303, safeBack(form.get("back"), `/s/${id}`))
   },
 
   react: async ({ params, locals, request }) => {

@@ -122,16 +122,21 @@ test("write a post with photos, edit it, filter the feed and delete it", async (
   await expect(page).toHaveURL("/?tab=posts")
   await expect(postWith(page, "Första inlägget!")).toBeVisible()
 
-  // Edit on the post's page; the feed shows it was edited.
-  await postWith(page, "Första inlägget!")
-    .getByRole("link", { name: "Redigera" })
-    .click()
-  await expect(page).toHaveURL(/\/s\/\d+\?edit=1$/)
+  // Edit right there in the feed: no trip to the post's page and back.
+  const original = postWith(page, "Första inlägget!")
+  await original.getByRole("link", { name: "Redigera" }).click()
+  await expect(page).toHaveURL("/?tab=posts")
+  // Cancelling (Escape) leaves it as it was.
+  await page.getByLabel("Redigera inlägget").press("Escape")
+  await expect(page.getByLabel("Redigera inlägget")).toHaveCount(0)
+  await original.getByRole("link", { name: "Redigera" }).click()
   await page.getByLabel("Redigera inlägget").fill("Första inlägget, nu ändrat.")
   await page.getByRole("button", { name: "Spara" }).click()
-  await expect(page).toHaveURL(/\/s\/\d+$/)
-  await expect(page.getByText("Första inlägget, nu ändrat.")).toBeVisible()
-  await expect(page.getByText("redigerat")).toBeVisible()
+  await expect(page).toHaveURL("/?tab=posts")
+  await expect(page.getByLabel("Redigera inlägget")).toHaveCount(0)
+  const edited = postWith(page, "Första inlägget, nu ändrat.")
+  await expect(edited).toBeVisible()
+  await expect(edited.getByText("redigerat")).toBeVisible()
 
   // Delete from the feed: saying no keeps it, saying yes removes it.
   await page.goto("/")

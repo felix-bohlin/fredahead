@@ -27,6 +27,7 @@
 
   {#if data.editing}
     <form method="post" action="?/edit" class="ui-form fh-composer" use:enhance={withToast(m.post_saved, { reset: false })}>
+      <input type="hidden" name="back" value={data.back} />
       <Textarea
         label={m.post_edit_label()}
         name="body"
@@ -37,7 +38,7 @@
         {@attach mentionAutocomplete()}
       />
       <div class="ui-layout-row fh-composer-actions">
-        <Button href="/s/{post.id}" variant="outlined">{m.cancel()}</Button>
+        <Button href={data.back} variant="outlined">{m.cancel()}</Button>
         <Button type="submit" variant="filled" color="primary">{m.post_save()}</Button>
       </div>
     </form>
