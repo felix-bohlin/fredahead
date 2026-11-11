@@ -236,7 +236,7 @@
     min-block-size: 100dvh;
   }
 
-  /* The sticky header's height, rounded up (it measures 54px). */
+  /* The sticky header's height, rounded up (it measures about 53px). */
   :root {
     --fh-header-size: 3.5rem;
   }
