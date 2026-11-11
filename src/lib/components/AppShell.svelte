@@ -25,6 +25,7 @@
   import Icon from "#lib/components/Icon.svelte"
   import MessagesMenu from "#lib/components/MessagesMenu.svelte"
   import NotificationsMenu from "#lib/components/NotificationsMenu.svelte"
+  import ProfileHoverCard from "#lib/components/ProfileHoverCard.svelte"
   import ReactorsDrawer from "#lib/components/ReactorsDrawer.svelte"
   import { mediaUrl } from "#lib/domain/images.ts"
   import { possessive } from "#lib/domain/names.ts"
@@ -325,6 +326,9 @@
 
 <!-- Who reacted: one drawer for every reaction bar on the page. -->
 <ReactorsDrawer />
+
+<!-- The little profile over any name or avatar link. -->
+<ProfileHoverCard />
 
 <Drawer id="fh-nav-drawer" aria-label={m.nav_main()} oncancel={swallowClickThrough}>
   <DrawerHeader closeLabel={m.close()}>

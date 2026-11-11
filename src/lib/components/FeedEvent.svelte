@@ -30,6 +30,8 @@
     name={item.actor.displayName}
     size="x-small"
     avatarKey={item.actor.status === "deleted" ? null : item.actor.avatarKey}
+    href={item.actor.status === "deleted" ? undefined : `/u/${item.actor.username}`}
+    decorative
   />
   <div class="fh-event-body">
     <p>

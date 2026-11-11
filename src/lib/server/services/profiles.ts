@@ -7,12 +7,13 @@ import { and, desc, eq, lt, ne, sql } from "drizzle-orm"
 import { alias } from "drizzle-orm/sqlite-core"
 import { POINTS_CONFIG } from "#lib/config/points.ts"
 import { newId } from "#lib/domain/ids.ts"
-import { pointsSql } from "#lib/domain/points.ts"
+import { levelFor, pointsSql } from "#lib/domain/points.ts"
 import type { ProfileTheme } from "#lib/domain/profile-theme.ts"
 import { can, canPostOnWall, type Viewer } from "#lib/domain/permissions.ts"
 import { cleanBody } from "#lib/domain/text.ts"
 import type { Db } from "../db/client.ts"
 import { assertInBatch, isGuardFailure } from "../db/guard.ts"
+import { relation } from "./friends.ts"
 import { mentionNotifications, mentionRecipients } from "./mentions.ts"
 import {
   activities,
@@ -62,6 +63,40 @@ export async function profileByUsername(db: Db, username: string) {
     .where(and(eq(users.username, username), ne(users.status, "deleted")))
   return row ?? null
 }
+
+/** What the hover card over a name or avatar shows, as the viewer sees it. */
+export async function profileCard(db: Db, viewerId: number, username: string) {
+  const [row] = await db
+    .select({
+      id: users.id,
+      username: users.username,
+      displayName: users.displayName,
+      status: users.status,
+      isBirthdayPerson: users.isBirthdayPerson,
+      avatarKey: users.avatarKey,
+      statusText: users.statusText,
+      bestFriendUsername: bestFriend.username,
+      bestFriendName: bestFriend.displayName,
+      friends: userStats.friends,
+      points: sql<number>`coalesce(${sql.raw(pointsSql(POINTS_CONFIG))}, 0)`,
+    })
+    .from(users)
+    .leftJoin(bestFriend, eq(bestFriend.id, users.bestFriendId))
+    .leftJoin(userStats, eq(userStats.userId, users.id))
+    .where(and(eq(users.username, username), ne(users.status, "deleted")))
+  if (!row) return null
+  const { id, points, ...card } = row
+  const level = levelFor(points, POINTS_CONFIG)
+  return {
+    ...card,
+    friends: card.friends ?? 0,
+    points,
+    level: { number: level.number, sv: level.level.sv, en: level.level.en },
+    relation: await relation(db, viewerId, id),
+  }
+}
+
+export type ProfileCard = NonNullable<Awaited<ReturnType<typeof profileCard>>>
 
 export async function wallPosts(db: Db, wallOwnerId: number, before?: number) {
   const author = alias(users, "author")

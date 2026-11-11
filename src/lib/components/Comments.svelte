@@ -59,7 +59,7 @@
         {@const gone = comment.author.status === "deleted"}
         {@const name = gone ? m.former_member() : comment.author.displayName}
         <li id="s-{comment.id}" class="fh-comment">
-          <UserAvatar {name} size="x-small" avatarKey={gone ? null : comment.author.avatarKey} />
+          <UserAvatar {name} size="x-small" avatarKey={gone ? null : comment.author.avatarKey} href={gone ? undefined : `/u/${comment.author.username}`} decorative />
           <div class="fh-comment-body">
             <p class="fh-comment-meta">
               {#if gone}<strong>{name}</strong>{:else}<a class="fh-name" href="/u/{comment.author.username}">{name}</a>{/if}

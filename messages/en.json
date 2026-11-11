@@ -894,5 +894,9 @@
     }
   ],
   "book_wall": "The wall",
-  "book_empty": "The wall is empty so far. Someone should scribble something!"
+  "book_empty": "The wall is empty so far. Someone should scribble something!",
+  "hovercard_wall": "To the wall",
+  "hovercard_you": "Hey, that's you! Looking good :)",
+  "hovercard_not_here": "{name} hasn't found the way here yet, but the wall is open!",
+  "hovercard_failed": "Whoops, the card glitched. Try again!"
 }

@@ -133,7 +133,7 @@
           {@const gone = shout.author.status === "deleted"}
           {@const name = gone ? m.former_member() : shout.author.displayName}
           <li class="fh-shout" id="shout-{shout.id}">
-            <UserAvatar {name} size="x-small" avatarKey={gone ? null : shout.author.avatarKey} />
+            <UserAvatar {name} size="x-small" avatarKey={gone ? null : shout.author.avatarKey} href={gone ? undefined : `/u/${shout.author.username}`} decorative />
             <div class="fh-shout-body">
               <p class="fh-shout-meta">
                 {#if gone}<strong>{name}</strong>{:else}<a class="fh-name" href="/u/{shout.author.username}">{name}</a>{/if}
