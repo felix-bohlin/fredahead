@@ -1674,9 +1674,11 @@
     font-size: 2rem;
   }
 
+  /* Over everything, but only to look at: taps go to the page underneath. */
   .fh-confetti {
     inset: 0;
     overflow: hidden;
+    pointer-events: none;
     position: fixed;
     z-index: 3;
   }
