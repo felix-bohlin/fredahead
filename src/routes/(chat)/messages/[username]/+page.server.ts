@@ -1,10 +1,17 @@
 import { error, fail } from "@sveltejs/kit"
-import { seenByOther } from "#lib/domain/messages.ts"
+import {
+  isTyping,
+  otherTypingUntil,
+  readPointerOf,
+  seenByOther,
+  TYPING_MS,
+} from "#lib/domain/messages.ts"
 import { db } from "#lib/server/db/index.ts"
 import {
   deleteMessage,
   markThreadRead,
   sendMessage,
+  setTyping,
   thread,
 } from "#lib/server/services/messages.ts"
 import { profileByUsername } from "#lib/server/services/profiles.ts"
@@ -40,8 +47,16 @@ export const load: PageServerLoad = async ({
   const lastMine = [...messages]
     .reverse()
     .find((message) => message.senderId === me.id)
+  const now = Date.now()
   return {
-    now: Date.now(),
+    now,
+    /** Who's typing right now (a name each, like a group's). */
+    typing:
+      conversation && isTyping(otherTypingUntil(conversation, me.id), now)
+        ? [other.displayName]
+        : [],
+    /** Where my reading stopped, for the "new messages" line. */
+    readUpTo: conversation ? readPointerOf(conversation, me.id) : 0,
     other: {
       id: other.id,
       username: other.username,
@@ -89,6 +104,17 @@ export const actions: Actions = {
     if (Number.isSafeInteger(upTo) && upTo > 0)
       await markThreadRead(db(), locals.user!.id, other.id, upTo)
     return { read: true }
+  },
+  typing: async ({ params, locals, request }) => {
+    const other = await otherOf(params.username, locals.user!.id)
+    const on = (await request.formData()).get("on") === "1"
+    await setTyping(
+      db(),
+      locals.user!.id,
+      other.id,
+      on ? Date.now() + TYPING_MS : 0,
+    )
+    return { typing: on }
   },
   delete: async ({ locals, request }) => {
     const id = Number((await request.formData()).get("id"))

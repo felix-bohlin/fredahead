@@ -6,6 +6,7 @@ import {
   inConversationOf,
   markThreadRead,
   sendMessage,
+  setTyping,
   thread,
   unreadConversations,
 } from "../../src/lib/server/services/messages.ts"
@@ -160,5 +161,33 @@ describe("private messages", () => {
     // No phantom unread for Erik, and the empty conversation leaves the inbox.
     expect(await unreadConversations(env.db, erik.id)).toBe(0)
     expect(await inbox(env.db, erik.id)).toEqual([])
+  })
+})
+
+describe("typing and unread counts", () => {
+  it("counts unread messages per conversation and shows who's typing until they send", async () => {
+    const anna = await member()
+    const erik = await member()
+    await send(anna, erik, "Ett")
+    await send(anna, erik, "Två")
+    const third = await send(anna, erik, "Tre")
+
+    // Fresh members: each has just this one conversation.
+    const row = async (viewer: Viewer, now = clock) =>
+      (await inbox(env.db, viewer.id, now))[0]
+    expect((await row(erik)).unreadCount).toBe(3)
+    expect((await row(anna)).unreadCount).toBe(0)
+    await markThreadRead(env.db, erik.id, anna.id, third - 1)
+    expect((await row(erik)).unreadCount).toBe(1)
+
+    // Erik types: Anna sees it until it runs out, or until he sends.
+    await setTyping(env.db, erik.id, anna.id, clock + 9_000)
+    expect((await row(anna, clock)).typing).toBe(true)
+    expect((await row(erik, clock)).typing).toBe(false)
+    expect((await row(anna, clock + 9_000)).typing).toBe(false)
+    await send(erik, anna, "Fyra")
+    expect((await row(anna, clock)).typing).toBe(false)
+    expect((await row(erik)).unreadCount).toBe(0)
+    expect((await row(anna)).unreadCount).toBe(1)
   })
 })

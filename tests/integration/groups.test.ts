@@ -18,6 +18,7 @@ import {
   markGroupRead,
   renameGroup,
   sendGroupMessage,
+  setGroupTyping,
 } from "../../src/lib/server/services/groups.ts"
 import { pulse } from "../../src/lib/server/services/notifications.ts"
 import { react, reactorsFor } from "../../src/lib/server/services/reactions.ts"
@@ -278,5 +279,45 @@ describe("group chats", () => {
       expect(
         await env.db.select().from(subjects).where(eq(subjects.id, line.id)),
       ).toEqual([])
+  })
+})
+
+describe("typing and unread counts in groups", () => {
+  it("counts unread texts (not lines) and shows when anyone else is typing", async () => {
+    const anna = await member()
+    const erik = await member()
+    const cia = await member()
+    const created = await createGroup(env.db, {
+      creator: anna,
+      name: "Skrivklubben",
+      memberIds: [erik.id, cia.id],
+      now: tick(),
+    })
+    if (!created.ok) throw new Error(created.problem)
+    const id = created.id
+    await say(anna, id, "Hej!")
+    await say(cia, id, "Tjena!")
+
+    const row = async (viewer: Viewer, now = clock) =>
+      (await groupsOf(env.db, viewer.id, now)).find((group) => group.id === id)!
+    // Erik: two texts unread (the "created" line doesn't count).
+    expect((await row(erik)).unreadCount).toBe(2)
+    expect((await row(cia)).unreadCount).toBe(0)
+
+    await setGroupTyping(env.db, erik.id, id, clock + 9_000)
+    expect((await row(anna)).typing).toBe(true)
+    expect((await row(erik)).typing).toBe(false)
+    expect((await row(anna, clock + 9_000)).typing).toBe(false)
+    const thread = await groupThread(env.db, { viewerId: anna.id, groupId: id })
+    expect(thread?.members.find((m) => m.userId === erik.id)?.typingUntil).toBe(
+      clock + 9_000,
+    )
+
+    // Sending stops it, and reads everything before it.
+    await say(erik, id, "Här!")
+    expect((await row(anna)).typing).toBe(false)
+    expect((await row(erik)).unreadCount).toBe(0)
+    // Anna: Cia's and Erik's, after her own.
+    expect((await row(anna)).unreadCount).toBe(2)
   })
 })

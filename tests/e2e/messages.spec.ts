@@ -274,3 +274,77 @@ test("the chat view: start chats from the dialog and hop between them in place",
   await expect(inbox.getByRole("link", { name: /Snackgänget/ })).toBeVisible()
   await eva.context.close()
 })
+
+test("typing indicators, unread counts, the new-messages line and the jump button", async ({
+  browser,
+}) => {
+  // Two people and two waits for the chat's 6 s refresh.
+  test.setTimeout(90_000)
+  const hugo = await loginAs(browser, "ty_hugo", "Hugo Skriv")
+  const ida = await loginAs(browser, "ty_ida", "Ida Skriv")
+
+  // Hugo writes three; Ida's inbox counts them.
+  await visit(hugo.page, "/messages/ty_ida")
+  const toIda = hugo.page.getByRole("textbox", { name: "Skriv till Ida Skriv" })
+  for (const line of ["Ett", "Två", "Tre"]) {
+    await toIda.fill(line)
+    await toIda.press("Enter")
+    await expect(chat(hugo.page).getByText(line, { exact: true })).toBeVisible()
+  }
+  await visit(ida.page, "/messages")
+  const inbox = ida.page.getByRole("region", { name: "Meddelanden" })
+  const row = inbox.getByRole("link", { name: /Hugo Skriv/ })
+  await expect(row).toContainText("3 olästa")
+
+  // Opening it: a line above the first unread one, and the count is gone.
+  await row.click()
+  await expect(ida.page).toHaveURL("/messages/ty_hugo")
+  const divider = chat(ida.page).locator(".fh-new-divider")
+  await expect(divider).toHaveText("Nytt sen sist!")
+  await expect(divider.locator("+ li")).toContainText("Ett")
+  await expect(row).not.toContainText("olästa")
+
+  // Hugo types: Ida sees "Hugo Skriv skriver…" in the chat and in the inbox.
+  await hugo.page.bringToFront()
+  await toIda.pressSequentially("Vänta, jag skriver", { delay: 30 })
+  await ida.page.bringToFront()
+  await expect(
+    ida.page.getByRole("status").filter({ hasText: "Hugo Skriv skriver…" }),
+  ).toBeVisible({ timeout: 15_000 })
+  await expect(row).toContainText("skriver…")
+  // Sending stops it.
+  await hugo.page.bringToFront()
+  await toIda.press("Enter")
+  await ida.page.bringToFront()
+  await expect(chat(ida.page).getByText("Vänta, jag skriver")).toBeVisible({
+    timeout: 15_000,
+  })
+  await expect(ida.page.getByText("Hugo Skriv skriver…")).toHaveCount(0)
+  await expect(row).not.toContainText("skriver…")
+
+  // Ida, scrolled up to read, isn't yanked down: a button says what's new.
+  const origin = new URL(hugo.page.url()).origin
+  for (let i = 1; i <= 20; i++) {
+    const response = await hugo.page.request.post("/messages/ty_ida?/send", {
+      form: { body: `Rad ${i}` },
+      headers: { origin, "x-sveltekit-action": "true" },
+    })
+    expect(response.ok()).toBe(true)
+  }
+  await expect(chat(ida.page).getByText("Rad 20", { exact: true })).toBeVisible(
+    { timeout: 15_000 },
+  )
+  await chat(ida.page).evaluate((element) => element.scrollTo({ top: 0 }))
+  await hugo.page.request.post("/messages/ty_ida?/send", {
+    form: { body: "Hallå där uppe!" },
+    headers: { origin, "x-sveltekit-action": "true" },
+  })
+  const jump = ida.page.getByRole("button", { name: "1 nytt meddelande ↓" })
+  await expect(jump).toBeVisible({ timeout: 15_000 })
+  await jump.click()
+  await expect(chat(ida.page).getByText("Hallå där uppe!")).toBeInViewport()
+  await expect(jump).toBeHidden()
+
+  await hugo.context.close()
+  await ida.context.close()
+})

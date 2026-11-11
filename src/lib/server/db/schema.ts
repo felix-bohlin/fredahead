@@ -586,6 +586,9 @@ export const pmConversations = sqliteTable(
     lastSenderId: integer("last_sender_id"),
     lowLastReadId: integer("low_last_read_id").notNull().default(0),
     highLastReadId: integer("high_last_read_id").notNull().default(0),
+    /** Each side's "typing" until this time (ms); 0 when not. */
+    lowTypingUntil: integer("low_typing_until").notNull().default(0),
+    highTypingUntil: integer("high_typing_until").notNull().default(0),
     updatedAt: integer("updated_at").notNull(),
   },
   (t) => [
@@ -640,6 +643,8 @@ export const groupMembers = sqliteTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     lastReadId: integer("last_read_id").notNull().default(0),
+    /** "Typing" until this time (ms); 0 when not. */
+    typingUntil: integer("typing_until").notNull().default(0),
     joinedAt: integer("joined_at").notNull(),
   },
   (t) => [

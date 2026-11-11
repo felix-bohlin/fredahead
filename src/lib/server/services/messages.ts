@@ -7,7 +7,12 @@ import { and, desc, eq, lt, or, sql } from "drizzle-orm"
 import { alias } from "drizzle-orm/sqlite-core"
 import { friendPair } from "#lib/domain/friends.ts"
 import { newId } from "#lib/domain/ids.ts"
-import { checkMessage, isUnread, THREAD_PAGE } from "#lib/domain/messages.ts"
+import {
+  checkMessage,
+  isTyping,
+  isUnread,
+  THREAD_PAGE,
+} from "#lib/domain/messages.ts"
 import { isActive, type Viewer } from "#lib/domain/permissions.ts"
 import type { Db } from "../db/client.ts"
 import { pmConversations, pmMessages, subjects, users } from "../db/schema.ts"
@@ -60,7 +65,9 @@ export async function sendMessage(
   }
   const id = newId(now)
   const mine =
-    sender.id === pair.userLow ? { lowLastReadId: id } : { highLastReadId: id }
+    sender.id === pair.userLow
+      ? { lowLastReadId: id, lowTypingUntil: 0 }
+      : { highLastReadId: id, highTypingUntil: 0 }
   await db.batch([
     db
       .insert(subjects)
@@ -72,7 +79,7 @@ export async function sendMessage(
       body: checked.body,
       createdAt: now,
     }),
-    // The sender has obviously read their own message.
+    // The sender has obviously read their own message, and stopped typing.
     db
       .update(pmConversations)
       .set({
@@ -87,8 +94,11 @@ export async function sendMessage(
   return { ok: true, id }
 }
 
-/** The inbox: newest conversation first, with the last message and unread state. */
-export async function inbox(db: Db, userId: number) {
+/**
+ * The inbox: newest conversation first, with the last message, unread state
+ * (and how many unread), and whether the other person is typing.
+ */
+export async function inbox(db: Db, userId: number, now = Date.now()) {
   const last = alias(pmMessages, "last")
   const rows = await db
     .select({
@@ -99,6 +109,10 @@ export async function inbox(db: Db, userId: number) {
       lastSenderId: pmConversations.lastSenderId,
       lowLastReadId: pmConversations.lowLastReadId,
       highLastReadId: pmConversations.highLastReadId,
+      otherTypingUntil: sql<number>`CASE WHEN ${pmConversations.userLow} = ${userId} THEN ${pmConversations.highTypingUntil} ELSE ${pmConversations.lowTypingUntil} END`,
+      unreadCount: sql<number>`(SELECT count(*) FROM pm_messages m
+        WHERE m.conversation_id = ${pmConversations.id} AND m.sender_id <> ${userId}
+          AND m.id > CASE WHEN ${pmConversations.userLow} = ${userId} THEN ${pmConversations.lowLastReadId} ELSE ${pmConversations.highLastReadId} END)`,
       updatedAt: pmConversations.updatedAt,
       otherUsername: other.username,
       otherName: other.displayName,
@@ -133,6 +147,8 @@ export async function inbox(db: Db, userId: number) {
       lastBody: row.lastBody ?? "",
       lastFromMe: row.lastSenderId === userId,
       unread: isUnread(row, userId),
+      unreadCount: isUnread(row, userId) ? row.unreadCount : 0,
+      typing: isTyping(row.otherTypingUntil, now),
     }))
 }
 
@@ -182,6 +198,25 @@ export async function markThreadRead(
     sql`UPDATE pm_conversations SET ${sql.raw(column)} = MAX(${sql.raw(column)}, ${upTo})
         WHERE user_low = ${pair.userLow} AND user_high = ${pair.userHigh}
           AND ${upTo} <= COALESCE(last_message_id, 0)`,
+  )
+}
+
+/**
+ * Says the viewer is typing to someone until `until` (0: stopped). Only an
+ * existing conversation: before the first message there's no one to tell.
+ */
+export async function setTyping(
+  db: Db,
+  viewerId: number,
+  otherId: number,
+  until: number,
+) {
+  const pair = friendPair(viewerId, otherId)
+  const column =
+    viewerId === pair.userLow ? "low_typing_until" : "high_typing_until"
+  await db.run(
+    sql`UPDATE pm_conversations SET ${sql.raw(column)} = ${until}
+        WHERE user_low = ${pair.userLow} AND user_high = ${pair.userHigh}`,
   )
 }
 

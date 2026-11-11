@@ -1563,10 +1563,6 @@
       color: var(--ui-text);
     }
 
-    & a[data-unread] .ui-text p:first-child {
-      font-weight: 700;
-    }
-
     & .ui-text p {
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1576,6 +1572,120 @@
     & .ui-end {
       align-items: center;
       display: flex;
+      gap: var(--ui-space-2, 0.5rem);
+    }
+  }
+
+  /* Unread in the inbox (and the header popover): the name and the last line
+     in bold, and a count. "skriver…" in the primary color, in italics. */
+  .fh-chat-list a[data-unread]:not([aria-current]) {
+    background: var(--ui-surface-tonal);
+  }
+
+  :is(.fh-chat-list, .fh-pm-menu) {
+    & a[data-unread] .ui-text p {
+      color: var(--ui-text-strong, var(--ui-text));
+      font-weight: 700;
+    }
+
+    & a[data-typing] .ui-text p:nth-child(2) {
+      color: var(--ui-primary);
+      font-style: italic;
+      font-weight: 600;
+    }
+  }
+
+  /* "Nytt sen sist!": a line across the thread above the first unread message. */
+  .fh-new-divider {
+    align-items: center;
+    color: var(--ui-critical);
+    display: flex;
+    font-size: var(--ui-font-size-caption, 0.75rem);
+    font-weight: 700;
+    gap: var(--ui-space-2, 0.5rem);
+    list-style: none;
+    margin-block: var(--ui-space-3, 0.75rem);
+
+    &::before,
+    &::after {
+      block-size: var(--ui-border-width, 2px);
+      background: currentColor;
+      content: "";
+      flex: 1;
+    }
+  }
+
+  /* "Anna skriver…": three bouncing dots in an incoming bubble, then the words. */
+  .fh-typing {
+    align-items: center;
+    color: var(--ui-text-muted, inherit);
+    display: flex;
+    font-size: var(--ui-font-size-caption, 0.75rem);
+    gap: var(--ui-space-2, 0.5rem);
+    margin-block-start: var(--ui-space-2, 0.5rem);
+  }
+
+  .fh-typing-dots {
+    background: var(--fh-mint);
+    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    border-radius: 1.25rem;
+    box-shadow: var(--ui-shadow-control);
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.6rem 0.75rem;
+
+    & > span {
+      animation: fh-typing 1.2s ease-in-out infinite;
+      background: currentColor;
+      block-size: 0.45rem;
+      border-radius: 50%;
+      color: var(--ui-text);
+      inline-size: 0.45rem;
+      opacity: 0.35;
+    }
+
+    & > span:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    & > span:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      & > span {
+        animation: none;
+        opacity: 0.6;
+      }
+    }
+  }
+
+  @keyframes fh-typing {
+    0%,
+    60%,
+    100% {
+      opacity: 0.35;
+      translate: 0 0;
+    }
+
+    30% {
+      opacity: 1;
+      translate: 0 -0.2rem;
+    }
+  }
+
+  /* "3 nya meddelanden ↓": stays at the bottom of the thread while you read above. */
+  .fh-chat-jump {
+    display: flex;
+    inset-block-end: var(--ui-space-2, 0.5rem);
+    justify-content: center;
+    margin-block-start: var(--ui-space-2, 0.5rem);
+    pointer-events: none;
+    position: sticky;
+
+    & > * {
+      box-shadow: var(--ui-shadow-overlay, var(--ui-shadow-control));
+      pointer-events: auto;
     }
   }
 

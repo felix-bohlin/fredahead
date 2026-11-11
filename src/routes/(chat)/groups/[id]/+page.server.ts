@@ -1,5 +1,6 @@
 import { error, fail, redirect } from "@sveltejs/kit"
 import { parseMemberIds, seenBy } from "#lib/domain/groups.ts"
+import { isTyping, TYPING_MS } from "#lib/domain/messages.ts"
 import { db } from "#lib/server/db/index.ts"
 import {
   addableMembers,
@@ -10,6 +11,7 @@ import {
   markGroupRead,
   renameGroup,
   sendGroupMessage,
+  setGroupTyping,
 } from "#lib/server/services/groups.ts"
 import { myReactions } from "#lib/server/services/reactions.ts"
 import type { Actions, PageServerLoad } from "./$types"
@@ -51,9 +53,21 @@ export const load: PageServerLoad = async ({
     .reverse()
     .find((message) => message.senderId === me.id)
   const newest = result.messages.at(-1)?.id ?? 0
+  const now = Date.now()
   return {
-    now: Date.now(),
+    now,
     group: { id: result.group.id, name: result.group.name },
+    /** Who else is typing right now. */
+    typing: result.members
+      .filter(
+        (member) =>
+          member.userId !== me.id &&
+          member.status === "active" &&
+          isTyping(member.typingUntil, now),
+      )
+      .map((member) => member.displayName),
+    /** Where my reading stopped, for the "new messages" line. */
+    readUpTo: myRow.lastReadId,
     members: result.members.map((member) => ({
       id: member.userId,
       username: member.username,
@@ -117,6 +131,16 @@ export const actions: Actions = {
     if (Number.isSafeInteger(upTo) && upTo > 0)
       await markGroupRead(db(), locals.user!.id, groupId(params.id), upTo)
     return { read: true }
+  },
+  typing: async ({ params, locals, request }) => {
+    const on = (await request.formData()).get("on") === "1"
+    await setGroupTyping(
+      db(),
+      locals.user!.id,
+      groupId(params.id),
+      on ? Date.now() + TYPING_MS : 0,
+    )
+    return { typing: on }
   },
   delete: async ({ locals, request }) => {
     const id = Number((await request.formData()).get("id"))

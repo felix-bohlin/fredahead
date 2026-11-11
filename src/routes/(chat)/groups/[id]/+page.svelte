@@ -19,10 +19,10 @@
     Textarea,
     TextField,
   } from "opui-css/svelte"
-  import { untrack } from "svelte"
+  import { onDestroy, untrack } from "svelte"
   import { enhance } from "$app/forms"
   import { invalidate } from "$app/navigation"
-  import { enterSends, excerpt } from "#lib/client/chat.svelte.ts"
+  import { enterSends, excerpt, typingPinger, typingText } from "#lib/client/chat.svelte.ts"
   import { swallowClickThrough } from "#lib/client/click-through.ts"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
   import { pulse } from "#lib/client/pulse.svelte.ts"
@@ -97,6 +97,15 @@
     })
   })
 
+  // The "new since you last looked" line: above the first message from
+  // others past where your reading stopped, as it was when you opened the
+  // chat (reading it moves the pointer, the line stays put).
+  const dividerBefore = untrack(() => data.messages.find((message) => !message.fromMe && message.kind === "text" && message.id > data.readUpTo)?.id ?? null)
+
+  // Tell the others you're typing (and stop when you leave).
+  const typer = typingPinger()
+  onDestroy(() => typer.stop())
+
   const newest = $derived.by(() => {
     const last = data.messages.at(-1)
     return last ? { id: last.id, fromMe: last.fromMe } : null
@@ -120,6 +129,7 @@
 
 <ChatPane
   {newest}
+  typing={typingText(data.typing)}
   older={data.more ? `?before=${data.messages[0]?.id}` : null}
   info={INFO}
   infoLabel={m.group_settings()}
@@ -135,6 +145,9 @@
   {#if data.messages.length}
     <Messages aria-label={data.group.name}>
       {#each data.messages as message, i (message.id)}
+        {#if message.id === dividerBefore}
+          <li class="fh-new-divider"><span>{m.chat_new_divider()}</span></li>
+        {/if}
         {#if message.kind !== "text"}
           <li class="fh-group-line fh-muted" id="s-{message.id}"><span class="ui-sr-only">{m.group_line_prefix()} </span>{lineText(message)}</li>
         {:else}
@@ -179,7 +192,7 @@
 
   {#snippet composer()}
     <p class="ui-sr-only" role="status">{announced}</p>
-    <form method="post" action="?/send" class="ui-form fh-composer fh-comment-form" use:enhance={keepFocus({ focus: (form) => form.querySelector("textarea") })}>
+    <form method="post" action="?/send" class="ui-form fh-composer fh-comment-form" onsubmit={typer.sent} use:enhance={keepFocus({ focus: (form) => form.querySelector("textarea") })}>
       <Textarea
         label={m.group_write({ name: data.group.name })}
         hideLabel
@@ -193,6 +206,7 @@
         error={!!sendProblem}
         endText={sendProblem === "too_long" ? m.thread_problem_too_long() : sendProblem ? m.wall_problem_empty() : undefined}
         onkeydown={enterSends}
+        oninput={typer.oninput}
         {@attach mentionAutocomplete()}
       />
       <Button type="submit" variant="filled" color="primary">{m.thread_send()}</Button>

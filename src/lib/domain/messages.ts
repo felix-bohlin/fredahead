@@ -9,6 +9,19 @@ export const THREAD_PAGE = 50
 /** While a thread is open, it refreshes this often (the pulse is slower). */
 export const THREAD_POLL_MS = 6_000
 
+/**
+ * Typing indicators ride on that refresh (no live connection on the free
+ * plan). While someone types, their browser says so at most every
+ * TYPING_PING_MS, and each ping holds for TYPING_MS: long enough to bridge
+ * two pings, short enough that a closed tab stops "typing" soon. Sending,
+ * or emptying the field, clears it at once.
+ */
+export const TYPING_PING_MS = 4_000
+export const TYPING_MS = 9_000
+
+/** Still typing at `now`? */
+export const isTyping = (until: number, now: number) => until > now
+
 export interface ConversationState {
   userLow: number
   userHigh: number
@@ -16,6 +29,19 @@ export interface ConversationState {
   lastSenderId: number | null
   lowLastReadId: number
   highLastReadId: number
+}
+
+/** The other person's "typing until" in a conversation. */
+export function otherTypingUntil(
+  conversation: ConversationState & {
+    lowTypingUntil: number
+    highTypingUntil: number
+  },
+  me: number,
+) {
+  return me === conversation.userLow
+    ? conversation.highTypingUntil
+    : conversation.lowTypingUntil
 }
 
 export function readPointerOf(conversation: ConversationState, userId: number) {

@@ -2,8 +2,10 @@ import { describe, expect, it } from "vite-plus/test"
 import {
   checkMessage,
   type ConversationState,
+  isTyping,
   isUnread,
   MESSAGE_MAX,
+  otherTypingUntil,
   readPointerOf,
   seenByOther,
 } from "./messages.ts"
@@ -52,5 +54,24 @@ describe("checkMessage", () => {
       ok: false,
       problem: "too_long",
     })
+  })
+})
+
+describe("typing", () => {
+  const typing = {
+    ...conversation(),
+    lowTypingUntil: 5_000,
+    highTypingUntil: 0,
+  }
+
+  it("reads the other side's typing time", () => {
+    expect(otherTypingUntil(typing, 2)).toBe(5_000)
+    expect(otherTypingUntil(typing, 1)).toBe(0)
+  })
+
+  it("is typing only until the time has passed", () => {
+    expect(isTyping(5_000, 4_999)).toBe(true)
+    expect(isTyping(5_000, 5_000)).toBe(false)
+    expect(isTyping(0, 1)).toBe(false)
   })
 })

@@ -10,7 +10,7 @@
   import { onMount } from "svelte"
   import { invalidate } from "$app/navigation"
   import { page } from "$app/state"
-  import { hrefOf, keyOf, lastLine, NEW_CHAT_ID, nameOf, newChat } from "#lib/client/chat.svelte.ts"
+  import { hrefOf, keyOf, NEW_CHAT_ID, nameOf, newChat, rowLine } from "#lib/client/chat.svelte.ts"
   import Icon from "#lib/components/Icon.svelte"
   import NewChatDialog from "#lib/components/NewChatDialog.svelte"
   import RelativeTime from "#lib/components/RelativeTime.svelte"
@@ -36,6 +36,14 @@
     return () => clearInterval(timer)
   })
 </script>
+
+{#snippet unreadMark(item: (typeof data.inbox)[number])}
+  {#if item.unreadCount}
+    <span class="fh-count"><span aria-hidden="true">{item.unreadCount > 9 ? "9+" : item.unreadCount}</span><span class="ui-sr-only">{m.nav_unread({ count: item.unreadCount })}</span></span>
+  {:else if item.unread}
+    <span class="fh-dot"><span class="ui-sr-only">{m.messages_unread()}</span></span>
+  {/if}
+{/snippet}
 
 <div class="fh-chat-frame">
   <main class="fh-chat" data-thread={inThread ? "" : undefined}>
@@ -75,14 +83,15 @@
               aria-current={page.url.pathname === hrefOf(item) ? "page" : undefined}
               data-unread={item.unread ? "" : undefined}
               label={nameOf(item)}
-              description={lastLine(item)}
+              description={rowLine(item)}
+              data-typing={item.typing ? "" : undefined}
             >
               {#snippet start()}
                 <UserAvatar name={nameOf(item)} size="small" avatarKey={item.type === "pm" ? item.other.avatarKey : null} />
               {/snippet}
               {#snippet end()}
                 <span class="fh-muted fh-chat-when"><RelativeTime time={item.updatedAt} now={data.inboxNow} /></span>
-                {#if item.unread}<span class="fh-dot"><span class="ui-sr-only">{m.messages_unread()}</span></span>{/if}
+                {@render unreadMark(item)}
               {/snippet}
             </ListItem>
           {/each}

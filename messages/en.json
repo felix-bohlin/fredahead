@@ -579,6 +579,21 @@
   "chat_info": "Chat info",
   "chat_profile": "Check out the profile",
   "chat_group_with": "Start a group chat with {name}",
+  "chat_typing_one": "{name} is typing…",
+  "chat_typing_two": "{first} and {second} are typing…",
+  "chat_typing_many": "Several people are typing…",
+  "chat_typing_short": "typing…",
+  "chat_new_divider": "New since you last looked!",
+  "chat_jump_new": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} new message ↓",
+        "countPlural=other": "{count} new messages ↓"
+      }
+    }
+  ],
   "messages_new": "New message",
   "messages_to": "To",
   "messages_open": "Start chatting",

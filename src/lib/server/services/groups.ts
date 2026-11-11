@@ -13,7 +13,7 @@ import {
   roomLeft,
 } from "#lib/domain/groups.ts"
 import { newId } from "#lib/domain/ids.ts"
-import { checkMessage, THREAD_PAGE } from "#lib/domain/messages.ts"
+import { checkMessage, isTyping, THREAD_PAGE } from "#lib/domain/messages.ts"
 import { isActive, type Viewer } from "#lib/domain/permissions.ts"
 import type { Db } from "../db/client.ts"
 import {
@@ -352,10 +352,10 @@ export async function sendGroupMessage(
       .update(groupChats)
       .set({ lastMessageId: id, lastSenderId: sender.id, updatedAt: now })
       .where(eq(groupChats.id, groupId)),
-    // The sender has read their own message.
+    // The sender has read their own message, and stopped typing.
     db
       .update(groupMembers)
-      .set({ lastReadId: id })
+      .set({ lastReadId: id, typingUntil: 0 })
       .where(
         and(
           eq(groupMembers.groupId, groupId),
@@ -391,6 +391,7 @@ export async function groupThread(
     .select({
       userId: groupMembers.userId,
       lastReadId: groupMembers.lastReadId,
+      typingUntil: groupMembers.typingUntil,
       username: users.username,
       displayName: users.displayName,
       status: users.status,
@@ -470,8 +471,11 @@ export async function markGroupRead(
   )
 }
 
-/** The viewer's groups for the inbox, with the last message and unread state. */
-export async function groupsOf(db: Db, userId: number) {
+/**
+ * The viewer's groups for the inbox, with the last message, unread state
+ * (and how many unread texts), and whether anyone else is typing.
+ */
+export async function groupsOf(db: Db, userId: number, now = Date.now()) {
   const rows = await db
     .select({
       id: groupChats.id,
@@ -483,6 +487,11 @@ export async function groupsOf(db: Db, userId: number) {
       lastBody: groupMessages.body,
       lastSenderName: users.displayName,
       members: sql<number>`(SELECT count(*) FROM group_members m WHERE m.group_id = ${groupChats.id})`,
+      unreadCount: sql<number>`(SELECT count(*) FROM group_messages u
+        WHERE u.group_id = ${groupChats.id} AND u.kind = 'text'
+          AND u.sender_id <> ${userId} AND u.id > ${groupMembers.lastReadId})`,
+      typingUntil: sql<number>`(SELECT COALESCE(max(t.typing_until), 0) FROM group_members t
+        WHERE t.group_id = ${groupChats.id} AND t.user_id <> ${userId})`,
     })
     .from(groupMembers)
     .innerJoin(groupChats, eq(groupChats.id, groupMembers.groupId))
@@ -499,7 +508,26 @@ export async function groupsOf(db: Db, userId: number) {
     lastSenderName: row.lastSenderName ?? null,
     lastFromMe: row.lastSenderId === userId,
     unread: isGroupUnread(row, userId, row.lastReadId),
+    unreadCount: isGroupUnread(row, userId, row.lastReadId)
+      ? row.unreadCount
+      : 0,
+    typing: isTyping(row.typingUntil, now),
   }))
+}
+
+/** Says the viewer is typing in a group until `until` (0: stopped). */
+export async function setGroupTyping(
+  db: Db,
+  viewerId: number,
+  groupId: number,
+  until: number,
+) {
+  await db
+    .update(groupMembers)
+    .set({ typingUntil: until })
+    .where(
+      and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, viewerId)),
+    )
 }
 
 /** Active members who aren't in the group (for "add people"). */

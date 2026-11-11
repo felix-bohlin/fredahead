@@ -13,7 +13,7 @@
   import PopoverHeader from "#lib/opui-next/components/Popover/PopoverHeader.svelte"
   import PopoverTitle from "#lib/opui-next/components/Popover/PopoverTitle.svelte"
   import { tick } from "svelte"
-  import { enterSends, hrefOf, keyOf, lastLine, nameOf } from "#lib/client/chat.svelte.ts"
+  import { enterSends, hrefOf, keyOf, nameOf, rowLine } from "#lib/client/chat.svelte.ts"
   import { pulse } from "#lib/client/pulse.svelte.ts"
   import Icon from "#lib/components/Icon.svelte"
   import RelativeTime from "#lib/components/RelativeTime.svelte"
@@ -254,7 +254,8 @@
             data-unread={item.unread ? "" : undefined}
             onclick={(event: MouseEvent) => onrowclick(event, item)}
             label={nameOf(item)}
-            description={lastLine(item)}
+            description={rowLine(item)}
+            data-typing={item.typing ? "" : undefined}
           >
             {#snippet start()}
               <UserAvatar
@@ -265,7 +266,9 @@
             {/snippet}
             {#snippet end()}
               <span class="fh-muted"><RelativeTime time={item.updatedAt} {now} /></span>
-              {#if item.unread}<span class="fh-dot"><span class="ui-sr-only">{m.messages_unread()}</span></span>{/if}
+              {#if item.unreadCount}
+                <span class="fh-count"><span aria-hidden="true">{item.unreadCount > 9 ? "9+" : item.unreadCount}</span><span class="ui-sr-only">{m.nav_unread({ count: item.unreadCount })}</span></span>
+              {:else if item.unread}<span class="fh-dot"><span class="ui-sr-only">{m.messages_unread()}</span></span>{/if}
             {/snippet}
           </ListItem>
         {/each}
