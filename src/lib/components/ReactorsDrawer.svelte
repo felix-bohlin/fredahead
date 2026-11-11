@@ -5,7 +5,7 @@
 <script lang="ts">
   import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "opui-css/svelte"
   import { afterNavigate } from "$app/navigation"
-  import { CLICK_WINDOW_MS } from "#lib/client/long-press.ts"
+  import { swallowClickThrough } from "#lib/client/click-through.ts"
   import { reactors } from "#lib/client/reactors.svelte.ts"
   import ReactorList from "#lib/components/ReactorList.svelte"
   import { m } from "#lib/paraglide/messages.js"
@@ -23,18 +23,6 @@
   })
   // Following a name in the list leaves the drawer behind.
   afterNavigate(() => dialog()?.close())
-
-  // A tap outside closes the drawer as the finger lifts, and the tap's click
-  // then lands on whatever is underneath (a link, a reaction): swallow it.
-  // "cancel" is the dismissal itself (also Escape), before that click.
-  function dismissed() {
-    const swallow = (event: MouseEvent) => {
-      event.preventDefault()
-      event.stopPropagation()
-    }
-    window.addEventListener("click", swallow, { capture: true, once: true })
-    setTimeout(() => window.removeEventListener("click", swallow, true), CLICK_WINDOW_MS)
-  }
 </script>
 
 <!-- While the opening press is still down, only Escape and the button close it. -->
@@ -44,7 +32,7 @@
   class="fh-reactors-drawer"
   scrollLock
   closedby={reactors.held ? "closerequest" : "any"}
-  oncancel={dismissed}
+  oncancel={swallowClickThrough}
   onclose={() => reactors.close()}
 >
   <DrawerHeader closeLabel={m.close()}>

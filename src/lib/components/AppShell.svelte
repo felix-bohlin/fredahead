@@ -18,6 +18,7 @@
   } from "opui-css/svelte"
   import { onNavigate } from "$app/navigation"
   import { page } from "$app/state"
+  import { swallowClickThrough } from "#lib/client/click-through.ts"
   import { pulse } from "#lib/client/pulse.svelte.ts"
   import { shoutbox } from "#lib/client/shoutbox.svelte.ts"
   import Icon from "#lib/components/Icon.svelte"
@@ -234,13 +235,21 @@
     color="primary"
     onclick={openShouts}
   >
-    <span aria-hidden="true">📣</span>
-    {m.shoutbox_title()}
+    <span class="fh-shout-fab-glyph" aria-hidden="true">📣</span>
+    <!-- On a phone only the megaphone shows; the name stays for screen readers. -->
+    <span class="fh-shout-fab-text">{m.shoutbox_title()}</span>
     {#if newShouts}<span class="fh-dot"></span><span class="ui-sr-only">({m.shoutbox_new()})</span>{/if}
   </Button>
 {/if}
 
-<Drawer id="fh-shout-drawer" side="block-end" class="fh-shout-drawer" onclose={() => (shoutsOpen = false)}>
+<!-- oncancel: a tap outside closes the drawer, and must not also click what's under it. -->
+<Drawer
+  id="fh-shout-drawer"
+  side="block-end"
+  class="fh-shout-drawer"
+  oncancel={swallowClickThrough}
+  onclose={() => (shoutsOpen = false)}
+>
   <DrawerHeader closeLabel={m.close()}>
     <DrawerTitle>📣 {m.shoutbox_title()}</DrawerTitle>
   </DrawerHeader>
@@ -260,7 +269,7 @@
 <!-- Who reacted: one drawer for every reaction bar on the page. -->
 <ReactorsDrawer />
 
-<Drawer id="fh-nav-drawer" aria-label={m.nav_main()}>
+<Drawer id="fh-nav-drawer" aria-label={m.nav_main()} oncancel={swallowClickThrough}>
   <DrawerHeader closeLabel={m.close()}>
     <DrawerTitle>{m.site_name()}</DrawerTitle>
   </DrawerHeader>

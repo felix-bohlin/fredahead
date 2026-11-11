@@ -1532,6 +1532,38 @@
     z-index: 2;
   }
 
+  /* On a phone the button is just the megaphone, out of the way of the page. */
+  @media (width < 40rem) {
+    .fh-shout-fab {
+      --_size: 3rem;
+
+      aspect-ratio: 1;
+      gap: 0;
+      padding: 0;
+    }
+
+    .fh-shout-fab-glyph {
+      font-size: 1.5em;
+    }
+
+    .fh-shout-fab-text {
+      block-size: 1px;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      overflow: hidden;
+      position: absolute;
+      white-space: nowrap;
+    }
+
+    /* The dot for news sits on the corner instead of after the name. */
+    .fh-shout-fab .fh-dot {
+      inset-block-start: -0.2rem;
+      inset-inline-end: -0.2rem;
+      margin: 0;
+      position: absolute;
+    }
+  }
+
   .fh-home-shouts {
     display: none;
   }
