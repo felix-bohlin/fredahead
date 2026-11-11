@@ -71,3 +71,46 @@ test("a dark, blue, pixel-font profile on a light site (and the cssTarget guard)
   await expect(page.locator("main[data-theme-scope]")).toHaveCount(0)
   await context.close()
 })
+
+test("the header toggle turns the site dark and back, and remembers it", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    locale: "sv-SE",
+    colorScheme: "light",
+  })
+  const page = await context.newPage()
+  await page.goto(adminLink("th_natt", "Nils Natt"))
+  await page.getByRole("button", { name: "Logga in som Nils Natt" }).click()
+  await expect(page).toHaveURL(/\/settings\/security/)
+  await visit(page, "/")
+
+  const toggle = page.getByRole("button", { name: "Mörkt läge" })
+  const body = page.locator("body")
+  await expect(toggle).toHaveAttribute("aria-pressed", "false")
+  expect(await backgroundLuminance(body)).toBeGreaterThan(0.5)
+
+  // Right away, without a request, and still dark after a reload.
+  await toggle.click()
+  await expect(toggle).toHaveAttribute("aria-pressed", "true")
+  await expect(page.locator("html")).toHaveClass(/\bui-dark\b/)
+  expect(await backgroundLuminance(body)).toBeLessThan(0.1)
+  await page.reload()
+  await expect(page.locator("html")).toHaveClass(/\bui-dark\b/)
+  await expect(toggle).toHaveAttribute("aria-pressed", "true")
+
+  // Without JavaScript the toggle is a form: it posts and comes back light.
+  const nojs = await browser.newContext({
+    locale: "sv-SE",
+    javaScriptEnabled: false,
+    storageState: await context.storageState(),
+  })
+  const plain = await nojs.newPage()
+  await plain.goto("/members")
+  await expect(plain.locator("html")).toHaveClass(/\bui-dark\b/)
+  await plain.getByRole("button", { name: "Mörkt läge" }).click()
+  await expect(plain).toHaveURL(/\/members$/)
+  await expect(plain.locator("html")).toHaveClass(/\bui-light\b/)
+  await nojs.close()
+  await context.close()
+})

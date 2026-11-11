@@ -1,3 +1,4 @@
+import { parseScheme, SCHEME_COOKIE } from "#lib/domain/scheme.ts"
 import { db } from "#lib/server/db/index.ts"
 import { requestNow } from "#lib/server/clock.ts"
 import { seedingProgress } from "#lib/server/services/birthday.ts"
@@ -8,8 +9,16 @@ import type { LayoutServerLoad } from "./$types"
 
 export const load: LayoutServerLoad = async ({ locals, cookies }) => {
   const user = locals.user
+  // The header toggle's choice (null follows the device).
+  const scheme = parseScheme(cookies.get(SCHEME_COOKIE))
   if (!user)
-    return { user: null, seeding: null, pulse: null, celebrations: null }
+    return {
+      user: null,
+      seeding: null,
+      pulse: null,
+      celebrations: null,
+      scheme,
+    }
   const now = requestNow(cookies)
   const [seeding, pulseNow, party] = await Promise.all([
     seedingProgress(db()),
@@ -33,5 +42,6 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
     seeding,
     pulse: pulseNow,
     celebrations: party,
+    scheme,
   }
 }

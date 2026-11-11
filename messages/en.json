@@ -173,6 +173,7 @@
   "approve_gone": "The code expired or was already used.",
   "unknown": "Unknown",
   "nav_open": "Open the menu",
+  "scheme_dark": "Dark mode",
   "nav_main": "Main menu",
   "account_menu": "Account menu for {name}",
   "nav_members": "Members",

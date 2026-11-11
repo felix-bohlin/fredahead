@@ -249,8 +249,14 @@
     color: var(--fh-on-header);
 
     & .fh-shell-menu,
+    & .fh-scheme .ui-button,
     & .fh-bell .ui-button {
       color: var(--fh-on-header);
+    }
+
+    /* The light/dark toggle (a form, so it works without JavaScript). */
+    & .fh-scheme {
+      display: flex;
     }
 
     & > .ui-avatar {
@@ -263,10 +269,10 @@
     font-family: var(--ui-font-heading);
     font-weight: 700;
     font-size: 1.6rem;
-    /* Ink on the orange bar, with a cream sticker edge. */
+    /* Ink on the pink bar, with a white sticker edge. */
     color: var(--fh-on-header);
     text-decoration: none;
-    text-shadow: 2px 2px 0 var(--ui-surface-elevated);
+    text-shadow: 2px 2px 0 oklch(0.99 0.01 340);
     letter-spacing: -0.01em;
   }
 
@@ -499,7 +505,7 @@
   }
 
   .fh-event-quote {
-    border-inline-start: 4px solid oklch(from var(--fh-pink) 0.72 0.15 h);
+    border-inline-start: 4px solid var(--ui-primary);
     border-radius: 2px;
     color: inherit;
     display: block;
@@ -1100,7 +1106,7 @@
   }
 
   .fh-panel-friends {
-    background: var(--fh-pink);
+    background: var(--fh-sky);
   }
 
   .fh-panel-visitors {

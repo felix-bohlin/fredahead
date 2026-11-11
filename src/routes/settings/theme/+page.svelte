@@ -28,8 +28,8 @@
 
   // Named for screen readers (the circles are just colors).
   const swatchNames: Record<string, () => string> = {
+    "#f43d99": m.color_pink,
     "#f0782b": m.color_orange,
-    "#e5486f": m.color_pink,
     "#b04fd6": m.color_purple,
     "#4f6ef7": m.color_blue,
     "#1ba6b8": m.color_teal,
