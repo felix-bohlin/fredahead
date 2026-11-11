@@ -193,6 +193,7 @@
   /* A yellow highlighter swipe behind page and section headings. */
   :is(
     .fh-main > h1,
+    .fh-main > hgroup > h1,
     .fh-home > main > h1,
     .fh-wall > h2,
     .fh-home-shouts > h2
@@ -752,6 +753,11 @@
     border-radius: var(--ui-radius);
     box-shadow: var(--ui-shadow-surface);
     overflow: hidden;
+  }
+
+  /* Hairlines between the rows, not ink. */
+  .fh-main .ui-list.ui-bordered > li {
+    --_divider-border-color: var(--fh-hairline);
   }
 
   .fh-leaderboard {
