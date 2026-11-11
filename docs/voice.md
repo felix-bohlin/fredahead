@@ -32,7 +32,7 @@ for a made-up one) shows the tone at paragraph length:
 > dina intressen. I en handvändning kan du exempelvis söka efter alla 20-åriga
 > hårdrockare från Bollnäs som gillar vitlök och bor hemma hos morsan. […]
 > Stå inte där och huttra, kom in vetja! […] Allt är såklart gratis så bli
-> medlem direkt! *kjamis*"
+> medlem direkt! \*kjamis\*"
 
 Note what makes it work: over-the-top adjectives ("vrålavancerade"), oddly
 specific silly examples (the garlic-loving hard rocker from Bollnäs), cosy
@@ -51,7 +51,7 @@ nicknames for features ("Krypin"), and a hug-and-kiss sign-off.
 - More from the second sample: himla (as in "himla massa"), balla töser å
   vassa grabbar, skoj/annat skoj, busa, kladda (scribble), vrålavancerad /
   vrål- as an intensifier, i en handvändning, morsan/farsan, "kom in vetja!" /
-  "bli medlem direkt vetja!", "stå inte där å huttra", *kjamis* (a smooch, as
+  "bli medlem direkt vetja!", "stå inte där å huttra", \*kjamis\* (a smooch, as
   a sign-off; sparingly).
 - Oddly specific, silly examples are on-voice in hints and leads ("typ alla
   vitlöksälskande hårdrockare från Bollnäs").
