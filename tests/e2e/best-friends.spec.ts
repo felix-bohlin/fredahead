@@ -25,38 +25,40 @@ test("Salman drops Mudasir for Erik: the meme card and a 💔", async ({
   const erik = await loginAs(browser, "bf_erik", "Erik Ek")
 
   // Friends first.
-  await press(salman.page, "/u/bf_mudasir", "Lägg till som vän")
-  await press(mudasir.page, "/u/bf_salman", "Acceptera")
-  await press(salman.page, "/u/bf_erik", "Lägg till som vän")
-  await press(erik.page, "/u/bf_salman", "Acceptera")
+  await press(salman.page, "/u/bf_mudasir", "Adda som vän")
+  await press(mudasir.page, "/u/bf_salman", "Ja, gärna!")
+  await press(salman.page, "/u/bf_erik", "Adda som vän")
+  await press(erik.page, "/u/bf_salman", "Ja, gärna!")
 
   // Salman and Mudasir become best friends.
-  await press(salman.page, "/u/bf_mudasir", "Fråga om att bli bästisar 💖")
-  await expect(toast(salman.page, "Bästisförfrågan skickad!")).toBeVisible()
+  await press(salman.page, "/u/bf_mudasir", "Bli bästisar? 💖")
+  await expect(toast(salman.page, "Bästisförfrågan skickad! 💌")).toBeVisible()
   await visit(mudasir.page, "/u/bf_salman")
   await expect(
-    mudasir.page.getByText("Salman Salt vill bli din bästis! 💖"),
+    mudasir.page.getByText("Åh! Salman Salt vill bli din bästis! 💖"),
   ).toBeVisible()
-  await mudasir.page.getByRole("button", { name: "Acceptera" }).click()
-  await expect(mudasir.page.getByText("Ni är bästisar 💖")).toBeVisible()
+  await mudasir.page.getByRole("button", { name: "Ja, gärna!" }).click()
+  await expect(mudasir.page.getByText("Ni är bästisar 4ever 💖")).toBeVisible()
   await expect(mudasir.page.getByText("Bästis: Mudasir Mint 💖")).toBeVisible()
 
   // Erik asks; Salman is warned whom he'd drop, and accepts anyway.
-  await press(erik.page, "/u/bf_salman", "Fråga om att bli bästisar 💖")
+  await press(erik.page, "/u/bf_salman", "Bli bästisar? 💖")
   await expect(
-    erik.page.getByText("Salman Salt är bästis med Mudasir Mint just nu."),
+    erik.page.getByText(
+      "Salman Salt är bästis med Mudasir Mint just nu – men vem vet? ;)",
+    ),
   ).toBeVisible()
   await visit(salman.page, "/u/bf_erik")
   await expect(
-    salman.page.getByText("Då slutar du vara bästis med Mudasir Mint."),
+    salman.page.getByText("Obs! Då slutar du vara bästis med Mudasir Mint."),
   ).toBeVisible()
-  await salman.page.getByRole("button", { name: "Acceptera" }).click()
-  await expect(salman.page.getByText("Ni är bästisar 💖")).toBeVisible()
+  await salman.page.getByRole("button", { name: "Ja, gärna!" }).click()
+  await expect(salman.page.getByText("Ni är bästisar 4ever 💖")).toBeVisible()
 
   // The meme card in the feed.
   await salman.page.goto("/?tab=events")
   const card = salman.page.locator(".fh-meme").first()
-  await expect(card).toContainText("Salman Salt har en ny bästis")
+  await expect(card).toContainText("Salman Salt har skaffat en ny bästis!")
   await expect(card.locator(".fh-meme-line").first()).toHaveText(
     "Friendship ended with Mudasir",
   )
@@ -67,7 +69,7 @@ test("Salman drops Mudasir for Erik: the meme card and a 💔", async ({
   // Mudasir hears about it.
   await mudasir.page.goto("/notifications")
   await expect(mudasir.page.locator(".fh-notifications")).toContainText(
-    "💔 Salman Salt är inte längre din bästis",
+    "💔 Snyft! Salman Salt är inte längre din bästis",
   )
 
   for (const person of [salman, mudasir, erik]) await person.context.close()

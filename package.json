@@ -34,7 +34,7 @@
     "@fontsource/comic-neue": "5.3.0",
     "@fontsource/pacifico": "5.3.0",
     "@fontsource/press-start-2p": "5.3.0",
-    "opui-css": "6.0.0-rc.2"
+    "opui-css": "6.0.0-rc.3"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",

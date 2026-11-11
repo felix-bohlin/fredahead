@@ -1,11 +1,13 @@
 /*
- * Fredahead theme v2: "Klistermärke" (picked by the user, Nov 2026).
+ * Fredahead theme v2: "Klistermärke" (picked by the user, Nov 2026), in the
+ * "Godispåse" palette (hot pink, plum ink, lemon/mint/sky; picked over
+ * violet and tangerine when the first brown-and-orange version felt flat).
  *
  * Mood: a 2000s Swedish youth community, remembered fondly, as a scrapbook.
  * Cards are stickers: near-white, with ink outlines and hard offset shadows
- * (from OPUI's brutalist theme) on a dotted cream page. An orange header
- * bar, a yellow highlighter behind headings, a few pastel boxes, pill
- * buttons, rounded "bubbly" headings.
+ * (from OPUI's brutalist theme) on dotted candy paper. A pink header bar,
+ * a lemon highlighter behind headings, mint and sky boxes, pill buttons,
+ * rounded "bubbly" headings.
  *
  * Rules for this file: tokens only, in @layer theme.custom, and every
  * hue-bearing role derives from --ui-palette-source, so a profile that sets
@@ -18,43 +20,45 @@
 
 @layer theme.custom {
   :where(html, .ui-palette, .ui-contrast-more) {
-    --ui-palette-source: oklch(0.7 0.18 50);
+    /* Hot pink: the whole palette, and a profile's own color, start here. */
+    --ui-palette-source: oklch(0.66 0.23 355);
     --ui-primary-source: var(--ui-palette-source);
-    --ui-gray-hue: 60;
-    --ui-gray-chroma: 0.015;
+    --ui-gray-hue: 330;
+    --ui-gray-chroma: 0.02;
 
-    /* The page: cream, a little warmer than the source, with dots (app.css). */
+    /* The page: pale candy paper, with dots (app.css). */
     --fh-page: light-dark(
-      oklch(from var(--ui-palette-source) 0.955 0.035 calc(h + 35)),
-      oklch(from var(--ui-palette-source) 0.2 0.018 h)
+      oklch(from var(--ui-palette-source) 0.95 0.035 calc(h - 15)),
+      oklch(from var(--ui-palette-source) 0.21 0.04 calc(h - 35))
     );
     /* Cards and fields: the stickers on it. */
     --ui-surface: light-dark(
-      oklch(from var(--ui-palette-source) 0.995 0.005 calc(h + 35)),
-      oklch(from var(--ui-palette-source) 0.27 0.02 h)
+      oklch(from var(--ui-palette-source) 0.995 0.006 calc(h - 15)),
+      oklch(from var(--ui-palette-source) 0.27 0.05 calc(h - 35))
     );
     --ui-surface-elevated: light-dark(
       oklch(1 0 0),
-      oklch(from var(--ui-palette-source) 0.31 0.022 h)
+      oklch(from var(--ui-palette-source) 0.31 0.05 calc(h - 35))
     );
     --ui-surface-filled: var(--ui-surface-elevated);
     --ui-surface-tonal: light-dark(
-      oklch(from var(--ui-palette-source) 0.89 0.075 h),
-      oklch(from var(--ui-palette-source) 0.36 0.05 h)
+      oklch(from var(--ui-palette-source) 0.9 0.07 h),
+      oklch(from var(--ui-palette-source) 0.36 0.08 h)
     );
     --ui-field-bg-color: light-dark(
-      oklch(from var(--ui-palette-source) 0.975 0.02 calc(h + 35)),
-      oklch(from var(--ui-palette-source) 0.23 0.018 h)
+      oklch(from var(--ui-palette-source) 0.975 0.015 calc(h - 15)),
+      oklch(from var(--ui-palette-source) 0.23 0.045 calc(h - 35))
     );
 
-    /* Ink: a warm near-black instead of brutalist's pure black. */
+    /* Ink: a deep plum (a deep version of whatever the source is), not
+       brutalist's black or v2's brown. */
     --ui-text: light-dark(
-      oklch(from var(--ui-palette-source) 0.22 0.03 h),
-      oklch(from var(--ui-palette-source) 0.95 0.01 h)
+      oklch(from var(--ui-palette-source) 0.27 0.1 calc(h - 30)),
+      oklch(from var(--ui-palette-source) 0.96 0.02 calc(h - 25))
     );
     --fh-ink: light-dark(
-      oklch(from var(--ui-palette-source) 0.22 0.03 h),
-      oklch(from var(--ui-palette-source) 0.1 0.015 h)
+      oklch(from var(--ui-palette-source) 0.27 0.1 calc(h - 30)),
+      oklch(from var(--ui-palette-source) 0.12 0.05 calc(h - 30))
     );
     --ui-border-color: var(--fh-ink);
     --ui-shadow-control: 3px 3px 0 0 var(--ui-border-color);
@@ -67,32 +71,24 @@
     --ui-button-radius: 999px;
     --ui-field-radius: 12px;
 
-    /* The orange bar on top; its text is always ink. */
+    /* The pink bar on top; its text is always ink. */
     --fh-header: light-dark(
-      oklch(from var(--ui-palette-source) 0.76 0.16 calc(h + 2)),
-      oklch(from var(--ui-palette-source) 0.62 0.16 h)
+      oklch(from var(--ui-palette-source) 0.72 0.2 h),
+      oklch(from var(--ui-palette-source) 0.62 0.2 h)
     );
-    --fh-on-header: oklch(from var(--ui-palette-source) 0.2 0.03 h);
+    --fh-on-header: oklch(from var(--ui-palette-source) 0.25 0.1 calc(h - 30));
 
-    /* Accents, turned round the color wheel from the source so a profile's
-       own color brings its own set: orange gives yellow, mint and pink. */
-    --fh-highlight: light-dark(
-      oklch(from var(--ui-palette-source) 0.9 0.13 calc(h + 45)),
-      oklch(from var(--ui-palette-source) 0.42 0.09 calc(h + 45))
-    );
-    --fh-mint: light-dark(
-      oklch(from var(--ui-palette-source) 0.93 0.06 calc(h + 115)),
-      oklch(from var(--ui-palette-source) 0.32 0.05 calc(h + 115))
-    );
-    --fh-pink: light-dark(
-      oklch(from var(--ui-palette-source) 0.93 0.05 calc(h + 300)),
-      oklch(from var(--ui-palette-source) 0.32 0.05 calc(h + 300))
-    );
+    /* Candy accents: lemon (highlighter, current page, the seeding banner;
+       grape in the dark, where lemon turns olive), mint and sky (boxes). Fixed colors, so they stay a pick'n'mix next to
+       any profile color. */
+    --fh-highlight: light-dark(oklch(0.93 0.15 105), oklch(0.42 0.15 310));
+    --fh-mint: light-dark(oklch(0.92 0.08 170), oklch(0.34 0.06 170));
+    --fh-sky: light-dark(oklch(0.92 0.06 235), oklch(0.34 0.06 235));
     /* The profile cover: candy stripes in the owner's color. */
     --fh-cover: repeating-linear-gradient(
       -45deg,
-      oklch(from var(--ui-palette-source) 0.74 0.17 h) 0 22px,
-      oklch(from var(--ui-palette-source) 0.79 0.15 calc(h + 10)) 22px 44px
+      oklch(from var(--ui-palette-source) 0.72 0.2 h) 0 22px,
+      oklch(from var(--ui-palette-source) 0.8 0.15 calc(h + 20)) 22px 44px
     );
 
     --ui-font-heading:

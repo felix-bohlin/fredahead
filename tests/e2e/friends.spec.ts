@@ -19,22 +19,24 @@ test("ask, accept, see it in the feed, set a status, unfriend", async ({
   const bo = await loginAs(browser, "fr_bo", "Bo Svar")
 
   await visit(asa.page, "/u/fr_bo")
-  await asa.page.getByRole("button", { name: "Lägg till som vän" }).click()
-  await expect(toast(asa.page, "Vänförfrågan skickad!")).toBeVisible()
+  await asa.page.getByRole("button", { name: "Adda som vän" }).click()
+  await expect(toast(asa.page, "Vänförfrågan är på väg! 💌")).toBeVisible()
   await expect(
-    asa.page.getByText("Vänförfrågan skickad", { exact: true }),
+    asa.page.getByText("Vänförfrågan skickad – håller tummarna!", {
+      exact: true,
+    }),
   ).toBeVisible()
 
   // Bo gets a notification that leads to Åsa's profile, where he accepts.
   await bo.page.goto("/notifications")
   await bo.page
-    .getByRole("link", { name: /Åsa Fråga vill bli din vän/ })
+    .getByRole("link", { name: /Åsa Fråga vill adda dig som vän/ })
     .click()
   await expect(bo.page).toHaveURL("/u/fr_asa")
   await bo.page.locator("html[data-hydrated]").waitFor({ state: "attached" })
   await expect(bo.page.getByText("Åsa Fråga vill bli din vän")).toBeVisible()
-  await bo.page.getByRole("button", { name: "Acceptera" }).click()
-  await expect(bo.page.getByText("Ni är vänner 🤝")).toBeVisible()
+  await bo.page.getByRole("button", { name: "Ja, gärna!" }).click()
+  await expect(bo.page.getByText("Ni är polare 🤝")).toBeVisible()
   const friends = bo.page.getByRole("region", { name: /Vänner/ })
   // Åsa's friends now include Bo.
   await expect(friends.getByRole("link", { name: "Bo Svar" })).toHaveCount(1)
@@ -45,13 +47,13 @@ test("ask, accept, see it in the feed, set a status, unfriend", async ({
   await bo.page.goto("/?tab=events")
   await expect(
     bo.page.locator(".fh-event").filter({ hasText: "är nu vänner" }).first(),
-  ).toContainText("Bo Svar och Åsa Fråga är nu vänner 🤝")
+  ).toContainText("Bo Svar å Åsa Fråga är nu vänner! 🤝")
 
   // A status line on Åsa's profile and in the feed.
   await visit(asa.page, "/u/fr_asa")
   await asa.page.getByLabel("Din status").fill("Bakar tårta 🎂")
   await asa.page.getByRole("button", { name: "Uppdatera" }).click()
-  await expect(toast(asa.page, "Statusen är uppdaterad.")).toBeVisible()
+  await expect(toast(asa.page, "Snyggt! Statusen är uppdaterad.")).toBeVisible()
   await expect(asa.page.locator(".fh-status")).toContainText("”Bakar tårta 🎂”")
   await asa.page.goto("/?tab=events")
   await expect(
@@ -63,7 +65,7 @@ test("ask, accept, see it in the feed, set a status, unfriend", async ({
   asa.page.once("dialog", (dialog) => dialog.accept())
   await asa.page.getByRole("button", { name: "Ta bort som vän" }).click()
   await expect(
-    asa.page.getByRole("button", { name: "Lägg till som vän" }),
+    asa.page.getByRole("button", { name: "Adda som vän" }),
   ).toBeVisible()
   await asa.context.close()
   await bo.context.close()

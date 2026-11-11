@@ -19,7 +19,7 @@ test("notifications: the settings page, the server key, and what a push says", a
   // The page says what this browser can do (headless Chromium has no push service to reach).
   await visit(ann.page, "/settings/notifications")
   await expect(
-    ann.page.getByRole("heading", { name: "Aviseringar", level: 1 }),
+    ann.page.getByRole("heading", { name: "Aviseringar 🔔", level: 1 }),
   ).toBeVisible()
   await expect(ann.page.getByRole("main").getByRole("status")).not.toHaveText(
     "Laddar…",
@@ -53,7 +53,7 @@ test("notifications: the settings page, the server key, and what a push says", a
       body: string
       url: string
     }
-  expect((await summary()).body).toBe("Inget nytt just nu")
+  expect((await summary()).body).toBe("Inget nytt just nu, men kika gärna in!")
   await visit(ben.page, "/messages/push_ann")
   await ben.page
     .getByRole("textbox", { name: "Skriv till Ann Avisering" })
@@ -65,7 +65,7 @@ test("notifications: the settings page, the server key, and what a push says", a
   const after = await summary()
   expect(after).toMatchObject({
     title: "Fredahead",
-    body: "1 oläst konversation",
+    body: "1 oläst konversation väntar",
     url: "/messages",
   })
   expect(JSON.stringify(after)).not.toContain("Hemligt")

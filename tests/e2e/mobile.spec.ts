@@ -44,8 +44,8 @@ test("the menu, a post with a reaction, the shoutbox sheet, and no sideways scro
   await visit(page, "/")
   const words = `Från telefonen (${info.project.name}, ${Date.now()})`
   await page.getByLabel(`Vad händer, ${first}?`).fill(words)
-  await page.getByRole("button", { name: "Publicera" }).click()
-  await expect(toast(page, "Publicerat!")).toBeVisible()
+  await page.getByRole("button", { name: "Posta" }).click()
+  await expect(toast(page, "Tjoho, postat!")).toBeVisible()
   const post = page.locator('article[id^="s-"]').filter({ hasText: words })
   await expect(post).toBeVisible()
   const bar = post.locator("form.ui-reactions").first()
@@ -60,9 +60,9 @@ test("the menu, a post with a reaction, the shoutbox sheet, and no sideways scro
   await page.getByRole("link", { name: /Shoutbox/ }).click()
   const sheet = page.getByRole("dialog", { name: /Shoutbox/ })
   await expect(sheet).toBeVisible()
-  const shout = `Hej från ${first}!`
+  const shout = `Tjena från ${first}!`
   await sheet.getByRole("textbox", { name: "Skriv i shoutboxen" }).fill(shout)
-  await sheet.getByRole("button", { name: "Skicka" }).click()
+  await sheet.getByRole("button", { name: "Shouta!" }).click()
   await expect(sheet.getByText(shout)).toBeVisible()
   await sheet.getByRole("button", { name: "Stäng" }).click()
   await expect(sheet).toBeHidden()
@@ -108,4 +108,59 @@ test("without a network, pages say so (and come back)", async ({
   await expect(
     page.getByRole("heading", { name: /Medlemmar/, level: 1 }),
   ).toBeVisible()
+})
+
+test("the sticky header doesn't cover what the browser scrolls to", async ({
+  page,
+}, info) => {
+  // Instant scrolling, so each check sees where a scroll ends up.
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  const username = `hdr_${info.project.name}`.slice(0, 20)
+  await page.goto(adminLink(username, "Hedda Header"))
+  await page.getByRole("button", { name: "Logga in som Hedda Header" }).click()
+  await expect(page).toHaveURL(/\/settings\/security/)
+  await visit(page, "/")
+  // Enough posts that the newest one can scroll up to the header.
+  const posts = page.locator('article[id^="s-"]')
+  for (let i = 1; i <= 4; i++) {
+    const words = `Rubrik ${i} (${info.project.name})`
+    await page.getByLabel("Vad händer, Hedda?").fill(words)
+    await page.getByRole("button", { name: "Posta" }).click()
+    await expect(posts.filter({ hasText: words })).toBeVisible()
+  }
+  const id = await posts
+    .filter({ hasText: `Rubrik 4 (${info.project.name})` })
+    .getAttribute("id")
+
+  // How far below the header's bottom edge an element's top is (negative: under it).
+  const gapBelowHeader = (selector: string) =>
+    page.evaluate((selector) => {
+      const header = document
+        .querySelector(".fh-shell-header")!
+        .getBoundingClientRect()
+      return Math.round(
+        document.querySelector(selector)!.getBoundingClientRect().top -
+          header.bottom,
+      )
+    }, selector)
+
+  // A link to a post or comment, as from a notification.
+  await page.goto(`/#${id}`)
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBeGreaterThan(0)
+  await expect.poll(() => gapBelowHeader(`#${id}`)).toBeGreaterThanOrEqual(0)
+
+  // Its comment field, from just above the screen, brought into view the way
+  // the browser does for a field that gets focus. (The on-screen keyboard that
+  // does this on a real phone can't be emulated; it scrolls the same way.)
+  const field = `#${id} .fh-comment-form textarea`
+  await page.evaluate((field) => {
+    const textarea = document.querySelector<HTMLTextAreaElement>(field)!
+    const top = textarea.getBoundingClientRect().top + window.scrollY
+    window.scrollTo({ top: top + 100, behavior: "instant" })
+    textarea.focus({ preventScroll: true })
+    textarea.scrollIntoView({ block: "nearest" })
+  }, field)
+  await expect.poll(() => gapBelowHeader(field)).toBeGreaterThanOrEqual(0)
 })

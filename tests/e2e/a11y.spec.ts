@@ -48,7 +48,7 @@ for (const scheme of ["light", "dark"] as const) {
     // Each run its own words: both runs share the feed (and a retry posts again).
     const words = `Tillgänglighet (${scheme}, ${Date.now()})!`
     await page.getByLabel("Vad händer, Ally?").fill(words)
-    await page.getByRole("button", { name: "Publicera" }).click()
+    await page.getByRole("button", { name: "Posta" }).click()
     await expect(
       page.locator('article[id^="s-"]').filter({ hasText: words }),
     ).toBeVisible()

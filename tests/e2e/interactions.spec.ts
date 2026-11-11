@@ -40,7 +40,7 @@ test("react and comment with JavaScript; who reacted; owners tidy up", async ({
   const anna = await loginAs(browser, "rx_anna", "Anna Reakt")
   await anna.page.goto("/")
   await anna.page.getByLabel("Vad händer, Anna?").fill("Kalas på lördag!")
-  await anna.page.getByRole("button", { name: "Publicera" }).click()
+  await anna.page.getByRole("button", { name: "Posta" }).click()
   await expect(postWith(anna.page, "Kalas på lördag!")).toBeVisible()
 
   const erik = await loginAs(browser, "rx_erik", "Erik Reakt")
@@ -105,7 +105,7 @@ test("react and comment with JavaScript; who reacted; owners tidy up", async ({
 
   // Who reacted? With a mouse the link is there, and opens the drawer in place.
   const drawer = erik.page.getByRole("dialog", { name: "Reaktioner" })
-  await post.getByRole("link", { name: "Vem reagerade?" }).first().click()
+  await post.getByRole("link", { name: "Vilka reagerade? 👀" }).first().click()
   await expect(drawer.getByRole("region", { name: "Gilla" })).toContainText(
     "Erik Reakt",
   )
@@ -135,7 +135,7 @@ test("react and comment with JavaScript; who reacted; owners tidy up", async ({
     .filter({ hasText: "Jag kommer!" })
   anna.page.once("dialog", (dialog) => dialog.accept())
   await erikComment.getByRole("button", { name: "Ta bort" }).click()
-  await expect(toast(anna.page, "Kommentaren är borttagen.")).toBeVisible()
+  await expect(toast(anna.page, "Puff! Kommentaren är borta.")).toBeVisible()
   await expect(annasPost.locator("li.fh-comment")).toHaveCount(0)
   await anna.context.close()
 })
@@ -162,7 +162,7 @@ test("holding a reaction shows who reacted, without pressing it", async ({
   await expect(bar).not.toHaveAttribute("aria-busy")
 
   // On a touch screen there is no link to look at: holding a pill is the way.
-  const link = post.getByRole("link", { name: "Vem reagerade?" }).first()
+  const link = post.getByRole("link", { name: "Vilka reagerade? 👀" }).first()
   await expect(link).not.toBeInViewport()
 
   // A real finger: down, held past the long-press time, then lifted. The
@@ -219,7 +219,7 @@ test("reactions and comments work without JavaScript", async ({ browser }) => {
   const writer = await loginAs(browser, "rx_writer", "Wilma Skriv")
   await writer.page.goto("/")
   await writer.page.getByLabel("Vad händer, Wilma?").fill("Utan JavaScript då?")
-  await writer.page.getByRole("button", { name: "Publicera" }).click()
+  await writer.page.getByRole("button", { name: "Posta" }).click()
   await expect(postWith(writer.page, "Utan JavaScript då?")).toBeVisible()
   await writer.context.close()
 
@@ -257,7 +257,7 @@ test("reactions and comments work without JavaScript", async ({ browser }) => {
   // Who reacted is a plain page here: nothing can be held without JavaScript.
   await tap(
     postWith(olle.page, "Utan JavaScript då?")
-      .getByRole("link", { name: "Vem reagerade?" })
+      .getByRole("link", { name: "Vilka reagerade? 👀" })
       .first(),
   )
   await expect(
