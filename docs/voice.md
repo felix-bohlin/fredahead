@@ -20,15 +20,44 @@ north star:
 > registrera dig som medlem genom att svara på några kaxiga frågor om sånt som
 > andra Fredaheadare! Nyfiket undrar om just dig."
 
+A second, longer sample (an old community's "about us" blurb, names swapped
+for a made-up one) shows the tone at paragraph length:
+
+> "På Stajlplejs trängs dagligen himla massa balla töser och vassa grabbar som
+> spanar in folks Krypin, chattar, mejlar, diskuterar, skriver dagbok och
+> klottrar. Varje bejb har ett alldeles eget Krypin där hon eller han
+> presenterar sig, lägger ut sina dagböcker och sina favoritfiler som kan vara
+> alltifrån foton och egna låtar till dikter och annat skoj. […] Med
+> Stajlplejs vrålavancerade sökmotor kan du lätt hitta Stajlplejsare som delar
+> dina intressen. I en handvändning kan du exempelvis söka efter alla 20-åriga
+> hårdrockare från Bollnäs som gillar vitlök och bor hemma hos morsan. […]
+> Stå inte där och huttra, kom in vetja! […] Allt är såklart gratis så bli
+> medlem direkt! *kjamis*"
+
+Note what makes it work: over-the-top adjectives ("vrålavancerade"), oddly
+specific silly examples (the garlic-loving hard rocker from Bollnäs), cosy
+nicknames for features ("Krypin"), and a hug-and-kiss sign-off.
+
 ## Swedish voice
 
 - Cheeky, warm, a bit over-excited 2004 teen community. Fun to read, never mean.
 - Write **"å"** instead of "och" (the sample does). Keep "att" as "att".
+- Sometimes (not always, and never in buttons, aria/sr-only text or
+  security/account warnings) write **"mä"** for "med" and **"ä"** for "är"
+  ("Häng mä!", "Du ä inbjuden!"). Mix it with the normal spelling so it reads
+  like a teen typing fast, not a rule.
 - Slang and words that fit: superballa/ball/balla, häftig(a), kaxig, grym(t),
   sjukt (as in "sjukt kul"), fett (sparingly), asså, typ, mysig, kul, hihi,
   tjena/tjabba/hallå där, bejbs, bästis, polare, kompis, Fredaheadare (members),
   kika, spana in, klottra (write on a wall), snacka, fixa, kram/puss å kram, <3,
   :) ;) :P (sparingly, not on every line).
+- More from the second sample: himla (as in "himla massa"), balla töser å
+  vassa grabbar, skoj/annat skoj, busa, kladda (scribble), vrålavancerad /
+  vrål- as an intensifier, i en handvändning, morsan/farsan, "kom in vetja!" /
+  "bli medlem direkt vetja!", "stå inte där å huttra", *kjamis* (a smooch, as
+  a sign-off; sparingly).
+- Oddly specific, silly examples are on-voice in hints and leads ("typ alla
+  vitlöksälskande hårdrockare från Bollnäs").
 - Quirky inverted phrasing is welcome now and then ("Nyfiket undrar om just
   dig."), but don't overdo it.
 - Use exclamation marks generously in headings, toasts and hints; not on every
