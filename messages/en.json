@@ -395,6 +395,7 @@
   "reaction_removed": "Removed your {name} reaction.",
   "reaction_failed": "Couldn't react. Try again.",
   "reaction_who": "Who reacted?",
+  "reaction_who_more": "and {count} more",
   "reactions_title": "Reactions",
   "reactions_none": "No reactions yet.",
   "reactions_back": "Back",

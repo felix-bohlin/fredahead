@@ -124,7 +124,6 @@
   /* A form on its way to the server (client/once.ts): no second press. */
   form[data-sending] button[aria-disabled="true"] {
     opacity: var(--ui-disabled-opacity, 0.5);
-    pointer-events: none;
   }
 
   .fh-error {
@@ -634,31 +633,67 @@
     font-size: var(--ui-font-size-small, 0.875rem);
   }
 
-  /*
-   * "Who reacted?" is a visible link only where there's a mouse (and the bar
-   * asks for it), or no JavaScript. Elsewhere holding a pill does it, and
-   * the link shows when focused, for keyboards and screen readers.
-   */
+  /* "Who reacted?" is a link only without JavaScript: with it, hover or hold a pill. */
   @media (scripting: enabled) {
-    .fh-who:not(.fh-who-shown, :focus-visible) {
-      block-size: 1px;
-      clip-path: inset(50%);
-      inline-size: 1px;
-      overflow: hidden;
-      position: absolute;
-      white-space: nowrap;
+    .fh-who {
+      display: none;
     }
   }
 
-  @media (scripting: enabled) and ((hover: none) or (pointer: coarse)) {
-    .fh-who:not(:focus-visible) {
-      block-size: 1px;
-      clip-path: inset(50%);
-      inline-size: 1px;
-      overflow: hidden;
-      position: absolute;
-      white-space: nowrap;
+  /* The pill a tooltip is showing for names itself --fh-pill, in its own bar. */
+  .fh-reactions {
+    anchor-scope: --fh-pill;
+  }
+
+  /* Who reacted with a pill's reaction: a tooltip above it, as opui's look. */
+  .fh-reactors-tip[popover] {
+    --_duration: calc(var(--ui-duration, 0.2s) * var(--ui-motion, 1));
+
+    background-color: var(--ui-surface-inverse);
+    border: 0;
+    border-radius: var(--ui-radius-small);
+    color: var(--ui-on-inverse);
+    flex-direction: column;
+    font-size: var(--ui-font-size-small, 0.875rem);
+    inset: auto;
+    justify-self: anchor-center;
+    line-height: var(--ui-line-height-tight);
+    margin: var(--ui-space-2, 0.5rem);
+    max-inline-size: 15rem;
+    opacity: 0;
+    overflow: visible;
+    padding-block: var(--ui-space-1, 0.25rem);
+    padding-inline: var(--ui-space-2, 0.5rem);
+    position: fixed;
+    position-anchor: --fh-pill;
+    position-area: block-start;
+    position-try-fallbacks: flip-block;
+    position-visibility: anchors-visible;
+    scale: 0.96;
+    transition:
+      display var(--_duration) allow-discrete,
+      opacity var(--_duration) var(--ui-ease-enter, ease),
+      overlay var(--_duration) allow-discrete,
+      scale var(--_duration) var(--ui-ease-enter, ease);
+
+    &:popover-open {
+      display: flex;
+      opacity: 1;
+      scale: none;
+
+      @starting-style {
+        opacity: 0;
+        scale: 0.96;
+      }
     }
+
+    @media (forced-colors: active) {
+      border: var(--ui-border-width, 1px) solid CanvasText;
+    }
+  }
+
+  .fh-reactors-tip-title {
+    font-weight: 600;
   }
 
   /* The drawer of who reacted: as tall as its names, up to most of the screen. */
@@ -1615,7 +1650,6 @@
   .fh-confetti {
     inset: 0;
     overflow: hidden;
-    pointer-events: none;
     position: fixed;
     z-index: 3;
   }

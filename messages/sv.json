@@ -395,6 +395,7 @@
   "reaction_removed": "Reaktionen {name} är borttagen.",
   "reaction_failed": "Det gick inte att reagera. Försök igen.",
   "reaction_who": "Vem reagerade?",
+  "reaction_who_more": "och {count} till",
   "reactions_title": "Reaktioner",
   "reactions_none": "Inga reaktioner än.",
   "reactions_back": "Tillbaka",

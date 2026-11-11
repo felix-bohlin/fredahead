@@ -67,7 +67,7 @@
             </p>
             <RichText text={comment.body} />
             <div class="ui-layout-row ui-small">
-              <ReactionBar subjectId={comment.id} counts={comment.reactionCounts} mine={comment.mine} {back} who={false} />
+              <ReactionBar subjectId={comment.id} counts={comment.reactionCounts} mine={comment.mine} {back} />
               {#if comment.canDelete}
                 <form
                   method="post"

@@ -157,7 +157,6 @@
                     counts={message.reactionCounts}
                     mine={message.mine}
                     back="/groups/{data.group.id}#s-{message.id}"
-                    who={false}
                   />
                   {#if message.fromMe}
                     <form method="post" action="?/delete" use:enhance={withToast(m.thread_deleted, { confirm: m.thread_delete_confirm })}>
