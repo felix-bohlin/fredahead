@@ -1,13 +1,24 @@
 /**
  * "Who reacted?": the shared state behind the one drawer in the app shell.
- * Any reaction bar opens it for its subject (a long press on a pill, or the
- * "who reacted?" link); the names are fetched when it opens.
+ * Any reaction bar opens it for its subject (a long press or right click on
+ * a pill); the names are fetched when it opens. Hovering a pill shows the
+ * same names in a tooltip, from the same endpoint.
  */
 import type { ReactionId } from "#lib/domain/reactions.ts"
 import type { ReactorGroup } from "#lib/server/services/reactions.ts"
 
 /** After the release, before an outside tap may close the drawer again. */
 const SETTLE_MS = 100
+
+/** Who reacted on a subject, one group per reaction, in catalog order. */
+export async function fetchReactors(
+  subjectId: number,
+): Promise<ReactorGroup[]> {
+  const response = await fetch(`/api/reactions/${subjectId}`)
+  if (!response.ok) throw new Error(`reactions: ${response.status}`)
+  const { groups } = (await response.json()) as { groups: ReactorGroup[] }
+  return groups
+}
 
 class Reactors {
   /** The subject whose reactions are showing; null while closed. */
@@ -39,9 +50,7 @@ class Reactors {
       )
     }
     try {
-      const response = await fetch(`/api/reactions/${subjectId}`)
-      if (!response.ok) throw new Error(`reactions: ${response.status}`)
-      const { groups } = (await response.json()) as { groups: ReactorGroup[] }
+      const groups = await fetchReactors(subjectId)
       if (this.subjectId !== subjectId) return
       this.groups = [
         ...groups.filter((group) => group.id === options.first),

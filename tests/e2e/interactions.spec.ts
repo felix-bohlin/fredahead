@@ -103,17 +103,24 @@ test("react and comment with JavaScript; who reacted; owners tidy up", async ({
     commentBar.getByRole("button", { name: "Skratt, 1" }),
   ).toBeVisible()
 
-  // Who reacted? With a mouse the link is there, and opens the drawer in place.
-  const drawer = erik.page.getByRole("dialog", { name: "Reaktioner" })
-  await post.getByRole("link", { name: "Vem reagerade?" }).first().click()
-  await expect(drawer.getByRole("region", { name: "Gilla" })).toContainText(
-    "Erik Reakt",
+  // Who reacted? There's no link with JavaScript: hovering a pill shows
+  // the names behind it, and leaving it hides them again.
+  await expect(post.getByRole("link", { name: "Vem reagerade?" })).toHaveCount(
+    0,
   )
-  await expect(erik.page).not.toHaveURL(/\/reactions$/)
-  await drawer.getByRole("button", { name: "Stäng" }).click()
-  await expect(drawer).toBeHidden()
+  const like = post.getByRole("button", { name: "Gilla, 1" }).first()
+  await like.hover()
+  const tip = post.getByRole("tooltip").first()
+  await expect(tip).toBeVisible()
+  await expect(tip).toContainText("Gilla")
+  await expect(tip).toContainText("Erik Reakt")
+  await expect(like).toHaveAccessibleDescription(/Erik Reakt/)
+  await erik.page.mouse.move(0, 0)
+  await expect(tip).toBeHidden()
 
-  // A right click on a pill opens it too, for a comment's reactions as well.
+  // A right click on a pill opens the drawer with everyone, for a comment's
+  // reactions as well.
+  const drawer = erik.page.getByRole("dialog", { name: "Reaktioner" })
   await commentBar
     .getByRole("button", { name: "Skratt, 1" })
     .click({ button: "right" })
@@ -161,9 +168,10 @@ test("holding a reaction shows who reacted, without pressing it", async ({
   await expect(heart).toHaveAttribute("aria-pressed", "true")
   await expect(bar).not.toHaveAttribute("aria-busy")
 
-  // On a touch screen there is no link to look at: holding a pill is the way.
-  const link = post.getByRole("link", { name: "Vem reagerade?" }).first()
-  await expect(link).not.toBeInViewport()
+  // On a touch screen there is no link and nothing to hover: holding a pill is the way.
+  await expect(post.getByRole("link", { name: "Vem reagerade?" })).toHaveCount(
+    0,
+  )
 
   // A real finger: down, held past the long-press time, then lifted. The
   // pill sits mid-screen first (with room to scroll, however short the
