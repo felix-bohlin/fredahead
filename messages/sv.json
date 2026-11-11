@@ -323,9 +323,10 @@
   "profile_no_albums": "Inga album än.",
   "composer_label": "Vad händer, {name}?",
   "composer_post": "Publicera",
-  "composer_add_photos": "Lägg till foton",
+  "composer_photos": "Foton",
   "composer_photos_hint": "Upp till 6 foton. De görs mindre innan de laddas upp.",
   "composer_wait": "Vänta tills fotona har laddats upp.",
+  "composer_add": "Lägg till",
   "post_problem_empty": "Skriv något eller lägg till ett foto.",
   "post_problem_too_long": "Inlägget är för långt (högst 2000 tecken).",
   "post_problem_photos": "Ett av fotona gick inte att använda. Ta bort det och ladda upp det igen.",
@@ -686,6 +687,19 @@
   "event_level_up": "{actor} nådde nivå {level}: {title}",
   "poll_make": "Gör en omröstning",
   "poll_make_hint": "Texten ovan blir frågan. Fyll i 2–{max} alternativ.",
+  "poll_add": "Omröstning",
+  "poll_attached": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Omröstning, 1 alternativ",
+        "countPlural=other": "Omröstning, {count} alternativ"
+      }
+    }
+  ],
+  "poll_done": "Klar",
+  "poll_remove": "Ta bort omröstningen",
   "poll_option_label": "Alternativ {n}",
   "poll_ends_label": "Pågår",
   "poll_ends_never": "Tills vidare",

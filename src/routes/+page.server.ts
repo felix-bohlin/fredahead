@@ -32,13 +32,14 @@ export const actions: Actions = {
     const body = String(form.get("body") ?? "")
     const photoIds = parsePhotoIds(String(form.get("photoIds") ?? ""))
     const options = form.getAll("option").map(String)
+    const ends = parseDuration(form.get("ends") as string | null)
     // Any option filled in makes it a poll (the text is the question).
     const result = isPollInput(options)
       ? await createPoll(db(), {
           author: locals.user,
           question: body,
           options,
-          duration: parseDuration(form.get("ends") as string | null),
+          duration: ends,
           photoCount: photoIds.length,
           now: Date.now(),
         })
@@ -48,7 +49,8 @@ export const actions: Actions = {
           photoIds,
           now: Date.now(),
         })
-    if (!result.ok) return fail(400, { problem: result.problem, body, options })
+    if (!result.ok)
+      return fail(400, { problem: result.problem, body, options, ends })
     return { posted: result.postId }
   },
 }

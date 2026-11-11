@@ -12,6 +12,15 @@ async function loginAs(browser: Browser, username: string, name: string) {
   return { context, page }
 }
 
+// The plus button under the text opens a menu; "Omröstning" opens the editor.
+async function openPollEditor(page: Page) {
+  await page.getByRole("button", { name: "Lägg till", exact: true }).click()
+  await page.getByRole("button", { name: "Omröstning" }).click()
+  const editor = page.getByRole("dialog", { name: "Gör en omröstning" })
+  await expect(editor).toBeVisible()
+  return editor
+}
+
 const pollPost = (page: Page) =>
   page
     .locator('article[id^="s-"]')
@@ -22,15 +31,24 @@ test("make a poll, vote once, see the results", async ({ browser }) => {
   const hugo = await loginAs(browser, "pl_hugo", "Hugo Fråga")
   const ida = await loginAs(browser, "pl_ida", "Ida Svar")
 
-  // The text is the question; options live under "Gör en omröstning".
+  // The text is the question; the options are made in a dialog.
   await visit(hugo.page, "/")
   await hugo.page
     .getByLabel("Vad händer, Hugo?")
     .fill("Vilken tårta på festen?")
-  await hugo.page.getByText("Gör en omröstning").click()
-  await hugo.page.getByLabel("Alternativ 1").fill("Prinsesstårta")
-  await hugo.page.getByLabel("Alternativ 2").fill("Kladdkaka")
-  await hugo.page.getByLabel("Pågår").selectOption("1d")
+  const editor = await openPollEditor(hugo.page)
+  await editor.getByLabel("Alternativ 1").fill("Prinsesstårta")
+  // Enter goes to the next option instead of publishing.
+  await editor.getByLabel("Alternativ 1").press("Enter")
+  await expect(editor.getByLabel("Alternativ 2")).toBeFocused()
+  await editor.getByLabel("Alternativ 2").fill("Kladdkaka")
+  await editor.getByLabel("Pågår").selectOption("1d")
+  await editor.getByRole("button", { name: "Klar" }).click()
+  await expect(editor).toBeHidden()
+  // Closed, the poll stays attached and can be opened again.
+  await expect(
+    hugo.page.getByRole("button", { name: "Omröstning, 2 alternativ" }),
+  ).toBeVisible()
   await hugo.page.getByRole("button", { name: "Publicera" }).click()
   await expect(
     pollPost(hugo.page).getByRole("radio", { name: "Kladdkaka" }),
@@ -72,13 +90,20 @@ test("a poll needs at least two options", async ({ browser }) => {
   const hugo = await loginAs(browser, "pl_hugo2", "Hugo Igen")
   await visit(hugo.page, "/")
   await hugo.page.getByLabel("Vad händer, Hugo?").fill("Bara ett svar?")
-  await hugo.page.getByText("Gör en omröstning").click()
-  await hugo.page.getByLabel("Alternativ 1").fill("Ja")
+  const editor = await openPollEditor(hugo.page)
+  await editor.getByLabel("Alternativ 1").fill("Ja")
+  await editor.getByRole("button", { name: "Klar" }).click()
   await hugo.page.getByRole("button", { name: "Publicera" }).click()
+  // The editor opens again with the problem, and what was typed is still there.
   await expect(
-    hugo.page.getByText("En omröstning behöver 2–6 alternativ."),
+    editor.getByText("En omröstning behöver 2–6 alternativ."),
   ).toBeVisible()
-  // What was typed is still there.
-  await expect(hugo.page.getByLabel("Alternativ 1")).toHaveValue("Ja")
+  await expect(editor.getByLabel("Alternativ 1")).toHaveValue("Ja")
+  // Removing the poll clears it.
+  await editor.getByRole("button", { name: "Ta bort omröstningen" }).click()
+  await expect(editor).toBeHidden()
+  await expect(
+    hugo.page.getByRole("button", { name: /^Omröstning, / }),
+  ).toHaveCount(0)
   await hugo.context.close()
 })

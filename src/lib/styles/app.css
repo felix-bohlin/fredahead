@@ -309,21 +309,8 @@
     justify-self: end;
   }
 
-  .fh-poll-builder {
-    display: grid;
-    gap: var(--ui-space-2, 0.5rem);
-  }
-
-  .fh-poll-builder > summary {
-    cursor: pointer;
-    font-weight: 600;
-  }
-
-  .fh-poll-builder[open] > summary {
-    margin-block-end: var(--ui-space-1, 0.25rem);
-  }
-
-  .fh-poll-builder p {
+  /* The poll editor: the options and the duration, in the composer's form. */
+  .fh-poll-dialog p {
     margin: 0;
   }
 
