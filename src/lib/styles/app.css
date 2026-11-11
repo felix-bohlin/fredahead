@@ -1534,7 +1534,14 @@
 
   /* On a phone the button is just the megaphone, out of the way of the page. */
   @media (width < 40rem) {
+    /* Not the primary orange: the megaphone is orange itself (pale peach on
+       an iPhone) and has to stand out from its button. A deep green does it
+       by lightness, in light and dark, whatever hue a profile's theme has. */
     .fh-shout-fab {
+      --_accent-fill: oklch(
+        from var(--ui-palette-source) 0.38 0.07 calc(h + 115)
+      );
+      --_on-accent-fill: oklch(0.97 0.01 90);
       --_size: 3rem;
 
       aspect-ratio: 1;

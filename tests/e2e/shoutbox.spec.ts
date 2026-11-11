@@ -133,6 +133,16 @@ test("on a phone: just the megaphone, and a tap outside the drawer only closes i
   const size = (await button.boundingBox())!
   expect(size.width).toBeLessThan(64)
   expect(Math.abs(size.width - size.height)).toBeLessThan(1)
+  // Not on the primary orange: the megaphone is orange too, and got lost.
+  const colors = await button.evaluate((element) => {
+    const probe = document.createElement("span")
+    probe.style.backgroundColor = "var(--ui-primary)"
+    element.after(probe)
+    const primary = getComputedStyle(probe).backgroundColor
+    probe.remove()
+    return { fill: getComputedStyle(element).backgroundColor, primary }
+  })
+  expect(colors.fill).not.toBe(colors.primary)
 
   await button.tap()
   const drawer = page.getByRole("dialog", { name: /Shoutbox/ })
