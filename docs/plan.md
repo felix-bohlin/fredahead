@@ -273,7 +273,7 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - **Settings:** `/settings/notifications` (account menu → Aviseringar) turns it on or off for this device. On an iPhone or iPad tab, it explains Add to Home Screen first (iOS only allows push for installed web apps).
   - **Icons:** PNG app icons (192, 512, maskable 512, apple-touch-icon 180), rendered from the favicon's design, for home screens and notifications.
 - **Day 25 notes (the keepsake book):**
-  - `/u/<username>/book`, for the wall's owner and for admins (so the book of the birthday person's wall can be made before the big day). It's linked from your own profile ("📖 Väggboken") and from `/admin/bp`.
+  - `/u/<username>/book`, for the wall's owner and for admins (so the book of the birthday person's wall can be made before the big day). It's linked from your own profile ("📖 Gästboken") and from `/admin/bp`.
   - It shows every wall greeting, oldest first, with photos, reactions and comments, and optionally one album at the end (your own or a shared one, picked with `?album=`).
   - It's a cover page, then the greetings, then the album, each part starting a new page. A greeting never splits over two pages, and the app's frame and the book's tools are hidden in print.
   - "Skriv ut eller spara som PDF" opens the browser's print dialog, so the PDF costs the server nothing but one page load and the photos.

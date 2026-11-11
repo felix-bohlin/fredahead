@@ -26,7 +26,7 @@ test("the wall book: every greeting oldest first, ready to print", async ({
 
   // From her own profile.
   await visit(vera.page, "/u/book_vera")
-  await vera.page.getByRole("link", { name: /Väggboken/ }).click()
+  await vera.page.getByRole("link", { name: /Gästboken/ }).click()
   await expect(vera.page).toHaveURL("/u/book_vera/book")
   await expect(
     vera.page.getByRole("heading", { name: "Vera Väggs vägg", level: 1 }),
