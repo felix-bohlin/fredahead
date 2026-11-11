@@ -72,7 +72,7 @@ test("a dark, blue, pixel-font profile on a light site (and the cssTarget guard)
   await context.close()
 })
 
-test("the header toggle turns the site dark and back, and remembers it", async ({
+test("the account menu toggle turns the site dark and back, and remembers it", async ({
   browser,
 }) => {
   const context = await browser.newContext({
@@ -85,18 +85,22 @@ test("the header toggle turns the site dark and back, and remembers it", async (
   await expect(page).toHaveURL(/\/settings\/security/)
   await visit(page, "/")
 
+  const menu = page.getByRole("button", { name: /^Kontomeny för/ })
   const toggle = page.getByRole("button", { name: "Mörkt läge" })
   const body = page.locator("body")
+  await menu.click()
   await expect(toggle).toHaveAttribute("aria-pressed", "false")
   expect(await backgroundLuminance(body)).toBeGreaterThan(0.5)
 
   // Right away, without a request, and still dark after a reload.
   await toggle.click()
+  await menu.click()
   await expect(toggle).toHaveAttribute("aria-pressed", "true")
   await expect(page.locator("html")).toHaveClass(/\bui-dark\b/)
   expect(await backgroundLuminance(body)).toBeLessThan(0.1)
   await page.reload()
   await expect(page.locator("html")).toHaveClass(/\bui-dark\b/)
+  await menu.click()
   await expect(toggle).toHaveAttribute("aria-pressed", "true")
 
   // Without JavaScript the toggle is a form: it posts and comes back light.
@@ -108,7 +112,10 @@ test("the header toggle turns the site dark and back, and remembers it", async (
   const plain = await nojs.newPage()
   await plain.goto("/members")
   await expect(plain.locator("html")).toHaveClass(/\bui-dark\b/)
-  await plain.getByRole("button", { name: "Mörkt läge" }).click()
+  // The menu opens with the browser's own popover commands. Playwright's
+  // stability check stalls on the opening menu without JavaScript, so skip it.
+  await plain.getByRole("button", { name: /^Kontomeny för/ }).click()
+  await plain.getByRole("button", { name: "Mörkt läge" }).click({ force: true })
   await expect(plain).toHaveURL(/\/members$/)
   await expect(plain.locator("html")).toHaveClass(/\bui-light\b/)
   await nojs.close()

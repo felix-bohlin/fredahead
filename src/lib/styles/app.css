@@ -189,20 +189,19 @@
     color: var(--fh-on-header);
 
     & .fh-shell-menu,
-    & .fh-scheme .ui-button,
     & .fh-bell .ui-button,
     & .fh-pm-button .ui-button {
       color: var(--fh-on-header);
     }
 
-    /* The light/dark toggle (a form, so it works without JavaScript). */
-    & .fh-scheme {
-      display: flex;
-    }
-
     & > .ui-avatar {
       outline: 2px solid var(--fh-ink);
     }
+  }
+
+  /* The dark mode toggle in the account menu: a tick while it's on. */
+  #fh-account-menu [aria-pressed="true"] .ui-text p::after {
+    content: " ✓";
   }
 
   .fh-brand {

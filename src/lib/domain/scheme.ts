@@ -1,5 +1,5 @@
 /**
- * Light or dark, chosen with the header's toggle. Kept in a cookie only (no
+ * Light or dark, chosen with the toggle in the account menu. Kept in a cookie only (no
  * database write), so the server can put the class on <html> before the
  * first paint. No cookie means "follow the device".
  */

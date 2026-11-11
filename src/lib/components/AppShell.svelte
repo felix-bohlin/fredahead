@@ -160,23 +160,6 @@
     </Button>
     <a class="fh-brand" href="/">{m.site_name()}</a>
 
-    <!-- A toggle: one name, and aria-pressed says whether it's on. -->
-    <form method="post" action="/scheme" class="fh-scheme" onsubmit={toggleScheme}>
-      <input type="hidden" name="back" value={here} />
-      <Button
-        type="submit"
-        size="small"
-        variant="transparent"
-        name="scheme"
-        value={nextScheme(showing)}
-        aria-pressed={showing === "dark"}
-        aria-label={m.scheme_dark()}
-        title={m.scheme_dark()}
-      >
-        <Icon name={showing === "dark" ? "sun" : "moon"} />
-      </Button>
-    </form>
-
     <!-- The count is in the button's name (the badge's own label would sit outside it). -->
     <Badge class="fh-pm-button" color="critical" invisible={pmUnread === 0}>
       <Button
@@ -236,12 +219,17 @@
         { label: m.nav_security(), href: "/settings/security" },
         { label: m.nav_push(), href: "/settings/notifications" },
         { label: m.nav_account(), href: "/settings/account" },
-        { label: "Svenska", type: "submit", form: "fh-language", name: "locale", value: "sv", "aria-current": getLocale() === "sv" ? "true" : undefined, borderTop: true },
+        // A toggle: one name, and aria-pressed says whether it's on.
+        { label: m.scheme_dark(), type: "submit", form: "fh-scheme", name: "scheme", value: nextScheme(showing), "aria-pressed": showing === "dark" ? "true" : "false", borderTop: true },
+        { label: "Svenska", type: "submit", form: "fh-language", name: "locale", value: "sv", "aria-current": getLocale() === "sv" ? "true" : undefined },
         { label: "English", type: "submit", form: "fh-language", name: "locale", value: "en", "aria-current": getLocale() === "en" ? "true" : undefined },
         { label: m.log_out(), type: "submit", form: "fh-logout", borderTop: true },
       ]}
     />
     <!-- The menu's submit buttons point at these forms; they work without JavaScript. -->
+    <form id="fh-scheme" method="post" action="/scheme" hidden onsubmit={toggleScheme}>
+      <input type="hidden" name="back" value={here} />
+    </form>
     <form id="fh-language" method="post" action="/language" hidden>
       <input type="hidden" name="back" value={here} />
     </form>
