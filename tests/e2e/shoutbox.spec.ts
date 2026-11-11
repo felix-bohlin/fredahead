@@ -1,5 +1,6 @@
 import {
   type Browser,
+  devices,
   expect,
   type Locator,
   type Page,
@@ -101,6 +102,44 @@ test("shout with an @mention picked from the autocomplete; drawer, dot and notif
 
   await gustav.context.close()
   await hanna.context.close()
+})
+
+test("on a phone: just the megaphone, and a tap outside the drawer only closes it", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    ...devices["Pixel 7"],
+    locale: "sv-SE",
+  })
+  const page = await context.newPage()
+  await page.goto(adminLink("sb_phone", "Pia Telefon"))
+  await page.getByRole("button", { name: "Logga in som Pia Telefon" }).click()
+  await expect(page).toHaveURL(/\/settings\/security/)
+  await visit(page, "/members")
+
+  // The button keeps its name, but shows only the emoji: a small square.
+  const button = page.getByRole("link", { name: /Shoutbox/ })
+  const size = (await button.boundingBox())!
+  expect(size.width).toBeLessThan(64)
+  expect(Math.abs(size.width - size.height)).toBeLessThan(1)
+
+  await button.tap()
+  const drawer = page.getByRole("dialog", { name: /Shoutbox/ })
+  await expect(shout(drawer, "kolla här!")).toBeVisible()
+
+  // A tap outside, right on the header's bell: the drawer closes, and the
+  // link under the finger isn't followed.
+  const bell = page.locator('.fh-shell-header a[href="/notifications"]')
+  const at = (await bell.boundingBox())!
+  await page.touchscreen.tap(at.x + at.width / 2, at.y + at.height / 2)
+  await expect(drawer).toBeHidden()
+  await page.waitForTimeout(600)
+  await expect(page).toHaveURL(/\/members$/)
+
+  // After that a tap is a tap again.
+  await bell.tap()
+  await expect(page).toHaveURL(/\/notifications$/)
+  await context.close()
 })
 
 test("the shoutbox works without JavaScript", async ({ browser }) => {

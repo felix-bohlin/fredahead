@@ -34,7 +34,7 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
 - **Day 4 notes:**
   - Device link built as planned; codes use 2-9 + A-Z minus I, L, O, U, V (no lookalikes), shown as `K7P-3QX`, entered with OPUI OneTimeCode (`alphanumeric grouped`).
   - The account's language is applied at every login (passkey, admin link, device link) and saved when switched. It is deliberately _not_ re-synced on every request: the 60 s session cache would flip a just-switched cookie back.
-  - App shell after OPUI's App shell block: sticky header, sidebar ≥ 56rem (container query), Drawer below, account Menu whose items are submit buttons for plain forms (language, logout) so they work without JS.
+  - App shell after OPUI's App shell block: sticky header, sidebar ≥ 56rem (container query), Drawer below, account Menu whose items are submit buttons for plain forms (language, logout) so they work without JS. Every Drawer has `oncancel={swallowClickThrough}` (`src/lib/client/click-through.ts`): a tap outside closes it as the finger lifts, and the tap's click would otherwise land on the link or button underneath.
   - Theme v1 for art direction: Fredoka (headings) + Nunito (body), self-hosted via @fontsource (OFL); warm orange; 10px radius; hard 3px offset shadows in warm ink; faint dotted background.
 - **Day 5 notes:**
   - Profiles at `/u/[username]`: display name, presentation (plain text through the shared tokenizer: line breaks, auto-links with `rel="noopener noreferrer"`, @mentions linking to profiles; no `{@html}`), birthday day + month, "Invited by". Edited at `/settings/profile`.
@@ -114,7 +114,7 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
     - Members come from `/api/members`, fetched once per page load. Usernames match first, then name words; accents don't matter.
     - It stands in for OPUI's planned Combobox (upstream after the birthday).
   - **Shoutbox:** one line per shout (300 chars), latest 200 shown, a 1.5 s per-person cooldown; authors and admins delete.
-    - Placement: a side column on the home page from 76rem, a floating "📣 Shoutbox" button opening a bottom Drawer elsewhere, and `/shouts`, which is what the button links to without JavaScript.
+    - Placement: a side column on the home page from 76rem, a floating "📣 Shoutbox" button (just the 📣 below 40rem) opening a bottom Drawer elsewhere, and `/shouts`, which is what the button links to without JavaScript.
     - Freshness: one shared client store polls `/api/shouts?after=<id>` every 12 s, only while a shoutbox is mounted and the tab is visible. The pulse carries the newest shout id, so the button shows a dot for news (last seen is kept in localStorage).
     - Only the visible shoutbox is mounted, so shout ids stay unique.
   - Chat-style times are Stockholm time on server and browser alike (`shortTime`), so they don't shift at hydration; the message thread uses the same helper.

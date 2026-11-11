@@ -9,12 +9,11 @@
  * release itself could dismiss (a dialog that closes on an outside tap).
  */
 import type { Attachment } from "svelte/attachments"
+import { CLICK_WINDOW_MS } from "#lib/client/click-through.ts"
 
 export const LONG_PRESS_MS = 500
 /** A finger wobbles; moving further than this is a scroll, not a hold. */
 const SLOP_PX = 10
-/** How long after a release its click may still arrive. */
-export const CLICK_WINDOW_MS = 400
 
 const RELEASE_EVENTS = [
   "pointerup",
