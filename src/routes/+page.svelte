@@ -84,7 +84,8 @@
 {#if data.user && data.feed}
 <div class="fh-home">
   <main class="fh-main ui-layout-column">
-    <h1>{m.hello({ name: data.user.displayName })}</h1>
+    <!-- No visible title: the feed speaks for itself. Screen readers still get a heading. -->
+    <h1 class="ui-sr-only">{m.hello({ name: data.user.displayName })}</h1>
     {#each data.celebrations?.birthdays ?? [] as person (person.id)}
       <aside class="fh-birthday-banner" aria-label={m.birthday_banner_label()}>
         <UserAvatar name={person.displayName} size="small" avatarKey={person.avatarKey} crown href="/u/{person.username}" />

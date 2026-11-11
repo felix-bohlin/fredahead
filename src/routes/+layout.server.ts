@@ -1,7 +1,6 @@
 import { parseScheme, SCHEME_COOKIE } from "#lib/domain/scheme.ts"
 import { db } from "#lib/server/db/index.ts"
 import { requestNow } from "#lib/server/clock.ts"
-import { seedingProgress } from "#lib/server/services/birthday.ts"
 import { celebrations } from "#lib/server/services/celebrations.ts"
 import { pulse } from "#lib/server/services/notifications.ts"
 import { announceLevelUps } from "#lib/server/services/points.ts"
@@ -14,14 +13,12 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
   if (!user)
     return {
       user: null,
-      seeding: null,
       pulse: null,
       celebrations: null,
       scheme,
     }
   const now = requestNow(cookies)
-  const [seeding, pulseNow, party] = await Promise.all([
-    seedingProgress(db()),
+  const [pulseNow, party] = await Promise.all([
     // The badge is right on first paint; the client keeps it fresh.
     pulse(db(), user.id),
     // This runs on full page loads and after form posts (invalidateAll), so
@@ -39,7 +36,6 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
       role: user.role,
       avatarKey: user.avatarKey,
     },
-    seeding,
     pulse: pulseNow,
     celebrations: party,
     scheme,
