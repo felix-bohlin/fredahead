@@ -930,26 +930,10 @@
     }
   }
 
-  /* The messages popover: the list, or one conversation read in place. */
+  /* The messages popover (an OPUI Popover): the list, or one conversation read in place. */
   .fh-pm-menu {
-    --_min-inline-size: min(
-      24rem,
-      calc(100vi - 2 * var(--ui-space-3, 0.75rem))
-    );
+    --_min-inline-size: 24rem;
     --_max-block-size: min(36rem, 75dvb);
-
-    max-inline-size: var(--_min-inline-size);
-    padding-block: 0;
-
-    /* The thread scrolls inside, so the reply box and the way out stay put. */
-    &:popover-open {
-      display: flex;
-      flex-direction: column;
-    }
-
-    & .fh-pm-list {
-      padding-block: var(--ui-space-1, 0.25rem);
-    }
 
     & a[data-unread] {
       background: var(--ui-surface-tonal);
@@ -964,6 +948,8 @@
       white-space: normal;
     }
 
+    /* On a phone the button is too close to the edge to hang a panel off:
+       centre it under the header instead, like the bell's. */
     @media (width < 30rem) {
       --ui-anchor-position-area: block-end span-all;
 
@@ -971,40 +957,24 @@
     }
   }
 
-  .fh-pm-note {
-    margin: 0;
-    padding: var(--ui-space-3, 0.75rem);
-  }
-
-  .fh-pm-foot {
-    display: flex;
-    justify-content: flex-end;
-    padding: var(--ui-space-1, 0.25rem) var(--ui-space-2, 0.5rem);
-    border-block-start: var(--ui-border-width, 2px) solid var(--ui-border-color);
-  }
-
-  .fh-pm-peek {
-    display: flex;
-    flex-direction: column;
+  /* The list sits edge to edge and scrolls; header and footer stay put. */
+  .fh-pm-list {
     min-block-size: 0;
-    flex: 1;
+    overflow-block: auto;
+    padding-block: var(--ui-space-1, 0.25rem);
   }
 
-  .fh-pm-peek-head {
-    display: flex;
-    align-items: center;
-    gap: var(--ui-space-2, 0.5rem);
-    padding: var(--ui-space-1, 0.25rem) var(--ui-space-2, 0.5rem);
+  .fh-pm-head {
+    padding-block-end: var(--ui-space-2, 0.5rem);
+    padding-inline-start: var(--ui-space-1, 0.25rem);
     border-block-end: var(--ui-border-width, 2px) solid var(--ui-border-color);
   }
 
-  .fh-pm-peek-title {
+  .fh-pm-menu .fh-pm-title {
     display: flex;
     align-items: center;
     gap: var(--ui-space-2, 0.5rem);
-    margin: 0;
     min-inline-size: 0;
-    font-size: var(--ui-font-size-body, 1rem);
 
     & > span {
       overflow: hidden;
@@ -1013,18 +983,19 @@
     }
   }
 
-  .fh-pm-peek-thread {
+  .fh-pm-thread {
     flex: 1;
     min-block-size: 6rem;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
   }
 
-  /* Laid out like a comment field (.fh-comment-form); here it's the panel's foot. */
-  .fh-pm-reply {
-    padding: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
+  .fh-pm-foot {
     border-block-start: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    padding-block-start: var(--ui-space-2, 0.5rem);
+  }
+
+  /* Laid out like a comment field (.fh-comment-form), the whole footer row. */
+  .fh-pm-reply {
+    flex-basis: 100%;
 
     & textarea {
       max-block-size: 8rem;

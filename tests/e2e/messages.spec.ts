@@ -151,8 +151,11 @@ test("the header's messages popover: read and reply in place, then go to the inb
   await dan.page.locator("html[data-hydrated]").waitFor({ state: "attached" })
   const button = dan.page.getByRole("button", { name: "Meddelanden, 1 olästa" })
   await button.click()
-  const popover = dan.page.getByRole("dialog", { name: "Meddelanden" })
-  await expect(popover).toBeVisible()
+  // The popover is named by its title: "Meddelanden", then whoever's open.
+  await expect(
+    dan.page.getByRole("dialog", { name: "Meddelanden" }),
+  ).toBeVisible()
+  const popover = dan.page.locator("#fh-pm-menu")
   const row = popover.getByRole("link", { name: /Cia Kuvert/ })
   await expect(row).toContainText("Tjena Dan")
 
@@ -160,7 +163,7 @@ test("the header's messages popover: read and reply in place, then go to the inb
   await row.click()
   await expect(dan.page).toHaveURL("/")
   await expect(
-    popover.getByRole("heading", { name: "Cia Kuvert" }),
+    dan.page.getByRole("dialog", { name: "Cia Kuvert" }),
   ).toBeVisible()
   await expect(
     popover.getByText("Tjena Dan, kollat in popovern?"),

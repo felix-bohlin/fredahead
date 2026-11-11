@@ -1,13 +1,17 @@
 <!--
-  The header's messages popover. Two views in one panel: the newest
-  conversations, and one of them opened right here (the latest messages and
-  a quick reply). Back returns to the list; "All messages" goes to /messages.
-  It's a dialog-like popover, not a Menu, since a conversation isn't a list
-  of actions, but it borrows the Menu's surface and anchoring (.ui-menu).
-  Without JavaScript the rows are plain links to the thread pages.
+  The header's messages popover (OPUI's Popover, backported from
+  felix-bohlin/ui#445). Two views in one panel: the newest conversations, and
+  one of them opened right here (the latest messages and a quick reply).
+  Back returns to the list; "All messages" goes to /messages. Without
+  JavaScript the rows are plain links to the thread pages.
 -->
 <script lang="ts">
   import { Button, List, ListItem, Message, Messages, Textarea } from "opui-css/svelte"
+  import Popover from "#lib/opui-next/components/Popover/Popover.svelte"
+  import PopoverContent from "#lib/opui-next/components/Popover/PopoverContent.svelte"
+  import PopoverFooter from "#lib/opui-next/components/Popover/PopoverFooter.svelte"
+  import PopoverHeader from "#lib/opui-next/components/Popover/PopoverHeader.svelte"
+  import PopoverTitle from "#lib/opui-next/components/Popover/PopoverTitle.svelte"
   import { tick } from "svelte"
   import { pulse } from "#lib/client/pulse.svelte.ts"
   import Icon from "#lib/components/Icon.svelte"
@@ -22,7 +26,6 @@
 
   let { id }: { id: string } = $props()
 
-  let panel = $state<HTMLElement>()
   let status = $state<"idle" | "loading" | "failed" | "ready">("idle")
   let now = $state(0)
   let items = $state<Conversation[]>([])
@@ -96,7 +99,7 @@
   }
 
   function scrollToNewest() {
-    const list = panel?.querySelector(".fh-pm-peek-thread")
+    const list = document.getElementById(id)?.querySelector(".fh-pm-thread")
     list?.scrollTo({ top: list.scrollHeight })
   }
 
@@ -106,7 +109,7 @@
     draft = ""
     sendProblem = null
     await tick()
-    panel?.querySelector<HTMLElement>(".fh-pm-back")?.focus()
+    document.getElementById(id)?.querySelector<HTMLElement>(".fh-pm-back")?.focus()
     await loadPeek()
   }
 
@@ -116,7 +119,7 @@
     peek = null
     void loadList()
     await tick()
-    panel?.querySelector<HTMLElement>(`[data-key="${key}"]`)?.focus()
+    document.getElementById(id)?.querySelector<HTMLElement>(`[data-key="${key}"]`)?.focus()
   }
 
   async function send(event: SubmitEvent) {
@@ -181,54 +184,46 @@
   const time = (at: number) => shortTime(at, peek?.now ?? now, getLocale())
 </script>
 
-<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<div
-  {id}
-  bind:this={panel}
-  popover="auto"
-  role="dialog"
-  tabindex="-1"
-  aria-label={m.messages_title()}
-  class="ui-menu ui-align-end fh-pm-menu"
-  {ontoggle}
-  {onclick}
->
+
+<Popover {id} align="end" closeOnNavigate class="fh-pm-menu" tabindex={-1} {ontoggle} {onclick}>
   {#if open}
-    <div class="fh-pm-peek">
-      <div class="fh-pm-peek-head">
-        <Button class="fh-pm-back" type="button" size="small" variant="transparent" onclick={back}>
-          <span aria-hidden="true">←</span><span class="ui-text">{m.messages_peek_back()}</span>
-        </Button>
+    <PopoverHeader class="fh-pm-head">
+      <Button class="fh-pm-back" type="button" size="small" variant="transparent" onclick={back}>
+        <span aria-hidden="true">←</span><span class="ui-text">{m.messages_peek_back()}</span>
+      </Button>
+      <PopoverTitle class="fh-pm-title">
         {#if peek}
-          <h2 class="fh-pm-peek-title">
-            <UserAvatar name={peek.title} size="small" avatarKey={peek.avatarKey} />
-            <span>{peek.title}</span>
-          </h2>
+          <UserAvatar name={peek.title} size="small" avatarKey={peek.avatarKey} />
+          <span>{peek.title}</span>
+        {:else}
+          <span>{m.messages_title()}</span>
         {/if}
-      </div>
+      </PopoverTitle>
+    </PopoverHeader>
 
-      {#if peekStatus === "ready" && peek}
-        <div class="fh-pm-peek-thread">
-          {#if peek.messages.length}
-            <Messages aria-label={m.thread_title({ name: peek.title })}>
-              {#each peek.messages as message, i (message.id)}
-                {@const previous = peek.messages[i - 1]}
-                <Message
-                  outgoing={message.fromMe}
-                  newAuthor={!previous || previous.fromMe !== message.fromMe || previous.author !== message.author}
-                  author={message.fromMe ? m.thread_you() : (message.author ?? m.former_member())}
-                  datetime={new Date(message.createdAt).toISOString()}
-                  time={time(message.createdAt)}
-                >
-                  <RichText text={message.body} />
-                </Message>
-              {/each}
-            </Messages>
-          {:else}
-            <p class="fh-muted fh-pm-note">{m.thread_empty()}</p>
-          {/if}
-        </div>
+    {#if peekStatus === "ready" && peek}
+      <PopoverContent class="fh-pm-thread">
+        {#if peek.messages.length}
+          <Messages aria-label={m.thread_title({ name: peek.title })}>
+            {#each peek.messages as message, i (message.id)}
+              {@const previous = peek.messages[i - 1]}
+              <Message
+                outgoing={message.fromMe}
+                newAuthor={!previous || previous.fromMe !== message.fromMe || previous.author !== message.author}
+                author={message.fromMe ? m.thread_you() : (message.author ?? m.former_member())}
+                datetime={new Date(message.createdAt).toISOString()}
+                time={time(message.createdAt)}
+              >
+                <RichText text={message.body} />
+              </Message>
+            {/each}
+          </Messages>
+        {:else}
+          <p class="fh-muted">{m.thread_empty()}</p>
+        {/if}
+      </PopoverContent>
 
+      <PopoverFooter class="fh-pm-foot">
         {#if peek.canSend}
           <form class="ui-form fh-comment-form fh-pm-reply" onsubmit={send}>
             <Textarea
@@ -256,17 +251,19 @@
             </Button>
           </form>
         {/if}
-        <div class="fh-pm-foot">
-          <Button href={peek.href} size="small" variant="transparent">{m.messages_peek_full()} →</Button>
-        </div>
-      {:else if peekStatus === "failed"}
-        <p class="fh-error fh-pm-note">{m.messages_peek_failed()}</p>
-      {:else}
-        <p class="fh-muted fh-pm-note" aria-busy="true">{m.loading()}</p>
-      {/if}
-    </div>
+        <Button href={peek.href} size="small" variant="transparent">{m.messages_peek_full()} →</Button>
+      </PopoverFooter>
+    {:else if peekStatus === "failed"}
+      <PopoverContent><p class="fh-error">{m.messages_peek_failed()}</p></PopoverContent>
+    {:else}
+      <PopoverContent><p class="fh-muted" aria-busy="true">{m.loading()}</p></PopoverContent>
+    {/if}
   {:else}
+    <PopoverHeader>
+      <PopoverTitle>{m.messages_title()}</PopoverTitle>
+    </PopoverHeader>
     {#if status === "ready" && items.length}
+      <!-- Straight in the popover, not in PopoverContent: rows run edge to edge. -->
       <List variant="transparent" class="fh-pm-list">
         {#each items as item (keyOf(item))}
           <ListItem
@@ -292,14 +289,14 @@
         {/each}
       </List>
     {:else if status === "ready"}
-      <p class="fh-muted fh-pm-note">{m.messages_empty()}</p>
+      <PopoverContent><p class="fh-muted">{m.messages_empty()}</p></PopoverContent>
     {:else if status === "failed"}
-      <p class="fh-error fh-pm-note">{m.messages_peek_failed()}</p>
+      <PopoverContent><p class="fh-error">{m.messages_peek_failed()}</p></PopoverContent>
     {:else}
-      <p class="fh-muted fh-pm-note" aria-busy="true">{m.loading()}</p>
+      <PopoverContent><p class="fh-muted" aria-busy="true">{m.loading()}</p></PopoverContent>
     {/if}
-    <div class="fh-pm-foot">
+    <PopoverFooter class="fh-pm-foot">
       <Button href="/messages" size="small" variant="transparent">{m.messages_see_all()} →</Button>
-    </div>
+    </PopoverFooter>
   {/if}
-</div>
+</Popover>
