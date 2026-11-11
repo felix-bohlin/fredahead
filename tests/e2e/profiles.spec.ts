@@ -13,8 +13,8 @@ async function loginAs(browser: Browser, username: string, name: string) {
 }
 
 async function writeOnWall(page: Page, text: string) {
-  await page.getByRole("textbox", { name: /Skriv på/ }).fill(text)
-  await page.getByRole("button", { name: "Skicka" }).click()
+  await page.getByRole("textbox", { name: /Klottra på/ }).fill(text)
+  await page.getByRole("button", { name: "Klottra!" }).click()
 }
 
 test("admin creates the birthday person; friends fill the wall while the banner counts", async ({
@@ -28,7 +28,7 @@ test("admin creates the birthday person; friends fill the wall while the banner 
   // OPUI puts the hint inside the <label>, so it joins the name (logged in ui#443).
   await page.getByLabel(/^Användarnamn/).fill("freda")
   await page.getByRole("button", { name: "Spara" }).click()
-  await expect(toast(page, "Profilen är skapad.")).toBeVisible()
+  await expect(toast(page, "Tjoho! Profilen är skapad.")).toBeVisible()
 
   // The seeding banner shows up for everyone (cached up to 30 s, so reload a new page).
   await visit(page, "/members")
@@ -39,7 +39,7 @@ test("admin creates the birthday person; friends fill the wall while the banner 
 
   // The placeholder has a wall anyone can write on.
   await banner
-    .getByRole("link", { name: "Till Freda Födelsedags vägg" })
+    .getByRole("link", { name: "Klottra på Freda Födelsedags vägg" })
     .click()
   await expect(page).toHaveURL("/u/freda")
   await expect(
@@ -72,15 +72,15 @@ test("invites warn about the surprise and work end to end", async ({
     page.getByText("Bjud inte in Freda Födelsedag! 🤫"),
   ).toBeVisible()
 
-  await page.getByLabel(/Vem är den till/).fill("Till Saga")
-  await page.getByRole("button", { name: "Skapa inbjudningslänk" }).click()
+  await page.getByLabel(/Vem ska få länken/).fill("Till Saga")
+  await page.getByRole("button", { name: "Fixa en inbjudningslänk" }).click()
   const link = await page
     .getByRole("textbox", { name: "Din nya länk" })
     .inputValue()
   expect(link).toMatch(/\/invite\/[\w-]{43}$/)
   await expect(
     page.getByRole("listitem").filter({ hasText: "Till Saga" }),
-  ).toContainText("Väntar")
+  ).toContainText("Väntar…")
 
   // Saga signs up with the link.
   const saga = await browser.newContext({ locale: "sv-SE" })
@@ -92,7 +92,7 @@ test("invites warn about the surprise and work end to end", async ({
     .getByRole("button", { name: "Skapa konto med passkey" })
     .click()
   await expect(
-    sagaPage.getByRole("heading", { name: "Hej Saga Svensson!" }),
+    sagaPage.getByRole("heading", { name: "Tjena Saga Svensson!" }),
   ).toBeVisible()
 
   // Saga's profile says who invited her, and the members list has everyone.
@@ -104,7 +104,7 @@ test("invites warn about the surprise and work end to end", async ({
   await visit(sagaPage, "/members")
   await expect(
     sagaPage.getByRole("main").getByRole("link", { name: /Freda Födelsedag/ }),
-  ).toContainText("Inte här än")
+  ).toContainText("Har inte kikat in än")
 
   // A plain member can't delete someone else's post on someone else's wall.
   await visit(sagaPage, "/u/freda")
@@ -136,7 +136,7 @@ test("members edit their profile and delete their own wall posts", async ({
   await expect(toast(page, "Sparat!")).toBeVisible()
 
   await visit(page, "/u/editor_p")
-  await expect(page.getByText("Fyller år 3 december")).toBeVisible()
+  await expect(page.getByText("Fyller år 3 december 🎂")).toBeVisible()
   await expect(page.getByRole("link", { name: "@inviter_p" })).toBeVisible()
 
   await writeOnWall(page, "Mitt eget inlägg")

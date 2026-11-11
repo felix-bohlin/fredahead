@@ -40,7 +40,7 @@ test("a dark, blue, pixel-font profile on a light site (and the cssTarget guard)
   const preview = page.getByRole("region", { name: "Förhandsvisning" })
   expect(await backgroundLuminance(preview)).toBeLessThan(0.1)
   await page.getByRole("button", { name: "Spara tema" }).click()
-  await expect(toast(page, "Temat är sparat!")).toBeVisible()
+  await expect(toast(page, "Snyggt! Temat är sparat!")).toBeVisible()
 
   await visit(page, "/u/th_julia")
   const profile = page.locator("main[data-theme-scope]")
@@ -63,10 +63,10 @@ test("a dark, blue, pixel-font profile on a light site (and the cssTarget guard)
   // Back to the site's look.
   await visit(page, "/settings/theme")
   page.once("dialog", (dialog) => dialog.accept())
-  await page
-    .getByRole("button", { name: "Återställ till sajtens utseende" })
-    .click()
-  await expect(toast(page, "Profilen har sajtens utseende igen.")).toBeVisible()
+  await page.getByRole("button", { name: "Tillbaka till sajtens look" }).click()
+  await expect(
+    toast(page, "Klart! Profilen har sajtens vanliga utseende igen."),
+  ).toBeVisible()
   await visit(page, "/u/th_julia")
   await expect(page.locator("main[data-theme-scope]")).toHaveCount(0)
   await context.close()

@@ -49,7 +49,7 @@ test("albums: create a shared album, upload resized photos, caption, delete", as
   await page.getByRole("link", { name: "Foton" }).first().click()
   await expect(page).toHaveURL("/albums")
 
-  await page.getByLabel("Namn på albumet").fill("Kalaset 2026")
+  await page.getByLabel("Vad ska albumet heta?").fill("Kalaset 2026")
   await page.getByLabel(/Gemensamt album/).check()
   await page.getByRole("button", { name: "Skapa album" }).click()
   await expect(
@@ -137,7 +137,7 @@ test("personal albums take photos only from their owner; avatars show everywhere
 }) => {
   const owner = await loginAs(browser, "album_owner", "Olle Ägare")
   await owner.page.goto("/albums")
-  await owner.page.getByLabel("Namn på albumet").fill("Ollesemester")
+  await owner.page.getByLabel("Vad ska albumet heta?").fill("Ollesemester")
   // Not an admin choice here: personal album.
   await owner.page.getByRole("button", { name: "Skapa album" }).click()
   await expect(
@@ -167,7 +167,9 @@ test("personal albums take photos only from their owner; avatars show everywhere
     mimeType: "image/png",
     buffer: await png(owner.page, 900, 600, "#3a7d44"),
   })
-  await expect(toast(owner.page, "Profilbilden är sparad.")).toBeVisible()
+  await expect(
+    toast(owner.page, "Profilbilden är sparad! Snyggt! 📸"),
+  ).toBeVisible()
   const headerAvatar = owner.page
     .getByRole("button", { name: /^Kontomeny för/ })
     .locator("img")

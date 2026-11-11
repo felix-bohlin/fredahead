@@ -17,7 +17,7 @@ test("your data as a zip, then deleting the account", async ({ browser }) => {
   const { context, page } = await loginAs(browser, "acc_ulla", "Ulla Utflytt")
   await visit(page, "/")
   await page.getByLabel("Vad händer, Ulla?").fill("Mitt sista inlägg, kanske.")
-  await page.getByRole("button", { name: "Publicera" }).click()
+  await page.getByRole("button", { name: "Posta" }).click()
   await expect(
     page.locator('article[id^="s-"]').filter({ hasText: "Mitt sista inlägg" }),
   ).toBeVisible()
@@ -37,14 +37,16 @@ test("your data as a zip, then deleting the account", async ({ browser }) => {
   expect(bytes.readUInt32LE(0)).toBe(0x04034b50)
   expect(bytes.toString("utf8")).toContain("Mitt sista inlägg, kanske.")
   await expect(
-    page.getByRole("status").filter({ hasText: "Klart!" }),
+    page.getByRole("status").filter({ hasText: "Klart som korvspad!" }),
   ).toBeVisible()
 
   // The username is the confirmation.
   await page.getByLabel(/Skriv ditt användarnamn/).fill("fel")
   await page.getByRole("button", { name: "Radera mitt konto" }).click()
   await expect(
-    page.getByText("Det stämmer inte med ditt användarnamn."),
+    page.getByText(
+      "Hoppsan, det där är inte ditt användarnamn. Kolla stavningen!",
+    ),
   ).toBeVisible()
   await page.getByLabel(/Skriv ditt användarnamn/).fill("acc_ulla")
   await page.getByRole("button", { name: "Radera mitt konto" }).click()
@@ -60,7 +62,7 @@ test("your data as a zip, then deleting the account", async ({ browser }) => {
   const post = other.page
     .locator('article[id^="s-"]')
     .filter({ hasText: "Mitt sista inlägg" })
-  await expect(post).toContainText("Före detta medlem")
+  await expect(post).toContainText("Före detta Fredaheadare")
   await expect(post).not.toContainText("Ulla")
   await other.context.close()
   await context.close()

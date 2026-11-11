@@ -44,8 +44,8 @@ test("the menu, a post with a reaction, the shoutbox sheet, and no sideways scro
   await visit(page, "/")
   const words = `Från telefonen (${info.project.name}, ${Date.now()})`
   await page.getByLabel(`Vad händer, ${first}?`).fill(words)
-  await page.getByRole("button", { name: "Publicera" }).click()
-  await expect(toast(page, "Publicerat!")).toBeVisible()
+  await page.getByRole("button", { name: "Posta" }).click()
+  await expect(toast(page, "Tjoho, postat!")).toBeVisible()
   const post = page.locator('article[id^="s-"]').filter({ hasText: words })
   await expect(post).toBeVisible()
   const bar = post.locator("form.ui-reactions").first()
@@ -60,9 +60,9 @@ test("the menu, a post with a reaction, the shoutbox sheet, and no sideways scro
   await page.getByRole("link", { name: /Shoutbox/ }).click()
   const sheet = page.getByRole("dialog", { name: /Shoutbox/ })
   await expect(sheet).toBeVisible()
-  const shout = `Hej från ${first}!`
+  const shout = `Tjena från ${first}!`
   await sheet.getByRole("textbox", { name: "Skriv i shoutboxen" }).fill(shout)
-  await sheet.getByRole("button", { name: "Skicka" }).click()
+  await sheet.getByRole("button", { name: "Shouta!" }).click()
   await expect(sheet.getByText(shout)).toBeVisible()
   await sheet.getByRole("button", { name: "Stäng" }).click()
   await expect(sheet).toBeHidden()
@@ -125,7 +125,7 @@ test("the sticky header doesn't cover what the browser scrolls to", async ({
   for (let i = 1; i <= 4; i++) {
     const words = `Rubrik ${i} (${info.project.name})`
     await page.getByLabel("Vad händer, Hedda?").fill(words)
-    await page.getByRole("button", { name: "Publicera" }).click()
+    await page.getByRole("button", { name: "Posta" }).click()
     await expect(posts.filter({ hasText: words })).toBeVisible()
   }
   const id = await posts

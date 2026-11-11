@@ -55,7 +55,7 @@ test("shout with an @mention picked from the autocomplete; drawer, dot and notif
   await expect(suggestions).toBeHidden()
   await expect(field).toHaveValue("Hej @sb_gustav ")
   await field.pressSequentially("kolla här!")
-  await side.getByRole("button", { name: "Skicka" }).click()
+  await side.getByRole("button", { name: "Shouta!" }).click()
   await expect(shout(side, "Hej @sb_gustav kolla här!")).toBeVisible()
   await expect(field).toHaveValue("")
 
@@ -74,7 +74,7 @@ test("shout with an @mention picked from the autocomplete; drawer, dot and notif
   await drawer
     .getByRole("textbox", { name: "Skriv i shoutboxen" })
     .fill("Tjena Hanna!")
-  await drawer.getByRole("button", { name: "Skicka" }).click()
+  await drawer.getByRole("button", { name: "Shouta!" }).click()
   await expect(shout(drawer, "Tjena Hanna!")).toBeVisible()
   await drawer.getByRole("button", { name: "Stäng" }).click()
   // Seen: the dot is gone.
@@ -87,7 +87,7 @@ test("shout with an @mention picked from the autocomplete; drawer, dot and notif
   // The mention is a notification that leads to the shout.
   await visit(gustav.page, "/notifications")
   await gustav.page
-    .getByRole("link", { name: /Hanna Rop nämnde dig i shoutboxen/ })
+    .getByRole("link", { name: /Hanna Rop gav dig en shout-out i shoutboxen/ })
     .click()
   await expect(gustav.page).toHaveURL(/\/shouts#shout-\d+$/)
   await expect(shout(gustav.page, "kolla här!")).toBeVisible()
@@ -114,7 +114,9 @@ test("the shoutbox works without JavaScript", async ({ browser }) => {
   await ivar.page
     .getByRole("textbox", { name: "Skriv i shoutboxen" })
     .fill("Hej från en gammal webbläsare")
-  await ivar.page.getByRole("button", { name: "Skicka" }).click({ force: true })
+  await ivar.page
+    .getByRole("button", { name: "Shouta!" })
+    .click({ force: true })
   await expect(shout(ivar.page, "Hej från en gammal webbläsare")).toBeVisible()
   await ivar.context.close()
 })

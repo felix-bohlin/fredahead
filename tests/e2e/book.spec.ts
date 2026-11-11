@@ -19,8 +19,8 @@ test("the wall book: every greeting oldest first, ready to print", async ({
   // Two greetings on Vera's wall.
   for (const words of ["Första hälsningen!", "Andra hälsningen!"]) {
     await visit(olle.page, "/u/book_vera")
-    await olle.page.getByLabel(/Skriv på Vera Väggs vägg/).fill(words)
-    await olle.page.getByRole("button", { name: "Skicka" }).click()
+    await olle.page.getByLabel(/Klottra på Vera Väggs vägg/).fill(words)
+    await olle.page.getByRole("button", { name: "Klottra!" }).click()
     await expect(olle.page.getByText(words)).toBeVisible()
   }
 

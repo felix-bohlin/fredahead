@@ -15,7 +15,9 @@ test("members-only: anonymous visitors are sent to log in", async ({
 }) => {
   await visit(page, "/settings/security")
   await expect(page).toHaveURL(/\/login\?next=%2Fsettings%2Fsecurity$/)
-  await expect(page.getByRole("heading", { name: "Logga in" })).toBeVisible()
+  await expect(
+    page.getByRole("heading", { name: "Hallå där, logga in!" }),
+  ).toBeVisible()
 })
 
 test("admin link → save a passkey → log out → log in with the passkey", async ({
@@ -36,14 +38,12 @@ test("admin link → save a passkey → log out → log in with the passkey", as
     .getByRole("button", { name: "Logga in som Admin Testsson" })
     .click()
   await expect(page).toHaveURL(/\/settings\/security\?new=1$/)
-  await expect(
-    page.getByText("Du är inloggad med en engångslänk"),
-  ).toBeVisible()
+  await expect(page.getByText("Du är inne med en engångslänk")).toBeVisible()
 
   await page
     .getByRole("button", { name: "Spara en passkey på den här enheten" })
     .click()
-  await expect(toast(page, "Passkeyn är sparad.")).toBeVisible()
+  await expect(toast(page, "Passkeyn är sparad! 🔑")).toBeVisible()
   expect(await authenticator.credentialCount()).toBe(1)
   await expect(
     page.getByRole("main").locator(".ui-list").first().locator("li"),
@@ -61,7 +61,7 @@ test("admin link → save a passkey → log out → log in with the passkey", as
   await logOut(page)
   await expect(page).toHaveURL("/")
   await expect(
-    page.getByRole("heading", { name: "Hej Admin Testsson!" }),
+    page.getByRole("heading", { name: "Tjena Admin Testsson!" }),
   ).toBeVisible()
   await expect(page.getByRole("link", { name: "Admin" })).toBeVisible()
 
@@ -74,7 +74,7 @@ test("admin link → save a passkey → log out → log in with the passkey", as
   await page.getByRole("button", { name: "Logga in med passkey" }).click()
   await expect(page).toHaveURL("/")
   await expect(
-    page.getByRole("heading", { name: "Hej Admin Testsson!" }),
+    page.getByRole("heading", { name: "Tjena Admin Testsson!" }),
   ).toBeVisible()
 })
 
@@ -92,7 +92,7 @@ test("invite → create an account with a passkey", async ({ context, page }) =>
 
   await expect(page).toHaveURL("/")
   await expect(
-    page.getByRole("heading", { name: "Hej Lisa Larsson!" }),
+    page.getByRole("heading", { name: "Tjena Lisa Larsson!" }),
   ).toBeVisible()
   // Not an admin.
   await expect(page.getByRole("link", { name: "Admin" })).toHaveCount(0)
@@ -100,7 +100,7 @@ test("invite → create an account with a passkey", async ({ context, page }) =>
   // The invite is used up.
   await visit(page, invite)
   await expect(
-    page.getByText("Den här inbjudan har redan använts."),
+    page.getByText("Aj då, den här inbjudan har redan använts."),
   ).toBeVisible()
 })
 
@@ -117,7 +117,7 @@ test("taken usernames are refused before the passkey prompt", async ({
   await page.getByLabel("Användarnamn").fill("taken_e2e")
   await page.getByRole("button", { name: "Skapa konto med passkey" }).click()
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(
-    "Det användarnamnet är upptaget. Välj ett annat.",
+    "Aj då, någon har redan snott det användarnamnet. Välj ett annat!",
   )
 })
 
@@ -134,8 +134,10 @@ test("admins make login links for members (Select + Copy)", async ({
   await page
     .getByLabel("Medlem")
     .selectOption({ label: "Mia Medlem (@member_e2e)" })
-  await page.getByRole("button", { name: "Skapa länk" }).click()
-  const field = page.getByRole("textbox", { name: "Länk till Mia Medlem:" })
+  await page.getByRole("button", { name: "Fixa en länk" }).click()
+  const field = page.getByRole("textbox", {
+    name: "Här är länken till Mia Medlem:",
+  })
   await expect(field).toHaveValue(/\/l\/[\w-]{43}$/)
   await expect(page.getByRole("button", { name: "Kopiera" })).toBeVisible()
 
@@ -189,7 +191,7 @@ test("the account menu switches language and remembers it on the account", async
   await page.getByRole("button", { name: /^Kontomeny för/ }).click()
   await page.getByRole("button", { name: "English" }).click()
   await expect(
-    page.getByRole("heading", { name: "Hi Lena Språk!" }),
+    page.getByRole("heading", { name: "Hey Lena Språk!" }),
   ).toBeVisible()
   await expect(page.locator("html")).toHaveAttribute("lang", "en")
 
@@ -201,7 +203,7 @@ test("the account menu switches language and remembers it on the account", async
   await other.getByRole("button", { name: "Logga in som Lena Språk" }).click()
   await visit(other, "/")
   await expect(
-    other.getByRole("heading", { name: "Hi Lena Språk!" }),
+    other.getByRole("heading", { name: "Hey Lena Språk!" }),
   ).toBeVisible()
   await expect(other.locator("html")).toHaveAttribute("lang", "en")
   await fresh.close()

@@ -46,9 +46,9 @@ test("birthdays: a banner and a crown on the day (rehearsed with a fake clock)",
     name: "Födelsedag idag",
   })
   await expect(banner).toContainText("Lisa Kalas fyller år idag!")
-  await banner.getByRole("link", { name: /Skriv på väggen/ }).click()
+  await banner.getByRole("link", { name: /Klottra på väggen/ }).click()
   await expect(olle.page).toHaveURL("/u/bd_lisa")
-  await expect(olle.page.getByText("Fyller år idag!")).toBeVisible()
+  await expect(olle.page.getByText("Fyller år idag! Hurra!")).toBeVisible()
 
   // Any other day: nothing.
   await visit(lisa.page, "/")
@@ -73,9 +73,7 @@ test("the reveal: the card's link, a passkey, the splash, and everyone is told",
     await admin.page.getByLabel(/^Användarnamn/).fill("freda")
     // The profile form comes first; the big day's form has its own.
     await admin.page.getByRole("button", { name: "Spara" }).first().click()
-    await expect(
-      toast(admin.page, /Profilen är skapad\.|Sparat\./),
-    ).toBeVisible()
+    await expect(toast(admin.page, /Profilen är skapad|Sparat/)).toBeVisible()
   }
 
   // Launch day is set in advance; here it's also their birthday.
@@ -83,23 +81,23 @@ test("the reveal: the card's link, a passkey, the splash, and everyone is told",
   await admin.page.getByLabel("Dag", { exact: true }).selectOption("3")
   await admin.page.getByLabel("Månad", { exact: true }).selectOption("12")
   await admin.page
-    .getByRole("form", { name: "Den stora dagen" })
+    .getByRole("form", { name: "Den stora dagen!" })
     .getByRole("button", { name: "Spara" })
     .click()
-  await expect(toast(admin.page, "Den stora dagen är sparad.")).toBeVisible()
+  await expect(toast(admin.page, "Den stora dagen är sparad! 🎁")).toBeVisible()
 
   // On the day, the whole site says so.
   await expect(
     admin.page.getByRole("complementary", { name: "Födelsedag", exact: true }),
-  ).toContainText("Idag fyller Freda Födelsedag år! Grattis!")
+  ).toContainText("Idag fyller Freda Födelsedag år! Hurra hurra hurra!")
 
   // The card: a one-time link and a printable page with its QR code.
   const make = admin.page.getByRole("button", {
-    name: /Skapa kortet|Gör ett nytt kort/,
+    name: /Fixa kortet|Gör ett nytt kort/,
   })
   admin.page.once("dialog", (dialog) => dialog.accept())
   await make.click()
-  await expect(toast(admin.page, "Kortet är klart!")).toBeVisible()
+  await expect(toast(admin.page, "Tjoho, kortet är klart!")).toBeVisible()
   const link = await admin.page
     .getByRole("textbox", { name: "Länken på kortet" })
     .inputValue()
@@ -107,7 +105,7 @@ test("the reveal: the card's link, a passkey, the splash, and everyone is told",
   const token = link.split("/claim/")[1]
   await visit(admin.page, `/admin/bp/card#${token}`)
   await expect(
-    admin.page.getByRole("heading", { name: "Grattis, Freda!" }),
+    admin.page.getByRole("heading", { name: "Grattis grattis, Freda!" }),
   ).toBeVisible()
   await expect(
     admin.page
@@ -129,25 +127,27 @@ test("the reveal: the card's link, a passkey, the splash, and everyone is told",
   await virtualAuthenticator(freda, fredaPage)
   await visit(fredaPage, `/claim/${token}`)
   await expect(
-    fredaPage.getByRole("heading", { name: "Hej Freda Födelsedag! 🎉" }),
+    fredaPage.getByRole("heading", { name: "Tjena Freda Födelsedag! 🎉" }),
   ).toBeVisible()
   await fredaPage.getByRole("button", { name: "Kom in!" }).click()
   await expect(fredaPage).toHaveURL("/reveal")
   await expect(
-    fredaPage.getByRole("heading", { name: "Grattis på födelsedagen, Freda!" }),
+    fredaPage.getByRole("heading", {
+      name: "Hurra! Grattis på födelsedagen, Freda!",
+    }),
   ).toBeVisible()
   // Co-admin, and the seeding banner is gone.
   await expect(
     fredaPage.getByRole("link", { name: "Admin" }).first(),
   ).toBeVisible()
   await expect(fredaPage.locator(".fh-seeding")).toHaveCount(0)
-  await fredaPage.getByRole("link", { name: /Till din vägg/ }).click()
+  await fredaPage.getByRole("link", { name: /Kika på din vägg/ }).click()
   await expect(fredaPage).toHaveURL("/u/freda")
 
   // Everyone hears about it.
   await visit(admin.page, "/notifications")
   await expect(
-    admin.page.getByRole("link", { name: /Freda Födelsedag är här!/ }),
+    admin.page.getByRole("link", { name: /Freda Födelsedag är äntligen här!/ }),
   ).toBeVisible()
 
   // The card works once.
