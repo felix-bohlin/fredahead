@@ -11,9 +11,26 @@
     type ThemeScheme,
     type ThemeVibe,
   } from "#lib/domain/profile-theme.ts"
+  import { SITE_STYLES, type SiteStyle, siteStyleClass } from "#lib/domain/site-style.ts"
+  import Mascot from "#lib/components/Mascot.svelte"
   import { m } from "#lib/paraglide/messages.js"
 
   let { data, form } = $props()
+
+  // The whole site's look. Saved on the server (it puts the class on <html>
+  // from then on); with JavaScript it switches right away too.
+  let style = $state<SiteStyle>(untrack(() => data.siteStyle))
+  const styleNames: Record<SiteStyle, [() => string, () => string]> = {
+    sticker: [m.style_sticker, m.style_sticker_hint],
+    portal: [m.style_portal, m.style_portal_hint],
+  }
+  function applyStyle(saved: SiteStyle) {
+    const root = document.documentElement
+    for (const each of SITE_STYLES) {
+      const cls = siteStyleClass(each)
+      if (cls) root.classList.toggle(cls, each === saved)
+    }
+  }
 
   // The form's current choices, for the live preview (with JavaScript).
   const start = untrack(() => data.theme)
@@ -47,6 +64,7 @@
     ["brutalist", m.theme_vibe_brutalist, m.theme_vibe_brutalist_hint],
     ["soft", m.theme_vibe_soft, m.theme_vibe_soft_hint],
     ["glossy", m.theme_vibe_glossy, m.theme_vibe_glossy_hint],
+    ["portal", m.theme_vibe_portal, m.theme_vibe_portal_hint],
   ]
 </script>
 
@@ -57,6 +75,47 @@
 <main class="fh-main ui-layout-column">
   <hgroup>
     <h1>🎨 {m.theme_title()}</h1>
+    <p class="fh-muted">{m.theme_page_intro()}</p>
+  </hgroup>
+
+  <section class="ui-layout-column" aria-labelledby="fh-style-title">
+    <hgroup>
+      <h2 id="fh-style-title">{m.style_title()}</h2>
+      <p class="fh-muted">{m.style_intro()}</p>
+    </hgroup>
+    <form
+      method="post"
+      action="?/style"
+      class="ui-form fh-style-form"
+      use:enhance={withToast(m.style_saved, { reset: false, onsuccess: () => applyStyle(style) })}
+    >
+      <Fieldset>
+        <legend class="ui-sr-only">{m.style_title()}</legend>
+        <div class="fh-style-choices">
+          {#each SITE_STYLES as value (value)}
+            <label class="fh-style-choice fh-style-choice-{value}">
+              <input type="radio" name="style" {value} bind:group={style} />
+              <span class="fh-style-sample" aria-hidden="true">
+                <span class="fh-style-sample-bar"></span>
+                <span class="fh-style-sample-card"></span>
+                <span class="fh-style-sample-card"></span>
+                {#if value === "portal"}<Mascot size="2.25rem" class="fh-style-sample-mascot" />{/if}
+              </span>
+              <strong>{styleNames[value][0]()}</strong>
+              <span class="fh-muted">{styleNames[value][1]()}</span>
+            </label>
+          {/each}
+        </div>
+      </Fieldset>
+      {#if form?.problem === "style"}<p class="ui-invalid-text" role="alert">{m.theme_problem()}</p>{/if}
+      <div class="ui-layout-row fh-composer-actions">
+        <Button type="submit" variant="filled" color="primary">{m.style_save()}</Button>
+      </div>
+    </form>
+  </section>
+
+  <hgroup>
+    <h2>{m.theme_profile_title()}</h2>
     <p class="fh-muted">{m.theme_intro()}</p>
   </hgroup>
 

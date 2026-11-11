@@ -4,6 +4,7 @@ import { requestNow } from "#lib/server/clock.ts"
 import { celebrations } from "#lib/server/services/celebrations.ts"
 import { pulse } from "#lib/server/services/notifications.ts"
 import { announceLevelUps } from "#lib/server/services/points.ts"
+import { memberCount } from "#lib/server/services/ticker.ts"
 import type { LayoutServerLoad } from "./$types"
 
 export const load: LayoutServerLoad = async ({ locals, cookies }) => {
@@ -13,12 +14,13 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
   if (!user)
     return {
       user: null,
+      members: 0,
       pulse: null,
       celebrations: null,
       scheme,
     }
   const now = requestNow(cookies)
-  const [pulseNow, party] = await Promise.all([
+  const [pulseNow, party, , members] = await Promise.all([
     // The badge is right on first paint; the client keeps it fresh.
     pulse(db(), user.id),
     // This runs on full page loads and after form posts (invalidateAll), so
@@ -27,6 +29,8 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
     // Birthdays today, and on 3 Dec the birthday person's banner.
     celebrations(db(), now),
     announceLevelUps(db(), Date.now(), { userId: user.id }),
+    // The header's member counter ("Fredaheadare").
+    memberCount(db()),
   ])
   return {
     user: {
@@ -35,7 +39,9 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
       username: user.username,
       role: user.role,
       avatarKey: user.avatarKey,
+      siteStyle: user.siteStyle,
     },
+    members,
     pulse: pulseNow,
     celebrations: party,
     scheme,

@@ -3,7 +3,7 @@
  * "poll": its question is the post body, so reactions, comments, mentions
  * and the feed work as for any post.
  */
-import { and, asc, eq, inArray, sql } from "drizzle-orm"
+import { and, asc, eq, inArray, or, sql } from "drizzle-orm"
 import { newId } from "#lib/domain/ids.ts"
 import { isActive, type Viewer } from "#lib/domain/permissions.ts"
 import {
@@ -11,13 +11,16 @@ import {
   isOpen,
   type OptionResult,
   type PollDuration,
+  type GroupResult,
   type PollProblem,
   results,
+  splitResults,
 } from "#lib/domain/polls.ts"
 import type { Db } from "../db/client.ts"
 import { assertInBatch, isGuardFailure } from "../db/guard.ts"
 import {
   activities,
+  friendships,
   notifications,
   pollOptions,
   pollVotes,
@@ -128,6 +131,8 @@ export type PollView = {
   showResults: boolean
   total: number
   options: OptionResult[]
+  /** The same votes split by the viewer's friends vs the rest (two bars). */
+  split: { friends: GroupResult; rest: GroupResult }
 }
 
 /** Options, counts and the viewer's vote for some poll posts. */
@@ -140,7 +145,8 @@ export async function pollsFor(
   const byPost = new Map<number, PollView>()
   if (!polls.length) return byPost
   const ids = polls.map((poll) => poll.id)
-  const [optionRows, countRows, mineRows] = await Promise.all([
+  // At most ~50 votes a poll: one row each is cheaper than a second grouping.
+  const [optionRows, voteRows, friendRows] = await Promise.all([
     db
       .select({
         id: pollOptions.id,
@@ -151,19 +157,32 @@ export async function pollsFor(
       .where(inArray(pollOptions.postId, ids))
       .orderBy(asc(pollOptions.position)),
     db
-      .select({ optionId: pollVotes.optionId, n: sql<number>`count(*)` })
+      .select({
+        postId: pollVotes.postId,
+        optionId: pollVotes.optionId,
+        userId: pollVotes.userId,
+      })
       .from(pollVotes)
-      .where(inArray(pollVotes.postId, ids))
-      .groupBy(pollVotes.optionId),
+      .where(inArray(pollVotes.postId, ids)),
     db
-      .select({ postId: pollVotes.postId, optionId: pollVotes.optionId })
-      .from(pollVotes)
+      .select({ low: friendships.userLow, high: friendships.userHigh })
+      .from(friendships)
       .where(
-        and(inArray(pollVotes.postId, ids), eq(pollVotes.userId, viewerId)),
+        or(
+          eq(friendships.userLow, viewerId),
+          eq(friendships.userHigh, viewerId),
+        ),
       ),
   ])
-  const counts = new Map(countRows.map((row) => [row.optionId, row.n]))
-  const mine = new Map(mineRows.map((row) => [row.postId, row.optionId]))
+  const friends = new Set(
+    friendRows.map((row) => (row.low === viewerId ? row.high : row.low)),
+  )
+  const counts = new Map<number, number>()
+  const mine = new Map<number, number>()
+  for (const row of voteRows) {
+    counts.set(row.optionId, (counts.get(row.optionId) ?? 0) + 1)
+    if (row.userId === viewerId) mine.set(row.postId, row.optionId)
+  }
   for (const poll of polls) {
     const options = optionRows.filter((option) => option.postId === poll.id)
     const open = isOpen(poll.endsAt, now)
@@ -176,6 +195,11 @@ export async function pollsFor(
       showResults: myVote !== null || !open,
       total: shown.total,
       options: shown.options,
+      split: splitResults(
+        options,
+        voteRows.filter((row) => row.postId === poll.id),
+        (id) => friends.has(id),
+      ),
     })
   }
   return byPost

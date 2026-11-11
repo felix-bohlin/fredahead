@@ -59,7 +59,7 @@
   "push_nothing": "Inget nytt just nu, men kika gärna in!",
   "account_title": "Ditt konto",
   "account_export_title": "Dina grejer",
-  "account_export_lead": "Ladda ner allt du har hittat på här: din profil, inlägg, kommentarer, meddelanden, gruppchattar, det du skrivit i Shoutboxen å dina foton. Du får en zip-fil med en JSON-fil å bilderna. Smart att ha!",
+  "account_export_lead": "Ladda ner allt du har hittat på här: din profil, inlägg, kommentarer, meddelanden, gruppchattar, det du ropat ut i Megafonen å dina foton. Du får en zip-fil med en JSON-fil å bilderna. Smart att ha!",
   "account_export_button": "Ladda ner allt",
   "account_export_json": "Bara texten (JSON)",
   "account_export_preparing": "Samlar ihop dina grejer…",
@@ -617,9 +617,9 @@
   "thread_delete_confirm": "Vill du verkligen ta bort meddelandet?",
   "thread_deleted": "Puff! Meddelandet är borta.",
   "profile_message": "Skicka meddis",
-  "shoutbox_title": "Shoutbox",
+  "shoutbox_title": "Megafonen",
   "shoutbox_intro": "Skrik ut nåt till alla Fredaheadare! De 200 senaste shoutsen syns här.",
-  "shoutbox_label": "Skriv i shoutboxen",
+  "shoutbox_label": "Skriv i Megafonen",
   "shoutbox_placeholder": "Skrik ut nåt kul…",
   "shoutbox_send": "Shouta!",
   "shoutbox_empty": "Knäpptyst här än så länge… Bli först med att shouta, vetja!",
@@ -627,7 +627,7 @@
   "shoutbox_delete_from": "Ta bort shouten från {name}",
   "shoutbox_delete_confirm": "Vill du verkligen ta bort den här shouten?",
   "shoutbox_deleted": "Borttaget.",
-  "shoutbox_new": "nytt i shoutboxen",
+  "shoutbox_new": "nytt i Megafonen",
   "shoutbox_problem_too_long": "Hoppsan, för långt! Högst {max} tecken.",
   "shoutbox_problem_too_soon": "Lugn i stormen, bejb! Vänta en sekund å shouta igen.",
   "mention_suggestions": "Medlemmar att nämna",
@@ -647,8 +647,8 @@
   "notif_mention_wall": "{actor} nämnde dig i ett klotter på en vägg",
   "notif_mention_comment": "{actor} slängde in ditt namn i en kommentar",
   "notif_mention_group": "{actor} nämnde dig i en gruppchatt",
-  "notif_mention_shout": "{actor} gav dig en shout-out i shoutboxen!",
-  "shoutbox_open": "Kika i shoutboxen",
+  "notif_mention_shout": "{actor} gav dig en shout-out i Megafonen!",
+  "shoutbox_open": "Kika i Megafonen",
   "nav_leaderboard": "Topplista",
   "leaderboard_title": "Topplista",
   "leaderboard_intro": "Vem är ballast på Fredahead? Du får poäng för allt du hittar på här: inlägg, kommentarer, reaktioner, foton, vänner å besök.",
@@ -749,9 +749,9 @@
   "poll_closed": "Avslutad",
   "event_poll_ended": "Rösterna är räknade i {actor} omröstning: {question}",
   "notif_poll_ended": "Tjoho, din omröstning är klar! Kika in å se hur det gick.",
-  "nav_theme": "Pimpa profilen",
-  "theme_title": "Pimpa din profil!",
-  "theme_intro": "Gör din profilsida sjukt snygg: välj färg, ljust eller mörkt, typsnitt å känsla. Det syns bara på din profil, resten av Fredahead ser ut som vanligt.",
+  "nav_theme": "Stil & tema",
+  "theme_title": "Pimpa Fredahead!",
+  "theme_intro": "Gör din profilsida sjukt snygg: välj färg, ljust eller mörkt, typsnitt å känsla. Det syns för alla som kikar in på din profil, vilken stil de än har på sajten.",
   "theme_color": "Färg",
   "theme_color_custom": "Egen färg",
   "theme_scheme": "Ljust eller mörkt",
@@ -761,7 +761,7 @@
   "theme_font": "Typsnitt för rubriker",
   "theme_vibe": "Känsla",
   "theme_vibe_brutalist": "Kantig",
-  "theme_vibe_brutalist_hint": "Tjocka kanter å hårda skuggor, precis som resten av sajten.",
+  "theme_vibe_brutalist_hint": "Tjocka kanter å hårda skuggor, precis som Klistermärke.",
   "theme_vibe_soft": "Mjuk",
   "theme_vibe_soft_hint": "Rundat, luftigt å supermysigt.",
   "theme_vibe_glossy": "Glansig",
@@ -862,5 +862,68 @@
   "hovercard_wall": "Till väggen",
   "hovercard_you": "Det är ju du! Snyggt :)",
   "hovercard_not_here": "{name} har inte hittat hit än, men väggen är öppen!",
-  "hovercard_failed": "Hoppsan, kortet strulade. Testa igen!"
+  "hovercard_failed": "Hoppsan, kortet strulade. Testa igen!",
+  "theme_page_intro": "Välj hur hela sajten ser ut för dig, å pimpa din egen profil så alla ser hur ball du är!",
+  "theme_profile_title": "Pimpa din profil!",
+  "theme_vibe_portal": "Portal",
+  "theme_vibe_portal_hint": "Fyrkantigt å kompakt med fasade kanter, precis som Portalen!",
+  "style_title": "Sajtens stil",
+  "style_intro": "Hur ska Fredahead se ut när du hänger här? Bara du ser din stil, så välj fritt!",
+  "style_sticker": "Klistermärke",
+  "style_sticker_hint": "Gosiga klistermärken på prickigt godispapper. Rosa, runt å supermysigt.",
+  "style_portal": "Portalen",
+  "style_portal_hint": "Som en communityportal anno 2004! Turkosa listor, orange bakgrund, små kaxiga boxar å Fredde.",
+  "style_save": "Byt stil",
+  "style_saved": "Tjoho! Nu har du ny stil på hela sajten!",
+  "mood_label": "Mitt humör",
+  "mood_none": "Inget särskilt",
+  "mood_title": "Humör: {mood}",
+  "mood_glad": "glad",
+  "mood_kar": "kär",
+  "mood_bakis": "bakis",
+  "mood_sur": "sur",
+  "mood_pirrig": "pirrig",
+  "mood_uttrakad": "uttråkad",
+  "mood_trott": "trött",
+  "mood_busig": "busig",
+  "mood_festsugen": "festsugen",
+  "mood_ledsen": "ledsen",
+  "mood_nordig": "nördig",
+  "mood_hungrig": "hungrig",
+  "event_mood": "{actor} har nytt humör:",
+  "ticker_label": "LAJV!",
+  "ticker_quiet": "Knäpptyst just nu… Shouta nåt så rullar det igång!",
+  "counter_label": "Fredaheadare",
+  "counter_text": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 Fredaheadare",
+        "countPlural=other": "{count} Fredaheadare"
+      }
+    }
+  ],
+  "spotlight_title": "I rampljuset",
+  "poll_split_result": "Dina polare {friends} %, resten {rest} %.",
+  "poll_split_friends": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Dina polare (1 röst)",
+        "countPlural=other": "Dina polare ({count} röster)"
+      }
+    }
+  ],
+  "poll_split_rest": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Resten (1 röst)",
+        "countPlural=other": "Resten ({count} röster)"
+      }
+    }
+  ]
 }

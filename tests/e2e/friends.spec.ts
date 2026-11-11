@@ -52,13 +52,20 @@ test("ask, accept, see it in the feed, set a status, unfriend", async ({
   // A status line on Åsa's profile and in the feed.
   await visit(asa.page, "/u/fr_asa")
   await asa.page.getByLabel("Din status").fill("Bakar tårta 🎂")
+  await asa.page.getByLabel("Mitt humör").selectOption("busig")
   await asa.page.getByRole("button", { name: "Uppdatera" }).click()
   await expect(toast(asa.page, "Snyggt! Statusen är uppdaterad.")).toBeVisible()
   await expect(asa.page.locator(".fh-status")).toContainText("”Bakar tårta 🎂”")
+  await expect(asa.page.locator(".fh-status")).toContainText("busig")
   await asa.page.goto("/?tab=events")
-  await expect(
-    asa.page.locator(".fh-event").filter({ hasText: "ny status" }).first(),
-  ).toContainText("Åsa Fråga har ny status: ”Bakar tårta 🎂”")
+  const statusEvent = asa.page
+    .locator(".fh-event")
+    .filter({ hasText: "ny status" })
+    .first()
+  await expect(statusEvent).toContainText(
+    "Åsa Fråga har ny status: ”Bakar tårta 🎂”",
+  )
+  await expect(statusEvent).toContainText("busig")
 
   // Unfriending asks first.
   await visit(asa.page, "/u/fr_bo")

@@ -12,7 +12,9 @@
   import { Button } from "opui-css/svelte"
   import { tick } from "svelte"
   import { afterNavigate } from "$app/navigation"
+  import MoodBadge from "#lib/components/MoodBadge.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
+  import { parseMood } from "#lib/domain/moods.ts"
   import { profileUsername } from "#lib/domain/profile-links.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
@@ -195,7 +197,10 @@
     {#if card.status === "placeholder"}
       <p class="fh-muted">{m.hovercard_not_here({ name: card.displayName })}</p>
     {:else}
-      {#if card.statusText}<p class="fh-status">”{card.statusText}”</p>{/if}
+      {#if card.statusText || parseMood(card.statusMood)}
+        {@const mood = parseMood(card.statusMood)}
+        <p class="fh-status">{#if mood}<MoodBadge {mood} label />{/if} {#if card.statusText}”{card.statusText}”{/if}</p>
+      {/if}
       <p class="fh-hovercard-facts">
         <span><strong>{level}</strong></span>
         <span class="fh-muted">{m.profile_friends({ count: card.friends })}</span>

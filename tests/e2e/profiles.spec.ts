@@ -17,7 +17,7 @@ async function writeOnWall(page: Page, text: string) {
   await page.getByRole("button", { name: "Klottra!" }).click()
 }
 
-test("admin creates the birthday person; friends fill the wall while the banner counts", async ({
+test("admin creates the birthday person; friends fill the wall", async ({
   browser,
 }) => {
   const { context, page } = await loginAs(browser, "bp_admin", "Bo Admin")
@@ -29,18 +29,9 @@ test("admin creates the birthday person; friends fill the wall while the banner 
   await page.getByRole("button", { name: "Spara" }).click()
   await expect(toast(page, "Tjoho! Profilen är skapad.")).toBeVisible()
 
-  // The seeding banner shows up for everyone (cached up to 30 s, so reload a new page).
-  await visit(page, "/members")
-  const banner = page.getByRole("complementary", { name: "Födelsedagsbarnet" })
-  await expect(banner).toContainText(
-    "Fredahead öppnar snart för Freda Födelsedag",
-  )
-
-  // The placeholder has a wall anyone can write on.
-  await banner
-    .getByRole("link", { name: "Klottra på Freda Födelsedags vägg" })
-    .click()
-  await expect(page).toHaveURL("/u/freda")
+  // The placeholder has a wall anyone can write on. (The seeding banner that
+  // linked here is hidden since e97fc34.)
+  await visit(page, "/u/freda")
   await expect(
     page.getByText("Freda Födelsedag har inte kommit hit än"),
   ).toBeVisible()

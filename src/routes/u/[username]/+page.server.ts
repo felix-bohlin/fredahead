@@ -1,3 +1,4 @@
+import { parseMood } from "#lib/domain/moods.ts"
 import { error, fail, redirect } from "@sveltejs/kit"
 import { can, canPostOnWall, isActive } from "#lib/domain/permissions.ts"
 import { db } from "#lib/server/db/index.ts"
@@ -197,15 +198,18 @@ export const actions: Actions = {
     redirect(303, `/u/${me.username}?edit=1`)
   },
   status: async ({ locals, request }) => {
-    const text = String((await request.formData()).get("status") ?? "")
+    const form = await request.formData()
+    const text = String(form.get("status") ?? "")
+    const mood = parseMood(form.get("mood"))
     const result = await setStatus(db(), {
       viewer: locals.user!,
       text,
+      mood,
       now: Date.now(),
     })
     if (result === "not_allowed") error(403)
     if (result === "too_long")
-      return fail(400, { problem: "status" as const, status: text })
+      return fail(400, { problem: "status" as const, status: text, mood })
     return { statusSaved: true }
   },
   wallPost: async ({ params, locals, request }) => {

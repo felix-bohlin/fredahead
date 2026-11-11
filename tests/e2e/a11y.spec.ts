@@ -78,10 +78,10 @@ for (const scheme of ["light", "dark"] as const) {
     // The shoutbox drawer with the @mention suggestions open.
     await page.goto("/members")
     await page.locator("html[data-hydrated]").waitFor({ state: "attached" })
-    await page.getByRole("link", { name: /Shoutbox/ }).click()
+    await page.getByRole("link", { name: /Megafonen/ }).click()
     const field = page
-      .getByRole("dialog", { name: /Shoutbox/ })
-      .getByRole("textbox", { name: "Skriv i shoutboxen" })
+      .getByRole("dialog", { name: /Megafonen/ })
+      .getByRole("textbox", { name: "Skriv i Megafonen" })
     await field.click()
     await field.pressSequentially("Hej @a11y")
     await expect(page.getByRole("listbox")).toBeVisible()

@@ -79,7 +79,8 @@ test("make a poll, vote once, see the results", async ({ browser }) => {
   await expect(
     pollPost(hugo.page)
       .getByRole("list", { name: /Resultat/ })
-      .getByRole("progressbar", { name: /Prinsesstårta: 50 %/ }),
+      .getByRole("listitem")
+      .filter({ hasText: /Prinsesstårta: 50 %/ }),
   ).toBeVisible()
 
   await hugo.context.close()

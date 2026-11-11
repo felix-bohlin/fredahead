@@ -1,5 +1,6 @@
 <!-- A compact feed row: "Anna wrote on Erik's wall", "Erik and Anna are now friends". -->
 <script lang="ts">
+  import MoodBadge from "#lib/components/MoodBadge.svelte"
   import RelativeTime from "#lib/components/RelativeTime.svelte"
   import Sentence, { slot } from "#lib/components/Sentence.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
@@ -81,10 +82,15 @@
         />
         🎉
       {:else if item.kind === "status"}
-        <Sentence
-          text={m.event_status({ actor: slot("actor"), text: slot("text") })}
-          links={{ actor: person(item.actor), text: { label: item.text } }}
-        />
+        {#if item.text}
+          <Sentence
+            text={m.event_status({ actor: slot("actor"), text: slot("text") })}
+            links={{ actor: person(item.actor), text: { label: item.text } }}
+          />
+        {:else}
+          <Sentence text={m.event_mood({ actor: slot("actor") })} links={{ actor: person(item.actor) }} />
+        {/if}
+        {#if item.mood}<MoodBadge mood={item.mood} label />{/if}
       {/if}
       <span class="fh-muted">· <RelativeTime time={item.createdAt} {now} /></span>
     </p>

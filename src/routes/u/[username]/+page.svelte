@@ -8,6 +8,7 @@
     CardContent,
     CardHeader,
     Progress,
+    Select,
     Textarea,
     TextField,
   } from "opui-css/svelte"
@@ -15,12 +16,14 @@
   import { enhance } from "$app/forms"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
   import { withToast } from "#lib/client/toast.ts"
+  import MoodBadge, { MOOD_NAMES } from "#lib/components/MoodBadge.svelte"
   import RichText from "#lib/components/RichText.svelte"
   import RelativeTime from "#lib/components/RelativeTime.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import PostCard from "#lib/components/PostCard.svelte"
   import ProfileActions from "#lib/components/ProfileActions.svelte"
   import ProfileEditor from "#lib/components/ProfileEditor.svelte"
+  import { MOOD_IDS, MOODS, parseMood } from "#lib/domain/moods.ts"
   import { possessive } from "#lib/domain/names.ts"
   import { themeScope } from "#lib/domain/profile-theme.ts"
   import { m } from "#lib/paraglide/messages.js"
@@ -29,6 +32,7 @@
   let { data, form } = $props()
 
   const p = $derived(data.profile)
+  const mood = $derived(parseMood(p.statusMood))
   const placeholder = $derived(p.status === "placeholder")
   const since = $derived(
     new Intl.DateTimeFormat(getLocale() === "sv" ? "sv-SE" : "en-GB", { month: "long", year: "numeric" }).format(p.createdAt),
@@ -100,8 +104,12 @@
           <h1>{p.displayName}</h1>
           <p class="fh-muted">@{p.username}</p>
           {#if data.birthdayToday}<p class="fh-birthday-today">🎂 {m.profile_birthday_today()}</p>{/if}
-          {#if p.statusText}
-            <p class="fh-status">”{p.statusText}” {#if p.statusAt}<span class="fh-muted">· <RelativeTime time={p.statusAt} now={data.now} /></span>{/if}</p>
+          {#if p.statusText || mood}
+            <p class="fh-status">
+              {#if mood}<MoodBadge {mood} label />{/if}
+              {#if p.statusText}”{p.statusText}”{/if}
+              {#if p.statusAt}<span class="fh-muted">· <RelativeTime time={p.statusAt} now={data.now} /></span>{/if}
+            </p>
           {/if}
         </hgroup>
       </div>
@@ -140,6 +148,16 @@
       {#if data.isMe}
         <div class="ui-layout-column fh-profile-actions">
           <form method="post" action="?/status" class="ui-form fh-composer fh-status-form" use:enhance={withToast(m.status_saved, { reset: false })}>
+            <Select
+              label={m.mood_label()}
+              name="mood"
+              class="fh-mood-select"
+              items={[
+                { value: "", label: m.mood_none() },
+                ...MOOD_IDS.map((id) => ({ value: id, label: `${MOODS[id]} ${MOOD_NAMES[id]()}` })),
+              ]}
+              value={form && "mood" in form ? (form.mood ?? "") : (mood ?? "")}
+            />
             <TextField
               label={m.status_label()}
               name="status"

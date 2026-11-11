@@ -4,6 +4,7 @@
  * acceptances notify.
  */
 import { and, desc, eq, or, sql } from "drizzle-orm"
+import type { Mood } from "#lib/domain/moods.ts"
 import {
   cleanStatus,
   type FriendAction,
@@ -229,27 +230,32 @@ export function incomingRequests(db: Db, userId: number) {
     .orderBy(desc(friendRequests.createdAt))
 }
 
-/** Sets (or clears) the status line; a set one becomes a feed event. */
+/**
+ * Sets (or clears) the status line and its mood ("Mitt humör"); a set one
+ * becomes a feed event. A mood on its own is a status too.
+ */
 export async function setStatus(
   db: Db,
-  input: { viewer: Viewer; text: string; now: number },
+  input: { viewer: Viewer; text: string; mood?: Mood | null; now: number },
 ): Promise<"saved" | "cleared" | "too_long" | "not_allowed"> {
   const { viewer, now } = input
   if (!isActive(viewer)) return "not_allowed"
   const text = cleanStatus(input.text)
+  const mood = input.mood ?? null
   if (text === false) return "too_long"
-  if (text === null) {
+  if (text === null && mood === null) {
     await db
       .update(users)
-      .set({ statusText: null, statusAt: null })
+      .set({ statusText: null, statusMood: null, statusAt: null })
       .where(eq(users.id, viewer.id))
     return "cleared"
   }
+  const data = { text: text ?? "", mood }
   const coalesceKey = `status:${viewer.id}:${Math.floor(now / STATUS_COALESCE_MS)}`
   await db.batch([
     db
       .update(users)
-      .set({ statusText: text, statusAt: now })
+      .set({ statusText: text, statusMood: mood, statusAt: now })
       .where(eq(users.id, viewer.id)),
     db
       .insert(activities)
@@ -258,7 +264,7 @@ export async function setStatus(
         kind: "status",
         feedClass: "event",
         actorId: viewer.id,
-        data: { text },
+        data,
         coalesceKey,
         createdAt: now,
         updatedAt: now,
@@ -266,7 +272,7 @@ export async function setStatus(
       .onConflictDoUpdate({
         target: activities.coalesceKey,
         targetWhere: sql`coalesce_key IS NOT NULL`,
-        set: { data: { text }, updatedAt: now },
+        set: { data, updatedAt: now },
       }),
   ])
   return "saved"

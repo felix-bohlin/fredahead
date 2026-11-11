@@ -63,7 +63,9 @@ test("admin link → save a passkey → log out → log in with the passkey", as
   await expect(
     page.getByRole("heading", { name: "Tjena Admin Testsson!" }),
   ).toBeVisible()
-  await expect(page.getByRole("link", { name: "Admin" })).toBeVisible()
+  await expect(
+    page.getByRole("link", { name: "Admin", exact: true }),
+  ).toBeVisible()
 
   // The button, as in browsers without passkey autofill.
   await page.addInitScript(() => {
@@ -95,7 +97,9 @@ test("invite → create an account with a passkey", async ({ context, page }) =>
     page.getByRole("heading", { name: "Tjena Lisa Larsson!" }),
   ).toBeVisible()
   // Not an admin.
-  await expect(page.getByRole("link", { name: "Admin" })).toHaveCount(0)
+  await expect(
+    page.getByRole("link", { name: "Admin", exact: true }),
+  ).toHaveCount(0)
 
   // The invite is used up.
   await visit(page, invite)

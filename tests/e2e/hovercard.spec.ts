@@ -10,10 +10,22 @@ test("resting the mouse on a name pops up a profile card", async ({ page }) => {
   const card = page.locator(".fh-hovercard")
   await expect(card).toBeHidden()
 
-  await page
+  // In the member list (the ticker above it scrolls names past too).
+  const link = page
+    .getByRole("main")
     .getByRole("link", { name: /Hedda Hover/ })
     .first()
-    .hover()
+  // Scrolled into view first, and a frame later the mouse arrives: a scroll
+  // after the mouse lands cancels the card (on purpose), and hover()'s own
+  // scrolling would do just that when the name starts below the fold.
+  await link.scrollIntoViewIfNeeded()
+  await page.evaluate(
+    () =>
+      new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done)),
+      ),
+  )
+  await link.hover()
   await expect(card).toBeVisible()
   await expect(card).toContainText("@hc_admin")
   await expect(card).toContainText("Det är ju du!")

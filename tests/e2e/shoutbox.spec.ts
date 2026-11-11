@@ -42,8 +42,8 @@ test("shout with an @mention picked from the autocomplete; drawer, dot and notif
 
   // Wide screens: the shoutbox sits beside the feed on the home page.
   await visit(hanna.page, "/")
-  const side = hanna.page.getByRole("complementary", { name: /Shoutbox/ })
-  const field = side.getByRole("textbox", { name: "Skriv i shoutboxen" })
+  const side = hanna.page.getByRole("complementary", { name: /Megafonen/ })
+  const field = side.getByRole("textbox", { name: "Skriv i Megafonen" })
   const send = side.getByRole("button", { name: "Shouta!" })
   const fill = () =>
     send.evaluate((button) => getComputedStyle(button).backgroundColor)
@@ -74,23 +74,23 @@ test("shout with an @mention picked from the autocomplete; drawer, dot and notif
   // Elsewhere: a floating button with a dot for news opens it in a drawer.
   await visit(gustav.page, "/members")
   await pollNow(gustav.page)
-  const button = gustav.page.getByRole("link", { name: /Shoutbox/ })
-  await expect(button).toContainText("nytt i shoutboxen")
+  const button = gustav.page.getByRole("link", { name: /Megafonen/ })
+  await expect(button).toContainText("nytt i Megafonen")
   await button.click()
-  const drawer = gustav.page.getByRole("dialog", { name: /Shoutbox/ })
+  const drawer = gustav.page.getByRole("dialog", { name: /Megafonen/ })
   const fromHanna = shout(drawer, "kolla här!")
   await expect(fromHanna).toBeVisible()
   await expect(
     fromHanna.getByRole("link", { name: "@sb_gustav" }),
   ).toHaveAttribute("href", "/u/sb_gustav")
   await drawer
-    .getByRole("textbox", { name: "Skriv i shoutboxen" })
+    .getByRole("textbox", { name: "Skriv i Megafonen" })
     .fill("Tjena Hanna!")
   await drawer.getByRole("button", { name: "Shouta!" }).click()
   await expect(shout(drawer, "Tjena Hanna!")).toBeVisible()
   await drawer.getByRole("button", { name: "Stäng" }).click()
   // Seen: the dot is gone.
-  await expect(button).not.toContainText("nytt i shoutboxen")
+  await expect(button).not.toContainText("nytt i Megafonen")
 
   // Hanna's open side column picks up Gustav's reply on its own.
   await hanna.page.bringToFront()
@@ -99,7 +99,7 @@ test("shout with an @mention picked from the autocomplete; drawer, dot and notif
   // The mention is a notification that leads to the shout.
   await visit(gustav.page, "/notifications")
   await gustav.page
-    .getByRole("link", { name: /Hanna Rop gav dig en shout-out i shoutboxen/ })
+    .getByRole("link", { name: /Hanna Rop gav dig en shout-out i Megafonen/ })
     .click()
   await expect(gustav.page).toHaveURL(/\/shouts#shout-\d+$/)
   await expect(shout(gustav.page, "kolla här!")).toBeVisible()
@@ -129,7 +129,7 @@ test("on a phone: just the megaphone, and a tap outside the drawer only closes i
   await visit(page, "/members")
 
   // The button keeps its name, but shows only the emoji: a small square.
-  const button = page.getByRole("link", { name: /Shoutbox/ })
+  const button = page.getByRole("link", { name: /Megafonen/ })
   const size = (await button.boundingBox())!
   expect(size.width).toBeLessThan(64)
   expect(Math.abs(size.width - size.height)).toBeLessThan(1)
@@ -145,7 +145,7 @@ test("on a phone: just the megaphone, and a tap outside the drawer only closes i
   expect(colors.fill).not.toBe(colors.primary)
 
   await button.tap()
-  const drawer = page.getByRole("dialog", { name: /Shoutbox/ })
+  const drawer = page.getByRole("dialog", { name: /Megafonen/ })
   await expect(shout(drawer, "kolla här!")).toBeVisible()
 
   // A tap outside, right on the header's link home: the drawer closes, and
@@ -168,11 +168,13 @@ test("the shoutbox works without JavaScript", async ({ browser }) => {
     javaScriptEnabled: false,
   })
   await ivar.page.goto("/members")
-  await ivar.page.getByRole("link", { name: /Shoutbox/ }).click({ force: true })
+  await ivar.page
+    .getByRole("link", { name: /Megafonen/ })
+    .click({ force: true })
   await expect(ivar.page).toHaveURL("/shouts")
   await expect(shout(ivar.page, "kolla här!")).toBeVisible()
   await ivar.page
-    .getByRole("textbox", { name: "Skriv i shoutboxen" })
+    .getByRole("textbox", { name: "Skriv i Megafonen" })
     .fill("Hej från en gammal webbläsare")
   await ivar.page
     .getByRole("button", { name: "Shouta!" })

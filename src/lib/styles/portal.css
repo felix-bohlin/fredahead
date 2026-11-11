@@ -1,0 +1,305 @@
+/*
+ * Portalen: Fredahead's second site style (domain/site-style.ts), picked by
+ * each member under Stil & tema. A 2004 Swedish community portal,
+ * remembered fondly: teal bars on an orange page, white boxes with thin
+ * frames and a little bevel, square corners, small Verdana, bold caps
+ * headings, and Fredde the mascot by the logo.
+ *
+ * Same rules as theme.css: tokens only in @layer theme.custom, every hue
+ * from --ui-palette-source, so a profile's own color recolors it too. In
+ * Portalen the source is the teal of the bars; the page is its opposite on
+ * the color wheel (teal ↔ orange), so a pink profile gets a green page.
+ * The few things tokens can't say (no dots, caps headings, the mascot,
+ * star bullets) are at the end, in @layer app.
+ *
+ * Profile vibes in here: "portal" gives any profile these shapes (also in
+ * Klistermärke), and "brutalist" (Klistermärke's shapes) keeps them on a
+ * profile viewed in Portalen.
+ */
+
+@layer theme.custom {
+  :where(html.fh-style-portal) {
+    /* Portal teal: the bars, the buttons, the whole palette. */
+    --ui-palette-source: oklch(0.52 0.085 225);
+  }
+
+  :where(
+    html.fh-style-portal,
+    .fh-style-portal .ui-palette,
+    .fh-style-portal .ui-contrast-more
+  ) {
+    --ui-primary-source: var(--ui-palette-source);
+    --ui-gray-hue: 225;
+    --ui-gray-chroma: 0.015;
+
+    /* The page: the source's opposite, a coral in the default teal. Light
+       enough that ink text on it (the menu, page intros) keeps 4.5:1. */
+    --fh-page: light-dark(
+      oklch(from var(--ui-palette-source) 0.72 0.13 calc(h - 185)),
+      oklch(from var(--ui-palette-source) 0.22 0.045 h)
+    );
+    /* White boxes on it. */
+    --ui-surface: light-dark(
+      oklch(1 0 0),
+      oklch(from var(--ui-palette-source) 0.27 0.035 h)
+    );
+    --ui-surface-elevated: light-dark(
+      oklch(1 0 0),
+      oklch(from var(--ui-palette-source) 0.31 0.04 h)
+    );
+    --ui-surface-filled: var(--ui-surface-elevated);
+    --ui-surface-tonal: light-dark(
+      oklch(from var(--ui-palette-source) 0.93 0.03 h),
+      oklch(from var(--ui-palette-source) 0.34 0.05 h)
+    );
+    --ui-field-bg-color: light-dark(
+      oklch(1 0 0),
+      oklch(from var(--ui-palette-source) 0.24 0.035 h)
+    );
+
+    /* Ink: near-black navy text; frames in a dark teal. */
+    --ui-text: light-dark(
+      oklch(from var(--ui-palette-source) 0.24 0.03 h),
+      oklch(from var(--ui-palette-source) 0.95 0.01 h)
+    );
+    --fh-ink: oklch(from var(--ui-palette-source) 0.3 0.06 h);
+    --fh-hairline: color-mix(in oklch, var(--ui-text) 18%, transparent);
+    /* Links: the page's orange, darkened to read on white. */
+    --ui-primary-text: light-dark(
+      oklch(from var(--ui-palette-source) 0.5 0.15 calc(h - 185)),
+      oklch(from var(--ui-palette-source) 0.78 0.13 calc(h - 185))
+    );
+
+    /* The bar on top: teal with white text. */
+    --fh-header: light-dark(
+      oklch(from var(--ui-palette-source) 0.47 0.08 h),
+      oklch(from var(--ui-palette-source) 0.36 0.07 h)
+    );
+    --fh-on-header: oklch(0.98 0 0);
+
+    /* Accents: the orange for "you are here", pale teal boxes. */
+    --fh-highlight: light-dark(
+      oklch(from var(--ui-palette-source) 0.86 0.09 calc(h - 185)),
+      oklch(from var(--ui-palette-source) 0.45 0.12 calc(h - 185))
+    );
+    --fh-mint: light-dark(
+      oklch(from var(--ui-palette-source) 0.96 0.02 h),
+      oklch(from var(--ui-palette-source) 0.29 0.04 h)
+    );
+    --fh-sky: var(--fh-mint);
+    /* The profile cover: a teal bar with scanlines, like an old banner. */
+    --fh-cover:
+      repeating-linear-gradient(
+        0deg,
+        oklch(1 0 0 / 0.07) 0 2px,
+        transparent 2px 4px
+      ),
+      linear-gradient(
+        160deg,
+        oklch(from var(--ui-palette-source) 0.6 0.09 h),
+        oklch(from var(--ui-palette-source) 0.4 0.08 h)
+      );
+
+    /* Small Verdana everywhere; headings bold sans (in caps, below). */
+    --ui-font-heading: Verdana, Tahoma, Geneva, system-ui, sans-serif;
+    --ui-font-body: Verdana, Tahoma, Geneva, system-ui, sans-serif;
+    --ui-font-size-body: 0.875rem;
+    --ui-font-size-control: 0.8125rem;
+    --ui-line-height: 1.45;
+
+    /* Fredde's colors (components/Mascot.svelte), from the palette too. */
+    --fh-mascot-skin: oklch(
+      from var(--ui-palette-source) 0.72 0.16 calc(h - 185)
+    );
+    --fh-mascot-gear: oklch(from var(--ui-palette-source) 0.6 0.09 h);
+  }
+
+  /* Shapes and frames, unless a profile's vibe says otherwise (soft and
+     glossy in theme.css; brutalist below). */
+  :where(
+    html.fh-style-portal,
+    .fh-style-portal
+      .ui-palette:not(.fh-vibe-soft, .fh-vibe-glossy, .fh-vibe-brutalist)
+  ) {
+    --ui-border-color: light-dark(
+      oklch(from var(--ui-palette-source) 0.38 0.07 h),
+      oklch(from var(--ui-palette-source) 0.5 0.07 h)
+    );
+    /* Square and snug: thin frames, a bevel instead of the hard shadow. */
+    --ui-border-width: 1px;
+    --ui-field-border-width: 1px;
+    --ui-radius: 2px;
+    --ui-button-radius: 3px;
+    --ui-field-radius: 2px;
+    --ui-shadow-control:
+      inset 1px 1px 0 oklch(1 0 0 / 0.45), inset -1px -1px 0 oklch(0 0 0 / 0.3);
+    --ui-shadow-surface: 2px 2px 0 oklch(0 0 0 / 0.22);
+    --ui-shadow-overlay: 3px 3px 0 oklch(0 0 0 / 0.3);
+    --ui-shadow-elevated: var(--ui-shadow-overlay);
+    --ui-button-hover-translate: 1px 1px;
+    --ui-button-font-weight: 700;
+    --ui-card-padding: 1rem;
+  }
+
+  /* A profile's own "portal" vibe: the same shapes, in any site style. */
+  :where(.fh-vibe-portal) {
+    --ui-border-width: 1px;
+    --ui-field-border-width: 1px;
+    --ui-radius: 2px;
+    --ui-button-radius: 3px;
+    --ui-field-radius: 2px;
+    --ui-shadow-control:
+      inset 1px 1px 0 oklch(1 0 0 / 0.45), inset -1px -1px 0 oklch(0 0 0 / 0.3);
+    --ui-shadow-surface: 2px 2px 0 oklch(0 0 0 / 0.22);
+    --ui-button-hover-translate: 1px 1px;
+    --ui-border-color: light-dark(
+      oklch(from var(--ui-palette-source) 0.38 0.07 h),
+      oklch(from var(--ui-palette-source) 0.5 0.07 h)
+    );
+  }
+
+  /* A "brutalist" profile seen in Portalen: Klistermärke's shapes stay. */
+  :where(.fh-style-portal .fh-vibe-brutalist) {
+    --ui-border-width: 2px;
+    --ui-field-border-width: 2px;
+    --ui-radius: 14px;
+    --ui-button-radius: 999px;
+    --ui-field-radius: 12px;
+    --ui-border-color: var(--fh-ink);
+    --ui-shadow-control: 3px 3px 0 0 var(--ui-border-color);
+    --ui-shadow-surface: 4px 4px 0 0 var(--ui-border-color);
+    --ui-button-hover-translate: 4px 4px;
+  }
+}
+
+@layer app {
+  /* No candy paper: a flat page color, like the old portals. */
+  .fh-style-portal :is(body, .fh-profile-theme) {
+    background-image: none;
+  }
+
+  /* Bold caps headings instead of the highlighter swipe. */
+  .fh-style-portal
+    :is(
+      .fh-main > h1,
+      .fh-main > hgroup > h1,
+      .fh-home > main > h1,
+      .fh-wall > h2,
+      .fh-home-shouts > h2
+    ) {
+    background: none;
+  }
+
+  .fh-style-portal :is(h1, h2) {
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+
+  /* Page titles sit on the coral page itself: ink with a white offset,
+     like a sticker cut out of an old banner. */
+  .fh-style-portal :is(.fh-main > h1, .fh-main > hgroup > h1, .fh-wall > h2) {
+    text-shadow: 2px 2px 0 light-dark(oklch(1 0 0 / 0.7), oklch(0 0 0 / 0.6));
+  }
+
+  /* Muted text on the page itself would drop under 4.5:1: full ink there. */
+  .fh-style-portal :is(.fh-main > hgroup > p, .fh-main > .fh-muted) {
+    color: var(--ui-text);
+  }
+
+  /* The header: a teal bar with a bevel, the logo in pixel caps. */
+  .fh-style-portal .fh-shell-header {
+    border-block-end: 2px solid var(--fh-ink);
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.3),
+      inset 0 -2px 0 oklch(0 0 0 / 0.2);
+  }
+
+  .fh-style-portal .fh-brand {
+    font-family: "Press Start 2P", ui-monospace, monospace;
+    font-size: 1rem;
+    letter-spacing: 0;
+    text-shadow: 2px 2px 0 var(--fh-ink);
+    text-transform: uppercase;
+  }
+
+  .fh-style-portal .fh-brand-mascot {
+    display: inline-block;
+  }
+
+  /* Phones: the pixel logo is a full em a letter; keep the header one row. */
+  @container (inline-size < 30rem) {
+    .fh-style-portal .fh-brand {
+      font-size: 0.75rem;
+      gap: 0.25rem;
+    }
+
+    .fh-style-portal .fh-brand-mascot {
+      inline-size: 1.75rem;
+    }
+  }
+
+  /* The menu: square rows; the current page is an orange tab, not tilted. */
+  .fh-style-portal .fh-nav a {
+    border-radius: var(--ui-radius);
+    /* Ink on the orange page: the link color would be orange on orange. */
+    color: var(--ui-text);
+    text-transform: uppercase;
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+
+    &[aria-current="page"] {
+      box-shadow:
+        inset 0 0 0 1px var(--ui-border-color),
+        var(--ui-shadow-control);
+      rotate: none;
+    }
+  }
+
+  /* Star bullets: the little decorations the old portals had everywhere. */
+  .fh-style-portal :is(.fh-facts > span, .ui-prose ul > li)::before,
+  .fh-style-portal .fh-spotlight h2::before,
+  .fh-style-portal .fh-panel > h2::before,
+  .fh-style-portal .fh-home-shouts > h2::before {
+    color: oklch(from var(--ui-palette-source) 0.68 0.17 calc(h - 185));
+    content: "★";
+    margin-inline-end: 0.35em;
+    -webkit-text-stroke: 0.5px var(--fh-ink);
+  }
+
+  .fh-style-portal .ui-prose ul:has(> li) {
+    list-style: none;
+    padding-inline-start: 0.25em;
+  }
+
+  .fh-style-portal .fh-facts > span {
+    display: block;
+  }
+
+  /* The ticker: a dark strip with the pixel label. */
+  .fh-style-portal .fh-ticker {
+    background: light-dark(
+      oklch(from var(--ui-palette-source) 0.3 0.06 h),
+      oklch(from var(--ui-palette-source) 0.18 0.04 h)
+    );
+    color: oklch(0.97 0 0);
+
+    & a[href] {
+      color: inherit;
+    }
+  }
+
+  .fh-style-portal .fh-ticker-label {
+    background: var(--fh-header);
+    border-radius: 0;
+    color: var(--fh-on-header);
+    font-family: "Press Start 2P", ui-monospace, monospace;
+    font-size: 0.625rem;
+    rotate: none;
+  }
+
+  .fh-style-portal .fh-counter {
+    border-radius: 0;
+    border-width: 1px;
+  }
+}

@@ -85,7 +85,13 @@ export const users = sqliteTable(
     profileTheme: text("profile_theme", { mode: "json" }).$type<ProfileTheme>(),
     presentation: text("presentation"),
     statusText: text("status_text"),
+    /** The mood next to the status line ("Mitt humör", domain/moods.ts). */
+    statusMood: text("status_mood"),
     statusAt: integer("status_at"),
+    /** The whole site's look for this member (domain/site-style.ts). */
+    siteStyle: text("site_style", { enum: ["sticker", "portal"] })
+      .notNull()
+      .default("sticker"),
     avatarKey: text("avatar_key"),
     bestFriendId: integer("best_friend_id").references(
       (): AnySQLiteColumn => users.id,

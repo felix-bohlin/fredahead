@@ -110,3 +110,36 @@ export function results(
     })),
   }
 }
+
+/** One side of a split: how many voted, and each option's share of them. */
+export interface GroupResult {
+  total: number
+  /** Whole percent per option id (adds up to 100 when anyone voted). */
+  percent: Record<number, number>
+}
+
+/**
+ * The results split in two, like the old community polls' "Killar/Tjejer"
+ * bars, but by the viewer's friends ("Dina polare") vs everyone else
+ * ("Resten", the viewer included). Each side adds up to 100 on its own.
+ */
+export function splitResults(
+  options: { id: number; label: string }[],
+  votes: { optionId: number; userId: number }[],
+  isFriend: (userId: number) => boolean,
+): { friends: GroupResult; rest: GroupResult } {
+  const friends = new Map<number, number>()
+  const rest = new Map<number, number>()
+  for (const v of votes) {
+    const side = isFriend(v.userId) ? friends : rest
+    side.set(v.optionId, (side.get(v.optionId) ?? 0) + 1)
+  }
+  const group = (counts: Map<number, number>): GroupResult => {
+    const shown = results(options, counts)
+    return {
+      total: shown.total,
+      percent: Object.fromEntries(shown.options.map((o) => [o.id, o.percent])),
+    }
+  }
+  return { friends: group(friends), rest: group(rest) }
+}

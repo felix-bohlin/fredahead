@@ -3,6 +3,7 @@
  * handful of queries (users, posts, photos).
  */
 import { and, asc, desc, eq, gte, inArray, lt } from "drizzle-orm"
+import { type Mood, parseMood } from "#lib/domain/moods.ts"
 import { FEED_PAGE, type FeedTab, feedClassFor } from "#lib/domain/feed.ts"
 import { can, type Viewer } from "#lib/domain/permissions.ts"
 import type { Db } from "../db/client.ts"
@@ -69,7 +70,9 @@ export type FeedItem =
       kind: "status"
       createdAt: number
       actor: FeedUser
+      /** Empty for a mood on its own. */
       text: string
+      mood: Mood | null
     }
   | {
       id: number
@@ -317,7 +320,8 @@ export async function feedPage(
           regained: Boolean(data.regained),
         })
     } else if (row.kind === "status" && actor) {
-      const text = (row.data as { text?: unknown } | null)?.text
+      const data = row.data as { text?: unknown; mood?: unknown } | null
+      const text = data?.text
       // Only the latest status is news; edits within the hour merged into this row.
       if (typeof text === "string")
         items.push({
@@ -326,6 +330,7 @@ export async function feedPage(
           kind: "status",
           actor,
           text,
+          mood: parseMood(data?.mood),
         })
     } else if (row.kind === "poll_ended" && actor) {
       const post = row.subjectId ? postById.get(row.subjectId) : undefined

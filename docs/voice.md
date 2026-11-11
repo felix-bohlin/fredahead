@@ -9,7 +9,7 @@ early-2000s Swedish youth communities (Playahead, Lunarstorm, Snyggast) crossed
 with a Facebook-style feed. Features: profiles with a wall ("Väggen"), a shared
 feed, photos in posts, comments, emoji reactions, friends and one "bästis"
 (best friend, with a "Friendship ended with…" meme), private messages and group
-chats, a global shoutbox, points/levels and a leaderboard ("Topplista"), polls,
+chats, a global shoutbox ("Megafonen"), points/levels and a leaderboard ("Topplista"), polls,
 profile themes, birthdays, a secret "seeding" period before the birthday reveal,
 passkey login (no passwords), Web Push, and a printable "wall book".
 
@@ -59,7 +59,8 @@ nicknames for features ("Krypin"), and a hug-and-kiss sign-off.
   dig."), but don't overdo it.
 - Use exclamation marks generously in headings, toasts and hints; not on every
   button.
-- Keep feature names recognizable: Väggen, Shoutbox, Topplista, Notiser,
+- Keep feature names recognizable: Väggen, Megafonen (the shoutbox; "The
+  Megaphone" in English, renamed from Shoutbox on 11 Nov), Topplista, Notiser,
   Meddelanden, Medlemmar, Foton, Grupper/gruppchatt, Bästis, Nivå, Poäng,
   Omröstning. You may add flavor around them ("Väggen", "klottra på väggen").
 - It's fine to keep a string as it is when it's already short and fitting, or
@@ -104,5 +105,5 @@ nicknames for features ("Krypin"), and a hug-and-kiss sign-off.
 6. Keep `site_name` as "Fredahead". Keep language names ("Svenska", "English").
 7. Keep text that's a format rather than words unchanged (dates like
    "{from} – {to}", "{number}. {title}", separators).
-8. Don't translate or change product names: Fredahead, Shoutbox, passkey
+8. Don't translate or change product names: Fredahead, passkey
    ("nyckel"/"passkey" as currently used), WhatsApp, SMS, PDF, iPhone, iPad.

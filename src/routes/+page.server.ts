@@ -8,6 +8,7 @@ import {
 import { db } from "#lib/server/db/index.ts"
 import { feedPage } from "#lib/server/services/feed.ts"
 import { createPost } from "#lib/server/services/posts.ts"
+import { spotlight } from "#lib/server/services/profiles.ts"
 import { isPollInput, parseDuration } from "#lib/domain/polls.ts"
 import { createPoll } from "#lib/server/services/polls.ts"
 import type { Actions, PageServerLoad } from "./$types"
@@ -18,9 +19,14 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   const tab = parseTab(url.searchParams.get("tab"))
   const before = parseCursor(url.searchParams.get("before"))
   const pages = before ? 1 : parsePages(url.searchParams.get("pages"))
-  const page = await feedPage(db(), { viewer: locals.user, tab, before, pages })
+  const [page, stars] = await Promise.all([
+    feedPage(db(), { viewer: locals.user, tab, before, pages }),
+    // Only on the top of the feed, not when paging back through it.
+    before ? [] : spotlight(db()),
+  ])
   return {
     feed: { ...page, tab, pages, older: before !== undefined },
+    spotlight: stars,
     now: Date.now(),
   }
 }

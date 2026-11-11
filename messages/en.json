@@ -617,9 +617,9 @@
   "thread_delete_confirm": "Really delete this message?",
   "thread_deleted": "Poof! Message deleted.",
   "profile_message": "Drop a message",
-  "shoutbox_title": "Shoutbox",
+  "shoutbox_title": "The Megaphone",
   "shoutbox_intro": "Shout something to every Fredaheader! The latest 200 shouts show up here.",
-  "shoutbox_label": "Write in the shoutbox",
+  "shoutbox_label": "Write in the Megaphone",
   "shoutbox_placeholder": "Shout something rad…",
   "shoutbox_send": "Shout!",
   "shoutbox_empty": "Totally silent in here… Be the first to shout!",
@@ -627,7 +627,7 @@
   "shoutbox_delete_from": "Delete the shout from {name}",
   "shoutbox_delete_confirm": "Really delete this shout?",
   "shoutbox_deleted": "Deleted.",
-  "shoutbox_new": "new in the shoutbox",
+  "shoutbox_new": "new in the Megaphone",
   "shoutbox_problem_too_long": "Whoa, too long! At most {max} characters.",
   "shoutbox_problem_too_soon": "Easy there, speedy! Wait a second and shout again.",
   "mention_suggestions": "Members to mention",
@@ -647,8 +647,8 @@
   "notif_mention_wall": "{actor} name-dropped you on a wall",
   "notif_mention_comment": "{actor} dropped your name in a comment",
   "notif_mention_group": "{actor} brought you up in a group chat",
-  "notif_mention_shout": "{actor} gave you a shout-out in the shoutbox!",
-  "shoutbox_open": "Peek at the shoutbox",
+  "notif_mention_shout": "{actor} gave you a shout-out in the Megaphone!",
+  "shoutbox_open": "Peek at the Megaphone",
   "nav_leaderboard": "Leaderboard",
   "leaderboard_title": "Leaderboard",
   "leaderboard_intro": "Who's the coolest Fredaheader? You score points for everything you do here: posts, comments, reactions, photos, friends and visits.",
@@ -749,9 +749,9 @@
   "poll_closed": "Closed",
   "event_poll_ended": "The votes are in on {actor} poll: {question}",
   "notif_poll_ended": "Your poll is done! Come see how it turned out.",
-  "nav_theme": "Style your profile",
-  "theme_title": "Style your profile!",
-  "theme_intro": "Make your profile page totally yours: color, light or dark, font and vibe. It only shows on your profile; the rest of Fredahead stays the same.",
+  "nav_theme": "Style & theme",
+  "theme_title": "Pimp Fredahead!",
+  "theme_intro": "Make your profile page totally yours: color, light or dark, font and vibe. Everyone who drops by your profile sees it, whatever style they use on the site.",
   "theme_color": "Color",
   "theme_color_custom": "Own color",
   "theme_scheme": "Light or dark",
@@ -761,7 +761,7 @@
   "theme_font": "Heading font",
   "theme_vibe": "Vibe",
   "theme_vibe_brutalist": "Chunky",
-  "theme_vibe_brutalist_hint": "Thick borders and hard shadows, just like the rest of the site.",
+  "theme_vibe_brutalist_hint": "Thick borders and hard shadows, just like Sticker.",
   "theme_vibe_soft": "Soft",
   "theme_vibe_soft_hint": "Rounded, airy and super cozy.",
   "theme_vibe_glossy": "Glossy",
@@ -862,5 +862,68 @@
   "hovercard_wall": "To the wall",
   "hovercard_you": "Hey, that's you! Looking good :)",
   "hovercard_not_here": "{name} hasn't found the way here yet, but the wall is open!",
-  "hovercard_failed": "Whoops, the card glitched. Try again!"
+  "hovercard_failed": "Whoops, the card glitched. Try again!",
+  "theme_page_intro": "Pick how the whole site looks for you, and pimp your own profile so everyone sees how cool you are!",
+  "theme_profile_title": "Pimp your profile!",
+  "theme_vibe_portal": "Portal",
+  "theme_vibe_portal_hint": "Square and snug with bevelled edges, just like the Portal!",
+  "style_title": "The site's style",
+  "style_intro": "How should Fredahead look while you hang out here? Only you see your style, so go wild!",
+  "style_sticker": "Sticker",
+  "style_sticker_hint": "Cuddly stickers on dotted candy paper. Pink, round and super cosy.",
+  "style_portal": "Portal",
+  "style_portal_hint": "Like a community portal from 2004! Teal bars, an orange background, cheeky little boxes and Fredde.",
+  "style_save": "Switch style",
+  "style_saved": "Woohoo! The whole site has your new style!",
+  "mood_label": "My mood",
+  "mood_none": "Nothing special",
+  "mood_title": "Mood: {mood}",
+  "mood_glad": "happy",
+  "mood_kar": "in love",
+  "mood_bakis": "hungover",
+  "mood_sur": "grumpy",
+  "mood_pirrig": "buzzing",
+  "mood_uttrakad": "bored",
+  "mood_trott": "sleepy",
+  "mood_busig": "cheeky",
+  "mood_festsugen": "up for a party",
+  "mood_ledsen": "sad",
+  "mood_nordig": "nerdy",
+  "mood_hungrig": "hungry",
+  "event_mood": "{actor} has a new mood:",
+  "ticker_label": "LIVE!",
+  "ticker_quiet": "Dead quiet right now… Shout something to get it rolling!",
+  "counter_label": "Fredaheaders",
+  "counter_text": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 Fredaheader",
+        "countPlural=other": "{count} Fredaheaders"
+      }
+    }
+  ],
+  "spotlight_title": "In the spotlight",
+  "poll_split_result": "Your mates {friends} %, everyone else {rest} %.",
+  "poll_split_friends": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Your mates (1 vote)",
+        "countPlural=other": "Your mates ({count} votes)"
+      }
+    }
+  ],
+  "poll_split_rest": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Everyone else (1 vote)",
+        "countPlural=other": "Everyone else ({count} votes)"
+      }
+    }
+  ]
 }

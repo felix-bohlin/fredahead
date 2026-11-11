@@ -2345,4 +2345,467 @@
       inline-size: 105mm;
     }
   }
+
+  /* ─── Portalen's pieces that both styles share (styles/portal.css) ─── */
+
+  /* Fredde, the mascot: only by Portalen's logo (and in the style picker). */
+  .fh-mascot {
+    block-size: auto;
+    flex: none;
+    vertical-align: middle;
+  }
+
+  .fh-brand {
+    align-items: center;
+    display: inline-flex;
+    gap: 0.4rem;
+  }
+
+  .fh-brand-mascot {
+    display: none;
+    inline-size: 2.25rem;
+    margin-block: -0.4rem;
+  }
+
+  /* "LAJV!": a strip under the header, scrolling shouts and happenings. */
+  .fh-ticker {
+    align-items: center;
+    background: var(--ui-surface-tonal);
+    border-block-end: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    display: flex;
+    font-size: var(--ui-font-size-small, 0.875rem);
+    gap: var(--ui-space-2, 0.5rem);
+    min-block-size: 2rem;
+    overflow: hidden;
+    padding-inline-start: var(--ui-space-2, 0.5rem);
+  }
+
+  .fh-ticker-label {
+    background: var(--fh-highlight);
+    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    border-radius: var(--ui-button-radius, 999px);
+    color: var(--ui-text);
+    flex: none;
+    font-family: var(--ui-font-heading);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 0.1rem 0.55rem;
+    rotate: -2deg;
+  }
+
+  .fh-ticker-window {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    /* Holds the .ui-sr-only text inside (position: absolute): without a
+       positioned ancestor here it escapes the clipping when the belt stands
+       still (reduced motion) and widens the whole page on phones. */
+    position: relative;
+    /* Fades in and out at the edges instead of cutting words off. */
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 1.5rem,
+      black calc(100% - 1.5rem),
+      transparent
+    );
+  }
+
+  .fh-ticker-belt {
+    animation: fh-ticker var(--fh-ticker-lap, 40s) linear infinite;
+    display: flex;
+    inline-size: max-content;
+
+    /* Stand still to read or click. */
+    &:hover,
+    &:focus-within {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes fh-ticker {
+    to {
+      translate: -50% 0;
+    }
+  }
+
+  .fh-ticker-track {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0.3rem 2.5rem 0.3rem 1.5rem;
+    white-space: nowrap;
+
+    & a[href] {
+      font-weight: 700;
+    }
+  }
+
+  .fh-ticker-quiet {
+    margin: 0;
+    padding: 0.3rem 1.5rem;
+  }
+
+  /* Reduced motion: no conveyor belt; the strip scrolls by hand. */
+  @media (prefers-reduced-motion: reduce) {
+    .fh-ticker-window {
+      mask-image: none;
+      overflow-x: auto;
+    }
+
+    .fh-ticker-belt {
+      animation: none;
+    }
+
+    .fh-ticker-copy {
+      display: none;
+    }
+  }
+
+  /* The member counter: a dark plate with odometer wheels and a small caps
+     label, light on dark whatever the header's color (the label is tiny). */
+  .fh-counter {
+    align-items: center;
+    background: oklch(0.2 0.02 250);
+    border: 2px solid var(--fh-ink);
+    border-radius: 4px;
+    color: oklch(0.95 0.02 150);
+    display: inline-flex;
+    gap: 0.4rem;
+    line-height: 1;
+    padding: 2px 0.45rem 2px 2px;
+  }
+
+  .fh-counter-digits {
+    display: inline-flex;
+    gap: 1px;
+  }
+
+  .fh-counter-wheel {
+    background: oklch(0.3 0.03 250);
+    block-size: 1.2em;
+    color: oklch(0.92 0.08 150);
+    display: inline-block;
+    font-family: "Press Start 2P", ui-monospace, monospace;
+    font-size: 0.6875rem;
+    inline-size: 1.15em;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .fh-counter-strip {
+    display: block;
+    inline-size: 1em;
+    line-height: 1.2em;
+    margin-inline: auto;
+    padding-block-start: 0.1em;
+    transition: translate 1.6s cubic-bezier(0.3, 1.3, 0.5, 1);
+    translate: 0 calc(var(--fh-digit, 0) * -1.2em);
+    word-break: break-all;
+  }
+
+  .fh-counter-label {
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* In the header: only when there's room; phones see it in the menu. */
+  .fh-header-counter {
+    display: none;
+  }
+
+  @container (inline-size >= 40rem) {
+    .fh-header-counter {
+      display: inline-flex;
+      margin-inline-end: auto;
+    }
+
+    /* The counter takes over pushing the buttons to the end. */
+    .fh-shell-header .fh-brand {
+      margin-inline-end: 0;
+    }
+  }
+
+  .fh-drawer-counter {
+    margin-block-start: var(--ui-space-4, 1rem);
+    margin-inline: var(--ui-space-3, 0.75rem);
+  }
+
+  /* "I rampljuset": square pictures edge to edge. */
+  .fh-spotlight {
+    background: var(--ui-surface);
+    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    border-radius: var(--ui-radius);
+    box-shadow: var(--ui-shadow-surface);
+    overflow: hidden;
+
+    & h2 {
+      font-size: var(--ui-font-size-400, 1.125rem);
+      margin: 0;
+      padding: 0.5rem 0.75rem;
+    }
+
+    & ul {
+      display: grid;
+      grid-auto-columns: minmax(5rem, 8rem);
+      grid-auto-flow: column;
+      list-style: none;
+      margin: 0;
+      overflow-x: auto;
+      padding: 0;
+      scrollbar-width: thin;
+    }
+
+    & li {
+      position: relative;
+    }
+
+    & a {
+      display: block;
+      position: relative;
+      text-decoration: none;
+    }
+
+    & img,
+    & .fh-spotlight-initials {
+      aspect-ratio: 1;
+      display: block;
+      inline-size: 100%;
+      object-fit: cover;
+    }
+
+    & .fh-spotlight-initials {
+      align-content: center;
+      background: var(--ui-surface-tonal);
+      color: var(--ui-text);
+      font-family: var(--ui-font-heading);
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* The name rises in on hover and focus. */
+    & .fh-spotlight-name {
+      background: color-mix(in oklch, var(--fh-ink) 85%, transparent);
+      color: oklch(0.98 0 0);
+      font-size: 0.75rem;
+      font-weight: 700;
+      inset: auto 0 0;
+      overflow: hidden;
+      padding: 0.2rem 0.3rem;
+      position: absolute;
+      text-overflow: ellipsis;
+      translate: 0 100%;
+      transition: translate var(--ui-duration-fast, 0.15s);
+      white-space: nowrap;
+    }
+
+    & a:is(:hover, :focus-visible) .fh-spotlight-name {
+      translate: none;
+    }
+
+    & a:focus-visible {
+      outline-offset: -3px;
+    }
+
+    & .fh-spotlight-mood {
+      background: var(--ui-surface);
+      border-radius: 999px;
+      font-size: 0.875rem;
+      inset: 0.2rem 0.2rem auto auto;
+      line-height: 1;
+      padding: 0.15rem;
+      pointer-events: none;
+      position: absolute;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fh-spotlight .fh-spotlight-name {
+      transition: none;
+    }
+  }
+
+  /* A mood: its emoji, with the name as a small tag where it's asked for. */
+  .fh-mood {
+    white-space: nowrap;
+  }
+
+  .fh-mood:has(.fh-mood-name) {
+    background: var(--ui-surface-tonal);
+    border: 1px solid var(--fh-hairline);
+    border-radius: var(--ui-button-radius, 999px);
+    font-size: var(--ui-font-size-small, 0.875rem);
+    font-style: normal;
+    margin-inline-end: 0.3em;
+    padding: 0 0.45em;
+  }
+
+  .fh-mood-name {
+    margin-inline-start: 0.25em;
+  }
+
+  .fh-mood-select {
+    max-inline-size: 16rem;
+  }
+
+  /* Poll results: two bars an option, your friends and the rest. */
+  .fh-poll {
+    --fh-poll-friends: var(--ui-primary);
+    --fh-poll-rest: oklch(from var(--ui-palette-source) 0.7 0.15 calc(h - 185));
+  }
+
+  .fh-poll-bars {
+    display: grid;
+    gap: 2px;
+  }
+
+  .fh-poll-bar {
+    align-items: center;
+    display: flex;
+    font-size: 0.75rem;
+    gap: 0.4rem;
+
+    & > span {
+      block-size: 0.65rem;
+      border: 1px solid var(--ui-border-color);
+      border-radius: 2px;
+      box-sizing: border-box;
+      max-inline-size: calc(100% - 3.5rem);
+      min-inline-size: 2px;
+      transition: inline-size 0.6s ease-out;
+    }
+
+    & small {
+      color: var(--ui-text-subtle);
+      font-size: inherit;
+    }
+  }
+
+  .fh-poll-bar-friends > span,
+  .fh-poll-key.fh-poll-bar-friends {
+    background: var(--fh-poll-friends);
+  }
+
+  .fh-poll-bar-rest > span,
+  .fh-poll-key.fh-poll-bar-rest {
+    background: var(--fh-poll-rest);
+  }
+
+  .fh-poll-legend {
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 0.75rem;
+    gap: 0.25rem 1rem;
+
+    & > span {
+      align-items: center;
+      display: inline-flex;
+      gap: 0.35rem;
+    }
+  }
+
+  .fh-poll-key {
+    block-size: 0.75rem;
+    border: 1px solid var(--ui-border-color);
+    display: inline-block;
+    inline-size: 0.75rem;
+  }
+
+  /* The style picker: two cards, each with a tiny picture of its look. */
+  .fh-style-choices {
+    display: grid;
+    gap: var(--ui-space-3, 0.75rem);
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+
+  .fh-style-choice {
+    background: var(--ui-surface);
+    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    border-radius: var(--ui-radius);
+    box-shadow: var(--ui-shadow-surface);
+    cursor: pointer;
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.75rem;
+    position: relative;
+
+    & input {
+      inset: 1.1rem 1.1rem auto auto;
+      position: absolute;
+      z-index: 1;
+    }
+
+    &:has(input:checked) {
+      outline: 3px solid var(--ui-primary);
+      outline-offset: 2px;
+    }
+
+    &:has(input:focus-visible) {
+      outline: 3px solid var(--ui-focus-ring-color, var(--ui-text));
+    }
+  }
+
+  .fh-style-sample {
+    block-size: 5.5rem;
+    display: grid;
+    gap: 0.4rem;
+    grid-template: 1.1rem 1fr / 1fr 1fr;
+    overflow: hidden;
+    padding: 0 0.4rem 0.4rem;
+    position: relative;
+  }
+
+  .fh-style-sample-bar {
+    grid-column: 1 / -1;
+    margin-inline: -0.4rem;
+  }
+
+  /* Klistermärke: pink bar, candy paper, round stickers. */
+  .fh-style-choice-sticker .fh-style-sample {
+    background: oklch(0.95 0.035 340)
+      radial-gradient(oklch(0.3 0.1 330 / 0.12) 1.2px, transparent 1.6px) 0 0 /
+      10px 10px;
+    border: 2px solid oklch(0.27 0.1 325);
+    border-radius: 10px;
+
+    & .fh-style-sample-bar {
+      background: oklch(0.72 0.2 355);
+      border-block-end: 2px solid oklch(0.27 0.1 325);
+    }
+
+    & .fh-style-sample-card {
+      background: oklch(1 0 0);
+      border: 2px solid oklch(0.27 0.1 325);
+      border-radius: 8px;
+      box-shadow: 2px 2px 0 oklch(0.27 0.1 325);
+    }
+  }
+
+  /* Portalen: teal bar, orange page, square white boxes, and Fredde. */
+  .fh-style-choice-portal .fh-style-sample {
+    background: oklch(0.72 0.13 40);
+    border: 1px solid oklch(0.3 0.06 225);
+    border-radius: 2px;
+
+    & .fh-style-sample-bar {
+      background: oklch(0.47 0.08 225);
+      border-block-end: 2px solid oklch(0.3 0.06 225);
+    }
+
+    & .fh-style-sample-card {
+      background: oklch(1 0 0);
+      border: 1px solid oklch(0.38 0.07 225);
+      box-shadow: 2px 2px 0 oklch(0 0 0 / 0.22);
+    }
+
+    & .fh-style-sample-mascot {
+      inset: auto 0.3rem 0.1rem auto;
+      position: absolute;
+    }
+  }
 }

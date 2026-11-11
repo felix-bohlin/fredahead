@@ -160,7 +160,7 @@ describe("status line", () => {
       .where(
         and(eq(activities.kind, "status"), eq(activities.actorId, anna.id)),
       )
-    expect(events).toEqual([{ data: { text: "Tårtan är klar!" } }])
+    expect(events).toEqual([{ data: { text: "Tårtan är klar!", mood: null } }])
     const [row] = await env.db
       .select({ s: users.statusText })
       .from(users)

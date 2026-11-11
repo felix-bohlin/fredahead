@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { moodEmoji, parseMood } from "#lib/domain/moods.ts"
   import { List, ListItem } from "opui-css/svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { POINTS_CONFIG } from "#lib/config/points.ts"
@@ -25,7 +26,9 @@
         label={member.displayName}
         description={member.status === "placeholder"
           ? m.members_not_here_yet()
-          : (member.statusText ?? `@${member.username}`)}
+          : [moodEmoji(parseMood(member.statusMood)), member.statusText ?? (member.statusMood ? null : `@${member.username}`)]
+              .filter(Boolean)
+              .join(" ")}
       >
         {#snippet start()}
           <UserAvatar name={member.displayName} size="small" avatarKey={member.avatarKey} crown={member.isBirthdayPerson} />

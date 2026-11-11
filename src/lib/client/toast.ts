@@ -36,6 +36,8 @@ export function withToast(
     confirm?: () => string
     /** Where focus goes afterwards, if not back where it was. */
     focus?: (form: HTMLFormElement) => HTMLElement | null | undefined
+    /** Runs once the action succeeded, before the toast. */
+    onsuccess?: () => void
   } = {},
 ): SubmitFunction {
   return once(({ cancel }) => {
@@ -55,6 +57,7 @@ export function withToast(
         await update({ reset: options.reset ?? true })
       }
       if (result.type === "success" || result.type === "redirect") {
+        options.onsuccess?.()
         confirmToast(message())
         const target = options.focus?.(formElement)
         if (target?.isConnected) target.focus()

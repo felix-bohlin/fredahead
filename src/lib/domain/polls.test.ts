@@ -6,6 +6,7 @@ import {
   parseDuration,
   POLL_OPTION_MAX,
   results,
+  splitResults,
 } from "./polls.ts"
 import { DAY } from "./time.ts"
 
@@ -120,5 +121,36 @@ describe("results", () => {
     expect(empty.total).toBe(0)
     expect(empty.options.map((o) => o.percent)).toEqual([0, 0, 0])
     expect(empty.options.some((o) => o.leading)).toBe(false)
+  })
+})
+
+describe("splitResults", () => {
+  const options = [
+    { id: 1, label: "A" },
+    { id: 2, label: "B" },
+  ]
+  it("splits votes into friends and the rest, each adding up to 100", () => {
+    const friends = new Set([10, 11, 12])
+    const split = splitResults(
+      options,
+      [
+        { optionId: 1, userId: 10 },
+        { optionId: 1, userId: 11 },
+        { optionId: 2, userId: 12 },
+        { optionId: 2, userId: 20 },
+      ],
+      (id) => friends.has(id),
+    )
+    expect(split.friends).toEqual({ total: 3, percent: { 1: 67, 2: 33 } })
+    expect(split.rest).toEqual({ total: 1, percent: { 1: 0, 2: 100 } })
+  })
+
+  it("a side nobody voted on is all zeros", () => {
+    const split = splitResults(
+      options,
+      [{ optionId: 1, userId: 5 }],
+      () => false,
+    )
+    expect(split.friends).toEqual({ total: 0, percent: { 1: 0, 2: 0 } })
   })
 })

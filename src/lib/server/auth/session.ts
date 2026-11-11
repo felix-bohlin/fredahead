@@ -27,6 +27,8 @@ export interface SessionUser {
   locale: "sv" | "en"
   isBirthdayPerson: boolean
   avatarKey: string | null
+  /** The site's look for this member (domain/site-style.ts). */
+  siteStyle: "sticker" | "portal"
 }
 
 interface CachedSession {
@@ -121,6 +123,7 @@ export async function checkSession(
         locale: users.locale,
         isBirthdayPerson: users.isBirthdayPerson,
         avatarKey: users.avatarKey,
+        siteStyle: users.siteStyle,
       },
     })
     .from(sessions)

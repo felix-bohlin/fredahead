@@ -142,6 +142,7 @@ export async function deleteAccount(
         displayName: "Före detta medlem",
         presentation: null,
         statusText: null,
+        statusMood: null,
         statusAt: null,
         birthdayDay: null,
         birthdayMonth: null,
@@ -280,6 +281,7 @@ export async function exportAccount(db: Db, userId: number, origin: string) {
       displayName: me.displayName,
       presentation: me.presentation,
       status: me.statusText,
+      mood: me.statusMood,
       birthday:
         me.birthdayDay && me.birthdayMonth
           ? { day: me.birthdayDay, month: me.birthdayMonth }

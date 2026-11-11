@@ -23,6 +23,9 @@
   import { pulse } from "#lib/client/pulse.svelte.ts"
   import { shoutbox } from "#lib/client/shoutbox.svelte.ts"
   import Icon from "#lib/components/Icon.svelte"
+  import Mascot from "#lib/components/Mascot.svelte"
+  import MemberCounter from "#lib/components/MemberCounter.svelte"
+  import Ticker from "#lib/components/Ticker.svelte"
   import MessagesMenu from "#lib/components/MessagesMenu.svelte"
   import NotificationsMenu from "#lib/components/NotificationsMenu.svelte"
   import ProfileHoverCard from "#lib/components/ProfileHoverCard.svelte"
@@ -39,6 +42,7 @@
     pulseData,
     revealDay = null,
     scheme: pinned = null,
+    members = 0,
     children,
   }: {
     user: {
@@ -58,6 +62,8 @@
     revealDay?: { username: string; displayName: string; birthday: boolean } | null
     /** Light or dark from the toggle's cookie; null follows the device. */
     scheme?: Scheme | null
+    /** Active members, for the counter (the ticker keeps it fresh). */
+    members?: number
     children: Snippet
   } = $props()
 
@@ -115,6 +121,16 @@
     document.cookie = `${SCHEME_COOKIE}=${next}; path=${schemeCookieOptions.path}; max-age=${schemeCookieOptions.maxAge}; samesite=${schemeCookieOptions.sameSite}${secure}`
   }
 
+  // The member counter: the server's count, then whatever the ticker brings.
+  let liveMembers = $state<number | null>(null)
+  const memberTotal = $derived(liveMembers ?? members)
+
+  // No ticker where the page needs the whole screen below the header (the
+  // chat view, the shoutbox page) or is a show of its own.
+  const tickerHidden = $derived(
+    ["/shouts", "/reveal", "/admin/bp/card"].includes(page.url.pathname) || Boolean(page.route.id?.startsWith("/(chat)")),
+  )
+
   // The shoutbox: a floating button opens it in a drawer (a link to /shouts
   // without JavaScript). On the home page's wide layout it's a side column.
   let shoutsOpen = $state(false)
@@ -158,7 +174,8 @@
     >
       <Icon name="menu" />
     </Button>
-    <a class="fh-brand" href="/">{m.site_name()}</a>
+    <a class="fh-brand" href="/"><Mascot class="fh-brand-mascot" />{m.site_name()}</a>
+    <MemberCounter count={memberTotal} class="fh-header-counter" />
 
     <!-- The count is in the button's name (the badge's own label would sit outside it). -->
     <Badge class="fh-pm-button" color="critical" invisible={pmUnread === 0}>
@@ -235,6 +252,7 @@
     </form>
     <form id="fh-logout" method="post" action="/logout" hidden></form>
   </header>
+  {#if !tickerHidden}<Ticker onmembers={(n) => (liveMembers = n)} />{/if}
 
   <div class="fh-shell-body">
     <nav class="fh-shell-sidebar" aria-label={m.nav_main()}>
@@ -304,5 +322,6 @@
   </DrawerHeader>
   <DrawerContent>
     {@render navList()}
+    <MemberCounter count={memberTotal} class="fh-drawer-counter" />
   </DrawerContent>
 </Drawer>

@@ -9,6 +9,7 @@
   import FeedEvent from "#lib/components/FeedEvent.svelte"
   import MemeCard from "#lib/components/MemeCard.svelte"
   import PostCard from "#lib/components/PostCard.svelte"
+  import Spotlight from "#lib/components/Spotlight.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { FEED_MAX_PAGES, FEED_TABS, type FeedTab } from "#lib/domain/feed.ts"
   import { hasNewActivity } from "#lib/domain/pulse.ts"
@@ -97,6 +98,7 @@
     {/each}
     {#if !data.feed.older}
       <Composer name={firstName} me={data.user} {form} />
+      <Spotlight people={data.spotlight} />
     {/if}
 
     <!-- OPUI Tabs are radios; changing one loads that tab (a plain GET form without

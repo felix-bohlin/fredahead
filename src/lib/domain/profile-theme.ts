@@ -33,7 +33,7 @@ export type ThemeFont = keyof typeof THEME_FONTS
 export const THEME_SCHEMES = ["auto", "light", "dark"] as const
 export type ThemeScheme = (typeof THEME_SCHEMES)[number]
 
-export const THEME_VIBES = ["soft", "brutalist", "glossy"] as const
+export const THEME_VIBES = ["soft", "brutalist", "glossy", "portal"] as const
 export type ThemeVibe = (typeof THEME_VIBES)[number]
 
 /** Ready-made colors to pick from (any #rrggbb works too). */

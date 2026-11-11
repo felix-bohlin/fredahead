@@ -5,6 +5,7 @@ import { isPublicPath, loginRedirect } from "#lib/domain/access.ts"
 import { LOCALE_COOKIE, localeCookieOptions } from "#lib/domain/locale.ts"
 import { canonicalRedirect } from "#lib/domain/origins.ts"
 import { parseScheme, SCHEME_COOKIE, schemeClass } from "#lib/domain/scheme.ts"
+import { siteStyleClass } from "#lib/domain/site-style.ts"
 import { sessionCookie } from "#lib/domain/sessions.ts"
 import { paraglideMiddleware } from "#lib/paraglide/server.js"
 import { checkSession } from "#lib/server/auth/session.ts"
@@ -126,11 +127,19 @@ const i18n: Handle = ({ event, resolve }) =>
     })
   })
 
-/** Light or dark from the header toggle's cookie, on <html> before first paint. */
+/**
+ * Light or dark from the header toggle's cookie, and the member's site style
+ * (Klistermärke or Portalen), on <html> before first paint.
+ */
 const scheme: Handle = ({ event, resolve }) => {
-  const pinned = schemeClass(parseScheme(event.cookies.get(SCHEME_COOKIE)))
+  const classes = [
+    schemeClass(parseScheme(event.cookies.get(SCHEME_COOKIE))),
+    siteStyleClass(event.locals.user?.siteStyle),
+  ]
+    .filter(Boolean)
+    .join(" ")
   return resolve(event, {
-    transformPageChunk: ({ html }) => html.replace("%fh.scheme%", pinned),
+    transformPageChunk: ({ html }) => html.replace("%fh.scheme%", classes),
   })
 }
 

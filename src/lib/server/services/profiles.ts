@@ -9,8 +9,10 @@ import { POINTS_CONFIG } from "#lib/config/points.ts"
 import { newId } from "#lib/domain/ids.ts"
 import { levelFor, pointsSql } from "#lib/domain/points.ts"
 import type { ProfileTheme } from "#lib/domain/profile-theme.ts"
+import type { SiteStyle } from "#lib/domain/site-style.ts"
 import { can, canPostOnWall, type Viewer } from "#lib/domain/permissions.ts"
 import { cleanBody } from "#lib/domain/text.ts"
+import { forgetCachedUser } from "../auth/session.ts"
 import type { Db } from "../db/client.ts"
 import { assertInBatch, isGuardFailure } from "../db/guard.ts"
 import { relation } from "./friends.ts"
@@ -43,6 +45,7 @@ export async function profileByUsername(db: Db, username: string) {
       isBirthdayPerson: users.isBirthdayPerson,
       presentation: users.presentation,
       statusText: users.statusText,
+      statusMood: users.statusMood,
       statusAt: users.statusAt,
       avatarKey: users.avatarKey,
       birthdayDay: users.birthdayDay,
@@ -75,6 +78,7 @@ export async function profileCard(db: Db, viewerId: number, username: string) {
       isBirthdayPerson: users.isBirthdayPerson,
       avatarKey: users.avatarKey,
       statusText: users.statusText,
+      statusMood: users.statusMood,
       bestFriendUsername: bestFriend.username,
       bestFriendName: bestFriend.displayName,
       friends: userStats.friends,
@@ -236,6 +240,7 @@ export function members(db: Db) {
       isBirthdayPerson: users.isBirthdayPerson,
       avatarKey: users.avatarKey,
       statusText: users.statusText,
+      statusMood: users.statusMood,
       friends: userStats.friends,
       points: sql<number>`coalesce(${sql.raw(pointsSql(POINTS_CONFIG))}, 0)`,
     })
@@ -243,6 +248,26 @@ export function members(db: Db) {
     .leftJoin(userStats, eq(userStats.userId, users.id))
     .where(ne(users.status, "deleted"))
     .orderBy(users.displayName)
+}
+
+/**
+ * "I rampljuset": a handful of random members for the start page's photo
+ * strip, the ones with a picture first. A new handful each visit.
+ */
+export function spotlight(db: Db, size = 8) {
+  return db
+    .select({
+      id: users.id,
+      username: users.username,
+      displayName: users.displayName,
+      avatarKey: users.avatarKey,
+      isBirthdayPerson: users.isBirthdayPerson,
+      statusMood: users.statusMood,
+    })
+    .from(users)
+    .where(eq(users.status, "active"))
+    .orderBy(sql`${users.avatarKey} IS NULL`, sql`random()`)
+    .limit(size)
 }
 
 /** Saves (or with null, clears) a member's profile theme. */
@@ -255,6 +280,13 @@ export async function setProfileTheme(
     .update(users)
     .set({ profileTheme: theme })
     .where(eq(users.id, userId))
+}
+
+/** The member's site style (Klistermärke or Portalen, domain/site-style.ts). */
+export async function setSiteStyle(db: Db, userId: number, style: SiteStyle) {
+  await db.update(users).set({ siteStyle: style }).where(eq(users.id, userId))
+  // The session cache holds the style for <html>: show the new one now.
+  forgetCachedUser(userId)
 }
 
 export async function updateProfile(

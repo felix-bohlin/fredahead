@@ -57,11 +57,11 @@ test("the menu, a post with a reaction, the shoutbox sheet, and no sideways scro
   )
 
   // The shoutbox opens as a sheet from the bottom.
-  await page.getByRole("link", { name: /Shoutbox/ }).click()
-  const sheet = page.getByRole("dialog", { name: /Shoutbox/ })
+  await page.getByRole("link", { name: /Megafonen/ }).click()
+  const sheet = page.getByRole("dialog", { name: /Megafonen/ })
   await expect(sheet).toBeVisible()
   const shout = `Tjena från ${first}!`
-  await sheet.getByRole("textbox", { name: "Skriv i shoutboxen" }).fill(shout)
+  await sheet.getByRole("textbox", { name: "Skriv i Megafonen" }).fill(shout)
   await sheet.getByRole("button", { name: "Shouta!" }).click()
   await expect(sheet.getByText(shout)).toBeVisible()
   await sheet.getByRole("button", { name: "Stäng" }).click()

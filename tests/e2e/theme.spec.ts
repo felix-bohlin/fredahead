@@ -121,3 +121,45 @@ test("the account menu toggle turns the site dark and back, and remembers it", a
   await nojs.close()
   await context.close()
 })
+
+test("Portalen: the whole site switches style, and it sticks", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    locale: "sv-SE",
+    colorScheme: "light",
+  })
+  const page = await context.newPage()
+  await page.goto(adminLink("th_portal", "Petra Portal"))
+  await page.getByRole("button", { name: "Logga in som Petra Portal" }).click()
+  await expect(page).toHaveURL(/\/settings\/security/)
+
+  const html = page.locator("html")
+  await expect(html).not.toHaveClass(/fh-style-portal/)
+  // The ticker and the member counter are there in both styles.
+  await expect(page.getByRole("region", { name: "LAJV!" })).toBeVisible()
+  await expect(page.getByText(/\d+ Fredaheadare/).first()).toBeAttached()
+
+  await visit(page, "/settings/theme")
+  await page.getByRole("radio", { name: /^Portalen/ }).check()
+  await page.getByRole("button", { name: "Byt stil" }).click()
+  await expect(
+    toast(page, "Tjoho! Nu har du ny stil på hela sajten!"),
+  ).toBeVisible()
+  // Right away (no reload), then from the server on the next page load.
+  await expect(html).toHaveClass(/fh-style-portal/)
+  await page.reload()
+  await expect(html).toHaveClass(/fh-style-portal/)
+  // Fredde shows up by the logo, and headings go Verdana.
+  await expect(page.locator(".fh-brand .fh-mascot")).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS(
+    "font-family",
+    /Verdana/,
+  )
+
+  // And back.
+  await page.getByRole("radio", { name: /^Klistermärke/ }).check()
+  await page.getByRole("button", { name: "Byt stil" }).click()
+  await expect(html).not.toHaveClass(/fh-style-portal/)
+  await context.close()
+})
