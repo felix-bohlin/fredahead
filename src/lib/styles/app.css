@@ -121,6 +121,21 @@
     color: var(--ui-text-subtle);
   }
 
+  /* A form on its way to the server (client/once.ts): no second press. */
+  form[data-sending] button[aria-disabled="true"] {
+    opacity: var(--ui-disabled-opacity, 0.5);
+    pointer-events: none;
+  }
+
+  /* iOS Safari zooms the page in when a focused field's text is under 16px,
+     and the brutalist theme makes controls 14px. OPUI only guards its small
+     sizes, with that same token (logged upstream in felix-bohlin/ui#443). */
+  @media (pointer: coarse) {
+    :is(.ui-text-field, .ui-textarea, .ui-select, .ui-number-field) {
+      --_font-size: max(16px, var(--ui-font-size-control, 1rem));
+    }
+  }
+
   .fh-error {
     color: var(--ui-invalid-text, var(--ui-critical));
   }
@@ -370,21 +385,8 @@
     justify-self: end;
   }
 
-  .fh-poll-builder {
-    display: grid;
-    gap: var(--ui-space-2, 0.5rem);
-  }
-
-  .fh-poll-builder > summary {
-    cursor: pointer;
-    font-weight: 600;
-  }
-
-  .fh-poll-builder[open] > summary {
-    margin-block-end: var(--ui-space-1, 0.25rem);
-  }
-
-  .fh-poll-builder p {
+  /* The poll editor: the options and the duration, in the composer's form. */
+  .fh-poll-dialog p {
     margin: 0;
   }
 
@@ -448,59 +450,16 @@
     min-block-size: 3.25rem;
   }
 
-  /* The timeline composer: avatar beside the field, tools in one row under it. */
-  .fh-composer-field {
-    align-items: start;
-    display: flex;
+  /* Your avatar beside the prompt. */
+  .fh-composer-prompt {
+    align-items: center;
+    display: inline-flex;
     gap: var(--ui-space-2, 0.5rem);
   }
 
-  .fh-composer-field > .ui-textarea {
-    flex: 1;
-    min-inline-size: 0;
-  }
-
-  .fh-composer-field > .ui-avatar {
-    margin-block-start: 0.2rem;
-  }
-
+  /* Publish at the end of its row (with the "wait for photos" message). */
   .fh-composer-actions {
-    align-items: center;
-    border-block-start: 1px solid var(--fh-hairline);
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ui-space-1, 0.25rem);
-    padding-block-start: var(--ui-space-2, 0.5rem);
-
-    & .ui-button.ui-transparent {
-      color: var(--ui-text);
-      font-weight: 600;
-    }
-  }
-
-  /* Pushes Publish to the end (and holds the "wait for photos" message). */
-  .fh-composer-actions > [role="status"] {
-    margin-inline-start: auto;
-  }
-
-  /* Without JavaScript the <details> summary opens the poll; with it, the
-     button in the row does, and a closed builder takes no room. */
-  .fh-poll-toggle {
-    display: none;
-  }
-
-  @media (scripting: enabled) {
-    .fh-poll-toggle {
-      display: inline-flex;
-    }
-
-    .fh-poll-builder > summary {
-      display: none;
-    }
-
-    .fh-poll-builder:not([open]) {
-      display: none;
-    }
+    justify-content: flex-end;
   }
 
   /* Feed */
@@ -658,15 +617,79 @@
     max-inline-size: min(100vw - 2rem, 26rem);
   }
 
+  /* Holding a pill shows who reacted: no text selection or callout instead. */
+  .fh-reactions .ui-reaction {
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
   .fh-who {
     font-size: var(--ui-font-size-small, 0.875rem);
   }
 
+  /*
+   * "Who reacted?" is a visible link only where there's a mouse (and the bar
+   * asks for it), or no JavaScript. Elsewhere holding a pill does it, and
+   * the link shows when focused, for keyboards and screen readers.
+   */
+  @media (scripting: enabled) {
+    .fh-who:not(.fh-who-shown, :focus-visible) {
+      block-size: 1px;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      overflow: hidden;
+      position: absolute;
+      white-space: nowrap;
+    }
+  }
+
+  @media (scripting: enabled) and ((hover: none) or (pointer: coarse)) {
+    .fh-who:not(:focus-visible) {
+      block-size: 1px;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      overflow: hidden;
+      position: absolute;
+      white-space: nowrap;
+    }
+  }
+
+  /* The drawer of who reacted: as tall as its names, up to most of the screen. */
+  .fh-reactors-drawer {
+    --_block-size: auto;
+
+    min-block-size: 30dvb;
+  }
+
+  /* On a wide screen: a sheet in the middle, not a band across it. */
+  @media (width >= 40rem) {
+    .fh-reactors-drawer {
+      border-inline: var(--_border-width) solid var(--_edge-border-color);
+      border-start-end-radius: var(--ui-radius, 0.5rem);
+      border-start-start-radius: var(--ui-radius, 0.5rem);
+      inline-size: 28rem;
+      margin-inline: auto;
+    }
+  }
+
+  .fh-reactor-group + .fh-reactor-group {
+    margin-block-start: var(--ui-space-3, 0.75rem);
+  }
+
+  .fh-reactor-heading {
+    font-family: var(--ui-font-body);
+    font-size: var(--ui-font-size-small, 0.875rem);
+    font-weight: 700;
+    margin: 0;
+  }
+
+  /* The card's own gap separates the comments from what's above the line. */
   .fh-comments {
     border-block-start: 1px solid var(--fh-hairline);
     display: grid;
-    gap: var(--ui-space-2, 0.5rem);
-    margin-block-start: var(--ui-space-3, 0.75rem);
+    gap: var(--ui-space-3, 0.75rem);
     padding-block-start: var(--ui-space-3, 0.75rem);
   }
 
@@ -696,6 +719,20 @@
     margin: 0;
   }
 
+  /* The name reads as a name (like the post's author), the time as a detail. */
+  .fh-comment-meta {
+    line-height: var(--ui-line-height-tight, 1.25);
+  }
+
+  .fh-comment-meta a {
+    color: inherit;
+  }
+
+  .fh-comment-meta .fh-muted {
+    font-size: var(--ui-font-size-small, 0.875rem);
+    white-space: nowrap;
+  }
+
   .fh-comment .fh-reactions {
     margin-block-start: 0;
   }
@@ -707,9 +744,11 @@
     --ui-field-radius: 999px;
   }
 
+  /* The field takes the row and shrinks; the send button keeps its size. */
   .fh-comment-form {
-    grid-template-columns: 1fr auto;
     align-items: end;
+    gap: var(--ui-space-2, 0.5rem);
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .fh-comment-form > .ui-textarea {
@@ -719,6 +758,17 @@
   /* One line to start with; autoFit grows it as you write. */
   .fh-comment-form textarea {
     min-block-size: calc(var(--_field-padding-block-fit, 0.5rem) * 2 + 1lh);
+    resize: none;
+  }
+
+  /*
+   * autoFit sizes the field by its content, the placeholder included, in
+   * both directions. Here only the height follows: the width is the row's,
+   * however narrow the screen or large the text.
+   */
+  .fh-comment-form :is(.ui-field, textarea) {
+    inline-size: 100%;
+    min-inline-size: 0;
   }
 
   /* Unread counts */
@@ -807,6 +857,39 @@
     text-decoration: underline;
   }
 
+  /* The bell's popover: wide enough for a sentence, never wider than the screen. */
+  .fh-notif-menu {
+    --_min-inline-size: min(
+      24rem,
+      calc(100vi - 2 * var(--ui-space-3, 0.75rem))
+    );
+    --_max-block-size: min(32rem, 70dvb);
+
+    max-inline-size: var(--_min-inline-size);
+
+    & a[data-unread] {
+      background: var(--ui-surface-tonal);
+      box-shadow: inset 4px 0 0 var(--ui-primary);
+    }
+
+    & .ui-text p {
+      margin: 0;
+      white-space: normal;
+    }
+
+    /* On a phone the bell is too close to the edge to hang a popover off:
+       centre it under the header instead, with the page's gutter. */
+    @media (width < 30rem) {
+      --ui-anchor-position-area: block-end span-all;
+
+      justify-self: center;
+    }
+  }
+
+  .fh-notif-menu-note {
+    padding: var(--ui-space-2, 0.5rem) var(--_item-padding-inline);
+  }
+
   .fh-error-code {
     color: var(--ui-primary);
     font-family: var(--ui-font-heading);
@@ -844,12 +927,59 @@
     padding: 0;
   }
 
+  /* The top of a profile: the avatar beside the name, the name wrapping. */
+  .fh-profile-head {
+    align-items: start;
+  }
+
+  .fh-profile-head h1 {
+    font-size: var(--ui-font-size-h2, 1.5rem);
+    overflow-wrap: anywhere;
+  }
+
+  /* A small aside in a heading ("Vänner · 3"): body text, not heading type. */
+  .fh-heading-note {
+    font-family: var(--ui-font-body);
+    font-size: var(--ui-font-size-body, 1rem);
+    font-weight: var(--ui-font-weight-normal, 400);
+    white-space: nowrap;
+  }
+
   /* A profile in its owner's theme (domain/profile-theme.ts) */
   .fh-profile-theme {
     border-radius: var(--ui-radius);
     color: var(--ui-text);
     margin-block: var(--ui-space-4, 1rem);
     padding: var(--ui-space-6, 2rem) var(--ui-space-4, 1rem);
+  }
+
+  /* On a phone the themed profile fills the screen's width: a box inside the
+     page, with the card inside that, left too little room for the words. */
+  @container (inline-size < 40rem) {
+    .fh-main.fh-profile-theme {
+      border-radius: 0;
+      inline-size: 100%;
+      margin-block: 0;
+      padding: var(--ui-space-4, 1rem) var(--ui-space-3, 0.75rem);
+    }
+  }
+
+  /* Press Start 2P is a full em wide per letter: at the usual heading sizes
+     a name or "Senaste besökare" breaks over several lines on a phone. */
+  .fh-font-pixel :is(h1, h2, h3) {
+    line-height: 1.4;
+  }
+
+  .fh-font-pixel h1 {
+    font-size: clamp(1.125rem, 0.8rem + 1.6vw, 1.75rem);
+  }
+
+  .fh-font-pixel h2 {
+    font-size: clamp(0.9375rem, 0.75rem + 1vw, 1.25rem);
+  }
+
+  .fh-font-pixel h3 {
+    font-size: 0.875rem;
   }
 
   .fh-profile-theme.fh-vibe-glossy {
@@ -878,7 +1008,7 @@
     }
 
     /* Phones: the avatar on the cover, the name under it. */
-    & > .ui-header > .ui-layout-row {
+    & .fh-profile-head {
       align-items: start;
       flex-direction: column;
       gap: var(--ui-space-2, 0.5rem);
@@ -894,7 +1024,7 @@
 
     /* Wider: side by side, the name below the cover's edge. */
     @media (width >= 40rem) {
-      & > .ui-header > .ui-layout-row {
+      & .fh-profile-head {
         flex-direction: row;
         gap: var(--ui-space-4, 1rem);
       }
@@ -915,13 +1045,6 @@
       line-height: 1.1;
       margin: 0;
     }
-  }
-
-  .fh-profile-actions {
-    align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ui-space-2, 0.5rem);
   }
 
   /* Friends, visitors and albums: pastel stickers. */
@@ -1054,7 +1177,6 @@
   .fh-level {
     display: grid;
     gap: var(--ui-space-1, 0.25rem);
-    margin-block: var(--ui-space-3, 0.75rem);
     max-inline-size: 24rem;
   }
 
@@ -1278,6 +1400,18 @@
   .fh-post-author a,
   .fh-rich-text a {
     color: inherit;
+  }
+
+  /* A person's name as a link: bold, not underlined; the underline only
+     comes back on hover/focus so it still reads as clickable. */
+  .fh-name {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .fh-name:is(:hover, :focus-visible) {
+    text-decoration: underline;
   }
 
   .fh-rich-text {

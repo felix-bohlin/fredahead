@@ -71,7 +71,7 @@
 <main class={["fh-main", "ui-layout-column", "fh-profile", scope && "fh-profile-theme", scope?.class]} style={scope?.style} data-theme-scope={scope ? "" : undefined}>
   <Card as="section" variant="outlined" class="fh-profile-card">
     <CardHeader as="div">
-      <div class="ui-layout-row">
+      <div class="ui-layout-media fh-profile-head">
         <UserAvatar name={p.displayName} size="large" avatarKey={p.avatarKey} crown={p.isBirthdayPerson || data.birthdayToday} />
         <hgroup>
           <h1>{p.displayName}</h1>
@@ -108,42 +108,46 @@
         {#if !placeholder}<span>{m.profile_member_since({ date: since })}</span>{/if}
         {#if birthday}<span>{m.profile_birthday({ date: birthday })}</span>{/if}
         {#if p.bestFriendUsername}
-          <span>{m.profile_best_friend()} <a href="/u/{p.bestFriendUsername}">{p.bestFriendName}</a> 💖</span>
+          <span>{m.profile_best_friend()} <a class="fh-name" href="/u/{p.bestFriendUsername}">{p.bestFriendName}</a> 💖</span>
         {/if}
         {#if p.invitedByUsername}
-          <span>{m.profile_invited_by()} <a href="/u/{p.invitedByUsername}">{p.invitedByName}</a></span>
+          <span>{m.profile_invited_by()} <a class="fh-name" href="/u/{p.invitedByUsername}">{p.invitedByName}</a></span>
         {/if}
       </p>
       {#if data.isMe}
-        <form method="post" action="?/status" class="ui-form fh-composer fh-status-form" use:enhance={withToast(m.status_saved, { reset: false })}>
-          <TextField
-            label={m.status_label()}
-            name="status"
-            maxlength={80}
-            placeholder={m.status_placeholder()}
-            value={form && "status" in form ? form.status : (p.statusText ?? "")}
-            error={form?.problem === "status"}
-            endText={form?.problem === "status" ? m.status_too_long() : undefined}
-          />
-          <Button type="submit" size="small" variant="outlined">{m.status_save()}</Button>
-        </form>
-        <div class="fh-profile-actions">
-          <Button href="/settings/profile" size="small" variant="outlined">{m.nav_edit_profile()}</Button>
-          <Button href="/settings/theme" size="small" variant="outlined">🎨 {m.nav_theme()}</Button>
-          <Button href="/u/{p.username}/book" size="small" variant="outlined">📖 {m.book_link()}</Button>
+        <div class="ui-layout-column ui-small">
+          <form method="post" action="?/status" class="ui-form fh-composer fh-status-form" use:enhance={withToast(m.status_saved, { reset: false })}>
+            <TextField
+              label={m.status_label()}
+              name="status"
+              maxlength={80}
+              placeholder={m.status_placeholder()}
+              value={form && "status" in form ? form.status : (p.statusText ?? "")}
+              error={form?.problem === "status"}
+              endText={form?.problem === "status" ? m.status_too_long() : undefined}
+            />
+            <Button type="submit" variant="outlined">{m.status_save()}</Button>
+          </form>
+          <div class="ui-layout-row ui-small">
+            <Button href="/settings/profile" size="small" variant="outlined">{m.nav_edit_profile()}</Button>
+            <Button href="/settings/theme" size="small" variant="outlined">🎨 {m.nav_theme()}</Button>
+            <Button href="/u/{p.username}/book" size="small" variant="outlined">📖 {m.book_link()}</Button>
+          </div>
         </div>
       {:else if !placeholder && p.status === "active"}
-        <div class="fh-profile-actions">
-          <FriendButtons relation={data.relation} name={p.displayName} />
-          <Button href="/messages/{p.username}" size="small" variant="outlined">💬 {m.profile_message()}</Button>
+        <div class="ui-layout-column ui-small">
+          <div class="ui-layout-row ui-small">
+            <FriendButtons relation={data.relation} name={p.displayName} />
+            <Button href="/messages/{p.username}" size="small" variant="outlined">💬 {m.profile_message()}</Button>
+          </div>
+          {#if data.bf}<BestFriendButtons name={p.displayName} bf={data.bf} />{/if}
         </div>
-        {#if data.bf}<BestFriendButtons name={p.displayName} bf={data.bf} />{/if}
       {/if}
     </CardContent>
   </Card>
 
   <section class="ui-layout-column fh-panel fh-panel-friends" aria-labelledby="friends-title">
-    <h2 id="friends-title">{m.friends_title()} <span class="fh-muted">· {m.friends_count({ count: data.friendCount })}</span></h2>
+    <h2 id="friends-title">{m.friends_title()} <span class="fh-muted fh-heading-note">· {m.friends_count({ count: data.friendCount })}</span></h2>
     {#if data.friends.length}
       <ul class="fh-friend-row">
         {#each data.friends as friend (friend.id)}
@@ -167,7 +171,7 @@
         {#each data.visitors as visitor (visitor.username)}
           <li>
             <UserAvatar name={visitor.displayName} size="small" avatarKey={visitor.avatarKey} />
-            <a href="/u/{visitor.username}">{visitor.displayName}</a>
+            <a class="fh-name" href="/u/{visitor.username}">{visitor.displayName}</a>
             <span class="fh-muted"><RelativeTime time={visitor.visitedAt} now={data.now} /></span>
           </li>
         {/each}

@@ -21,6 +21,8 @@
   import { pulse } from "#lib/client/pulse.svelte.ts"
   import { shoutbox } from "#lib/client/shoutbox.svelte.ts"
   import Icon from "#lib/components/Icon.svelte"
+  import NotificationsMenu from "#lib/components/NotificationsMenu.svelte"
+  import ReactorsDrawer from "#lib/components/ReactorsDrawer.svelte"
   import { mediaUrl } from "#lib/domain/images.ts"
   import { possessive } from "#lib/domain/names.ts"
   import { formatDay } from "#lib/format.ts"
@@ -139,18 +141,21 @@
     </Button>
     <a class="fh-brand" href="/">{m.site_name()}</a>
 
-    <!-- The count is in the link's name (the badge's own label would sit outside it). -->
+    <!-- The count is in the button's name (the badge's own label would sit outside it). -->
     <Badge class="fh-bell" color="critical" invisible={unread === 0}>
       <Button
-        href="/notifications"
+        type="button"
         size="small"
         variant="transparent"
+        command="toggle-popover"
+        commandfor="fh-notif-menu"
         aria-label={unread ? `${m.nav_notifications()}, ${m.nav_unread({ count: unread })}` : m.nav_notifications()}
       >
         <Icon name="bell" />
       </Button>
       {#snippet indicator()}{unread}{/snippet}
     </Badge>
+    <NotificationsMenu id="fh-notif-menu" />
 
     {#if user.avatarKey}
       <Avatar
@@ -251,6 +256,9 @@
     {/if}
   </DrawerContent>
 </Drawer>
+
+<!-- Who reacted: one drawer for every reaction bar on the page. -->
+<ReactorsDrawer />
 
 <Drawer id="fh-nav-drawer" aria-label={m.nav_main()}>
   <DrawerHeader closeLabel={m.close()}>

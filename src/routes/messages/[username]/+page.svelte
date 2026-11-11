@@ -116,7 +116,7 @@
 
   {#if data.other.canReceive}
     <p class="ui-sr-only" role="status">{announced}</p>
-  <form method="post" action="?/send" class="ui-form fh-composer fh-comment-form" use:enhance={keepFocus({ focus: (form) => form.querySelector("textarea") })}>
+    <form method="post" action="?/send" class="ui-form fh-composer fh-comment-form" use:enhance={keepFocus({ focus: (form) => form.querySelector("textarea") })}>
       <Textarea
         label={m.thread_label({ name: data.other.displayName })}
         hideLabel

@@ -21,7 +21,7 @@
   const person = (user: FeedUser, label = user.displayName) =>
     user.status === "deleted"
       ? { label: m.former_member() }
-      : { href: `/u/${user.username}`, label }
+      : { href: `/u/${user.username}`, label, name: true }
   const excerpt = (text: string) => (text.length > 160 ? `${text.slice(0, 157).trimEnd()}…` : text)
 </script>
 

@@ -107,6 +107,8 @@ export function themeScope(theme: ProfileTheme | null) {
     class: [
       "ui-palette",
       `fh-vibe-${theme.vibe}`,
+      // Some fonts need their own heading sizes (the pixel font is very wide).
+      `fh-font-${theme.font}`,
       theme.scheme === "auto" ? null : `ui-${theme.scheme}`,
     ]
       .filter(Boolean)

@@ -323,10 +323,10 @@
   "profile_no_albums": "Inga album än.",
   "composer_label": "Vad händer, {name}?",
   "composer_post": "Publicera",
-  "composer_add_photos": "Lägg till foton",
   "composer_photos": "Foton",
   "composer_photos_hint": "Upp till 6 foton. De görs mindre innan de laddas upp.",
   "composer_wait": "Vänta tills fotona har laddats upp.",
+  "composer_add": "Lägg till",
   "post_problem_empty": "Skriv något eller lägg till ett foto.",
   "post_problem_too_long": "Inlägget är för långt (högst 2000 tecken).",
   "post_problem_photos": "Ett av fotona gick inte att använda. Ta bort det och ladda upp det igen.",
@@ -398,6 +398,8 @@
   "reactions_title": "Reaktioner",
   "reactions_none": "Inga reaktioner än.",
   "reactions_back": "Tillbaka",
+  "reactions_failed": "Det gick inte att hämta reaktionerna.",
+  "reactions_open_page": "Visa på en egen sida",
   "comment_label": "Skriv en kommentar",
   "comment_send": "Kommentera",
   "comment_problem_empty": "Skriv något först.",
@@ -422,6 +424,8 @@
   "notifications_mark_read": "Markera alla som lästa",
   "notifications_more": "Visa äldre",
   "notifications_unread": "Oläst",
+  "notifications_see_all": "Visa alla notiser",
+  "notifications_failed": "Kunde inte hämta notiserna. Försök igen.",
   "notif_wall_post": "{actor} skrev på din vägg",
   "notif_reaction_post": "{actor} reagerade med {emoji} på ditt inlägg",
   "notif_reaction_wall": "{actor} reagerade med {emoji} på ditt vägginlägg",
@@ -682,8 +686,20 @@
   "visitors_none": "Inga besök än.",
   "event_level_up": "{actor} nådde nivå {level}: {title}",
   "poll_make": "Gör en omröstning",
-  "poll_make_short": "Omröstning",
   "poll_make_hint": "Texten ovan blir frågan. Fyll i 2–{max} alternativ.",
+  "poll_add": "Omröstning",
+  "poll_attached": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Omröstning, 1 alternativ",
+        "countPlural=other": "Omröstning, {count} alternativ"
+      }
+    }
+  ],
+  "poll_done": "Klar",
+  "poll_remove": "Ta bort omröstningen",
   "poll_option_label": "Alternativ {n}",
   "poll_ends_label": "Pågår",
   "poll_ends_never": "Tills vidare",

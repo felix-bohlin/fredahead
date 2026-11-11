@@ -20,7 +20,7 @@ import {
   sendGroupMessage,
 } from "../../src/lib/server/services/groups.ts"
 import { pulse } from "../../src/lib/server/services/notifications.ts"
-import { react } from "../../src/lib/server/services/reactions.ts"
+import { react, reactorsFor } from "../../src/lib/server/services/reactions.ts"
 import { freshDb } from "./d1.ts"
 import { makeUser, stats } from "./fixtures.ts"
 
@@ -173,6 +173,9 @@ describe("group chats", () => {
         now: tick(),
       }),
     ).toBe("done")
+    // Who reacted is for members only too.
+    expect((await reactorsFor(env.db, text, erik.id))?.groups).toHaveLength(1)
+    expect(await reactorsFor(env.db, text, outsider.id)).toBeNull()
   })
 
   it("lets members add people, rename, mention and leave; the last one out removes it", async () => {

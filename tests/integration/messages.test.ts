@@ -9,7 +9,7 @@ import {
   thread,
   unreadConversations,
 } from "../../src/lib/server/services/messages.ts"
-import { react } from "../../src/lib/server/services/reactions.ts"
+import { react, reactorsFor } from "../../src/lib/server/services/reactions.ts"
 import { freshDb } from "./d1.ts"
 import { makeUser } from "./fixtures.ts"
 
@@ -146,6 +146,12 @@ describe("private messages", () => {
         now: tick(),
       }),
     ).toBe("not_found")
+    // Who reacted is for the two as well.
+    const seen = await reactorsFor(env.db, id, anna.id)
+    expect(
+      seen?.groups.map((group) => [group.id, group.people.length]),
+    ).toEqual([["heart", 1]])
+    expect(await reactorsFor(env.db, id, olle.id)).toBeNull()
     expect(await deleteMessage(env.db, erik, id)).toBe("not_allowed")
     expect(await deleteMessage(env.db, anna, id)).toBe("deleted")
     expect(

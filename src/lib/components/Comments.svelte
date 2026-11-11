@@ -7,7 +7,9 @@
   import { Button, Textarea } from "opui-css/svelte"
   import { enhance } from "$app/forms"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
+  import { once } from "#lib/client/once.ts"
   import { invalidateAll } from "$app/navigation"
+  import Icon from "#lib/components/Icon.svelte"
   import ReactionBar from "#lib/components/ReactionBar.svelte"
   import RelativeTime from "#lib/components/RelativeTime.svelte"
   import RichText from "#lib/components/RichText.svelte"
@@ -60,7 +62,7 @@
           <UserAvatar {name} size="x-small" avatarKey={gone ? null : comment.author.avatarKey} />
           <div class="fh-comment-body">
             <p class="fh-comment-meta">
-              {#if gone}<strong>{name}</strong>{:else}<a href="/u/{comment.author.username}"><strong>{name}</strong></a>{/if}
+              {#if gone}<strong>{name}</strong>{:else}<a class="fh-name" href="/u/{comment.author.username}">{name}</a>{/if}
               <span class="fh-muted">· <RelativeTime time={comment.createdAt} {now} /></span>
             </p>
             <RichText text={comment.body} />
@@ -86,7 +88,7 @@
     method="post"
     action="/s/{parentId}?/comment"
     class="ui-form fh-composer fh-comment-form"
-    use:enhance={({ formElement }) =>
+    use:enhance={once(({ formElement }) =>
       async ({ result, update }) => {
         if (result.type === "redirect") {
           // Back to this page: refresh in place (no jump to the top).
@@ -97,7 +99,7 @@
         }
         problem = result.type === "failure" ? String(result.data?.problem ?? "empty") : null
         await update({ reset: false })
-      }}
+      })}
   >
     <input type="hidden" name="back" value={back} />
     <Textarea
@@ -113,6 +115,8 @@
       endText={problem === "too_long" ? m.comment_problem_too_long() : problem ? m.comment_problem_empty() : undefined}
       {@attach mentionAutocomplete()}
     />
-    <Button type="submit" size="small" variant="outlined">{m.comment_send()}</Button>
+    <Button type="submit" variant="filled" color="primary" aria-label={m.comment_send()} title={m.comment_send()}>
+      <Icon name="send" />
+    </Button>
   </form>
 </section>

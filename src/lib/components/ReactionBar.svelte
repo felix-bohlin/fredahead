@@ -3,6 +3,10 @@
   Without JavaScript it posts to /s/<id>?/react and comes back. With it:
   repeat clicks are ignored while one is saved, the picker closes, the page
   data refreshes in place (no optimistic counts) and the change is announced.
+
+  Who reacted: hold a pill (or right-click it) for the drawer of names. The
+  "who reacted?" link opens the same drawer; it is what keyboards and screen
+  readers use, and without JavaScript it is a plain page (/s/<id>/reactions).
 -->
 <script lang="ts">
   import { tick } from "svelte"
@@ -10,6 +14,8 @@
   import { enhance } from "$app/forms"
   import { invalidateAll } from "$app/navigation"
   import { toast } from "opui-css/svelte"
+  import { longPress } from "#lib/client/long-press.ts"
+  import { reactors } from "#lib/client/reactors.svelte.ts"
   import Reactions from "#lib/opui-next/components/Reactions/Reactions.svelte"
   import {
     parseReactionChoice,
@@ -34,7 +40,10 @@
     mine: ReactionId[]
     /** Where the no-JavaScript submit returns to. */
     back: string
-    /** Show the "who reacted?" link. */
+    /**
+     * Show the "who reacted?" link where there's a mouse, or no JavaScript.
+     * Off, and on touch screens, it only appears when focused.
+     */
     who?: boolean
   } = $props()
 
@@ -57,6 +66,18 @@
     })),
   )
   const total = $derived(items.reduce((sum, item) => sum + item.count, 0))
+
+  // Holding a pill shows who reacted, with that reaction's people first.
+  const hold = longPress(".ui-reaction", (pill, released) => {
+    const first = parseReactionChoice((pill as HTMLButtonElement).value)?.emoji
+    void reactors.open(subjectId, { first, released })
+  })
+  function openWho(event: MouseEvent) {
+    // A modified click (new tab) is still a link to the page.
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    void reactors.open(subjectId)
+  }
 
   // The exact type enhance() takes, for use through fromAction().
   type Submit = NonNullable<Parameters<typeof enhance>[1]>
@@ -91,7 +112,7 @@
   }
 </script>
 
-<div class="fh-reactions">
+<div class="fh-reactions" {@attach hold}>
   <Reactions
     id="r-{subjectId}"
     action="/s/{subjectId}?/react"
@@ -104,7 +125,7 @@
   >
     <input type="hidden" name="back" value={back} />
   </Reactions>
-  {#if who && total > 0}
-    <a class="fh-muted fh-who" href="/s/{subjectId}/reactions">{m.reaction_who()}</a>
+  {#if total > 0}
+    <a class={["fh-muted fh-who", who && "fh-who-shown"]} href="/s/{subjectId}/reactions" onclick={openWho}>{m.reaction_who()}</a>
   {/if}
 </div>

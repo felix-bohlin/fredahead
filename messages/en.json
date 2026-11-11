@@ -323,10 +323,10 @@
   "profile_no_albums": "No albums yet.",
   "composer_label": "What's up, {name}?",
   "composer_post": "Post",
-  "composer_add_photos": "Add photos",
   "composer_photos": "Photos",
   "composer_photos_hint": "Up to 6 photos. They're made smaller before uploading.",
   "composer_wait": "Wait for the photos to finish uploading.",
+  "composer_add": "Add",
   "post_problem_empty": "Write something or add a photo.",
   "post_problem_too_long": "The post is too long (at most 2,000 characters).",
   "post_problem_photos": "One of the photos couldn't be used. Remove it and upload it again.",
@@ -398,6 +398,8 @@
   "reactions_title": "Reactions",
   "reactions_none": "No reactions yet.",
   "reactions_back": "Back",
+  "reactions_failed": "Couldn't load the reactions.",
+  "reactions_open_page": "Open them on their own page",
   "comment_label": "Write a comment",
   "comment_send": "Comment",
   "comment_problem_empty": "Write something first.",
@@ -422,6 +424,8 @@
   "notifications_mark_read": "Mark all as read",
   "notifications_more": "Show older",
   "notifications_unread": "Unread",
+  "notifications_see_all": "See all notifications",
+  "notifications_failed": "Couldn’t load your notifications. Try again.",
   "notif_wall_post": "{actor} wrote on your wall",
   "notif_reaction_post": "{actor} reacted {emoji} to your post",
   "notif_reaction_wall": "{actor} reacted {emoji} to your wall post",
@@ -682,8 +686,20 @@
   "visitors_none": "No visits yet.",
   "event_level_up": "{actor} reached level {level}: {title}",
   "poll_make": "Make a poll",
-  "poll_make_short": "Poll",
   "poll_make_hint": "The text above is the question. Fill in 2–{max} options.",
+  "poll_add": "Poll",
+  "poll_attached": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Poll, 1 option",
+        "countPlural=other": "Poll, {count} options"
+      }
+    }
+  ],
+  "poll_done": "Done",
+  "poll_remove": "Remove the poll",
   "poll_option_label": "Option {n}",
   "poll_ends_label": "Runs for",
   "poll_ends_never": "Until further notice",

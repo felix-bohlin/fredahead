@@ -7,6 +7,7 @@ import { tick } from "svelte"
 import { invalidateAll } from "$app/navigation"
 import { focusFirstInvalid, rememberFocus } from "./focus.ts"
 import { toast } from "opui-css/svelte"
+import { once } from "./once.ts"
 import type { Toaster } from "opui-css/elements/toaster.js"
 
 let current: HTMLLIElement | null = null
@@ -24,6 +25,7 @@ export function confirmToast(message: string) {
 /**
  * `use:enhance` that shows a success toast once the action succeeded (or
  * redirected), after the page has updated. With `confirm`, it asks first.
+ * One submit at a time (client/once.ts).
  * (enhance ignores preventDefault() from an onsubmit handler, so asking
  * has to happen here, through cancel().)
  */
@@ -36,7 +38,7 @@ export function withToast(
     focus?: (form: HTMLFormElement) => HTMLElement | null | undefined
   } = {},
 ): SubmitFunction {
-  return ({ cancel }) => {
+  return once(({ cancel }) => {
     if (options.confirm && !window.confirm(options.confirm())) {
       cancel()
       return
@@ -62,13 +64,14 @@ export function withToast(
         if (!focusFirstInvalid(formElement)) focus.restore()
       }
     }
-  }
+  })
 }
 
 /**
  * `use:enhance` for forms without a confirmation toast (sending a chat
  * message, posting): focus stays put, or goes to `focus(form)` (e.g. back
  * into the text field); after a failure, to the field that's wrong.
+ * One submit at a time (client/once.ts).
  */
 export function keepFocus(
   options: {
@@ -76,7 +79,7 @@ export function keepFocus(
     focus?: (form: HTMLFormElement) => HTMLElement | null | undefined
   } = {},
 ): SubmitFunction {
-  return () => {
+  return once(() => {
     const focus = rememberFocus()
     return async ({ result, update, formElement }) => {
       await update({ reset: options.reset ?? true })
@@ -89,7 +92,7 @@ export function keepFocus(
       if (target?.isConnected) target.focus()
       else focus.restore()
     }
-  }
+  })
 }
 
 function samePage(target: string, here: string) {

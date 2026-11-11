@@ -12,6 +12,7 @@ import { createPost } from "../../src/lib/server/services/posts.ts"
 import {
   myReactions,
   react,
+  reactorsFor,
   reactorsOf,
 } from "../../src/lib/server/services/reactions.ts"
 import { freshDb } from "./d1.ts"
@@ -169,6 +170,14 @@ describe("reactions", () => {
         now: tick(),
       }),
     ).toBe("not_found")
+
+    // The page and the drawer read it per viewer; nothing for a missing subject.
+    const seen = await reactorsFor(env.db, postId, erik.id)
+    expect(seen?.kind).toBe("post")
+    expect(seen?.groups).toEqual(who)
+    expect(who[0]?.people[0]).toHaveProperty("avatarKey")
+    expect(await reactorsFor(env.db, 1, erik.id)).toBeNull()
+    expect(await reactorsFor(env.db, Number.NaN, erik.id)).toBeNull()
   })
 })
 

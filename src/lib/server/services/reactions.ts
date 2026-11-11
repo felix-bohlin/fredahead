@@ -127,14 +127,29 @@ export async function myReactions(
   return mine
 }
 
+export type ReactorGroup = {
+  id: ReactionId
+  glyph: string
+  people: {
+    username: string
+    displayName: string
+    status: string
+    avatarKey: string | null
+  }[]
+}
+
 /** Who reacted with what, in catalog order, earliest first. */
-export async function reactorsOf(db: Db, subjectId: number) {
+export async function reactorsOf(
+  db: Db,
+  subjectId: number,
+): Promise<ReactorGroup[]> {
   const rows = await db
     .select({
       emoji: reactions.emoji,
       username: users.username,
       displayName: users.displayName,
       status: users.status,
+      avatarKey: users.avatarKey,
     })
     .from(reactions)
     .innerJoin(users, eq(users.id, reactions.userId))
@@ -143,6 +158,35 @@ export async function reactorsOf(db: Db, subjectId: number) {
   return REACTIONS.map((r) => ({
     id: r.id,
     glyph: r.glyph,
-    people: rows.filter((row) => row.emoji === r.id),
+    people: rows
+      .filter((row) => row.emoji === r.id)
+      .map(({ emoji: _emoji, ...person }) => person),
   })).filter((group) => group.people.length)
+}
+
+/**
+ * Who reacted on a subject, for this viewer: null when there is no such
+ * subject, or it's a private or group message in someone else's conversation. The
+ * "who reacted" page and the drawer's endpoint both read it from here.
+ */
+export async function reactorsFor(
+  db: Db,
+  subjectId: number,
+  viewerId: number,
+): Promise<{ kind: string; groups: ReactorGroup[] } | null> {
+  if (!Number.isSafeInteger(subjectId) || subjectId <= 0) return null
+  const [subject] = await db
+    .select({ kind: subjects.kind })
+    .from(subjects)
+    .where(eq(subjects.id, subjectId))
+  if (!subject) return null
+  // Reactions on messages are only for the people in the conversation.
+  if (
+    (subject.kind === "message" &&
+      !(await inConversationOf(db, subjectId, viewerId))) ||
+    (subject.kind === "group_message" &&
+      (await inGroupOf(db, subjectId, viewerId)) === null)
+  )
+    return null
+  return { kind: subject.kind, groups: await reactorsOf(db, subjectId) }
 }
