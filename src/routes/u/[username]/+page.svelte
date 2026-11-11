@@ -17,11 +17,10 @@
   import { withToast } from "#lib/client/toast.ts"
   import RichText from "#lib/components/RichText.svelte"
   import AlbumCard from "#lib/components/AlbumCard.svelte"
-  import BestFriendButtons from "#lib/components/BestFriendButtons.svelte"
-  import FriendButtons from "#lib/components/FriendButtons.svelte"
   import RelativeTime from "#lib/components/RelativeTime.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import PostCard from "#lib/components/PostCard.svelte"
+  import ProfileActions from "#lib/components/ProfileActions.svelte"
   import ProfileEditor from "#lib/components/ProfileEditor.svelte"
   import { possessive } from "#lib/domain/names.ts"
   import { themeScope } from "#lib/domain/profile-theme.ts"
@@ -140,7 +139,7 @@
         {/if}
       </p>
       {#if data.isMe}
-        <div class="ui-layout-column fh-profile-own">
+        <div class="ui-layout-column fh-profile-actions">
           <form method="post" action="?/status" class="ui-form fh-composer fh-status-form" use:enhance={withToast(m.status_saved, { reset: false })}>
             <TextField
               label={m.status_label()}
@@ -153,20 +152,14 @@
             />
             <Button type="submit" variant="outlined">{m.status_save()}</Button>
           </form>
-          <div class="fh-profile-tools">
+          <div class="fh-profile-tools fh-profile-tiles">
             <Button href="?edit=1" class="fh-edit-profile" size="small" variant="tonal" aria-expanded={editing} onclick={startEditing}><span aria-hidden="true">✏️</span> <span class="ui-text">{m.nav_edit_profile()}</span></Button>
             <Button href="/settings/theme" size="small" variant="tonal"><span aria-hidden="true">🎨</span> <span class="ui-text">{m.nav_theme()}</span></Button>
             <Button href="/u/{p.username}/book" size="small" variant="tonal"><span aria-hidden="true">📖</span> <span class="ui-text">{m.book_link()}</span></Button>
           </div>
         </div>
       {:else if !placeholder && p.status === "active"}
-        <div class="ui-layout-column ui-small">
-          <div class="ui-layout-row ui-small">
-            <FriendButtons relation={data.relation} name={p.displayName} />
-            <Button href="/messages/{p.username}" size="small" variant="outlined">💬 {m.profile_message()}</Button>
-          </div>
-          {#if data.bf}<BestFriendButtons name={p.displayName} bf={data.bf} />{/if}
-        </div>
+        <ProfileActions username={p.username} name={p.displayName} relation={data.relation} bf={data.bf} />
       {/if}
     </CardContent>
     {/if}

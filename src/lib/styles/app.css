@@ -1068,18 +1068,27 @@
     align-items: end;
   }
 
-  /* Your own profile: the status line, then your shortcuts, set apart
-     from the facts above by a line. */
-  .fh-profile-own {
+  /* The actions under a profile (yours or someone else's), set apart from
+     the facts above by a line. */
+  .fh-profile-actions {
     border-block-start: var(--ui-border-width, 2px) dashed
       var(--ui-border-color);
-    gap: var(--ui-space-4, 1rem);
+    gap: var(--ui-space-3, 0.75rem);
     margin-block-start: var(--ui-space-2, 0.5rem);
     padding-block-start: var(--ui-space-4, 1rem);
+
+    & p {
+      margin: 0;
+    }
+
+    /* A button's own form shouldn't be a box of its own in a row. */
+    & :is(.fh-profile-tools, .fh-profile-pending, .fh-profile-quiet) > form {
+      display: contents;
+    }
   }
 
-  /* The shortcuts: a tidy row on wide screens. On phones three equal
-     tiles, the emoji over the label, instead of pills wrapping raggedly. */
+  /* A row of buttons: wrapping on wide screens. On phones equal columns, so
+     two or three buttons line up instead of wrapping raggedly. */
   .fh-profile-tools {
     display: flex;
     flex-wrap: wrap;
@@ -1087,32 +1096,59 @@
 
     @media (width < 40rem) {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+    }
+  }
 
-      & > .ui-button {
-        block-size: auto;
-        border-radius: var(--ui-radius);
-        flex-direction: column;
-        gap: var(--ui-space-1, 0.25rem);
-        line-height: 1.2;
-        padding: var(--ui-space-2, 0.5rem) var(--ui-space-1, 0.25rem);
-        text-align: center;
-        white-space: normal;
+  /* Your own shortcuts on phones: tiles, the emoji over the label. */
+  @media (width < 40rem) {
+    .fh-profile-tiles > .ui-button {
+      block-size: auto;
+      border-radius: var(--ui-radius);
+      flex-direction: column;
+      gap: var(--ui-space-1, 0.25rem);
+      line-height: 1.2;
+      padding: var(--ui-space-2, 0.5rem) var(--ui-space-1, 0.25rem);
+      text-align: center;
+      white-space: normal;
 
-        & > [aria-hidden] {
-          font-size: 1.3em;
-          line-height: 1;
-        }
+      & > [aria-hidden] {
+        font-size: 1.3em;
+        line-height: 1;
       }
     }
   }
 
-  .fh-friend-buttons form {
-    display: inline;
+  /* A friend or bästis request to answer: its own little box. */
+  .fh-profile-ask {
+    background: var(--ui-surface-tonal);
+    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    border-radius: var(--ui-radius);
+    display: grid;
+    gap: var(--ui-space-2, 0.5rem);
+    padding: var(--ui-space-3, 0.75rem);
   }
 
-  .fh-bf p {
-    margin: 0;
+  /* "Ni är polare 🤝": where the two of you stand. */
+  .fh-profile-relation {
+    font-size: var(--ui-font-size-500, 1.15rem);
+  }
+
+  /* A request you've sent, with its Undo right after it. */
+  .fh-profile-pending {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--ui-space-2, 0.5rem);
+  }
+
+  /* Unfriending and breaking up: there, but quiet and out of the way. */
+  .fh-profile-quiet {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-1, 0.25rem);
+    justify-content: end;
   }
 
   .fh-friend-row {
@@ -1241,6 +1277,35 @@
       font-size: var(--ui-font-size-700, 2rem);
       line-height: 1.1;
       margin: 0;
+    }
+  }
+
+  /* Phones: the top of a profile isn't a card but the page's own hero, edge
+     to edge, its stripes fading into the surface behind the name. */
+  @container (inline-size < 40rem) {
+    .fh-main.fh-profile {
+      padding-block-start: 0;
+    }
+
+    .fh-profile-card {
+      background-image:
+        linear-gradient(
+          to bottom,
+          transparent 2rem,
+          color-mix(in oklch, var(--ui-surface) 88%, transparent) 10rem,
+          var(--ui-surface) 16rem
+        ),
+        var(--fh-cover);
+      border: 0;
+      border-block-end: var(--ui-border-width, 2px) solid var(--ui-border-color);
+      border-radius: 0;
+      box-shadow: none;
+      margin-inline: calc(50% - 50cqi);
+
+      /* The stripes are the background now; this only keeps the room. */
+      &::before {
+        background: none;
+      }
     }
   }
 
