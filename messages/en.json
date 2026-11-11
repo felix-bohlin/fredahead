@@ -340,6 +340,7 @@
   "post_title": "Post by {name}",
   "post_edit": "Edit",
   "post_by": "the post by {name}",
+  "post_more": "More options for the post by {name}",
   "comment_by": "the comment by {name}",
   "message_from_time": "the message from {time}",
   "post_edit_label": "Edit the post",

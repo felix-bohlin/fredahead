@@ -498,21 +498,18 @@
     gap: var(--ui-space-2, 0.5rem);
   }
 
-  /* Reactions on the left, edit/delete on the right, one row when it fits. */
   .fh-post-actions {
     align-items: center;
     display: flex;
     flex-wrap: wrap;
     gap: var(--ui-space-2, 0.5rem);
-    justify-content: space-between;
   }
 
-  .fh-post-tools {
+  /* Edit/delete live in the "…" menu at the header's top right. */
+  .fh-post-menu-button {
+    align-self: flex-start;
+    color: color-mix(in oklch, var(--ui-text) 70%, transparent);
     margin-inline-start: auto;
-
-    & .ui-button {
-      color: color-mix(in oklch, var(--ui-text) 70%, transparent);
-    }
   }
 
   /* The emoji picker wraps instead of running off a phone screen. */

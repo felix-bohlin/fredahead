@@ -109,9 +109,9 @@ test("invites warn about the surprise and work end to end", async ({
   await visit(sagaPage, "/u/freda")
   const firstPost = sagaPage.locator('article[id^="s-"]').first()
   await expect(firstPost).toBeVisible()
-  await expect(firstPost.getByRole("button", { name: "Ta bort" })).toHaveCount(
-    0,
-  )
+  await expect(
+    firstPost.getByRole("button", { name: /Fler finesser/ }),
+  ).toHaveCount(0)
 
   await page.reload()
   await expect(
@@ -151,6 +151,7 @@ test("members edit their profile and delete their own wall posts", async ({
     .filter({ hasText: "Mitt eget inlägg" })
   await expect(mine).toBeVisible()
   page.once("dialog", (dialog) => dialog.accept())
+  await mine.getByRole("button", { name: /Fler finesser/ }).click()
   await mine.getByRole("button", { name: "Ta bort" }).click()
   await expect(
     page.locator('article[id^="s-"]').filter({ hasText: "Mitt eget inlägg" }),
@@ -158,11 +159,8 @@ test("members edit their profile and delete their own wall posts", async ({
 
   // Accounts made by the admin-link script are admins: they can delete any post.
   await visit(page, "/u/freda")
-  await expect(
-    page
-      .locator('article[id^="s-"]')
-      .first()
-      .getByRole("button", { name: "Ta bort" }),
-  ).toHaveCount(1)
+  const theirs = page.locator('article[id^="s-"]').first()
+  await theirs.getByRole("button", { name: /Fler finesser/ }).click()
+  await expect(theirs.getByRole("button", { name: "Ta bort" })).toHaveCount(1)
   await context.close()
 })

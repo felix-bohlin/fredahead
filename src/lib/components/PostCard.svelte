@@ -1,11 +1,12 @@
 <!--
   A post (timeline or wall): author, time, words, photos, and edit/delete for
-  those allowed. The <article> id is the subject anchor (#s-<id>).
+  those allowed, in a "…" menu at the top right. The <article> id is the
+  subject anchor (#s-<id>).
   Editing happens right here in the card; without JavaScript, "Edit" goes to
   the post's page and saving comes back to where you were.
 -->
 <script lang="ts">
-  import { Button, Card, CardContent, CardHeader, Textarea } from "opui-css/svelte"
+  import { Button, Card, CardContent, CardHeader, Menu, Textarea } from "opui-css/svelte"
   import { tick } from "svelte"
   import { enhance } from "$app/forms"
   import { invalidateAll } from "$app/navigation"
@@ -14,6 +15,7 @@
   import { once } from "#lib/client/once.ts"
   import { confirmToast, withToast } from "#lib/client/toast.ts"
   import Comments from "#lib/components/Comments.svelte"
+  import Icon from "#lib/components/Icon.svelte"
   import Poll from "#lib/components/Poll.svelte"
   import PostPhotos from "#lib/components/PostPhotos.svelte"
   import ReactionBar from "#lib/components/ReactionBar.svelte"
@@ -89,8 +91,12 @@
     too_long: m.post_problem_too_long,
   }
 
+  const menuId = $derived(`fh-post-menu-${post.id}`)
+
   async function startEditing(event: MouseEvent) {
     event.preventDefault()
+    // A link in a menu doesn't close it by itself.
+    document.getElementById(menuId)?.hidePopover()
     problem = null
     editing = true
     await tick()
@@ -103,7 +109,7 @@
     editing = false
     problem = null
     await tick()
-    card()?.querySelector<HTMLElement>(".fh-post-edit-button")?.focus()
+    card()?.querySelector<HTMLElement>(".fh-post-menu-button")?.focus()
   }
 </script>
 
@@ -135,6 +141,55 @@
           {#if post.editedAt}· {m.post_edited()}{/if}
         </p>
       </hgroup>
+      {#if post.canEdit || post.canDelete}
+        <Button
+          type="button"
+          class="fh-post-menu-button"
+          size="small"
+          variant="transparent"
+          command="toggle-popover"
+          commandfor={menuId}
+          aria-label={m.post_more({ name })}
+        >
+          <Icon name="more" />
+        </Button>
+        <Menu
+          id={menuId}
+          align="end"
+          items={[
+            ...(post.canEdit
+              ? [{
+                  label: m.post_edit(),
+                  href: `/s/${post.id}?edit=1&back=${encodeURIComponent(`${here}#s-${post.id}`)}`,
+                  onclick: startEditing,
+                }]
+              : []),
+            ...(post.canDelete
+              ? [{
+                  label: m.delete(),
+                  type: "submit" as const,
+                  form: `fh-post-delete-${post.id}`,
+                  color: "critical" as const,
+                  // A submit button ignores its command="hide-popover": close it here.
+                  onclick: () => document.getElementById(menuId)?.hidePopover(),
+                }]
+              : []),
+          ]}
+        />
+        {#if post.canDelete}
+          <!-- The menu's delete button submits this; it works without JavaScript. -->
+          <form
+            id="fh-post-delete-{post.id}"
+            method="post"
+            action={deleteAction ?? `/s/${post.id}?/delete`}
+            hidden
+            use:enhance={withToast(m.post_deleted, { confirm: m.post_delete_confirm })}
+          >
+            <input type="hidden" name="id" value={post.id} />
+            <input type="hidden" name="back" value={here} />
+          </form>
+        {/if}
+      {/if}
     </div>
   </CardHeader>
   <CardContent>
@@ -182,28 +237,6 @@
     <div class="fh-post-actions">
       {#if post.mine}
         <ReactionBar subjectId={post.id} counts={post.reactionCounts} mine={post.mine} back="{here}#s-{post.id}" />
-      {/if}
-      {#if post.canEdit || post.canDelete}
-        <div class="ui-layout-row ui-small fh-post-tools">
-          {#if post.canEdit}
-            <Button
-              href="/s/{post.id}?edit=1&back={encodeURIComponent(`${here}#s-${post.id}`)}"
-              class="fh-post-edit-button"
-              size="x-small"
-              variant="transparent"
-              aria-expanded={editing}
-              onclick={startEditing}
-            >{m.post_edit()}<span class="ui-sr-only"> {m.post_by({ name })}</span></Button>
-          {/if}
-          {#if post.canDelete}
-            <form method="post" action={deleteAction ?? `/s/${post.id}?/delete`} use:enhance={withToast(m.post_deleted, { confirm: m.post_delete_confirm })}>
-              <input type="hidden" name="id" value={post.id} />
-              <input type="hidden" name="back" value={here} />
-              <!-- The visible word first (it's what speech users say), then whose. -->
-              <Button type="submit" size="x-small" variant="transparent">{m.delete()}<span class="ui-sr-only"> {m.post_by({ name })}</span></Button>
-            </form>
-          {/if}
-        </div>
       {/if}
     </div>
     {#if post.mine}

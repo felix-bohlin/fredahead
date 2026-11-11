@@ -340,6 +340,7 @@
   "post_title": "Inlägg av {name}",
   "post_edit": "Redigera",
   "post_by": "inlägget av {name}",
+  "post_more": "Fler finesser för inlägget av {name}",
   "comment_by": "kommentaren av {name}",
   "message_from_time": "meddelandet från {time}",
   "post_edit_label": "Redigera inlägget",
