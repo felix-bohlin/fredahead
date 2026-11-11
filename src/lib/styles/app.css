@@ -250,7 +250,8 @@
 
     & .fh-shell-menu,
     & .fh-scheme .ui-button,
-    & .fh-bell .ui-button {
+    & .fh-bell .ui-button,
+    & .fh-pm-button .ui-button {
       color: var(--fh-on-header);
     }
 
@@ -926,6 +927,107 @@
       --ui-anchor-position-area: block-end span-all;
 
       justify-self: center;
+    }
+  }
+
+  /* The messages popover: the list, or one conversation read in place. */
+  .fh-pm-menu {
+    --_min-inline-size: min(
+      24rem,
+      calc(100vi - 2 * var(--ui-space-3, 0.75rem))
+    );
+    --_max-block-size: min(36rem, 75dvb);
+
+    max-inline-size: var(--_min-inline-size);
+    padding-block: 0;
+
+    /* The thread scrolls inside, so the reply box and the way out stay put. */
+    &:popover-open {
+      display: flex;
+      flex-direction: column;
+    }
+
+    & .fh-pm-list {
+      padding-block: var(--ui-space-1, 0.25rem);
+    }
+
+    & a[data-unread] {
+      background: var(--ui-surface-tonal);
+      box-shadow: inset 4px 0 0 var(--ui-primary);
+    }
+
+    & a[data-unread] .ui-text p:first-child {
+      font-weight: 700;
+    }
+
+    & .ui-text p {
+      white-space: normal;
+    }
+
+    @media (width < 30rem) {
+      --ui-anchor-position-area: block-end span-all;
+
+      justify-self: center;
+    }
+  }
+
+  .fh-pm-note {
+    margin: 0;
+    padding: var(--ui-space-3, 0.75rem);
+  }
+
+  .fh-pm-foot {
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--ui-space-1, 0.25rem) var(--ui-space-2, 0.5rem);
+    border-block-start: var(--ui-border-width, 2px) solid var(--ui-border-color);
+  }
+
+  .fh-pm-peek {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    flex: 1;
+  }
+
+  .fh-pm-peek-head {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-2, 0.5rem);
+    padding: var(--ui-space-1, 0.25rem) var(--ui-space-2, 0.5rem);
+    border-block-end: var(--ui-border-width, 2px) solid var(--ui-border-color);
+  }
+
+  .fh-pm-peek-title {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-2, 0.5rem);
+    margin: 0;
+    min-inline-size: 0;
+    font-size: var(--ui-font-size-body, 1rem);
+
+    & > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .fh-pm-peek-thread {
+    flex: 1;
+    min-block-size: 6rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
+  }
+
+  /* Laid out like a comment field (.fh-comment-form); here it's the panel's foot. */
+  .fh-pm-reply {
+    padding: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
+    border-block-start: var(--ui-border-width, 2px) solid var(--ui-border-color);
+
+    & textarea {
+      max-block-size: 8rem;
     }
   }
 

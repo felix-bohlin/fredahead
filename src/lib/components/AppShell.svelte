@@ -23,6 +23,7 @@
   import { pulse } from "#lib/client/pulse.svelte.ts"
   import { shoutbox } from "#lib/client/shoutbox.svelte.ts"
   import Icon from "#lib/components/Icon.svelte"
+  import MessagesMenu from "#lib/components/MessagesMenu.svelte"
   import NotificationsMenu from "#lib/components/NotificationsMenu.svelte"
   import ReactorsDrawer from "#lib/components/ReactorsDrawer.svelte"
   import { mediaUrl } from "#lib/domain/images.ts"
@@ -75,8 +76,10 @@
       const dialog = document.getElementById(id)
       if (dialog instanceof HTMLDialogElement && dialog.open) dialog.close()
     }
-    const menu = document.getElementById("fh-account-menu")
-    if (menu?.matches(":popover-open")) menu.hidePopover()
+    for (const id of ["fh-account-menu", "fh-pm-menu"]) {
+      const menu = document.getElementById(id)
+      if (menu?.matches(":popover-open")) menu.hidePopover()
+    }
   })
 
   // Start the poll loop once; fresh server values arrive with each navigation.
@@ -182,6 +185,21 @@
     </form>
 
     <!-- The count is in the button's name (the badge's own label would sit outside it). -->
+    <Badge class="fh-pm-button" color="critical" invisible={pmUnread === 0}>
+      <Button
+        type="button"
+        size="small"
+        variant="transparent"
+        command="toggle-popover"
+        commandfor="fh-pm-menu"
+        aria-label={pmUnread ? `${m.nav_messages()}, ${m.nav_unread({ count: pmUnread })}` : m.nav_messages()}
+      >
+        <Icon name="chat" />
+      </Button>
+      {#snippet indicator()}{pmUnread}{/snippet}
+    </Badge>
+    <MessagesMenu id="fh-pm-menu" />
+
     <Badge class="fh-bell" color="critical" invisible={unread === 0}>
       <Button
         type="button"

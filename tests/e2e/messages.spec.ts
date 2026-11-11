@@ -130,3 +130,59 @@ test("a second press on send while the first is on its way sends nothing more", 
   await expect(anna.page.getByText("En till går bra")).toBeVisible()
   await anna.context.close()
 })
+
+test("the header's messages popover: read and reply in place, then go to the inbox", async ({
+  browser,
+}) => {
+  const cia = await loginAs(browser, "pm_cia", "Cia Kuvert")
+  const dan = await loginAs(browser, "pm_dan", "Dan Kuvert")
+  await visit(cia.page, "/messages/pm_dan")
+  await cia.page.locator("html[data-hydrated]").waitFor({ state: "attached" })
+  await cia.page
+    .getByRole("textbox", { name: "Skriv till Dan Kuvert" })
+    .fill("Tjena Dan, kollat in popovern?")
+  await cia.page.getByRole("button", { name: "Skicka" }).click()
+  await expect(
+    cia.page.getByText("Tjena Dan, kollat in popovern?"),
+  ).toBeVisible()
+  await cia.context.close()
+
+  await visit(dan.page, "/")
+  await dan.page.locator("html[data-hydrated]").waitFor({ state: "attached" })
+  const button = dan.page.getByRole("button", { name: "Meddelanden, 1 olästa" })
+  await button.click()
+  const popover = dan.page.getByRole("dialog", { name: "Meddelanden" })
+  await expect(popover).toBeVisible()
+  const row = popover.getByRole("link", { name: /Cia Kuvert/ })
+  await expect(row).toContainText("Tjena Dan")
+
+  // A row opens the conversation inside the popover, without leaving the page.
+  await row.click()
+  await expect(dan.page).toHaveURL("/")
+  await expect(
+    popover.getByRole("heading", { name: "Cia Kuvert" }),
+  ).toBeVisible()
+  await expect(
+    popover.getByText("Tjena Dan, kollat in popovern?"),
+  ).toBeVisible()
+  // Reading it there clears the badge.
+  await expect(
+    dan.page.getByRole("button", { name: "Meddelanden", exact: true }),
+  ).toBeVisible()
+
+  // A quick reply from the popover.
+  await popover
+    .getByRole("textbox", { name: "Skriv till Cia Kuvert" })
+    .fill("Japp, sjukt smidigt!")
+  await popover.getByRole("button", { name: "Skicka" }).click()
+  await expect(popover.getByText("Japp, sjukt smidigt!")).toBeVisible()
+  await expect(dan.page).toHaveURL("/")
+
+  // Back to the list, then on to the full inbox.
+  await popover.getByRole("button", { name: "Tillbaka" }).click()
+  await expect(popover.getByRole("link", { name: /Cia Kuvert/ })).toBeFocused()
+  await popover.getByRole("link", { name: /Alla meddelanden/ }).click()
+  await expect(dan.page).toHaveURL("/messages")
+  await expect(popover).toBeHidden()
+  await dan.context.close()
+})
