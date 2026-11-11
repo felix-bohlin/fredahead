@@ -106,10 +106,9 @@
     max-inline-size: 100%;
   }
 
-  /* The birthday crown. OPUI's Badge indicator defaults to --ui-primary with a
-     border in the same color, which vanishes on a filled Avatar (also
-     --ui-primary). Give it the page surface and the ink border instead
-     (logged upstream in felix-bohlin/ui#443). */
+  /* The birthday crown: a round sticker, the page surface with the ink border,
+     instead of OPUI's primary-colored pill with a surface ring, so the emoji
+     sits on a light background like the theme's other stickers. */
   .fh-crown {
     --_bg-color: var(--ui-surface);
     --_border-color: var(--ui-border-color);
@@ -1574,10 +1573,6 @@
   }
 
   /* ─── @mention autocomplete (a listbox popover under the field) ─── */
-
-  .fh-mention {
-    display: contents;
-  }
 
   .fh-mention-list {
     background: var(--ui-surface-elevated);

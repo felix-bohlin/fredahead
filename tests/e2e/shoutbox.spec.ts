@@ -43,6 +43,10 @@ test("shout with an @mention picked from the autocomplete; drawer, dot and notif
   await visit(hanna.page, "/")
   const side = hanna.page.getByRole("complementary", { name: /Shoutbox/ })
   const field = side.getByRole("textbox", { name: "Skriv i shoutboxen" })
+  const send = side.getByRole("button", { name: "Skicka" })
+  const fill = () =>
+    send.evaluate((button) => getComputedStyle(button).backgroundColor)
+  const resting = await fill()
   await field.click()
   await field.pressSequentially("Hej @sb_g")
   const suggestions = hanna.page.getByRole("listbox", {
@@ -51,12 +55,19 @@ test("shout with an @mention picked from the autocomplete; drawer, dot and notif
   await expect(
     suggestions.getByRole("option", { name: /Gustav Rop/ }),
   ).toHaveAttribute("aria-selected", "true")
+  // The open suggestions don't make the send button after them look pressed.
+  expect(await fill()).toBe(resting)
   await field.press("Enter")
   await expect(suggestions).toBeHidden()
   await expect(field).toHaveValue("Hej @sb_gustav ")
   await field.pressSequentially("kolla här!")
-  await side.getByRole("button", { name: "Skicka" }).click()
+  await send.click()
   await expect(shout(side, "Hej @sb_gustav kolla här!")).toBeVisible()
+  // The mention is a link with a box of its own (focus ring included).
+  const mention = shout(side, "kolla här!").getByRole("link", {
+    name: "@sb_gustav",
+  })
+  await expect(mention).toHaveCSS("display", "inline")
   await expect(field).toHaveValue("")
 
   // Elsewhere: a floating button with a dot for news opens it in a drawer.

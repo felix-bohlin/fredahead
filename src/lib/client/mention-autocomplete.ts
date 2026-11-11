@@ -44,15 +44,11 @@ export function mentionAutocomplete(): Attachment<
     status.className = "ui-sr-only"
     status.setAttribute("role", "status")
     // In the field's form: inside any dialog (outside one it would be inert)
-    // but outside the field's label (it would join the field's name). In a
-    // wrapper of its own: OPUI shows a button followed by an open popover as
-    // pressed (a menu trigger), and the form's submit button isn't one.
+    // but outside the field's label (it would join the field's name).
     // (appendChild: the Workers types shadow the DOM's append() here.)
-    const wrapper = document.createElement("div")
-    wrapper.className = "fh-mention"
-    wrapper.appendChild(list)
-    wrapper.appendChild(status)
-    ;(field.form ?? field.parentElement!).appendChild(wrapper)
+    const host = field.form ?? field.parentElement!
+    host.appendChild(list)
+    host.appendChild(status)
     field.setAttribute("aria-autocomplete", "list")
 
     let options: Member[] = []
@@ -210,7 +206,8 @@ export function mentionAutocomplete(): Attachment<
       window.removeEventListener("resize", onScroll)
       window.removeEventListener("scroll", onScroll, { capture: true })
       field.removeAttribute("aria-autocomplete")
-      wrapper.remove()
+      list.remove()
+      status.remove()
     }
   }
 }
