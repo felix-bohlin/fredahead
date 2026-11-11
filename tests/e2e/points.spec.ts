@@ -25,7 +25,7 @@ test("visits are logged, posting levels you up, and the leaderboard ranks everyo
     .poll(async () => {
       await petra.page.goto("/u/pt_petra")
       return petra.page
-        .getByRole("region", { name: "Senaste besökare" })
+        .getByRole("region", { name: "Vem har kikat in?" })
         .getByRole("link", { name: "Olof Ostört" })
         .count()
     })
@@ -34,15 +34,15 @@ test("visits are logged, posting levels you up, and the leaderboard ranks everyo
   await visit(olof.page, "/u/pt_olof")
   await expect(
     olof.page
-      .getByRole("region", { name: "Senaste besökare" })
-      .getByText("Inga besök än."),
+      .getByRole("region", { name: "Vem har kikat in?" })
+      .getByText("Ingen har kikat in än. Snart så!"),
   ).toBeVisible()
 
   // Three posts (10 points each) take Petra to level 2, announced in the feed.
   await visit(petra.page, "/")
   for (const text of ["Ett", "Två", "Tre"]) {
     await petra.page.getByLabel("Vad händer, Petra?").fill(`Poängjakt ${text}`)
-    await petra.page.getByRole("button", { name: "Publicera" }).click()
+    await petra.page.getByRole("button", { name: "Posta" }).click()
     await expect(
       petra.page
         .locator('article[id^="s-"]')
@@ -51,9 +51,9 @@ test("visits are logged, posting levels you up, and the leaderboard ranks everyo
   }
   await petra.page.reload()
   await expect(
-    petra.page
-      .locator(".fh-event")
-      .filter({ hasText: "Petra Poäng nådde nivå 2: Hälsar på" }),
+    petra.page.locator(".fh-event").filter({
+      hasText: "Petra Poäng klättrade till nivå 2: Hälsar på! Grymt!",
+    }),
   ).toBeVisible()
 
   // The profile shows the level and the way to the next one.

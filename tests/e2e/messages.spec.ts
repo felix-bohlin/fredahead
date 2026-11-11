@@ -27,7 +27,7 @@ test("a private conversation: unread badge, reply, seen, a reaction", async ({
   await visit(bo.page, "/")
 
   await visit(anna.page, "/u/pm_bo")
-  await anna.page.getByRole("link", { name: /Skicka meddelande/ }).click()
+  await anna.page.getByRole("link", { name: /Skicka meddis/ }).click()
   await expect(anna.page).toHaveURL("/messages/pm_bo")
   await anna.page.locator("html[data-hydrated]").waitFor({ state: "attached" })
   await anna.page

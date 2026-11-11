@@ -30,11 +30,11 @@ test("a group chat: start it, talk, react, rename, leave", async ({
 
   // Anna starts it from the inbox: a name and two people.
   await visit(anna.page, "/messages")
-  await anna.page.getByRole("link", { name: /Starta en gruppchatt/ }).click()
+  await anna.page.getByRole("link", { name: /Fixa en gruppchatt/ }).click()
   await expect(anna.page).toHaveURL("/groups/new")
   await anna.page.getByLabel("Gruppens namn").fill("Fikagänget")
   // The search narrows the list; ticked people stay ticked.
-  await anna.page.getByLabel("Sök bland medlemmarna").fill("grupp")
+  await anna.page.getByLabel("Sök bland Fredaheadarna").fill("grupp")
   await anna.page.getByLabel("Erik Grupp").check()
   await anna.page.getByLabel("Cia Grupp").check()
   await anna.page.getByRole("button", { name: "Skapa gruppen" }).click()
@@ -45,7 +45,7 @@ test("a group chat: start it, talk, react, rename, leave", async ({
   ).toBeVisible()
   await expect(
     anna.page.getByText(
-      "Anna Grupp startade gruppen med Erik Grupp och Cia Grupp",
+      "Anna Grupp drog igång gruppen med Erik Grupp och Cia Grupp",
     ),
   ).toBeVisible()
 
@@ -64,7 +64,7 @@ test("a group chat: start it, talk, react, rename, leave", async ({
   await expect(messagesLink).toContainText("1 olästa")
   await visit(erik.page, "/notifications")
   await expect(
-    erik.page.getByText("Anna Grupp lade till dig i gruppchatten Fikagänget"),
+    erik.page.getByText("Anna Grupp drog med dig i gruppchatten Fikagänget"),
   ).toBeVisible()
   await erik.page
     .getByRole("link", { name: /Anna Grupp nämnde dig i en gruppchatt/ })
@@ -92,7 +92,7 @@ test("a group chat: start it, talk, react, rename, leave", async ({
   await expect(anna.page).toHaveURL(new RegExp(`${groupUrl}#s-\\d+$`))
 
   // Accessibility of the group page (with the settings open).
-  await anna.page.getByText("Gruppen", { exact: true }).click()
+  await anna.page.getByText("Gruppgrejer", { exact: true }).click()
   const axe = await new AxeBuilder({ page: anna.page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze()
@@ -105,23 +105,23 @@ test("a group chat: start it, talk, react, rename, leave", async ({
   ).toEqual([])
 
   // Erik renames it; everyone sees a line.
-  await erik.page.getByText("Gruppen", { exact: true }).click()
+  await erik.page.getByText("Gruppgrejer", { exact: true }).click()
   await erik.page.getByLabel("Gruppens namn").fill("Fredagsfika")
   await erik.page.getByRole("button", { name: "Byt namn" }).click()
-  await expect(toast(erik.page, "Namnet är bytt.")).toBeVisible()
+  await expect(toast(erik.page, "Nytt namn, snyggt!")).toBeVisible()
   await expect(
     erik.page.getByText("Erik Grupp döpte om gruppen till ”Fredagsfika”"),
   ).toBeVisible()
 
   // Cia leaves; it's gone from her inbox, and the others see a line.
   await visit(cia.page, groupUrl)
-  await cia.page.getByText("Gruppen", { exact: true }).click()
+  await cia.page.getByText("Gruppgrejer", { exact: true }).click()
   cia.page.once("dialog", (dialog) => dialog.accept())
   await cia.page.getByRole("button", { name: "Lämna gruppen" }).click()
   await expect(cia.page).toHaveURL("/messages")
   await expect(cia.page.getByText("Fredagsfika")).toHaveCount(0)
   await visit(anna.page, groupUrl)
-  await expect(anna.page.getByText("Cia Grupp lämnade gruppen")).toBeVisible()
+  await expect(anna.page.getByText("Cia Grupp drog från gruppen")).toBeVisible()
   // Not a member: no such group.
   const gone = await cia.page.goto(groupUrl)
   expect(gone?.status()).toBe(404)

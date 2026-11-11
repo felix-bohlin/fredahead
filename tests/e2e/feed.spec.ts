@@ -38,21 +38,21 @@ test("write a post with photos, edit it, filter the feed and delete it", async (
   const { context, page } = await loginAs(browser, "feed_writer", "Fia Flöde")
   await page.goto("/")
   await expect(
-    page.getByRole("heading", { name: "Hej Fia Flöde!" }),
+    page.getByRole("heading", { name: "Tjena Fia Flöde!" }),
   ).toBeVisible()
 
   // A text post with a link and a mention.
   await page
     .getByLabel("Vad händer, Fia?")
     .fill("Första inlägget! Hej @feed_writer")
-  await page.getByRole("button", { name: "Publicera" }).click()
+  await page.getByRole("button", { name: "Posta" }).click()
   const first = postWith(page, "Första inlägget!")
   await expect(first).toBeVisible()
   await expect(
     first.getByRole("link", { name: "@feed_writer" }),
   ).toHaveAttribute("href", "/u/feed_writer")
   await expect(page.getByLabel("Vad händer, Fia?")).toHaveValue("")
-  await expect(toast(page, "Publicerat!")).toBeVisible()
+  await expect(toast(page, "Tjoho, postat!")).toBeVisible()
 
   // A post with two photos (and no words).
   await page.getByRole("button", { name: "Lägg till", exact: true }).click()
@@ -70,7 +70,7 @@ test("write a post with photos, edit it, filter the feed and delete it", async (
       buffer: await png(page, 800, 1200, "#29335c"),
     },
   ])
-  const publish = page.getByRole("button", { name: "Publicera" })
+  const publish = page.getByRole("button", { name: "Posta" })
   await expect(publish).toBeEnabled()
   const rows = page.locator(".ui-file-upload-item")
   await expect(
@@ -94,7 +94,7 @@ test("write a post with photos, edit it, filter the feed and delete it", async (
     ...extra,
   ])
   await expect(
-    toast(page, "Högst 6 foton åt gången. 1 kom inte med."),
+    toast(page, "Oj, högst 6 foton åt gången! 1 fick stanna utanför."),
   ).toBeVisible()
   await expect(rows).toHaveCount(6)
   // Removing works at any stage, uploading included.
@@ -145,7 +145,9 @@ test("write a post with photos, edit it, filter the feed and delete it", async (
     .getByRole("button", { name: "Ta bort" })
     .click()
   await expect(postWith(page, "nu ändrat")).toHaveCount(0)
-  await expect(toast(page, "Inlägget är borttaget.")).toBeVisible()
+  await expect(
+    toast(page, "Inlägget är borttaget. Som om det aldrig hänt!"),
+  ).toBeVisible()
   await expect(page).toHaveURL("/")
   await context.close()
 })
@@ -155,9 +157,9 @@ test("wall posts and new photos show up as events", async ({ browser }) => {
   const { context, page } = await loginAs(browser, "feed_guest", "Gustav Gäst")
   await page.goto("/u/feed_wall_owner")
   await page
-    .getByRole("textbox", { name: /Skriv på/ })
+    .getByRole("textbox", { name: /Klottra på/ })
     .fill("Hej Vera, kul att ses!")
-  await page.getByRole("button", { name: "Skicka" }).click()
+  await page.getByRole("button", { name: "Klottra!" }).click()
   await expect(
     page.locator('article[id^="s-"]').filter({ hasText: "kul att ses" }),
   ).toBeVisible()
@@ -167,14 +169,14 @@ test("wall posts and new photos show up as events", async ({ browser }) => {
     .locator(".fh-event")
     .filter({ hasText: "Vera Väggs vägg" })
     .first()
-  await expect(event).toContainText("Gustav Gäst skrev på Vera Väggs vägg")
+  await expect(event).toContainText("Gustav Gäst klottrade på Vera Väggs vägg")
   await expect(
     event.getByRole("link", { name: "Hej Vera, kul att ses!" }),
   ).toHaveAttribute("href", /^\/s\/\d+$/)
 
   // Photos in an album make one merged event.
   await page.goto("/albums")
-  await page.getByLabel("Namn på albumet").fill("Gustavs bilder")
+  await page.getByLabel("Vad ska albumet heta?").fill("Gustavs bilder")
   await page.getByRole("button", { name: "Skapa album" }).click()
   await page.getByLabel(/Välj foton/).setInputFiles([
     {
@@ -201,7 +203,7 @@ test("wall posts and new photos show up as events", async ({ browser }) => {
     .locator(".fh-event")
     .filter({ hasText: "Gustavs bilder" })
   await expect(photos).toContainText(
-    "Gustav Gäst lade till 3 foton i Gustavs bilder",
+    "Gustav Gäst lade upp 3 nya foton i Gustavs bilder",
   )
   await expect(photos.locator("img")).toHaveCount(3)
   await context.close()
@@ -215,12 +217,12 @@ test("older posts load in place, and the empty album says what to do", async ({
   const composer = page.getByLabel("Vad händer, Pelle?")
   for (let i = 0; i < 17; i++) {
     await composer.fill(`Sida-test ${i}`)
-    await page.getByRole("button", { name: "Publicera" }).click()
+    await page.getByRole("button", { name: "Posta" }).click()
     await expect(postWith(page, `Sida-test ${i}`)).toBeVisible()
   }
   // The first page has 16 items; the oldest of these posts is on the next.
   await expect(postWith(page, "Sida-test 0")).toHaveCount(0)
-  // 17 "Publicerat!" toasts stack over the bottom of the page for a while.
+  // 17 "Tjoho, postat!" toasts stack over the bottom of the page for a while.
   await expect(page.locator("opui-toaster li")).toHaveCount(0, {
     timeout: 15_000,
   })
@@ -236,7 +238,7 @@ test("older posts load in place, and the empty album says what to do", async ({
     await older.click()
     await expect(page).toHaveURL(`/?pages=${pages}`)
   }
-  await expect(page.getByText("Det var allt.")).toBeFocused()
+  await expect(page.getByText("Det var allt!")).toBeFocused()
   await page.reload()
   await expect(postWith(page, "Sida-test 0")).toBeVisible()
 
@@ -258,10 +260,10 @@ test("older posts load in place, and the empty album says what to do", async ({
 
   // An empty album you can add to: one drop zone that says it's empty.
   await page.goto("/albums")
-  await page.getByLabel("Namn på albumet").fill("Tomt album")
+  await page.getByLabel("Vad ska albumet heta?").fill("Tomt album")
   await page.getByRole("button", { name: "Skapa album" }).click()
   await expect(
-    page.getByText("Inga foton här än! Släpp de första här."),
+    page.getByText("Inga foton här än! Släpp de första här"),
   ).toBeVisible()
   await expect(page.locator(".ui-empty-state")).toHaveCount(0)
   await context.close()

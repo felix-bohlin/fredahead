@@ -40,19 +40,19 @@ test("the phone approves the computer, which gets logged in", async ({
     page.getByText("Vill du logga in som Petra Telefon"),
   ).toBeVisible()
   await expect(page.getByText(/Chrome/)).toBeVisible()
-  await page.getByRole("button", { name: "Godkänn" }).click()
-  await expect(page.getByText("Klart! Datorn loggas in nu.")).toBeVisible()
+  await page.getByRole("button", { name: "Ja, godkänn" }).click()
+  await expect(page.getByText("Klockrent! Datorn loggas in nu.")).toBeVisible()
 
   // The computer notices within a poll or two and lands on "save a passkey".
   await expect(computer).toHaveURL(/\/settings\/security\?new=1$/, {
     timeout: 10_000,
   })
   await expect(
-    computer.getByRole("heading", { name: "Inloggning" }),
+    computer.getByRole("heading", { name: "Inloggning 🔑" }),
   ).toBeVisible()
   await visit(computer, "/")
   await expect(
-    computer.getByRole("heading", { name: "Hej Petra Telefon!" }),
+    computer.getByRole("heading", { name: "Tjena Petra Telefon!" }),
   ).toBeVisible()
 
   // The code is used up.
@@ -80,15 +80,17 @@ test("denying on the phone keeps the computer logged out", async ({
     .replace("-", "")
 
   await visit(page, `/approve/${code}`)
-  await page.getByRole("button", { name: "Neka" }).click()
-  await expect(page.getByText("Nekat. Datorn loggas inte in.")).toBeVisible()
+  await page.getByRole("button", { name: "Nej, neka" }).click()
+  await expect(
+    page.getByText("Nekat! Datorn loggas inte in. Bra koll!"),
+  ).toBeVisible()
 
   // Shown, and announced through the page's status region.
   await expect(
     computer
       .getByRole("main")
       .getByRole("status")
-      .filter({ hasText: "Inloggningen nekades på telefonen." }),
+      .filter({ hasText: "Stopp! Inloggningen nekades på telefonen." }),
   ).toHaveCount(1, { timeout: 10_000 })
   await visit(computer, "/settings/security")
   await expect(computer).toHaveURL(/\/login\?next=/)

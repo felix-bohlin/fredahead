@@ -30,7 +30,7 @@ test("wall posts, reactions and comments notify; reading clears the badge", asyn
   const nora = await loginAs(browser, "nt_nora", "Nora Notis")
   await nora.page.goto("/")
   await nora.page.getByLabel("Vad händer, Nora?").fill("Fika imorgon?")
-  await nora.page.getByRole("button", { name: "Publicera" }).click()
+  await nora.page.getByRole("button", { name: "Posta" }).click()
   await expect(
     nora.page.locator('article[id^="s-"]').filter({ hasText: "Fika imorgon?" }),
   ).toBeVisible()
@@ -38,10 +38,12 @@ test("wall posts, reactions and comments notify; reading clears the badge", asyn
 
   const sam = await loginAs(browser, "nt_sam", "Sam Svar")
   await sam.page.goto("/u/nt_nora")
-  await sam.page.getByRole("textbox", { name: /Skriv på/ }).fill("Hej Nora!")
-  await sam.page.getByRole("button", { name: "Skicka" }).click()
+  await sam.page
+    .getByRole("textbox", { name: /Klottra på/ })
+    .fill("Tjena Nora!")
+  await sam.page.getByRole("button", { name: "Klottra!" }).click()
   await expect(
-    sam.page.locator('article[id^="s-"]').filter({ hasText: "Hej Nora!" }),
+    sam.page.locator('article[id^="s-"]').filter({ hasText: "Tjena Nora!" }),
   ).toBeVisible()
   await sam.page.goto("/")
   const post = sam.page
@@ -66,13 +68,11 @@ test("wall posts, reactions and comments notify; reading clears the badge", asyn
   ).toBeVisible()
   await expect(nora.page.locator(".fh-bell .ui-indicator")).toContainText("3")
   await expect(
-    nora.page.getByRole("button", { name: /Det finns nytt i flödet/ }),
+    nora.page.getByRole("button", { name: /Nytt i flödet/ }),
   ).toBeVisible()
-  await nora.page
-    .getByRole("button", { name: /Det finns nytt i flödet/ })
-    .click()
+  await nora.page.getByRole("button", { name: /Nytt i flödet/ }).click()
   await expect(
-    nora.page.getByText("Sam Svar skrev på Nora Notis vägg"),
+    nora.page.getByText("Sam Svar klottrade på Nora Notis vägg"),
   ).toBeVisible()
 
   // The bell opens a popover with the newest ones; opening it reads them.
@@ -84,11 +84,11 @@ test("wall posts, reactions and comments notify; reading clears the badge", asyn
   await expect(popover).toContainText(
     "Sam Svar reagerade med 🎂 på ditt inlägg",
   )
-  await expect(popover).toContainText("Sam Svar skrev på din vägg")
+  await expect(popover).toContainText("Sam Svar klottrade på din vägg")
   await expect(nora.page.locator(".fh-bell .ui-indicator")).toBeHidden()
 
   // The full list is a link away, and the popover closes on the way.
-  await popover.getByRole("link", { name: "Visa alla notiser" }).click()
+  await popover.getByRole("link", { name: "Kika på alla notiser" }).click()
   await expect(nora.page).toHaveURL("/notifications")
   await expect(popover).toBeHidden()
   const list = nora.page.locator(".fh-notifications")

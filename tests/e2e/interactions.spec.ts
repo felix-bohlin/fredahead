@@ -40,7 +40,7 @@ test("react and comment with JavaScript; who reacted; owners tidy up", async ({
   const anna = await loginAs(browser, "rx_anna", "Anna Reakt")
   await anna.page.goto("/")
   await anna.page.getByLabel("Vad händer, Anna?").fill("Kalas på lördag!")
-  await anna.page.getByRole("button", { name: "Publicera" }).click()
+  await anna.page.getByRole("button", { name: "Posta" }).click()
   await expect(postWith(anna.page, "Kalas på lördag!")).toBeVisible()
 
   const erik = await loginAs(browser, "rx_erik", "Erik Reakt")
@@ -105,9 +105,9 @@ test("react and comment with JavaScript; who reacted; owners tidy up", async ({
 
   // Who reacted? There's no link with JavaScript: hovering a pill shows
   // the names behind it, and leaving it hides them again.
-  await expect(post.getByRole("link", { name: "Vem reagerade?" })).toHaveCount(
-    0,
-  )
+  await expect(
+    post.getByRole("link", { name: "Vilka reagerade? 👀" }),
+  ).toHaveCount(0)
   const like = post.getByRole("button", { name: "Gilla, 1" }).first()
   await like.hover()
   const tip = post.getByRole("tooltip").first()
@@ -142,7 +142,7 @@ test("react and comment with JavaScript; who reacted; owners tidy up", async ({
     .filter({ hasText: "Jag kommer!" })
   anna.page.once("dialog", (dialog) => dialog.accept())
   await erikComment.getByRole("button", { name: "Ta bort" }).click()
-  await expect(toast(anna.page, "Kommentaren är borttagen.")).toBeVisible()
+  await expect(toast(anna.page, "Puff! Kommentaren är borta.")).toBeVisible()
   await expect(annasPost.locator("li.fh-comment")).toHaveCount(0)
   await anna.context.close()
 })
@@ -169,9 +169,9 @@ test("holding a reaction shows who reacted, without pressing it", async ({
   await expect(bar).not.toHaveAttribute("aria-busy")
 
   // On a touch screen there is no link and nothing to hover: holding a pill is the way.
-  await expect(post.getByRole("link", { name: "Vem reagerade?" })).toHaveCount(
-    0,
-  )
+  await expect(
+    post.getByRole("link", { name: "Vilka reagerade? 👀" }),
+  ).toHaveCount(0)
 
   // A real finger: down, held past the long-press time, then lifted. The
   // pill sits mid-screen first (with room to scroll, however short the
@@ -227,7 +227,7 @@ test("reactions and comments work without JavaScript", async ({ browser }) => {
   const writer = await loginAs(browser, "rx_writer", "Wilma Skriv")
   await writer.page.goto("/")
   await writer.page.getByLabel("Vad händer, Wilma?").fill("Utan JavaScript då?")
-  await writer.page.getByRole("button", { name: "Publicera" }).click()
+  await writer.page.getByRole("button", { name: "Posta" }).click()
   await expect(postWith(writer.page, "Utan JavaScript då?")).toBeVisible()
   await writer.context.close()
 
@@ -265,7 +265,7 @@ test("reactions and comments work without JavaScript", async ({ browser }) => {
   // Who reacted is a plain page here: nothing can be held without JavaScript.
   await tap(
     postWith(olle.page, "Utan JavaScript då?")
-      .getByRole("link", { name: "Vem reagerade?" })
+      .getByRole("link", { name: "Vilka reagerade? 👀" })
       .first(),
   )
   await expect(
