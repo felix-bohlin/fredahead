@@ -42,10 +42,7 @@ nicknames for features ("Krypin"), and a hug-and-kiss sign-off.
 
 - Cheeky, warm, a bit over-excited 2004 teen community. Fun to read, never mean.
 - Write **"å"** instead of "och" (the sample does). Keep "att" as "att".
-- Sometimes (not always, and never in buttons, aria/sr-only text or
-  security/account warnings) write **"mä"** for "med" and **"ä"** for "är"
-  ("Häng mä!", "Du ä inbjuden!"). Mix it with the normal spelling so it reads
-  like a teen typing fast, not a rule.
+- Don't write "mä" for "med" or "ä" for "är": keep those spelled normally.
 - Slang and words that fit: superballa/ball/balla, häftig(a), kaxig, grym(t),
   sjukt (as in "sjukt kul"), fett (sparingly), asså, typ, mysig, kul, hihi,
   tjena/tjabba/hallå där, bejbs, bästis, polare, kompis, Fredaheadare (members),
