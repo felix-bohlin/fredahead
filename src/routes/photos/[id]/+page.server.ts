@@ -35,7 +35,6 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     canDelete: can(me, "delete", {
       kind: "photo",
       uploaderId: photo.uploaderId,
-      albumOwnerId: photo.albumOwnerId,
     }),
   }
 }
@@ -58,6 +57,6 @@ export const actions: Actions = {
     const result = await deletePhoto(db(), locals.user!, photoId(params.id))
     if (!result.ok) error(result.problem === "not_found" ? 404 : 403)
     await drainTrash(db(), env.MEDIA)
-    redirect(303, result.albumId ? `/albums/${result.albumId}` : "/albums")
+    redirect(303, result.postId ? `/s/${result.postId}` : "/")
   },
 }

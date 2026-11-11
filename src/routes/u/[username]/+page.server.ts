@@ -7,7 +7,6 @@ import {
   wallPosts,
   writeOnWall,
 } from "#lib/server/services/profiles.ts"
-import { userAlbums } from "#lib/server/services/photos.ts"
 import { interactionsFor } from "#lib/server/services/comments.ts"
 import {
   friendAction,
@@ -41,9 +40,8 @@ export const load: PageServerLoad = async ({
   if (!profile) error(404)
   const me = locals.user!
   const before = Number(url.searchParams.get("before")) || undefined
-  const [wall, albums, friends, rel, bf, visitors, points] = await Promise.all([
+  const [wall, friends, rel, bf, visitors, points] = await Promise.all([
     wallPosts(db(), profile.id, before),
-    userAlbums(db(), profile.id),
     friendsOf(db(), profile.id),
     relation(db(), me.id, profile.id),
     bfStatus(db(), me.id, profile.id),
@@ -59,7 +57,6 @@ export const load: PageServerLoad = async ({
   return {
     now: Date.now(),
     profile,
-    albums,
     friends: friends
       .filter((friend) => friend.status !== "deleted")
       .slice(0, 12),

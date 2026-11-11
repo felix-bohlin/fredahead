@@ -42,23 +42,16 @@ async function violations(page: Page) {
     .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)
 }
 
-test("albums: create a shared album, upload resized photos, caption, delete", async ({
+test("post photos: resized uploads, /media, the photo page, caption, delete", async ({
   browser,
 }) => {
   const { context, page } = await loginAs(browser, "photo_admin", "Pia Foto")
-  await page.getByRole("link", { name: "Foton" }).first().click()
-  await expect(page).toHaveURL("/albums")
+  await page.goto("/")
 
-  await page.getByLabel("Vad ska albumet heta?").fill("Kalaset 2026")
-  await page.getByLabel(/Gemensamt album/).check()
-  await page.getByRole("button", { name: "Skapa album" }).click()
-  await expect(
-    page.getByRole("heading", { name: "Kalaset 2026" }),
-  ).toBeVisible()
-  const albumUrl = page.url()
-
-  // A big landscape photo and a small portrait one.
-  const files = [
+  // A big landscape photo and a small portrait one, in a post with no words.
+  await page.getByRole("button", { name: "Lägg till", exact: true }).click()
+  await page.getByRole("button", { name: "Foton" }).click()
+  await page.getByLabel(/Välj foton/).setInputFiles([
     {
       name: "stor.png",
       mimeType: "image/png",
@@ -69,21 +62,25 @@ test("albums: create a shared album, upload resized photos, caption, delete", as
       mimeType: "image/png",
       buffer: await png(page, 300, 400, "#29335c"),
     },
-  ]
-  await page.getByLabel(/Välj foton/).setInputFiles(files)
-  const grid = page.getByRole("list", { name: "Kalaset 2026" })
-  await expect(grid.getByRole("listitem")).toHaveCount(2)
-  await expect(page.locator("main hgroup")).toContainText("2 foton")
-  // The album and photo pages pass axe too (the grid's links have names).
-  expect(await violations(page)).toEqual([])
-  await grid.getByRole("link").first().click()
-  await expect(page.getByRole("heading", { level: 1 })).toBeAttached()
-  expect(await violations(page)).toEqual([])
-  await page.goBack()
+  ])
+  await expect(
+    page.locator(".ui-file-upload-item[data-state=done]"),
+  ).toHaveCount(2)
+  await page.getByRole("button", { name: "Posta" }).click()
+  const post = page
+    .locator('article[id^="s-"]')
+    .filter({ has: page.locator(".fh-post-photos") })
+    .filter({ hasText: "Pia Foto" })
+    .first()
+  const links = post.locator('a[href^="/photos/"]')
+  await expect(links).toHaveCount(2)
+  const postId = (await post.getAttribute("id"))!.slice(2)
 
   // Thumbnails come from R2 through /media: resized, members-only, cached for good.
-  const thumbs = grid.locator("img")
-  const src = await thumbs.first().getAttribute("src")
+  const src = await post
+    .locator(".fh-post-photos img")
+    .first()
+    .getAttribute("src")
   expect(src).toMatch(/^\/media\/p\/[\w-]+\/t$/)
   const thumb = await page.request.get(src!)
   expect(thumb.status()).toBe(200)
@@ -96,13 +93,13 @@ test("albums: create a shared album, upload resized photos, caption, delete", as
   await anonymous.close()
 
   // Full images: the big photo was scaled down to 2048 px, the small one kept.
-  // (The two upload in parallel, so either can be the newer one.)
-  const full = page.locator("figure img")
-  // Svelte reuses the <img> between photos, so wait for the new src to load.
-  let lastSrc: string | null = null
-  const naturalWidth = async () => {
-    await expect(full).not.toHaveAttribute("src", lastSrc ?? "")
-    lastSrc = await full.getAttribute("src")
+  const photoUrls = await links.evaluateAll((as) =>
+    as.map((a) => (a as HTMLAnchorElement).getAttribute("href")!),
+  )
+  const widths: number[] = []
+  for (const url of photoUrls) {
+    await page.goto(url)
+    const full = page.locator("figure img")
     let width = 0
     await expect
       .poll(async () => {
@@ -112,14 +109,16 @@ test("albums: create a shared album, upload resized photos, caption, delete", as
         return width
       })
       .toBeGreaterThan(0)
-    return width
+    widths.push(width)
   }
-  await page.locator('a[href^="/photos/"]').last().click()
-  const older = await naturalWidth()
-  await page.getByRole("link", { name: "Nyare" }).click()
-  const newer = await naturalWidth()
-  expect([older, newer].sort((a, b) => a - b)).toEqual([300, 2048])
-  await expect(page.getByRole("link", { name: "Äldre" })).toBeVisible()
+  expect(widths.sort((a, b) => a - b)).toEqual([300, 2048])
+
+  // The photo page passes axe and leads back to its post.
+  await expect(page.getByRole("heading", { level: 1 })).toBeAttached()
+  expect(await violations(page)).toEqual([])
+  await expect(
+    page.getByRole("link", { name: "← Tillbaka till inlägget" }),
+  ).toHaveAttribute("href", `/s/${postId}`)
 
   await page.getByLabel("Bildtext").fill("Tårtan! 🎂")
   await page.getByRole("button", { name: "Spara bildtext" }).click()
@@ -127,38 +126,13 @@ test("albums: create a shared album, upload resized photos, caption, delete", as
 
   page.once("dialog", (dialog) => dialog.accept())
   await page.getByRole("button", { name: "Ta bort fotot" }).click()
-  await expect(page).toHaveURL(albumUrl)
-  await expect(grid.getByRole("listitem")).toHaveCount(1)
+  await expect(page).toHaveURL(`/s/${postId}`)
+  await expect(page.locator(".fh-post-photos img")).toHaveCount(1)
   await context.close()
 })
 
-test("personal albums take photos only from their owner; avatars show everywhere", async ({
-  browser,
-}) => {
-  const owner = await loginAs(browser, "album_owner", "Olle Ägare")
-  await owner.page.goto("/albums")
-  await owner.page.getByLabel("Vad ska albumet heta?").fill("Ollesemester")
-  // Not an admin choice here: personal album.
-  await owner.page.getByRole("button", { name: "Skapa album" }).click()
-  await expect(
-    owner.page.getByRole("heading", { name: "Ollesemester" }),
-  ).toBeVisible()
-  const albumUrl = owner.page.url()
-  await expect(owner.page.getByLabel(/Välj foton/)).toHaveCount(1)
-
-  const other = await loginAs(browser, "album_guest", "Gun Gäst")
-  await other.page.goto(albumUrl)
-  await expect(
-    other.page.getByRole("heading", { name: "Ollesemester" }),
-  ).toBeVisible()
-  await expect(other.page.getByLabel(/Välj foton/)).toHaveCount(0)
-
-  // The album is listed on the owner's profile.
-  await other.page.goto("/u/album_owner")
-  await expect(
-    other.page.getByRole("link", { name: "Ollesemester" }),
-  ).toBeVisible()
-  await other.context.close()
+test("avatars show everywhere", async ({ browser }) => {
+  const owner = await loginAs(browser, "avatar_owner", "Olle Ägare")
 
   // Profile picture: cropped square, shown in the header and on the profile.
   await owner.page.goto("/settings/profile")
@@ -174,7 +148,7 @@ test("personal albums take photos only from their owner; avatars show everywhere
     .getByRole("button", { name: /^Kontomeny för/ })
     .locator("img")
   await expect(headerAvatar).toHaveAttribute("src", /^\/media\/a\/[\w-]+\/t$/)
-  await owner.page.goto("/u/album_owner")
+  await owner.page.goto("/u/avatar_owner")
   const big = owner.page.getByRole("main").locator(".ui-avatar img").first()
   await expect(big).toHaveJSProperty("complete", true)
   expect(

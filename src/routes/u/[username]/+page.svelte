@@ -16,7 +16,6 @@
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
   import { withToast } from "#lib/client/toast.ts"
   import RichText from "#lib/components/RichText.svelte"
-  import AlbumCard from "#lib/components/AlbumCard.svelte"
   import RelativeTime from "#lib/components/RelativeTime.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import PostCard from "#lib/components/PostCard.svelte"
@@ -199,21 +198,6 @@
       <p class="fh-muted">{m.visitors_none()}</p>
     {/if}
   </section>
-
-  {#if data.albums.length || data.isMe}
-    <section class="ui-layout-column fh-panel fh-panel-albums" aria-labelledby="albums-title">
-      <h2 id="albums-title">{m.profile_albums()}</h2>
-      {#if data.albums.length}
-        <div class="fh-album-grid">
-          {#each data.albums as album (album.id)}
-            <AlbumCard {album} showOwner={false} />
-          {/each}
-        </div>
-      {:else}
-        <p class="fh-muted">{m.profile_no_albums()} <a href="/albums#new-album-title">{m.album_new()} →</a></p>
-      {/if}
-    </section>
-  {/if}
 
   <section class="ui-layout-column fh-wall" aria-labelledby="wall-title">
     <h2 id="wall-title">{m.wall_title()}</h2>

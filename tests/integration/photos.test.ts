@@ -2,22 +2,16 @@ import { eq, sql } from "drizzle-orm"
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test"
 import { mediaKeys } from "../../src/lib/domain/images.ts"
 import type { Viewer } from "../../src/lib/domain/permissions.ts"
-import { activities, r2Trash, users } from "../../src/lib/server/db/schema.ts"
+import { r2Trash, users } from "../../src/lib/server/db/schema.ts"
 import { drainTrash, putImagePair } from "../../src/lib/server/media.ts"
 import {
-  addPhoto,
-  albumById,
-  albumPhotos,
-  allAlbums,
-  createAlbum,
-  deleteAlbum,
+  addComposerPhoto,
   deletePhoto,
   photoById,
-  renameAlbum,
   setAvatar,
   setCaption,
-  userAlbums,
 } from "../../src/lib/server/services/photos.ts"
+import { createPost } from "../../src/lib/server/services/posts.ts"
 import { freshDb } from "./d1.ts"
 import { makeUser, stats } from "./fixtures.ts"
 
@@ -27,7 +21,6 @@ beforeAll(async () => {
 })
 afterAll(() => env.dispose())
 
-const hour = 60 * 60 * 1000
 const t0 = Date.UTC(2026, 10, 22, 12)
 // Ids are time-based (ms × 1024 + random), so every write gets its own ms.
 let clock = t0 + 10 * 60 * 1000
@@ -38,218 +31,82 @@ const viewer = (id: number, role: "member" | "admin" = "member"): Viewer => ({
   status: "active",
 })
 let keyN = 0
-const photo = (uploader: Viewer, albumId: number, now: number) =>
-  addPhoto(env.db, {
+
+/** A post with one photo, the way the composer makes it. */
+async function postedPhoto(uploader: Viewer) {
+  const added = await addComposerPhoto(env.db, {
     uploader,
-    albumId,
     key: `key${String(++keyN).padStart(20, "0")}`,
     width: 2048,
     height: 1536,
     bytes: 500_000,
-    caption: null,
-    now,
+    now: tick(),
   })
+  if (!added.ok) throw new Error("photo")
+  const post = await createPost(env.db, {
+    author: uploader,
+    body: "",
+    photoIds: [added.id],
+    now: tick(),
+  })
+  if (!post.ok) throw new Error(post.problem)
+  return { id: added.id, postId: post.postId }
+}
 
-describe("albums", () => {
-  it("members make personal albums; only admins make shared ones", async () => {
-    const anna = viewer(await makeUser(env.db))
-    const admin = viewer(await makeUser(env.db), "admin")
-
-    const mine = await createAlbum(env.db, {
-      viewer: anna,
-      title: "  Sommar\n2009 ",
-      shared: false,
-      now: tick(),
-    })
-    expect(mine.ok).toBe(true)
+describe("photos", () => {
+  it("only active members upload", async () => {
+    const placeholder: Viewer = {
+      id: await makeUser(env.db),
+      role: "member",
+      status: "placeholder",
+    }
     expect(
-      await createAlbum(env.db, {
-        viewer: anna,
-        title: "X",
-        shared: true,
+      await addComposerPhoto(env.db, {
+        uploader: placeholder,
+        key: "placeholder-key-00000",
+        width: 10,
+        height: 10,
+        bytes: 1,
         now: tick(),
       }),
     ).toEqual({ ok: false, problem: "not_allowed" })
-    expect(
-      await createAlbum(env.db, {
-        viewer: anna,
-        title: " ",
-        shared: false,
-        now: tick(),
-      }),
-    ).toEqual({ ok: false, problem: "title" })
-    const shared = await createAlbum(env.db, {
-      viewer: admin,
-      title: "Födelsedag 2026",
-      shared: true,
-      now: tick(),
-    })
-    if (!mine.ok || !shared.ok) throw new Error("albums")
-
-    const album = await albumById(env.db, mine.id)
-    expect(album).toMatchObject({
-      title: "Sommar 2009",
-      kind: "personal",
-      ownerId: anna.id,
-      photoCount: 0,
-      coverKey: null,
-    })
-    expect((await albumById(env.db, shared.id))?.ownerId).toBeNull()
-
-    // Shared albums are listed first.
-    const all = await allAlbums(env.db)
-    expect(all[0].id).toBe(shared.id)
-    expect((await userAlbums(env.db, anna.id)).map((a) => a.id)).toEqual([
-      mine.id,
-    ])
-
-    expect(await renameAlbum(env.db, anna, shared.id, "Nej")).toBe(
-      "not_allowed",
-    )
-    expect(
-      await renameAlbum(env.db, admin, shared.id, "Födelsedagen 2026"),
-    ).toBe("renamed")
-  })
-})
-
-describe("photos", () => {
-  it("adds photos to your own and shared albums, not to other people's", async () => {
-    const anna = viewer(await makeUser(env.db))
-    const erik = viewer(await makeUser(env.db))
-    const admin = viewer(await makeUser(env.db), "admin")
-    const annas = await createAlbum(env.db, {
-      viewer: anna,
-      title: "Anna",
-      shared: false,
-      now: tick(),
-    })
-    const shared = await createAlbum(env.db, {
-      viewer: admin,
-      title: "Alla",
-      shared: true,
-      now: tick(),
-    })
-    if (!annas.ok || !shared.ok) throw new Error("albums")
-
-    expect((await photo(anna, annas.id, tick())).ok).toBe(true)
-    expect(await photo(erik, annas.id, tick())).toEqual({
-      ok: false,
-      problem: "not_allowed",
-    })
-    expect((await photo(erik, shared.id, tick())).ok).toBe(true)
-    expect(await photo(erik, 999, tick())).toEqual({
-      ok: false,
-      problem: "gone",
-    })
-
-    expect((await stats(env.db, anna.id)).photos).toBe(1)
-    expect((await stats(env.db, erik.id)).photos).toBe(1)
-    const album = await albumById(env.db, shared.id)
-    expect(album?.photoCount).toBe(1)
-    expect(album?.coverKey).toMatch(/^key/)
   })
 
-  it("merges a member's uploads to one album within the hour into one event", async () => {
+  it("shows a posted photo with its post, and lets the uploader caption it", async () => {
     const anna = viewer(await makeUser(env.db))
-    const album = await createAlbum(env.db, {
-      viewer: anna,
-      title: "Fest",
-      shared: false,
-      now: tick(),
+    const { id, postId } = await postedPhoto(anna)
+    expect(await photoById(env.db, id)).toMatchObject({
+      id,
+      uploaderId: anna.id,
+      postId,
+      caption: null,
     })
-    if (!album.ok) throw new Error("album")
-    const first = await photo(anna, album.id, t0 + 1000)
-    const second = await photo(anna, album.id, t0 + 2000)
-    const later = await photo(anna, album.id, t0 + 2 * hour)
-    if (!first.ok || !second.ok || !later.ok) throw new Error("photos")
-
-    const events = await env.db
-      .select({
-        data: activities.data,
-        kind: activities.kind,
-        feedClass: activities.feedClass,
-      })
-      .from(activities)
-      .where(eq(activities.actorId, anna.id))
-      .orderBy(activities.id)
-    expect(events).toEqual([
-      {
-        kind: "photos",
-        feedClass: "event",
-        data: { albumId: album.id, count: 2, photoIds: [first.id, second.id] },
-      },
-      {
-        kind: "photos",
-        feedClass: "event",
-        data: { albumId: album.id, count: 1, photoIds: [later.id] },
-      },
-    ])
-  })
-
-  it("pages newest first and finds neighbours for the photo page", async () => {
-    const anna = viewer(await makeUser(env.db))
-    const album = await createAlbum(env.db, {
-      viewer: anna,
-      title: "Många",
-      shared: false,
-      now: tick(),
-    })
-    if (!album.ok) throw new Error("album")
-    const ids: number[] = []
-    for (let i = 0; i < 3; i++) {
-      const added = await photo(anna, album.id, tick())
-      if (added.ok) ids.push(added.id)
-    }
-    const page = await albumPhotos(env.db, album.id)
-    expect(page.photos.map((p) => p.id)).toEqual([...ids].reverse())
-    expect(
-      (await albumPhotos(env.db, album.id, ids[2])).photos.map((p) => p.id),
-    ).toEqual([ids[1], ids[0]])
-
-    const middle = await photoById(env.db, ids[1])
-    expect(middle).toMatchObject({
-      newer: ids[2],
-      older: ids[0],
-      albumTitle: "Många",
-    })
-    expect(await setCaption(env.db, viewer(9999), ids[1], "Hej")).toBe(
+    expect(await setCaption(env.db, viewer(9999), id, "Hej")).toBe(
       "not_allowed",
     )
     expect(await setCaption(env.db, anna, 1, "Hej")).toBe("not_found")
-    expect(await setCaption(env.db, anna, ids[1], "Kalas!")).toBe("saved")
-    expect((await photoById(env.db, ids[1]))?.caption).toBe("Kalas!")
+    expect(await setCaption(env.db, anna, id, "Kalas!")).toBe("saved")
+    expect((await photoById(env.db, id))?.caption).toBe("Kalas!")
   })
 
-  it("lets the uploader, the album owner and admins delete, and queues R2 cleanup", async () => {
-    const anna = viewer(await makeUser(env.db))
+  it("lets the uploader and admins delete, and queues R2 cleanup", async () => {
     const erik = viewer(await makeUser(env.db))
     const olle = viewer(await makeUser(env.db))
     const admin = viewer(await makeUser(env.db), "admin")
-    const shared = await createAlbum(env.db, {
-      viewer: admin,
-      title: "Delad",
-      shared: true,
-      now: tick(),
-    })
-    if (!shared.ok) throw new Error("album")
-    const eriks = await photo(erik, shared.id, tick())
-    if (!eriks.ok) throw new Error("photo")
+    const eriks = await postedPhoto(erik)
+    const another = await postedPhoto(erik)
 
     expect(await deletePhoto(env.db, olle, eriks.id)).toEqual({
-      ok: false,
-      problem: "not_allowed",
-    })
-    expect(await deletePhoto(env.db, anna, eriks.id)).toEqual({
       ok: false,
       problem: "not_allowed",
     })
     const { key } = (await photoById(env.db, eriks.id))!
     expect(await deletePhoto(env.db, erik, eriks.id)).toEqual({
       ok: true,
-      albumId: shared.id,
+      postId: eriks.postId,
     })
     expect(await photoById(env.db, eriks.id)).toBeNull()
-    expect((await stats(env.db, erik.id)).photos).toBe(0)
+    expect((await stats(env.db, erik.id)).photos).toBe(1)
     const keys = mediaKeys("photo", key)
     const trash = await env.db
       .select({ key: r2Trash.key })
@@ -257,21 +114,11 @@ describe("photos", () => {
       .where(sql`key LIKE ${`p/${key}/%`}`)
     expect(trash.map((row) => row.key).sort()).toEqual([keys.full, keys.thumb])
 
-    // Deleting an album takes its photos with it.
-    const annas = await createAlbum(env.db, {
-      viewer: anna,
-      title: "Bort",
-      shared: false,
-      now: tick(),
+    expect(await deletePhoto(env.db, admin, another.id)).toEqual({
+      ok: true,
+      postId: another.postId,
     })
-    if (!annas.ok) throw new Error("album")
-    const inside = await photo(anna, annas.id, tick())
-    if (!inside.ok) throw new Error("photo")
-    expect(await deleteAlbum(env.db, erik, annas.id)).toBe("not_allowed")
-    expect(await deleteAlbum(env.db, anna, annas.id)).toBe("deleted")
-    expect(await photoById(env.db, inside.id)).toBeNull()
-    expect(await deleteAlbum(env.db, anna, shared.id)).toBe("not_allowed")
-    expect(await deleteAlbum(env.db, admin, shared.id)).toBe("deleted")
+    expect((await stats(env.db, erik.id)).photos).toBe(0)
   })
 })
 

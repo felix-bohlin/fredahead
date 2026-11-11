@@ -1,32 +1,16 @@
 /**
  * The home feed: one page of activities, then everything they point at in a
- * handful of queries (users, posts, photos, albums).
+ * handful of queries (users, posts, photos).
  */
 import { and, asc, desc, eq, gte, inArray, lt } from "drizzle-orm"
-import {
-  FEED_PAGE,
-  type FeedTab,
-  feedClassFor,
-  photoCountOf,
-  photoIdsOf,
-} from "#lib/domain/feed.ts"
+import { FEED_PAGE, type FeedTab, feedClassFor } from "#lib/domain/feed.ts"
 import { can, type Viewer } from "#lib/domain/permissions.ts"
 import type { Db } from "../db/client.ts"
-import {
-  activities,
-  albums,
-  photos,
-  posts,
-  subjects,
-  users,
-} from "../db/schema.ts"
+import { activities, posts, subjects, users } from "../db/schema.ts"
 import { type CommentItem, interactionsFor } from "./comments.ts"
 import { type PollView, pollsFor } from "./polls.ts"
 import { type PostPhoto, photosOfPosts } from "./posts.ts"
 import type { ReactionId } from "#lib/domain/reactions.ts"
-
-/** Most thumbnails one "photos added" event shows. */
-const EVENT_PHOTOS = 4
 
 export type FeedUser = {
   id: number
@@ -64,15 +48,6 @@ export type FeedItem =
       actor: FeedUser
       target: FeedUser
       post: FeedPost
-    }
-  | {
-      id: number
-      kind: "photos"
-      createdAt: number
-      actor: FeedUser
-      album: { id: number; title: string } | null
-      count: number
-      photos: { id: number; key: string }[]
     }
   | {
       id: number
@@ -196,8 +171,6 @@ export async function feedPage(
 
   const userIds = new Set<number>()
   const postIds = new Set<number>()
-  const eventPhotoIds = new Set<number>()
-  const albumIds = new Set<number>()
   for (const row of page) {
     if (row.actorId) userIds.add(row.actorId)
     if (row.targetUserId) userIds.add(row.targetUserId)
@@ -211,15 +184,9 @@ export async function feedPage(
       row.subjectId
     )
       postIds.add(row.subjectId)
-    if (row.kind === "photos") {
-      for (const id of photoIdsOf(row.data).slice(-EVENT_PHOTOS))
-        eventPhotoIds.add(id)
-      const albumId = (row.data as { albumId?: unknown } | null)?.albumId
-      if (typeof albumId === "number") albumIds.add(albumId)
-    }
   }
 
-  const [postRows, eventPhotos, albumRows, photosByPost] = await Promise.all([
+  const [postRows, photosByPost] = await Promise.all([
     postIds.size
       ? db
           .select({
@@ -237,23 +204,6 @@ export async function feedPage(
           .from(posts)
           .innerJoin(subjects, eq(subjects.id, posts.id))
           .where(inArray(posts.id, [...postIds]))
-      : [],
-    eventPhotoIds.size
-      ? db
-          .select({ id: photos.id, key: photos.key })
-          .from(photos)
-          .where(
-            and(
-              inArray(photos.id, [...eventPhotoIds]),
-              eq(photos.state, "ready"),
-            ),
-          )
-      : [],
-    albumIds.size
-      ? db
-          .select({ id: albums.id, title: albums.title })
-          .from(albums)
-          .where(inArray(albums.id, [...albumIds]))
       : [],
     photosOfPosts(db, [...postIds]),
   ])
@@ -284,8 +234,6 @@ export async function feedPage(
     ),
   ])
   const usersById = new Map(userRows.map((user) => [user.id, user]))
-  const photoById = new Map(eventPhotos.map((photo) => [photo.id, photo]))
-  const albumById = new Map(albumRows.map((album) => [album.id, album]))
   const postById = new Map<number, FeedPost>()
   for (const row of postRows) {
     const author = usersById.get(row.authorId)
@@ -329,25 +277,6 @@ export async function feedPage(
         : undefined
       if (post && actor && target)
         items.push({ ...base, kind: "wall_post", actor, target, post })
-    } else if (row.kind === "photos" && actor) {
-      const shown = photoIdsOf(row.data)
-        .slice(-EVENT_PHOTOS)
-        .reverse()
-        .map((id) => photoById.get(id))
-        .filter((photo) => photo !== undefined)
-      // Every photo deleted since: nothing left to show.
-      if (!shown.length) continue
-      const albumId = (row.data as { albumId?: number } | null)?.albumId
-      items.push({
-        ...base,
-        // Merged events move with their latest photo.
-        createdAt: row.updatedAt,
-        kind: "photos",
-        actor,
-        album: albumId ? (albumById.get(albumId) ?? null) : null,
-        count: photoCountOf(row.data),
-        photos: shown,
-      })
     } else if (row.kind === "joined" && actor) {
       items.push({
         ...base,

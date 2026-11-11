@@ -1,9 +1,8 @@
-<!-- A compact feed row: "Anna wrote on Erik's wall", "Erik added 3 photos to Fest". -->
+<!-- A compact feed row: "Anna wrote on Erik's wall", "Erik and Anna are now friends". -->
 <script lang="ts">
   import RelativeTime from "#lib/components/RelativeTime.svelte"
   import Sentence, { slot } from "#lib/components/Sentence.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
-  import { mediaUrl } from "#lib/domain/images.ts"
   import { POINTS_CONFIG } from "#lib/config/points.ts"
   import { possessive } from "#lib/domain/names.ts"
   import { m } from "#lib/paraglide/messages.js"
@@ -55,14 +54,6 @@
             owner: person(item.target, possessive(item.target.displayName, getLocale())),
           }}
         />
-      {:else if item.kind === "photos"}
-        <Sentence
-          text={m.event_photos({ count: item.count, actor: slot("actor"), album: slot("album") })}
-          links={{
-            actor: person(item.actor),
-            album: item.album ? { href: `/albums/${item.album.id}`, label: item.album.title } : { label: "" },
-          }}
-        />
       {:else if item.kind === "friends"}
         <Sentence
           text={m.event_friends({ actor: slot("actor"), target: slot("target") })}
@@ -99,20 +90,6 @@
     </p>
     {#if item.kind === "wall_post" && item.post.body}
       <a class="fh-event-quote" href="/s/{item.post.id}">{excerpt(item.post.body)}</a>
-    {:else if item.kind === "photos"}
-      <ul class="fh-event-photos">
-        {#each item.photos as photo, i (photo.id)}
-          <li>
-            <a href="/photos/{photo.id}">
-              <img
-                src={mediaUrl("photo", photo.key)}
-                alt={m.post_photo_alt({ n: i + 1, count: item.photos.length })}
-                loading="lazy"
-              />
-            </a>
-          </li>
-        {/each}
-      </ul>
     {/if}
   </div>
 </article>

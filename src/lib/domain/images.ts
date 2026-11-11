@@ -36,9 +36,6 @@ export const IMAGE_SPECS: Record<ImageKind, ImageSpec> = {
   },
 }
 
-/** Most images one upload request (and one post) may carry. */
-export const MAX_PHOTOS_PER_BATCH = 20
-
 export interface Size {
   width: number
   height: number

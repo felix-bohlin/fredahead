@@ -15,9 +15,8 @@
   let { data, form } = $props()
 
   const photo = $derived(data.photo)
-  const albumTitle = $derived(photo.albumTitle ?? m.albums_title())
   // What the photo is, for the heading and the title: its caption, or who
-  // added it and when (so photos in one album don't all share a title).
+  // added it and when (so photos without one don't all share a title).
   const what = $derived(
     photo.caption
       ? photo.caption.length > 60
@@ -29,24 +28,14 @@
 </script>
 
 <svelte:head>
-  <title>{what} · {albumTitle} · {m.site_name()}</title>
+  <title>{what} · {m.site_name()}</title>
 </svelte:head>
 
 <main class="fh-main fh-main-wide ui-layout-column">
   <h1 class="ui-sr-only">{what}</h1>
-  <nav class="ui-layout-row fh-photo-nav" aria-label={m.photo_title({ album: albumTitle })}>
-    {#if photo.albumId}
-      <a href="/albums/{photo.albumId}">← {albumTitle}</a>
-    {/if}
-    <span class="ui-layout-row ui-small">
-      {#if photo.newer}
-        <Button href="/photos/{photo.newer}" size="small" variant="outlined" rel="prev">{m.photo_newer()}</Button>
-      {/if}
-      {#if photo.older}
-        <Button href="/photos/{photo.older}" size="small" variant="outlined" rel="next">{m.photo_older()}</Button>
-      {/if}
-    </span>
-  </nav>
+  {#if photo.postId}
+    <a href="/s/{photo.postId}">← {m.photo_back_to_post()}</a>
+  {/if}
 
   <figure class="fh-photo">
     <!-- The image's alt is the link's name; "open in full size" is added, not swapped in. -->

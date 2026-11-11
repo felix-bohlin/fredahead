@@ -6,8 +6,7 @@
  * - Only active members act. Placeholders (the birthday person before the
  *   reveal) and deleted accounts can't.
  * - You edit only what you wrote. You delete what you wrote.
- * - Wall owners can also delete posts on their wall, and album owners can
- *   delete photos in their album.
+ * - Wall owners can also delete posts on their wall.
  * - Admins can delete anything, but not edit other people's words.
  */
 
@@ -23,8 +22,7 @@ export interface Viewer {
 export type Resource =
   | { kind: "post"; authorId: number; wallOwnerId: number | null }
   | { kind: "comment"; authorId: number }
-  | { kind: "photo"; uploaderId: number; albumOwnerId?: number | null }
-  | { kind: "album"; ownerId: number | null }
+  | { kind: "photo"; uploaderId: number }
   | { kind: "message"; senderId: number }
   | { kind: "shout"; authorId: number }
 
@@ -38,8 +36,6 @@ function authorOf(resource: Resource): number | null {
       return resource.authorId
     case "photo":
       return resource.uploaderId
-    case "album":
-      return resource.ownerId
     case "message":
       return resource.senderId
   }
@@ -57,38 +53,13 @@ export function can(
   if (!isActive(viewer)) return false
   const own = authorOf(resource) === viewer.id
 
-  if (action === "edit") {
-    // Shared albums (no owner) can be renamed by admins only.
-    if (resource.kind === "album" && resource.ownerId === null) {
-      return viewer.role === "admin"
-    }
-    return own
-  }
+  if (action === "edit") return own
 
   // delete
   if (own || viewer.role === "admin") return true
   if (resource.kind === "post" && resource.wallOwnerId === viewer.id)
     return true
-  if (resource.kind === "photo" && resource.albumOwnerId === viewer.id)
-    return true
   return false
-}
-
-/**
- * Adding photos to an album: your own albums, and shared albums (anyone).
- */
-export function canAddToAlbum(
-  viewer: Viewer | null,
-  album: { ownerId: number | null },
-): boolean {
-  return (
-    isActive(viewer) && (album.ownerId === null || album.ownerId === viewer.id)
-  )
-}
-
-/** Shared albums ("Födelsedag 2026") are created by admins. */
-export function canCreateSharedAlbum(viewer: Viewer | null): boolean {
-  return canAdminister(viewer)
 }
 
 /** Writing on a wall: any active member, on anyone who isn't deleted. */

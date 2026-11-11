@@ -8,8 +8,6 @@ import {
   parsePages,
   parsePhotoIds,
   parseTab,
-  photoCountOf,
-  photoIdsOf,
   POST_MAX,
 } from "./feed.ts"
 
@@ -40,16 +38,6 @@ describe("tabs and cursors", () => {
     expect(parsePages("99")).toBe(FEED_MAX_PAGES)
     expect(parsePages("2.5")).toBe(1)
     expect(parsePages("x")).toBe(1)
-  })
-})
-
-describe("activity data", () => {
-  it("reads photo ids and counts defensively", () => {
-    expect(photoIdsOf({ photoIds: [3, 2, "x", -1, 1.5] })).toEqual([3, 2])
-    expect(photoIdsOf(null)).toEqual([])
-    expect(photoIdsOf({ photoIds: "1,2" })).toEqual([])
-    expect(photoCountOf({ count: 5, photoIds: [1] })).toBe(5)
-    expect(photoCountOf({ photoIds: [1, 2] })).toBe(2)
   })
 })
 

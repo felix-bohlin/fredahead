@@ -157,7 +157,7 @@ test("write a post with photos, edit it, filter the feed and delete it", async (
   await context.close()
 })
 
-test("wall posts and new photos show up as events", async ({ browser }) => {
+test("wall posts show up as events", async ({ browser }) => {
   adminLink("feed_wall_owner", "Vera Vägg")
   const { context, page } = await loginAs(browser, "feed_guest", "Gustav Gäst")
   await page.goto("/u/feed_wall_owner")
@@ -179,44 +179,10 @@ test("wall posts and new photos show up as events", async ({ browser }) => {
     event.getByRole("link", { name: "Hej Vera, kul att ses!" }),
   ).toHaveAttribute("href", /^\/s\/\d+$/)
 
-  // Photos in an album make one merged event.
-  await page.goto("/albums")
-  await page.getByLabel("Vad ska albumet heta?").fill("Gustavs bilder")
-  await page.getByRole("button", { name: "Skapa album" }).click()
-  await page.getByLabel(/Välj foton/).setInputFiles([
-    {
-      name: "1.png",
-      mimeType: "image/png",
-      buffer: await png(page, 400, 300, "#a8c686"),
-    },
-    {
-      name: "2.png",
-      mimeType: "image/png",
-      buffer: await png(page, 400, 300, "#669bbc"),
-    },
-    {
-      name: "3.png",
-      mimeType: "image/png",
-      buffer: await png(page, 400, 300, "#c33c54"),
-    },
-  ])
-  await expect(
-    page.getByRole("list", { name: "Gustavs bilder" }).getByRole("listitem"),
-  ).toHaveCount(3)
-  await page.goto("/?tab=events")
-  const photos = feed(page)
-    .locator(".fh-event")
-    .filter({ hasText: "Gustavs bilder" })
-  await expect(photos).toContainText(
-    "Gustav Gäst lade upp 3 nya foton i Gustavs bilder",
-  )
-  await expect(photos.locator("img")).toHaveCount(3)
   await context.close()
 })
 
-test("older posts load in place, and the empty album says what to do", async ({
-  browser,
-}) => {
+test("older posts load in place", async ({ browser }) => {
   const { context, page } = await loginAs(browser, "feed_pager", "Pelle Pager")
   await page.goto("/")
   const composer = page.getByLabel("Vad händer, Pelle?")
@@ -263,13 +229,5 @@ test("older posts load in place, and the empty album says what to do", async ({
   await expect(postWith(plain, "Sida-test 16")).toBeVisible()
   await nojs.close()
 
-  // An empty album you can add to: one drop zone that says it's empty.
-  await page.goto("/albums")
-  await page.getByLabel("Vad ska albumet heta?").fill("Tomt album")
-  await page.getByRole("button", { name: "Skapa album" }).click()
-  await expect(
-    page.getByText("Inga foton här än! Släpp de första här"),
-  ).toBeVisible()
-  await expect(page.locator(".ui-empty-state")).toHaveCount(0)
   await context.close()
 })

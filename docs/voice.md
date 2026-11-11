@@ -7,7 +7,7 @@ Fredahead is a small, invite-only social network (about 50 friends), made as a
 birthday present for Fredrik Berg Anker. It is a fond, playful remake of
 early-2000s Swedish youth communities (Playahead, Lunarstorm, Snyggast) crossed
 with a Facebook-style feed. Features: profiles with a wall ("Väggen"), a shared
-feed, photos and albums, comments, emoji reactions, friends and one "bästis"
+feed, photos in posts, comments, emoji reactions, friends and one "bästis"
 (best friend, with a "Friendship ended with…" meme), private messages and group
 chats, a global shoutbox, points/levels and a leaderboard ("Topplista"), polls,
 profile themes, birthdays, a secret "seeding" period before the birthday reveal,
@@ -34,7 +34,7 @@ north star:
 - Use exclamation marks generously in headings, toasts and hints; not on every
   button.
 - Keep feature names recognizable: Väggen, Shoutbox, Topplista, Notiser,
-  Meddelanden, Medlemmar, Foton, Album, Grupper/gruppchatt, Bästis, Nivå, Poäng,
+  Meddelanden, Medlemmar, Foton, Grupper/gruppchatt, Bästis, Nivå, Poäng,
   Omröstning. You may add flavor around them ("Väggen", "klottra på väggen").
 - It's fine to keep a string as it is when it's already short and fitting, or
   when changing it would only add noise (e.g. "Admin", a plain "Spara").

@@ -27,7 +27,7 @@
   import { confirmToast } from "#lib/client/toast.ts"
   import Icon from "#lib/components/Icon.svelte"
   import PhotoUploader from "#lib/components/PhotoUploader.svelte"
-  import { MAX_POST_PHOTOS, POST_MAX } from "#lib/domain/feed.ts"
+  import { POST_MAX } from "#lib/domain/feed.ts"
   import { mediaUrl } from "#lib/domain/images.ts"
   import { POLL_MAX_OPTIONS, POLL_OPTION_MAX } from "#lib/domain/polls.ts"
   import { m } from "#lib/paraglide/messages.js"
@@ -248,9 +248,6 @@
         bind:this={uploader}
         bind:uploaded={photoIds}
         bind:busy
-        fields={{ purpose: "post" }}
-        max={MAX_POST_PHOTOS}
-        refresh={false}
         description={m.composer_photos_hint()}
       />
     </div>

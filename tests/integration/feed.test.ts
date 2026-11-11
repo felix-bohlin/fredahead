@@ -2,12 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vite-plus/test"
 import type { Viewer } from "../../src/lib/domain/permissions.ts"
 import { activities } from "../../src/lib/server/db/schema.ts"
 import { feedPage } from "../../src/lib/server/services/feed.ts"
-import {
-  addComposerPhoto,
-  addPhoto,
-  createAlbum,
-  deletePhoto,
-} from "../../src/lib/server/services/photos.ts"
+import { addComposerPhoto } from "../../src/lib/server/services/photos.ts"
 import {
   createPost,
   editPost,
@@ -286,46 +281,5 @@ describe("feed", () => {
         (i) => i.kind,
       ),
     ).toEqual(["joined"])
-  })
-
-  it("shows photo events with their album and newest photos, until they're all gone", async () => {
-    const anna = await member()
-    const album = await createAlbum(db(), {
-      viewer: anna,
-      title: "Fest",
-      shared: false,
-      now: tick(),
-    })
-    if (!album.ok) throw new Error("album")
-    const ids: number[] = []
-    for (let i = 0; i < 5; i++) {
-      const added = await addPhoto(db(), {
-        uploader: anna,
-        albumId: album.id,
-        key: `album${String(i).padStart(15, "0")}`,
-        width: 10,
-        height: 10,
-        bytes: 1,
-        caption: null,
-        now: tick(),
-      })
-      if (added.ok) ids.push(added.id)
-    }
-    const [event] = (await feedPage(db(), { viewer: anna, tab: "events" }))
-      .items
-    expect(event).toMatchObject({
-      kind: "photos",
-      actor: { id: anna.id },
-      album: { id: album.id, title: "Fest" },
-      count: 5,
-    })
-    // The four newest, newest first.
-    if (event.kind !== "photos") throw new Error("kind")
-    expect(event.photos.map((p) => p.id)).toEqual(ids.slice(1).reverse())
-
-    for (const id of ids) await deletePhoto(db(), anna, id)
-    expect(
-      (await feedPage(db(), { viewer: anna, tab: "events" })).items,
-    ).toEqual([])
   })
 })

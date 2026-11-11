@@ -44,20 +44,6 @@ export function parseCursor(raw: string | null): number | undefined {
   return Number.isSafeInteger(value) && value > 0 ? value : undefined
 }
 
-/** Photo ids stored in an activity's JSON data (photos events). */
-export function photoIdsOf(data: unknown): number[] {
-  const ids = (data as { photoIds?: unknown } | null)?.photoIds
-  if (!Array.isArray(ids)) return []
-  return ids.filter((id): id is number => Number.isSafeInteger(id) && id > 0)
-}
-
-export function photoCountOf(data: unknown): number {
-  const count = (data as { count?: unknown } | null)?.count
-  return Number.isSafeInteger(count) && (count as number) > 0
-    ? (count as number)
-    : photoIdsOf(data).length
-}
-
 export type PostProblem = "empty" | "too_long" | "too_many_photos"
 
 /**

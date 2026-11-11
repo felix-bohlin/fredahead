@@ -1,33 +1,24 @@
 <!--
-  Picks photos, resizes them in the browser and uploads them two at a time.
-
-  - In an album (`refresh`): reloads the page data when a batch is done, so
-    the grid shows the new photos, and keeps only failures listed.
-  - In the post composer: keeps uploaded photos listed and exposes their ids
-    through `uploaded`, and `busy` while anything is still on its way.
+  Picks photos for a post, resizes them in the browser and uploads them two
+  at a time. Keeps uploaded photos listed and exposes their ids through
+  `uploaded`, and `busy` while anything is still on its way.
 -->
 <script lang="ts">
   import { onDestroy } from "svelte"
-  import { invalidateAll } from "$app/navigation"
   import { toast } from "opui-css/svelte"
   import FileUpload from "#lib/opui-next/components/FileUpload/FileUpload.svelte"
   import type { FileUploadItem } from "#lib/opui-next/components/FileUpload/types.ts"
   import { prepareImage, uploadImage } from "#lib/client/images.ts"
-  import { MAX_PHOTOS_PER_BATCH } from "#lib/domain/images.ts"
+  import { MAX_POST_PHOTOS } from "#lib/domain/feed.ts"
   import { m } from "#lib/paraglide/messages.js"
 
   let {
-    fields,
-    max = MAX_PHOTOS_PER_BATCH,
-    refresh = true,
+    max = MAX_POST_PHOTOS,
     description = m.upload_drop(),
     uploaded = $bindable([]),
     busy = $bindable(false),
   }: {
-    /** Extra form fields for /api/media, e.g. { albumId } or { purpose: "post" }. */
-    fields: Record<string, string>
     max?: number
-    refresh?: boolean
     description?: string
     uploaded?: number[]
     busy?: boolean
@@ -67,7 +58,7 @@
   function problemText(problem: string) {
     if (problem === "type") return m.upload_unreadable()
     if (problem === "size" || problem === "dimensions") return m.upload_too_big()
-    if (problem === "not_allowed" || problem === "gone") return m.upload_not_allowed()
+    if (problem === "not_allowed") return m.upload_not_allowed()
     if (problem === "daily_limit") return m.upload_daily_limit()
     if (problem === "member_full") return m.upload_member_full()
     if (problem === "site_full") return m.upload_site_full()
@@ -90,7 +81,7 @@
     entry.progress = 0
     const form = new FormData()
     form.set("kind", "photo")
-    for (const [name, value] of Object.entries(fields)) form.set(name, value)
+    form.set("purpose", "post")
     form.set("full", prepared.full, "full")
     form.set("thumb", prepared.thumb, "thumb")
     entry.abort = new AbortController()
@@ -104,20 +95,12 @@
     }
     entry.state = "done"
     entry.photoId = result.data.id
-    if (!refresh) entry.message = undefined
+    entry.message = undefined
     syncUploaded()
   }
 
   function forget(entry: Entry) {
     if (entry.preview) URL.revokeObjectURL(entry.preview)
-  }
-
-  async function finish() {
-    if (!refresh) return
-    await invalidateAll()
-    // Uploaded photos now show in the grid; keep only the failures listed.
-    for (const entry of entries) if (entry.state === "done") forget(entry)
-    entries = entries.filter((entry) => entry.state !== "done")
   }
 
   function pump() {
@@ -132,7 +115,6 @@
         if (running === 0 && entries.every((entry) => entry.started)) {
           const done = entries.filter((entry) => entry.state === "done").length
           if (done) finished = m.upload_done_count({ count: done })
-          void finish()
         }
       })
     }

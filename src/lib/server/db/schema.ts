@@ -461,6 +461,11 @@ export const pollVotes = sqliteTable(
   (t) => [primaryKey({ columns: [t.postId, t.userId] })],
 )
 
+/**
+ * Retired: photo albums were removed (migration 0010 emptied this table).
+ * Kept only because `photos.album_id` points here, and SQLite can't drop a
+ * foreign-key column without rebuilding `photos` and its triggers.
+ */
 export const albums = sqliteTable(
   "albums",
   {
@@ -492,6 +497,7 @@ export const photos = sqliteTable(
     uploaderId: integer("uploader_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    /** Retired with albums: always null. */
     albumId: integer("album_id").references(() => albums.id, {
       onDelete: "cascade",
     }),
@@ -507,7 +513,6 @@ export const photos = sqliteTable(
   },
   (t) => [
     uniqueIndex("photos_key").on(t.key),
-    index("photos_album").on(t.albumId, t.id),
     index("photos_unattached")
       .on(t.createdAt)
       .where(sql`${t.state} = 'unattached'`),
@@ -726,7 +731,6 @@ export const activities = sqliteTable(
         "bf_ended",
         "bf_regained",
         "status",
-        "photos",
         "level_up",
         "birthday",
         "poll_ended",
@@ -743,7 +747,7 @@ export const activities = sqliteTable(
       onDelete: "cascade",
     }),
     data: text("data", { mode: "json" }).$type<Record<string, unknown>>(),
-    /** Lets repeated events merge, e.g. photos:<actor>:<album>:<hour>. */
+    /** Lets repeated events merge, e.g. status:<actor>:<window>. */
     coalesceKey: text("coalesce_key"),
     createdAt: integer("created_at").notNull(),
     updatedAt: integer("updated_at").notNull(),

@@ -27,67 +27,7 @@
     inline-size: min(100% - 2rem, 64rem);
   }
 
-  /* Albums and photos */
-  .fh-album-grid {
-    display: grid;
-    gap: var(--ui-space-3, 0.75rem);
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
-  }
-
-  .fh-album-card > img,
-  .fh-album-empty {
-    aspect-ratio: 4 / 3;
-    inline-size: 100%;
-    object-fit: cover;
-  }
-
-  .fh-album-empty {
-    display: grid;
-    place-items: center;
-    font-size: 2.5rem;
-    background: var(--ui-surface-tonal);
-  }
-
-  .fh-album-card h3 {
-    font-size: var(--ui-font-size-400, 1rem);
-    margin: 0;
-  }
-
-  .fh-photo-grid {
-    display: grid;
-    gap: var(--ui-space-1, 0.25rem);
-    grid-template-columns: repeat(
-      auto-fill,
-      minmax(min(100% / 3 - 0.25rem, 9rem), 1fr)
-    );
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .fh-photo-grid a {
-    display: block;
-    border-radius: calc(var(--ui-radius) / 2);
-    overflow: hidden;
-  }
-
-  .fh-photo-grid img {
-    aspect-ratio: 1;
-    block-size: auto;
-    display: block;
-    inline-size: 100%;
-    object-fit: cover;
-    transition: scale 0.15s ease;
-  }
-
-  .fh-photo-grid a:is(:hover, :focus-visible) img {
-    scale: 1.04;
-  }
-
-  .fh-photo-nav {
-    justify-content: space-between;
-  }
-
+  /* The photo page */
   .fh-photo {
     display: grid;
     gap: var(--ui-space-2, 0.5rem);
@@ -482,22 +422,6 @@
     display: block;
     padding-inline-start: var(--ui-space-2, 0.5rem);
     text-decoration: none;
-  }
-
-  .fh-event-photos {
-    display: flex;
-    gap: var(--ui-space-1, 0.25rem);
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .fh-event-photos img {
-    block-size: 4.5rem;
-    border-radius: calc(var(--ui-radius) / 2);
-    display: block;
-    inline-size: 4.5rem;
-    object-fit: cover;
   }
 
   .fh-post-wall {
@@ -1309,7 +1233,7 @@
     }
   }
 
-  /* Friends, visitors and albums: pastel stickers. */
+  /* Friends and visitors: pastel stickers. */
   .fh-panel {
     background: var(--ui-surface);
     border: var(--ui-border-width, 2px) solid var(--ui-border-color);
@@ -1342,7 +1266,7 @@
       display: grid;
       gap: var(--ui-space-4, 1rem);
       grid-template-columns: 17rem minmax(0, 1fr);
-      grid-template-rows: auto auto auto auto 1fr;
+      grid-template-rows: auto auto auto 1fr;
     }
 
     .fh-profile-card {
@@ -1355,12 +1279,7 @@
 
     .fh-wall {
       grid-column: 2;
-      grid-row: 2 / 6;
-    }
-
-    /* Two columns of album cards fit the side column. */
-    .fh-panel-albums .fh-album-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-row: 2 / 5;
     }
   }
 
@@ -2400,10 +2319,6 @@
       block-size: 240mm;
       break-after: page;
       place-content: center;
-    }
-
-    .fh-book-album-pages {
-      break-before: page;
     }
 
     .fh-shell-header,

@@ -10,7 +10,6 @@ import { isActive, type Viewer } from "#lib/domain/permissions.ts"
 import type { Db } from "../db/client.ts"
 import {
   adminLoginLinks,
-  albums,
   bfRequests,
   comments,
   credentials,
@@ -80,9 +79,6 @@ export async function deleteAccount(
         // the photos' files for deletion.
         db.delete(subjects).where(eq(subjects.ownerId, me)),
         db.delete(shouts).where(eq(shouts.authorId, me)),
-        db
-          .delete(albums)
-          .where(and(eq(albums.ownerId, me), eq(albums.kind, "personal"))),
         db.delete(reactions).where(eq(reactions.userId, me)),
         db.delete(pollVotes).where(eq(pollVotes.userId, me)),
       ]
@@ -162,7 +158,7 @@ export async function deleteAccount(
 
 /**
  * Everything you made, as plain data: your profile, posts (on the feed and
- * on walls), comments, photos and albums, private conversations (both
+ * on walls), comments, photos, private conversations (both
  * sides: they're yours too), what you wrote in groups, shouts, reactions
  * and friends. Photo URLs work while you're logged in.
  */
@@ -177,7 +173,6 @@ export async function exportAccount(db: Db, userId: number, origin: string) {
     myPosts,
     myComments,
     myPhotos,
-    myAlbums,
     privateMessages,
     groupTexts,
     myShouts,
@@ -209,7 +204,6 @@ export async function exportAccount(db: Db, userId: number, origin: string) {
     db
       .select({
         id: photos.id,
-        albumId: photos.albumId,
         key: photos.key,
         caption: photos.caption,
         width: photos.width,
@@ -219,14 +213,6 @@ export async function exportAccount(db: Db, userId: number, origin: string) {
       .from(photos)
       .where(and(eq(photos.uploaderId, userId), eq(photos.state, "ready")))
       .orderBy(photos.id),
-    db
-      .select({
-        id: albums.id,
-        title: albums.title,
-        createdAt: albums.createdAt,
-      })
-      .from(albums)
-      .where(eq(albums.ownerId, userId)),
     db
       .select({
         with: other,
@@ -312,10 +298,6 @@ export async function exportAccount(db: Db, userId: number, origin: string) {
     comments: myComments.map((comment) => ({
       ...comment,
       createdAt: iso(comment.createdAt),
-    })),
-    albums: myAlbums.map((album) => ({
-      ...album,
-      createdAt: iso(album.createdAt),
     })),
     photos: myPhotos.map(({ key, ...photo }) => ({
       ...photo,

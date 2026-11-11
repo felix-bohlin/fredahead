@@ -18,8 +18,6 @@ import {
 import { reconcileMedia } from "../../src/lib/server/services/maintenance.ts"
 import {
   addComposerPhoto,
-  createAlbum,
-  addPhoto,
   deletePhoto,
   setAvatar,
 } from "../../src/lib/server/services/photos.ts"
@@ -49,22 +47,13 @@ const nextKey = () => `limitskey${String(keyN++).padStart(13, "0")}`
 describe("upload usage", () => {
   it("counts photo bytes and today's uploads, and frees bytes on delete", async () => {
     const anna = viewer(await makeUser(env.db))
-    const album = await createAlbum(env.db, {
-      viewer: anna,
-      title: "Sommar",
-      shared: false,
-      now: tick(),
-    })
-    if (!album.ok) throw new Error("album")
     const add = async (bytes: number, at: number) => {
-      const added = await addPhoto(env.db, {
+      const added = await addComposerPhoto(env.db, {
         uploader: anna,
-        albumId: album.id,
         key: nextKey(),
         width: 10,
         height: 10,
         bytes,
-        caption: null,
         now: at,
       })
       if (!added.ok) throw new Error("photo")
@@ -100,7 +89,8 @@ describe("upload usage", () => {
     await deletePhoto(env.db, anna, first)
     usage = await uploadUsage(env.db, anna.id)
     expect(usage).toMatchObject({ memberBytes: 850, uploadsToday: 1 })
-    expect((await stats(env.db, anna.id)).photos).toBe(2)
+    // Not posted yet, so none count toward points.
+    expect((await stats(env.db, anna.id)).photos).toBe(0)
   })
 
   it("counts a new avatar as an upload today", async () => {

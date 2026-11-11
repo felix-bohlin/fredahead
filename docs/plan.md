@@ -288,6 +288,7 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - **The profile:** a striped cover in the owner's color, a 7rem avatar over its edge (on phones, the name goes under it). On wide screens friends, visitors and albums sit in a side column next to the wall. The wall's form looks like the timeline composer.
   - **Vibes:** "soft" and "glossy" now also set `--ui-shadow-surface`, since cards use it.
   - **Checked by hand:** light and dark, the phone layout, and themed profiles (blue/brutalist, pink/dark/soft, green/light/glossy). The screenshots came from a local copy seeded through the UI.
+- **11 Nov — photo albums removed** (user: people would fill the free plan's database and storage limits with albums when the space is better used elsewhere). Photos now only come with posts (up to six). Gone: `/albums[/id]`, the profile's album panel, the book's closing album, "photos added" feed events, the album fields in the account export. `/api/media` only takes photos with `purpose=post`. The photo page has no newer/older links any more; it links back to its post, and deleting a photo goes there. Migration 0010 deletes every album photo the way a deleted photo goes (subject first, so triggers fix counts and queue the R2 files), the albums and their events, and the `photos_album` index. The `albums` table and `photos.album_id` stay, empty: SQLite can't drop a foreign-key column without rebuilding `photos` and its triggers.
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
 
 ## Decisions (from the grilling session)
@@ -295,7 +296,7 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
 ### Product
 
 - **Seeded surprise:**
-  - Friends get invites first and fill the birthday person's (BP) wall and albums.
+  - Friends get invites first and fill the birthday person's (BP) wall.
   - BP's profile is **pre-created by the admin** (name, avatar) so friends can write on the wall.
   - Until the reveal, invite screens say "Don't invite <BP>! 🤫".
   - On 3 Dec, BP gets a **printed card** (a printable page we build) whose QR opens a claim link: create a passkey → confetti "Grattis!" splash → their wall.
@@ -317,7 +318,6 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
 - **Profile:**
   - avatar, display name, username slug, plain-text "presentation", status/mood line, optional birthday (day + month)
   - **wall** (others post here; replaces the guestbook)
-  - personal albums
   - friends list + count, best friend, level/title
   - **visitor log: last 10 unique visitors, visible to everyone**, own visits excluded
   - **profile theming**
@@ -325,7 +325,7 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
 - **Shared home timeline:**
   - Your own posts appear there. Wall posts stay on the wall and appear only as a compact event ("Anna wrote on Erik's wall").
   - One feed: posts as cards, events as compact rows between them, OPUI Tabs filter (All / Posts / Events).
-  - Events: new member, now friends, best-friend changes (meme card), status change, photos added, wall post, level up, birthdays, polls.
+  - Events: new member, now friends, best-friend changes (meme card), status change, wall post, level up, birthdays, polls.
 - **Posts:** plain text plus extras (line breaks, auto-links, @mentions, emoji), up to about 6 photos, or **poll mode** (question, 2–6 options, single choice, optional end time, results after voting). Polls are timeline posts only.
 - **Comments:** flat, on posts, wall posts and photos.
 - **Reactions:**
@@ -337,7 +337,7 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
 - **Shoutbox:** global. Desktop side column / mobile OPUI Drawer from a floating button. Latest 200 shown. Polls about every 10 s while open.
 - **PMs:** 1:1 only. OPUI Message bubbles + Inbox block, unread badge, "seen" marker, polling.
 - **Photos:**
-  - Personal albums + **shared albums** anyone can add to (e.g. "Birthday 2026"). Images only.
+  - Only in posts (up to six). Albums were removed on 11 Nov (see the decision log). Images only.
   - Resized and compressed in the browser (WebP, about 2048 px plus a thumbnail), stored in R2.
 - **Friends:** mutual requests, for fun (counts, "now friends" events). No content gating. Anyone can write on any wall.
 - **Best friend** (one, mutual, exclusive, must already be friends):
@@ -458,7 +458,7 @@ D1 has no interactive transactions. Every write is: read, compute effects, then 
   - `invites` (token hash, inviter, **14-day expiry**, used_by).
   - `app_settings` (pulse minimum, maintenance banner).
 - **Social:** `friendships` (low/high pair), `friend_requests`, `bf_requests` (one outgoing per user), `bf_history` (to detect "regained"), `profile_visits` (PK profile+visitor, throttled upsert).
-- **Content:** `posts` (wall_owner_id nullable, kind text|poll), `poll_options`/`poll_votes`, `albums` (personal|shared), `photos` (R2 key, state unattached|ready), `post_photos`, `comments`, `reactions` PK(subject,user,emoji) with the 10 emoji ids in a CHECK, `pm_conversations` (read pointers on the row), `pm_messages`, `shouts`, `activities` (kind, feed_class post|event, coalesce_key), `notifications` (UNIQUE(recipient, group_key) for grouping), `r2_trash`.
+- **Content:** `posts` (wall_owner_id nullable, kind text|poll), `poll_options`/`poll_votes`, `photos` (R2 key, state unattached|ready), `post_photos`, `comments`, `reactions` PK(subject,user,emoji) with the 10 emoji ids in a CHECK, `pm_conversations` (read pointers on the row), `pm_messages`, `shouts`, `activities` (kind, feed_class post|event, coalesce_key), `notifications` (UNIQUE(recipient, group_key) for grouping), `r2_trash`.
 - **Points:** derived from `user_stats` + config at read time. No ledger, so filling in the config later applies to all past activity at once.
 - **Triggers:** subject cleanup, reaction_counts, counters, R2 trash.
 
@@ -469,10 +469,10 @@ D1 has no interactive transactions. Every write is: read, compute effects, then 
 - **`(app)`:**
   - `/` feed with `?tab=all|posts|events&before=`, `/welcome`, `/reveal`, `/approve[/code]`
   - `/s/[id]` (subject permalink + react/comment/edit/delete actions), `/p/[id]`
-  - `/u/[username]` (wall, visitor log, friend/best-friend/status actions), `/u/[username]/{friends,albums}`, `/albums[/id]`, `/photos/[id]`
+  - `/u/[username]` (wall, visitor log, friend/best-friend/status actions), `/u/[username]/friends`, `/photos/[id]`
   - `/notifications`, `/messages[/username]`, `/members`, `/leaderboard`, `/invites`
   - `/settings/{,language,theme,security}`
-  - `/admin/{login-links,bp,bp/card (printable QR card),members/[id],albums,settings}`
+  - `/admin/{login-links,bp,bp/card (printable QR card),members/[id],settings}`
 
 ### Key flows
 
@@ -544,7 +544,7 @@ D1 has no interactive transactions. Every write is: read, compute effects, then 
 | 17 Nov     | Comments + Reactions prototype on posts, wall posts, photos and comments (JS + no-JS e2e)                                                                                                                                                                                                                                    |
 | 18 Nov     | Notifications + pulse + badges; **first prod deploy on fredahead.party**; PR preview pipeline. **Upstream port starts.**                                                                                                                                                                                                     |
 | 19 Nov     | Gap components, PWA manifest, noindex/robots, error pages, axe pass, full Seed e2e; cron Worker; pure best-friend + points modules early if ahead                                                                                                                                                                            |
-| **20 Nov** | **Seed code freeze.** Real-device pass; create BP placeholder + "Födelsedag 2026" shared album in prod                                                                                                                                                                                                                       |
+| **20 Nov** | **Seed code freeze.** Real-device pass; create BP placeholder in prod                                                                                                                                                                                                                                                        |
 | 21 Nov     | Buffer; restore drill on the preview database; user bootstraps the admin in prod                                                                                                                                                                                                                                             |
 | **22 Nov** | **Seed release.** First invites. Monitor budgets.                                                                                                                                                                                                                                                                            |
 | 23 Nov     | Feedback fixes; friends; status line                                                                                                                                                                                                                                                                                         |
