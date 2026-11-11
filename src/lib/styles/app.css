@@ -236,6 +236,20 @@
     min-block-size: 100dvh;
   }
 
+  /* The sticky header's height, rounded up (it measures 54px). */
+  :root {
+    --fh-header-size: 3.5rem;
+  }
+
+  /* Whatever the browser scrolls into view stops below the sticky header
+     instead of behind it: a comment field you tap or tab to, a #s-123 link
+     from a notification. Only on pages that have the header. */
+  html:has(.fh-shell-header) {
+    scroll-padding-block-start: calc(
+      var(--fh-header-size) + var(--ui-space-2, 0.5rem)
+    );
+  }
+
   .fh-shell-header {
     position: sticky;
     inset-block-start: 0;
@@ -331,7 +345,7 @@
     .fh-shell-sidebar {
       display: block;
       position: sticky;
-      inset-block-start: 3.5rem;
+      inset-block-start: var(--fh-header-size);
       align-self: start;
       padding: var(--ui-space-3, 0.75rem);
     }
@@ -786,9 +800,7 @@
 
   .fh-new {
     position: sticky;
-    inset-block-start: calc(
-      var(--fh-header-size, 3.5rem) + var(--ui-space-2, 0.5rem)
-    );
+    inset-block-start: calc(var(--fh-header-size) + var(--ui-space-2, 0.5rem));
     justify-self: center;
     z-index: 2;
   }
@@ -1515,7 +1527,7 @@
       border-radius: var(--ui-radius);
       box-shadow: var(--ui-shadow-surface);
       display: block;
-      inset-block-start: 4.5rem;
+      inset-block-start: calc(var(--fh-header-size) + var(--ui-space-4, 1rem));
       margin-block: var(--ui-space-6, 2rem);
       padding: var(--ui-space-3, 0.75rem);
       position: sticky;
