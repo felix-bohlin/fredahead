@@ -1487,12 +1487,6 @@
   }
 
   /* Messages */
-  .fh-thread-title {
-    align-items: center;
-    display: flex;
-    gap: var(--ui-space-2, 0.5rem);
-  }
-
   .fh-message-tools {
     align-items: center;
     display: flex;
@@ -1504,21 +1498,233 @@
     opacity: 0.6;
   }
 
-  .fh-thread .ui-messages {
-    background: var(--ui-surface);
-    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
-    border-radius: var(--ui-radius);
-    box-shadow: var(--ui-shadow-surface);
-    padding: var(--ui-space-4, 1rem);
+  /* ─── The chat view: the inbox on the side, the open chat next to it ─── */
+
+  /* The view fills the screen under the header; no room for the shout button. */
+  .fh-shell-main:has(> .fh-chat-frame) {
+    padding-block-end: 0;
   }
 
-  .fh-thread .ui-message > .ui-content {
+  .fh-chat-frame {
+    container-type: inline-size;
+  }
+
+  .fh-chat {
+    block-size: calc(100dvb - var(--fh-header-size));
+    display: grid;
+    grid-template-columns: minmax(15rem, 21rem) minmax(0, 1fr);
+    min-block-size: 24rem;
+  }
+
+  .fh-chat-side {
+    background: var(--ui-surface);
+    border-inline-end: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
+  .fh-chat-side-head {
+    align-items: center;
+    display: flex;
+    gap: var(--ui-space-2, 0.5rem);
+    justify-content: space-between;
+    padding: var(--ui-space-3, 0.75rem) var(--ui-space-3, 0.75rem)
+      var(--ui-space-2, 0.5rem);
+  }
+
+  .fh-chat-heading {
+    font-size: var(--ui-font-size-600, 1.5rem);
+    margin: 0;
+  }
+
+  .fh-chat-search {
+    padding: 0 var(--ui-space-3, 0.75rem) var(--ui-space-2, 0.5rem);
+  }
+
+  .fh-chat-search .ui-text-field {
+    inline-size: 100%;
+  }
+
+  .fh-chat-list {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 var(--ui-space-2, 0.5rem) var(--ui-space-2, 0.5rem);
+
+    & a {
+      border-radius: var(--ui-radius);
+    }
+
+    /* The open chat: a yellow sticker, like the current page in the menu. */
+    & a[aria-current="page"] {
+      background: var(--fh-highlight);
+      box-shadow: inset 0 0 0 var(--ui-border-width, 2px) var(--ui-border-color);
+      color: var(--ui-text);
+    }
+
+    & a[data-unread] .ui-text p:first-child {
+      font-weight: 700;
+    }
+
+    & .ui-text p {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & .ui-end {
+      align-items: center;
+      display: flex;
+    }
+  }
+
+  .fh-chat-when {
+    font-size: var(--ui-font-size-caption, 0.75rem);
+    white-space: nowrap;
+  }
+
+  .fh-chat-note {
+    margin: 0;
+    padding: var(--ui-space-3, 0.75rem);
+  }
+
+  .fh-chat-pane {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+
+  .fh-chat-welcome {
+    display: grid;
+    flex: 1;
+    padding: var(--ui-space-6, 2rem) var(--ui-space-4, 1rem);
+    place-items: center;
+  }
+
+  .fh-chat-thread {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
+  .fh-chat-head {
+    align-items: center;
+    background: var(--ui-surface);
+    border-block-end: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    display: flex;
+    gap: var(--ui-space-2, 0.5rem);
+    padding: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
+
+    /* The details button sits at the far end. */
+    & > .ui-button:last-child {
+      margin-inline-start: auto;
+    }
+  }
+
+  .fh-chat-title-group {
+    margin: 0;
+    min-inline-size: 0;
+
+    & p {
+      font-size: var(--ui-font-size-caption, 0.75rem);
+      margin: 0;
+    }
+  }
+
+  .fh-chat-title {
+    font-size: var(--ui-font-size-500, 1.25rem);
+    margin: 0;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Only on a phone, where the inbox and the chat take turns. */
+  .fh-chat-back {
+    display: none;
+  }
+
+  .fh-chat-scroll {
+    flex: 1;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--ui-space-3, 0.75rem) var(--ui-space-4, 1rem);
+    scroll-padding-block: var(--ui-space-4, 1rem);
+  }
+
+  .fh-chat-older {
+    display: flex;
+    justify-content: center;
+    margin-block-end: var(--ui-space-3, 0.75rem);
+  }
+
+  .fh-chat-empty {
+    margin-block: var(--ui-space-6, 2rem);
+    text-align: center;
+  }
+
+  .fh-chat-compose {
+    background: var(--ui-surface);
+    border-block-start: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    padding: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
+
+    & p {
+      margin: 0;
+    }
+
+    & textarea {
+      max-block-size: 10rem;
+    }
+  }
+
+  .fh-chat-thread .ui-message > .ui-content {
     border: var(--ui-border-width, 2px) solid var(--ui-border-color);
     box-shadow: var(--ui-shadow-control);
   }
 
-  .fh-thread .ui-message:not(.ui-outgoing) > .ui-content {
+  .fh-chat-thread .ui-message:not(.ui-outgoing) > .ui-content {
     background: var(--fh-mint);
+  }
+
+  .fh-chat-info-who {
+    align-items: center;
+    text-align: center;
+  }
+
+  .fh-chat-info-name {
+    font-size: var(--ui-font-size-500, 1.25rem);
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .fh-new-chat {
+    --_max-inline-size: 30rem;
+
+    inline-size: 100%;
+  }
+
+  @container (inline-size < 44rem) {
+    .fh-chat {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fh-chat[data-thread] > .fh-chat-side,
+    .fh-chat:not([data-thread]) > .fh-chat-pane {
+      display: none;
+    }
+
+    .fh-chat-side {
+      border-inline-end: none;
+    }
+
+    .fh-chat-back {
+      display: inline-flex;
+    }
   }
 
   .fh-seen {
@@ -1526,18 +1732,18 @@
   }
 
   /* Group chats */
+  /* The group's members, one per row in its details drawer. */
   .fh-group-members {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
+    display: grid;
+    gap: var(--ui-space-2, 0.5rem);
     list-style: none;
     margin: 0;
     padding: 0;
 
     li {
       align-items: center;
-      display: inline-flex;
-      gap: var(--ui-space-1, 0.25rem);
+      display: flex;
+      gap: var(--ui-space-2, 0.5rem);
     }
   }
 

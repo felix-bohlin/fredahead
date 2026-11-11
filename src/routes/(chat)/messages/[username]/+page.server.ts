@@ -23,7 +23,7 @@ export const load: PageServerLoad = async ({
   url,
   depends,
 }) => {
-  depends("pm:thread")
+  depends("pm:thread", "chat:poll")
   const me = locals.user!
   const other = await otherOf(params.username, me.id)
   const before = Number(url.searchParams.get("before")) || undefined
@@ -43,6 +43,7 @@ export const load: PageServerLoad = async ({
   return {
     now: Date.now(),
     other: {
+      id: other.id,
       username: other.username,
       displayName: other.displayName,
       avatarKey: other.avatarKey,

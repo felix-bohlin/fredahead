@@ -1,8 +1,10 @@
 /**
  * The inbox as people see it: private conversations and group chats in one
- * list, newest first. Shared by /messages and the header's messages popover.
+ * list, newest first. Shared by the chat view and the header's messages popover.
  */
+import { and, eq, ne } from "drizzle-orm"
 import type { Db } from "../db/client.ts"
+import { users } from "../db/schema.ts"
 import { groupsOf, groupThread } from "./groups.ts"
 import { inbox, thread } from "./messages.ts"
 import { profileByUsername } from "./profiles.ts"
@@ -87,3 +89,17 @@ export async function peek(
 }
 
 export type Peek = NonNullable<Awaited<ReturnType<typeof peek>>>
+
+/** Who a new chat can be with: every other active member, by name. */
+export function chatPeople(db: Db, viewerId: number) {
+  return db
+    .select({
+      id: users.id,
+      username: users.username,
+      displayName: users.displayName,
+      avatarKey: users.avatarKey,
+    })
+    .from(users)
+    .where(and(eq(users.status, "active"), ne(users.id, viewerId)))
+    .orderBy(users.displayName)
+}

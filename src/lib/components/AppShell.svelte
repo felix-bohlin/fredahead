@@ -284,8 +284,9 @@
   </div>
 </div>
 
-<!-- Not where it would be in the way: the shoutbox page, the splash, the card. -->
-{#if !["/shouts", "/reveal", "/admin/bp/card"].includes(page.url.pathname)}
+<!-- Not where it would be in the way: the shoutbox page, the splash, the card,
+     and the chat view (it would sit on the send button). -->
+{#if !["/shouts", "/reveal", "/admin/bp/card"].includes(page.url.pathname) && !page.route.id?.startsWith("/(chat)")}
   <Button
     class={["fh-shout-fab", page.url.pathname === "/" && "fh-shout-fab-home"]}
     href="/shouts"

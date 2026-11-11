@@ -26,7 +26,7 @@ export const load: PageServerLoad = async ({
   url,
   depends,
 }) => {
-  depends("group:thread")
+  depends("group:thread", "chat:poll")
   const me = locals.user!
   const id = groupId(params.id)
   const before = Number(url.searchParams.get("before")) || undefined

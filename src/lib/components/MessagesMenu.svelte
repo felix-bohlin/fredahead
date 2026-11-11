@@ -13,6 +13,7 @@
   import PopoverHeader from "#lib/opui-next/components/Popover/PopoverHeader.svelte"
   import PopoverTitle from "#lib/opui-next/components/Popover/PopoverTitle.svelte"
   import { tick } from "svelte"
+  import { enterSends, hrefOf, keyOf, lastLine, nameOf } from "#lib/client/chat.svelte.ts"
   import { pulse } from "#lib/client/pulse.svelte.ts"
   import Icon from "#lib/components/Icon.svelte"
   import RelativeTime from "#lib/components/RelativeTime.svelte"
@@ -37,21 +38,6 @@
   let draft = $state("")
   let sending = $state(false)
   let sendProblem = $state<string | null>(null)
-
-  const keyOf = (item: Conversation) => (item.type === "pm" ? `pm-${item.other.username}` : `group-${item.id}`)
-  const hrefOf = (item: Conversation) => (item.type === "pm" ? `/messages/${item.other.username}` : `/groups/${item.id}`)
-  const queryOf = (item: Conversation) => (item.type === "pm" ? `with=${item.other.username}` : `group=${item.id}`)
-  const nameOf = (item: Conversation) => (item.type === "pm" ? item.other.displayName : item.name)
-  const excerpt = (text: string) => (text.length > 60 ? `${text.slice(0, 57).trimEnd()}…` : text)
-  function lastLine(item: Conversation) {
-    if (item.type === "group" && item.lastBody === null) return m.group_no_messages()
-    const who = item.lastFromMe
-      ? `${m.messages_you()} `
-      : item.type === "group" && item.lastSenderName
-        ? `${item.lastSenderName}: `
-        : ""
-    return who + excerpt(item.lastBody ?? "")
-  }
 
   async function loadList() {
     if (status !== "ready") status = "loading"
@@ -102,6 +88,8 @@
     const list = document.getElementById(id)?.querySelector(".fh-pm-thread")
     list?.scrollTo({ top: list.scrollHeight })
   }
+
+  const queryOf = (item: Conversation) => (item.type === "pm" ? `with=${item.other.username}` : `group=${item.id}`)
 
   async function openConversation(item: Conversation) {
     open = { key: keyOf(item), query: queryOf(item) }
@@ -238,13 +226,7 @@
               bind:value={draft}
               error={!!sendProblem}
               endText={sendProblem ?? undefined}
-              onkeydown={(event: KeyboardEvent) => {
-                // Enter sends, Shift+Enter is a new line (it's a chat box).
-                if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
-                  event.preventDefault()
-                  ;(event.currentTarget as HTMLElement).closest("form")?.requestSubmit()
-                }
-              }}
+              onkeydown={enterSends}
             />
             <Button type="submit" size="small" variant="filled" color="primary" disabled={sending}>
               <Icon name="send" /><span class="ui-sr-only">{m.thread_send()}</span>

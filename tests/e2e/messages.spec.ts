@@ -3,6 +3,9 @@ import { adminLink, visit } from "./helpers.ts"
 
 test.describe.configure({ mode: "serial" })
 
+/** The open chat's messages (the inbox beside it repeats the newest line). */
+const chat = (page: Page) => page.locator(".fh-chat-scroll")
+
 async function loginAs(browser: Browser, username: string, name: string) {
   const context = await browser.newContext({ locale: "sv-SE" })
   const page = await context.newPage()
@@ -34,7 +37,9 @@ test("a private conversation: unread badge, reply, seen, a reaction", async ({
     .getByRole("textbox", { name: "Skriv till Bo Brev" })
     .fill("Hej Bo! Fika på fredag?")
   await anna.page.getByRole("button", { name: "Skicka" }).click()
-  await expect(anna.page.getByText("Hej Bo! Fika på fredag?")).toBeVisible()
+  await expect(
+    chat(anna.page).getByText("Hej Bo! Fika på fredag?"),
+  ).toBeVisible()
   await expect(
     anna.page.getByRole("textbox", { name: "Skriv till Bo Brev" }),
   ).toHaveValue("")
@@ -46,9 +51,10 @@ test("a private conversation: unread badge, reply, seen, a reaction", async ({
     .getByRole("link", { name: /Meddelanden/ })
   await expect(messagesLink).toContainText("1 olästa")
   await messagesLink.click()
-  await expect(bo.page.locator(".fh-unread")).toContainText("Anna Brev")
-  await bo.page.getByRole("link", { name: /Anna Brev/ }).click()
-  await expect(bo.page.getByText("Hej Bo! Fika på fredag?")).toBeVisible()
+  const inbox = bo.page.getByRole("region", { name: "Meddelanden" })
+  await expect(inbox.locator("a[data-unread]")).toContainText("Anna Brev")
+  await inbox.getByRole("link", { name: /Anna Brev/ }).click()
+  await expect(chat(bo.page).getByText("Hej Bo! Fika på fredag?")).toBeVisible()
   await bo.page.locator("html[data-hydrated]").waitFor({ state: "attached" })
   // Reading clears the badge.
   await expect(messagesLink).not.toContainText("olästa")
@@ -68,10 +74,14 @@ test("a private conversation: unread badge, reply, seen, a reaction", async ({
   await expect(
     bo.page.getByRole("textbox", { name: "Skriv till Anna Brev" }),
   ).toBeFocused()
-  await expect(bo.page.getByText("Gärna! ☕", { exact: true })).toBeVisible()
+  await expect(
+    chat(bo.page).getByText("Gärna! ☕", { exact: true }),
+  ).toBeVisible()
 
   await anna.page.bringToFront()
-  await expect(anna.page.getByText("Gärna! ☕", { exact: true })).toBeVisible({
+  await expect(
+    chat(anna.page).getByText("Gärna! ☕", { exact: true }),
+  ).toBeVisible({
     timeout: 15_000,
   })
   await expect(
@@ -81,7 +91,7 @@ test("a private conversation: unread badge, reply, seen, a reaction", async ({
       .getByRole("button", { name: "Hjärta, 1" }),
   ).toBeVisible()
   await anna.page.reload()
-  await expect(anna.page.getByText("Sett ✓")).toBeVisible()
+  await expect(chat(anna.page).getByText("Sett ✓")).toBeVisible()
 
   await anna.context.close()
   await bo.context.close()
@@ -118,7 +128,7 @@ test("a second press on send while the first is on its way sends nothing more", 
   )
 
   release()
-  await expect(anna.page.getByText("Bara en gång, tack")).toHaveCount(1)
+  await expect(chat(anna.page).getByText("Bara en gång, tack")).toHaveCount(1)
   await expect(send).not.toHaveAttribute("aria-disabled")
   await expect(field).toHaveValue("")
   expect(posts).toBe(1)
@@ -127,7 +137,7 @@ test("a second press on send while the first is on its way sends nothing more", 
   await anna.page.unroute("**/messages/pm_bo?/send")
   await field.fill("En till går bra")
   await send.click()
-  await expect(anna.page.getByText("En till går bra")).toBeVisible()
+  await expect(chat(anna.page).getByText("En till går bra")).toBeVisible()
   await anna.context.close()
 })
 
@@ -143,7 +153,7 @@ test("the header's messages popover: read and reply in place, then go to the inb
     .fill("Tjena Dan, kollat in popovern?")
   await cia.page.getByRole("button", { name: "Skicka" }).click()
   await expect(
-    cia.page.getByText("Tjena Dan, kollat in popovern?"),
+    chat(cia.page).getByText("Tjena Dan, kollat in popovern?"),
   ).toBeVisible()
   await cia.context.close()
 
@@ -188,4 +198,79 @@ test("the header's messages popover: read and reply in place, then go to the inb
   await expect(dan.page).toHaveURL("/messages")
   await expect(popover).toBeHidden()
   await dan.context.close()
+})
+
+test("the chat view: start chats from the dialog and hop between them in place", async ({
+  browser,
+}) => {
+  const eva = await loginAs(browser, "pm_eva", "Eva Snack")
+  await loginAs(browser, "pm_fia", "Fia Snack").then((who) =>
+    who.context.close(),
+  )
+  await loginAs(browser, "pm_gus", "Gus Snack").then((who) =>
+    who.context.close(),
+  )
+  const page = eva.page
+  await visit(page, "/messages")
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" })
+
+  // "Nytt snack" opens a dialog: search, pick a person, and the chat opens beside the inbox.
+  await page.getByRole("button", { name: "Nytt snack" }).click()
+  const dialog = page.getByRole("dialog", { name: "Nytt meddelande" })
+  await dialog
+    .getByRole("searchbox", { name: "Sök bland Fredaheadarna" })
+    .fill("fia")
+  await expect(dialog.getByRole("link", { name: /Gus Snack/ })).toHaveCount(0)
+  await dialog.getByRole("link", { name: /Fia Snack/ }).click()
+  await expect(page).toHaveURL("/messages/pm_fia")
+  await expect(dialog).toBeHidden()
+  await expect(
+    page.getByRole("heading", { name: "Fia Snack", level: 1 }),
+  ).toBeVisible()
+  // Enter sends.
+  const toFia = page.getByRole("textbox", { name: "Skriv till Fia Snack" })
+  await toFia.fill("Hej Fia!")
+  await toFia.press("Enter")
+  await expect(chat(page).getByText("Hej Fia!")).toBeVisible()
+  await expect(toFia).toHaveValue("")
+
+  await page.getByRole("button", { name: "Nytt snack" }).click()
+  await dialog.getByRole("link", { name: /Gus Snack/ }).click()
+  await expect(page).toHaveURL("/messages/pm_gus")
+  const toGus = page.getByRole("textbox", { name: "Skriv till Gus Snack" })
+  await toGus.fill("Tjena Gus!")
+  await page.getByRole("button", { name: "Skicka" }).click()
+  await expect(chat(page).getByText("Tjena Gus!")).toBeVisible()
+
+  // Both are in the inbox beside the chat; one click goes back to Fia's.
+  const inbox = page.getByRole("region", { name: "Meddelanden" })
+  await inbox.getByRole("link", { name: /Fia Snack/ }).click()
+  await expect(page).toHaveURL("/messages/pm_fia")
+  await expect(chat(page).getByText("Hej Fia!")).toBeVisible()
+  await expect(inbox.getByRole("link", { name: /Fia Snack/ })).toHaveAttribute(
+    "aria-current",
+    "page",
+  )
+
+  // The details drawer turns the chat into a group, with Fia already ticked.
+  await page.getByRole("button", { name: "Om snacket" }).click()
+  const info = page.getByRole("dialog", { name: "Om snacket" })
+  await info
+    .getByRole("button", { name: "Gör en gruppchatt med Fia Snack" })
+    .click()
+  await expect(info).toBeHidden()
+  const group = page.getByRole("dialog", { name: "Ny gruppchatt" })
+  await expect(group.getByLabel("Fia Snack")).toBeChecked()
+  await group.getByLabel("Gruppens namn").fill("Snackgänget")
+  await group.getByRole("button", { name: "Skapa gruppen" }).click()
+  // Too few: the problem shows in the dialog, nothing is lost.
+  await expect(group.getByText(/Välj minst två personer/)).toBeVisible()
+  await group.getByLabel("Gus Snack").check()
+  await group.getByRole("button", { name: "Skapa gruppen" }).click()
+  await expect(page).toHaveURL(/\/groups\/\d+$/)
+  await expect(
+    page.getByRole("heading", { name: "Snackgänget", level: 1 }),
+  ).toBeVisible()
+  await expect(inbox.getByRole("link", { name: /Snackgänget/ })).toBeVisible()
+  await eva.context.close()
 })

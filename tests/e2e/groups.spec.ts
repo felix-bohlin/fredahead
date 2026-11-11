@@ -4,6 +4,9 @@ import { adminLink, toast, visit } from "./helpers.ts"
 
 test.describe.configure({ mode: "serial" })
 
+/** The open chat's messages (the inbox beside it repeats the newest line). */
+const chat = (page: Page) => page.locator(".fh-chat-scroll")
+
 async function loginAs(browser: Browser, username: string, name: string) {
   const context = await browser.newContext({ locale: "sv-SE" })
   const page = await context.newPage()
@@ -30,21 +33,22 @@ test("a group chat: start it, talk, react, rename, leave", async ({
 
   // Anna starts it from the inbox: a name and two people.
   await visit(anna.page, "/messages")
-  await anna.page.getByRole("link", { name: /Fixa en gruppchatt/ }).click()
-  await expect(anna.page).toHaveURL("/groups/new")
-  await anna.page.getByLabel("Gruppens namn").fill("Fikagänget")
+  await anna.page.locator("html[data-hydrated]").waitFor({ state: "attached" })
+  await anna.page.getByRole("button", { name: /Fixa en gruppchatt/ }).click()
+  const dialog = anna.page.getByRole("dialog", { name: "Ny gruppchatt" })
+  await dialog.getByLabel("Gruppens namn").fill("Fikagänget")
   // The search narrows the list; ticked people stay ticked.
-  await anna.page.getByLabel("Sök bland Fredaheadarna").fill("grupp")
-  await anna.page.getByLabel("Erik Grupp").check()
-  await anna.page.getByLabel("Cia Grupp").check()
-  await anna.page.getByRole("button", { name: "Skapa gruppen" }).click()
+  await dialog.getByLabel("Sök bland Fredaheadarna").fill("grupp")
+  await dialog.getByLabel("Erik Grupp").check()
+  await dialog.getByLabel("Cia Grupp").check()
+  await dialog.getByRole("button", { name: "Skapa gruppen" }).click()
   await expect(anna.page).toHaveURL(/\/groups\/\d+$/)
   const groupUrl = new URL(anna.page.url()).pathname
   await expect(
-    anna.page.getByRole("heading", { name: /Fikagänget/ }),
+    anna.page.getByRole("heading", { name: "Fikagänget", level: 1 }),
   ).toBeVisible()
   await expect(
-    anna.page.getByText(
+    chat(anna.page).getByText(
       "Anna Grupp drog igång gruppen med Erik Grupp och Cia Grupp",
     ),
   ).toBeVisible()
@@ -54,7 +58,7 @@ test("a group chat: start it, talk, react, rename, leave", async ({
     .getByRole("textbox", { name: "Skriv till Fikagänget" })
     .fill("Fika på fredag? @gc_erik")
   await anna.page.getByRole("button", { name: "Skicka" }).click()
-  await expect(anna.page.getByText("Fika på fredag?")).toBeVisible()
+  await expect(chat(anna.page).getByText("Fika på fredag?")).toBeVisible()
 
   // Erik: an unread conversation, a notification for being added and mentioned.
   await pollNow(erik.page)
@@ -70,7 +74,7 @@ test("a group chat: start it, talk, react, rename, leave", async ({
     .getByRole("link", { name: /Anna Grupp nämnde dig i en gruppchatt/ })
     .click()
   await expect(erik.page).toHaveURL(new RegExp(`${groupUrl}#s-\\d+$`))
-  await expect(erik.page.getByText("Fika på fredag?")).toBeVisible()
+  await expect(chat(erik.page).getByText("Fika på fredag?")).toBeVisible()
   await erik.page.locator("html[data-hydrated]").waitFor({ state: "attached" })
   await expect(messagesLink).not.toContainText("olästa")
 
@@ -82,7 +86,7 @@ test("a group chat: start it, talk, react, rename, leave", async ({
   await bubble.getByRole("button", { name: "Hjärta", exact: true }).click()
   await expect(bubble.getByRole("button", { name: "Hjärta, 1" })).toBeVisible()
   await visit(anna.page, groupUrl)
-  await expect(anna.page.getByText("Sett av Erik Grupp ✓")).toBeVisible()
+  await expect(chat(anna.page).getByText("Sett av Erik Grupp ✓")).toBeVisible()
   await visit(anna.page, "/notifications")
   await anna.page
     .getByRole("link", {
@@ -91,8 +95,12 @@ test("a group chat: start it, talk, react, rename, leave", async ({
     .click()
   await expect(anna.page).toHaveURL(new RegExp(`${groupUrl}#s-\\d+$`))
 
-  // Accessibility of the group page (with the settings open).
-  await anna.page.getByText("Gruppgrejer", { exact: true }).click()
+  // Accessibility of the group page (with the settings drawer open).
+  await anna.page.locator("html[data-hydrated]").waitFor({ state: "attached" })
+  await anna.page.getByRole("button", { name: "Gruppgrejer" }).click()
+  await anna.page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.playState !== "running"),
+  )
   const axe = await new AxeBuilder({ page: anna.page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze()
@@ -105,23 +113,26 @@ test("a group chat: start it, talk, react, rename, leave", async ({
   ).toEqual([])
 
   // Erik renames it; everyone sees a line.
-  await erik.page.getByText("Gruppgrejer", { exact: true }).click()
+  await erik.page.getByRole("button", { name: "Gruppgrejer" }).click()
   await erik.page.getByLabel("Gruppens namn").fill("Fredagsfika")
   await erik.page.getByRole("button", { name: "Byt namn" }).click()
   await expect(toast(erik.page, "Nytt namn, snyggt!")).toBeVisible()
   await expect(
-    erik.page.getByText("Erik Grupp döpte om gruppen till ”Fredagsfika”"),
+    chat(erik.page).getByText("Erik Grupp döpte om gruppen till ”Fredagsfika”"),
   ).toBeVisible()
 
   // Cia leaves; it's gone from her inbox, and the others see a line.
   await visit(cia.page, groupUrl)
-  await cia.page.getByText("Gruppgrejer", { exact: true }).click()
+  await cia.page.locator("html[data-hydrated]").waitFor({ state: "attached" })
+  await cia.page.getByRole("button", { name: "Gruppgrejer" }).click()
   cia.page.once("dialog", (dialog) => dialog.accept())
   await cia.page.getByRole("button", { name: "Lämna gruppen" }).click()
   await expect(cia.page).toHaveURL("/messages")
   await expect(cia.page.getByText("Fredagsfika")).toHaveCount(0)
   await visit(anna.page, groupUrl)
-  await expect(anna.page.getByText("Cia Grupp drog från gruppen")).toBeVisible()
+  await expect(
+    chat(anna.page).getByText("Cia Grupp drog från gruppen"),
+  ).toBeVisible()
   // Not a member: no such group.
   const gone = await cia.page.goto(groupUrl)
   expect(gone?.status()).toBe(404)
@@ -139,7 +150,7 @@ test("a reaction on a private message links to the conversation", async ({
     .getByRole("textbox", { name: "Skriv till Ben Pling" })
     .fill("Pling!")
   await ana.page.getByRole("button", { name: "Skicka" }).click()
-  await expect(ana.page.getByText("Pling!")).toBeVisible()
+  await expect(chat(ana.page).getByText("Pling!")).toBeVisible()
 
   await visit(ben.page, "/messages/pmn_ana")
   const bubble = ben.page.locator('[id^="s-"]').filter({ hasText: "Pling!" })
