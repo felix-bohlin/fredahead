@@ -8,6 +8,7 @@
   import { swallowClickThrough } from "#lib/client/click-through.ts"
   import { reactors } from "#lib/client/reactors.svelte.ts"
   import ReactorList from "#lib/components/ReactorList.svelte"
+  import SkeletonRows from "#lib/components/SkeletonRows.svelte"
   import { m } from "#lib/paraglide/messages.js"
 
   const ID = "fh-reactors-drawer"
@@ -47,7 +48,7 @@
     {:else if reactors.groups}
       <ReactorList groups={reactors.groups} heading="h3" />
     {:else}
-      <p class="fh-muted" aria-busy="true">{m.loading()}</p>
+      <SkeletonRows />
     {/if}
   </DrawerContent>
 </Drawer>

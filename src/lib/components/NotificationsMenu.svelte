@@ -8,6 +8,7 @@
   import { ListItem, Menu } from "opui-css/svelte"
   import { markNotificationsRead } from "#lib/client/notifications.ts"
   import NotificationLine from "#lib/components/NotificationLine.svelte"
+  import SkeletonRows from "#lib/components/SkeletonRows.svelte"
   import { actorName, type NotificationItem, notificationHref } from "#lib/components/notification-text.ts"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { m } from "#lib/paraglide/messages.js"
@@ -65,7 +66,7 @@
   {:else if status === "failed"}
     <li class="fh-notif-menu-note fh-error">{m.notifications_failed()}</li>
   {:else}
-    <li class="fh-notif-menu-note fh-muted" aria-busy="true">{m.loading()}</li>
+    <SkeletonRows item />
   {/if}
   <ListItem href="/notifications" borderTop>{m.notifications_see_all()}</ListItem>
 </Menu>

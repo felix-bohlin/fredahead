@@ -6,6 +6,7 @@
   import { page } from "$app/state"
   import { pulse } from "#lib/client/pulse.svelte.ts"
   import Composer from "#lib/components/Composer.svelte"
+  import SkeletonRows from "#lib/components/SkeletonRows.svelte"
   import FeedEvent from "#lib/components/FeedEvent.svelte"
   import FeedEventGroup from "#lib/components/FeedEventGroup.svelte"
   import KrypinCard from "#lib/components/KrypinCard.svelte"
@@ -67,8 +68,10 @@
   const wide = new MediaQuery("width >= 76rem", false)
 
   // The button goes away once pressed: focus the newest post, and say so.
+  let refreshing = $state(false)
   async function showNew() {
-    await invalidateAll()
+    refreshing = true
+    await invalidateAll().finally(() => (refreshing = false))
     tabStatus = m.feed_updated()
     await tick()
     const first = document.querySelector<HTMLElement>(".fh-feed > :is(article, div, section)")
@@ -148,7 +151,7 @@
     </form>
 
     {#if fresh}
-      <Button class="fh-new" size="small" variant="filled" color="primary" onclick={showNew}>
+      <Button class="fh-new" size="small" variant="filled" color="primary" aria-busy={refreshing || undefined} onclick={showNew}>
         {m.feed_new()} · {m.feed_show_new()}
       </Button>
     {/if}
@@ -212,7 +215,7 @@
     <h2 id="fh-home-shouts-title">📣 {m.shoutbox_title()}</h2>
     {#if wide.current}
       {#await import("#lib/components/Shoutbox.svelte")}
-        <p class="fh-muted">{m.loading()}</p>
+        <SkeletonRows count={4} />
       {:then { default: Shoutbox }}
         <Shoutbox me={data.user} live={false} />
       {/await}

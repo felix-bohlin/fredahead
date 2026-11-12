@@ -11,6 +11,7 @@
   import { enterSends, excerpt, typingPinger, typingText, newChat } from "#lib/client/chat.svelte.ts"
   import { swallowClickThrough } from "#lib/client/click-through.ts"
   import { feelKnuff } from "#lib/client/knuff.ts"
+  import { once } from "#lib/client/once.ts"
   import { longPress } from "#lib/client/long-press.ts"
   import { pulse } from "#lib/client/pulse.svelte.ts"
   import { confirmToast, keepFocus, withToast } from "#lib/client/toast.ts"
@@ -68,10 +69,10 @@
         toast.info(m.knuff_got({ name: data.other.displayName }))
     })
   })
-  const sendKnuff: SubmitFunction = () => async ({ result }) => {
+  const sendKnuff: SubmitFunction = once(() => async ({ result }) => {
     if (result.type === "success") confirmToast(m.knuff_sent({ name: data.other.displayName }))
     else if (result.type === "failure") toast.warning(m.knuff_wait())
-  }
+  })
 
   // The "new since you last looked" line: above the first message from
   // others past where your reading stopped, as it was when you opened the

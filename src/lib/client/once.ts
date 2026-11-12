@@ -3,7 +3,9 @@
  * second press on "Skicka" (or Enter) used to post the same thing twice,
  * because nothing showed that the first press was on its way. Until the
  * answer is back and the page has updated, further submits are dropped and
- * the submit buttons are dimmed.
+ * the submit buttons are dimmed. If the answer takes a moment, the button
+ * that sent it (or the first one, for Enter) also spins: OPUI draws a
+ * spinner on anything aria-busy. Not at once, so a quick send doesn't flicker.
  *
  * Wraps another submit function, or SvelteKit's default update when there is
  * none. Without JavaScript nothing changes.
@@ -11,6 +13,9 @@
 import type { SubmitFunction } from "$app/forms"
 
 const sending = new WeakSet<HTMLFormElement>()
+const spinners = new WeakMap<HTMLFormElement, ReturnType<typeof setTimeout>>()
+/** How long a send may take before its button spins. */
+const SPIN_AFTER_MS = 200
 
 function submitButtons(form: HTMLFormElement) {
   return [...form.elements].filter(
@@ -19,20 +24,34 @@ function submitButtons(form: HTMLFormElement) {
   )
 }
 
-function hold(form: HTMLFormElement) {
+function hold(form: HTMLFormElement, submitter: HTMLElement | null) {
   sending.add(form)
   form.dataset.sending = ""
+  const buttons = submitButtons(form)
   // aria-disabled, not disabled: the button keeps the keyboard focus, and
   // Svelte stays the only one writing `disabled`.
-  for (const button of submitButtons(form))
-    button.setAttribute("aria-disabled", "true")
+  for (const button of buttons) button.setAttribute("aria-disabled", "true")
+  const spinning =
+    submitter instanceof HTMLButtonElement ? submitter : buttons[0]
+  if (spinning)
+    spinners.set(
+      form,
+      setTimeout(
+        () => spinning.setAttribute("aria-busy", "true"),
+        SPIN_AFTER_MS,
+      ),
+    )
 }
 
 function release(form: HTMLFormElement) {
   sending.delete(form)
   delete form.dataset.sending
-  for (const button of submitButtons(form))
+  clearTimeout(spinners.get(form))
+  spinners.delete(form)
+  for (const button of submitButtons(form)) {
     button.removeAttribute("aria-disabled")
+    button.removeAttribute("aria-busy")
+  }
 }
 
 export function once(submit?: SubmitFunction): SubmitFunction {
@@ -42,7 +61,7 @@ export function once(submit?: SubmitFunction): SubmitFunction {
       input.cancel()
       return
     }
-    hold(form)
+    hold(form, input.submitter)
     let cancelled = false
     let after: Awaited<ReturnType<SubmitFunction>>
     try {

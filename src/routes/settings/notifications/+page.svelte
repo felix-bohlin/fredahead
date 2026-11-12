@@ -58,7 +58,7 @@
       <h2 id="push-device-title">{m.push_this_device()}</h2>
       <noscript><p>{m.push_js_required()}</p></noscript>
       <!-- One status for everything, failures included, so all of it is announced. -->
-      <p role="status">{failed ? m.push_failed() : current === "checking" ? m.loading() : status[current]()}</p>
+      <p role="status" aria-busy={(!failed && current === "checking") || undefined}>{failed ? m.push_failed() : current === "checking" ? m.loading() : status[current]()}</p>
       {#if current === "on" || current === "off"}
         <Button variant={current === "on" ? "outlined" : "filled"} color="primary" aria-disabled={busy || undefined} aria-busy={busy || undefined} onclick={toggle}>
           {current === "on" ? m.push_turn_off() : m.push_turn_on()}

@@ -29,6 +29,7 @@
   import { pulse } from "#lib/client/pulse.svelte.ts"
   import { shoutbox } from "#lib/client/shoutbox.svelte.ts"
   import Icon from "#lib/components/Icon.svelte"
+  import SkeletonRows from "#lib/components/SkeletonRows.svelte"
   import Mascot from "#lib/components/Mascot.svelte"
   import MemberCounter from "#lib/components/MemberCounter.svelte"
   import Ticker from "#lib/components/Ticker.svelte"
@@ -404,7 +405,7 @@
     <!-- Loaded on first open, so it isn't part of every page's JavaScript. -->
     {#if shoutsOpen}
       {#await import("#lib/components/Shoutbox.svelte")}
-        <p class="fh-muted">{m.loading()}</p>
+        <SkeletonRows count={4} />
       {:then { default: Shoutbox }}
         <Shoutbox me={user} />
       {/await}

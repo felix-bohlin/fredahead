@@ -39,7 +39,8 @@
 
   <figure class="fh-photo">
     <!-- The image's alt is the link's name; "open in full size" is added, not swapped in. -->
-    <a href={mediaUrl("photo", photo.key, "f")}>
+    <!-- A shimmer behind the photo until it's in (OPUI-next Skeleton). -->
+    <a class="ui-skeleton" href={mediaUrl("photo", photo.key, "f")}>
       <img
         src={mediaUrl("photo", photo.key, "f")}
         alt={photo.caption ?? m.photo_alt({ name: photo.uploaderName })}

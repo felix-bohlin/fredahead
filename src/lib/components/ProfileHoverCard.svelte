@@ -13,6 +13,7 @@
   import { tick } from "svelte"
   import { afterNavigate } from "$app/navigation"
   import MoodBadge from "#lib/components/MoodBadge.svelte"
+  import SkeletonRows from "#lib/components/SkeletonRows.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { parseMood } from "#lib/domain/moods.ts"
   import { profileUsername } from "#lib/domain/profile-links.ts"
@@ -225,6 +226,6 @@
   {:else if status === "failed"}
     <p class="fh-muted">{m.hovercard_failed()}</p>
   {:else}
-    <p class="fh-muted" aria-busy="true">{m.loading()}</p>
+    <SkeletonRows count={1} />
   {/if}
 </div>

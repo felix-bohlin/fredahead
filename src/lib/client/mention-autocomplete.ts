@@ -183,8 +183,11 @@ export function mentionAutocomplete(): Attachment<
     }
 
     const onInput = () => void update()
+    // Fetch the members on focus, so the first "@" suggests straight away.
+    const onFocus = () => void loadMembers()
     const onBlur = () => close()
     const onScroll = () => open && place()
+    field.addEventListener("focus", onFocus, { once: true })
     field.addEventListener("input", onInput)
     field.addEventListener("click", onInput)
     field.addEventListener("keydown", onKeydown)
@@ -198,6 +201,7 @@ export function mentionAutocomplete(): Attachment<
 
     return () => {
       close()
+      field.removeEventListener("focus", onFocus)
       field.removeEventListener("input", onInput)
       field.removeEventListener("click", onInput)
       field.removeEventListener("keydown", onKeydown)

@@ -13,6 +13,7 @@
   import { once } from "#lib/client/once.ts"
   import { shoutbox } from "#lib/client/shoutbox.svelte.ts"
   import RichText from "#lib/components/RichText.svelte"
+  import SkeletonRows from "#lib/components/SkeletonRows.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { SHOUT_MAX, type ShoutView } from "#lib/domain/shouts.ts"
   import { shortTime } from "#lib/domain/time.ts"
@@ -126,7 +127,7 @@
     tabindex="0"
   >
     {#if !loaded}
-      <p class="fh-muted">{m.loading()}</p>
+      <SkeletonRows count={4} />
     {:else if shouts.length}
       <ol>
         {#each shouts as shout (shout.id)}

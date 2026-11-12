@@ -18,9 +18,12 @@
   let view = $state<State>({ step: "idle" })
   let timer: ReturnType<typeof setTimeout> | undefined
 
+  let starting = $state(false)
   async function start() {
+    if (starting) return
     clearTimeout(timer)
-    const res = await fetch("/api/device-link", { method: "POST" })
+    starting = true
+    const res = await fetch("/api/device-link", { method: "POST" }).finally(() => (starting = false))
     if (!res.ok) {
       view = { step: "problem", message: res.status === 429 ? m.link_rate_limited() : m.link_failed() }
       return
@@ -63,7 +66,9 @@
       ? (touch.current ? m.link_announce_touch : m.link_announce)({ code: view.code.split("").join(" ") })
       : view.step === "problem"
         ? view.message
-        : "",
+        : view.step === "done"
+          ? m.link_logging_in()
+          : "",
   )
   // The button that started it is gone: focus the code.
   $effect(() => {
@@ -85,7 +90,7 @@
     <CardContent>
       <noscript><p>{m.js_required()}</p></noscript>
       {#if view.step === "idle"}
-        <Button variant="filled" color="primary" onclick={start}>{m.link_start()}</Button>
+        <Button variant="filled" color="primary" aria-busy={starting || undefined} onclick={start}>{m.link_start()}</Button>
       {:else if view.step === "waiting"}
         <p>{touch.current ? m.link_step_scan_touch() : m.link_step_scan()}</p>
         <div class="fh-link-code">
@@ -95,10 +100,13 @@
             <output class="fh-code" data-testid="device-code" tabindex="-1" bind:this={codeEl}>{view.code}</output>
           </p>
         </div>
-        <p class="fh-muted">{touch.current ? m.link_waiting_touch() : m.link_waiting()}</p>
+        <!-- OPUI draws a spinner on aria-busy; the words say it already. -->
+        <p class="fh-muted"><span aria-busy="true" aria-hidden="true"></span> {touch.current ? m.link_waiting_touch() : m.link_waiting()}</p>
+      {:else if view.step === "done"}
+        <p><span aria-busy="true" aria-hidden="true"></span> {m.link_logging_in()}</p>
       {:else if view.step === "problem"}
         <Callout severity="warning"><CalloutContent><p>{view.message}</p></CalloutContent></Callout>
-        <Button variant="filled" color="primary" onclick={start}>{m.link_new_code()}</Button>
+        <Button variant="filled" color="primary" aria-busy={starting || undefined} onclick={start}>{m.link_new_code()}</Button>
       {/if}
       <!-- Always present: the code (letter by letter) and problems are read out. -->
       <p class="ui-sr-only" role="status">{announcement}</p>

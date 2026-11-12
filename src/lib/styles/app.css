@@ -3530,3 +3530,29 @@
     }
   }
 }
+
+@layer app {
+  /* Placeholder rows while a list loads (SkeletonRows). */
+  .fh-skeleton-row {
+    align-items: center;
+    display: grid;
+    gap: var(--ui-space-3, 0.75rem);
+    grid-template-columns: 2rem minmax(0, 1fr);
+    list-style: none;
+    padding: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
+  }
+
+  .fh-skeleton-face {
+    inline-size: 2rem;
+  }
+}
+
+@layer app {
+  /* The page-change bar (root layout): pinned to the very top, over the header. */
+  .fh-nav-progress {
+    inset-block-start: 0;
+    inset-inline: 0;
+    position: fixed;
+    z-index: 10;
+  }
+}

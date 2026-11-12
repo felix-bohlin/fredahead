@@ -16,6 +16,7 @@
   import { enterSends, hrefOf, keyOf, nameOf, rowLine } from "#lib/client/chat.svelte.ts"
   import { pulse } from "#lib/client/pulse.svelte.ts"
   import Icon from "#lib/components/Icon.svelte"
+  import SkeletonRows from "#lib/components/SkeletonRows.svelte"
   import RelativeTime from "#lib/components/RelativeTime.svelte"
   import RichText from "#lib/components/RichText.svelte"
   import GroupFaces from "#lib/components/GroupFaces.svelte"
@@ -238,7 +239,7 @@
     {:else if peekStatus === "failed"}
       <PopoverContent><p class="fh-error">{m.messages_peek_failed()}</p></PopoverContent>
     {:else}
-      <PopoverContent><p class="fh-muted" aria-busy="true">{m.loading()}</p></PopoverContent>
+      <PopoverContent><SkeletonRows /></PopoverContent>
     {/if}
   {:else}
     <PopoverHeader>
@@ -278,7 +279,7 @@
     {:else if status === "failed"}
       <PopoverContent><p class="fh-error">{m.messages_peek_failed()}</p></PopoverContent>
     {:else}
-      <PopoverContent><p class="fh-muted" aria-busy="true">{m.loading()}</p></PopoverContent>
+      <PopoverContent><SkeletonRows /></PopoverContent>
     {/if}
     <PopoverFooter class="fh-pm-foot">
       <Button href="/messages" size="small" variant="transparent">{m.messages_see_all()} →</Button>

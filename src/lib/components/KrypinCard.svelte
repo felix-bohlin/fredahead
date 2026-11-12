@@ -9,6 +9,7 @@
 <script lang="ts">
   import { Button, Progress } from "opui-css/svelte"
   import { enhance } from "$app/forms"
+  import { once } from "#lib/client/once.ts"
   import { install, promptInstall } from "#lib/client/install.svelte.ts"
   import { KRYPIN_FRIENDS, type KrypinState } from "#lib/domain/krypin.ts"
   import { possessive } from "#lib/domain/names.ts"
@@ -74,7 +75,7 @@
       </li>
     {/each}
   </ul>
-  <form method="post" action="?/hideKrypin" use:enhance>
+  <form method="post" action="?/hideKrypin" use:enhance={once()}>
     <Button type="submit" size="small" variant="transparent">{m.krypin_hide()}</Button>
   </form>
 </section>
