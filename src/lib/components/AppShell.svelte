@@ -1,6 +1,8 @@
 <!--
-  The logged-in frame, after OPUI's App shell block: a header with the brand
-  and an account menu, a sidebar on wide screens and a Drawer on narrow ones.
+  The logged-in frame, after OPUI's App shell block: a header with the brand,
+  Megafonen and your avatar; a sidebar on wide screens, and on phones and
+  tablets a bottom tab bar in thumb reach. The avatar opens the account Menu
+  on wide screens and the "Du" sheet (a bottom Drawer) on narrow ones.
 -->
 <script lang="ts">
   import { type Snippet, untrack } from "svelte"
@@ -15,6 +17,9 @@
     List,
     ListItem,
     Menu,
+    Switch,
+    ToggleButton,
+    ToggleGroup,
   } from "opui-css/svelte"
   import { MediaQuery } from "svelte/reactivity"
   import { onNavigate } from "$app/navigation"
@@ -34,9 +39,9 @@
   import { initials as nameInitials, possessive } from "#lib/domain/names.ts"
   import { nextScheme, type Scheme, SCHEME_COOKIE, schemeClass, schemeCookieOptions } from "#lib/domain/scheme.ts"
   import { DEFAULT_SITE_STYLE, HEADER_COLORS, type SiteStyle } from "#lib/domain/site-style.ts"
-  import { isCurrent, NAV } from "#lib/nav.ts"
+  import { isCurrent, NAV, TABS } from "#lib/nav.ts"
   import { m } from "#lib/paraglide/messages.js"
-  import { getLocale } from "#lib/paraglide/runtime.js"
+  import { getLocale, type Locale } from "#lib/paraglide/runtime.js"
 
   let {
     user,
@@ -73,7 +78,7 @@
   // menu navigates behind it: close them first, so the new page isn't inert
   // and SvelteKit can move focus and announce its title.
   onNavigate(() => {
-    for (const id of ["fh-nav-drawer", "fh-shout-drawer"]) {
+    for (const id of ["fh-du-sheet", "fh-shout-drawer"]) {
       const dialog = document.getElementById(id)
       if (dialog instanceof HTMLDialogElement && dialog.open) dialog.close()
     }
@@ -93,7 +98,7 @@
   $effect(() => () => pulse.stop())
   const unread = $derived(pulse.live ? pulse.unread : (pulseData?.unread ?? 0))
   const pmUnread = $derived(pulse.live ? pulse.pmUnread : (pulseData?.pmUnread ?? 0))
-  const badgeFor = (item: (typeof items)[number]) =>
+  const badgeFor = (item: { unreadBadge?: "notifications" | "messages" }) =>
     item.unreadBadge === "notifications" ? unread : item.unreadBadge === "messages" ? pmUnread : 0
 
   const items = $derived(NAV.filter((item) => !item.adminOnly || user.role === "admin"))
@@ -108,7 +113,9 @@
   const showing = $derived<Scheme>(chosen ?? (deviceDark.current ? "dark" : "light"))
   function toggleScheme(event: SubmitEvent) {
     event.preventDefault()
-    const next = nextScheme(showing)
+    applyScheme(nextScheme(showing))
+  }
+  function applyScheme(next: Scheme) {
     chosen = next
     const root = document.documentElement
     root.classList.remove(schemeClass("light"), schemeClass("dark"))
@@ -124,17 +131,42 @@
   let liveMembers = $state<number | null>(null)
   const memberTotal = $derived(liveMembers ?? members)
 
+  // The "Du" sheet's dark mode Switch: on is dark, off is light, right away
+  // (without JavaScript its form posts to /scheme).
+  function switchScheme(event: Event) {
+    applyScheme((event.currentTarget as HTMLInputElement).checked ? "dark" : "light")
+  }
+  // The sheet's language toggle saves as soon as it's picked.
+  function switchLanguage(event: Event) {
+    const choice = event.target as HTMLInputElement
+    if (choice.name === "locale" && choice.value !== getLocale()) choice.form?.requestSubmit()
+  }
+  const language = getLocale() satisfies Locale
+
   // No ticker where the page needs the whole screen below the header (the
-  // chat view, the shoutbox page) or is a show of its own.
+  // chat view, the shoutbox page) or is a show of its own. On phones it's
+  // only on the home page, where it's news; elsewhere it's 33px of motion.
   const tickerHidden = $derived(
     ["/shouts", "/reveal", "/admin/bp/card"].includes(page.url.pathname) || Boolean(page.route.id?.startsWith("/(chat)")),
   )
+  const home = $derived(page.url.pathname === "/")
+  // The pages that are a show of their own get no tab bar either, and an open
+  // conversation keeps the whole screen for the chat and its reply box.
+  const tabbarHidden = $derived(
+    ["/reveal", "/admin/bp/card"].includes(page.url.pathname) ||
+      (Boolean(page.route.id?.startsWith("/(chat)")) && page.url.pathname !== "/messages"),
+  )
+  // Megafonen's button: everywhere but its own page and the shows (on the
+  // home page's wide layout it's a side column instead, see app.css).
+  const shoutButton = $derived(!["/shouts", "/reveal", "/admin/bp/card"].includes(page.url.pathname))
 
-  // The shoutbox: a floating button opens it in a drawer (a link to /shouts
-  // without JavaScript). On the home page's wide layout it's a side column.
+  // The shoutbox: the header's 📣 (and the ticker's label) opens it in a
+  // drawer, a link to /shouts without JavaScript. On the home page's wide
+  // layout it's a side column.
   let shoutsOpen = $state(false)
   const newShouts = $derived(pulse.live && shoutbox.hasNew(pulse.shoutHead))
   function openShouts(event: MouseEvent) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return
     const drawer = document.getElementById("fh-shout-drawer")
     if (!(drawer instanceof HTMLDialogElement)) return
     event.preventDefault()
@@ -168,25 +200,63 @@
   </List>
 {/snippet}
 
+{#snippet accountAvatar(narrow: boolean)}
+  <!-- One for each width: the wide one opens the Menu, the narrow one the sheet. -->
+  {#if user.avatarKey}
+    <Avatar
+      as="button"
+      size="small"
+      class={narrow ? "fh-narrow-only" : "fh-wide-only"}
+      command={narrow ? "show-modal" : "toggle-popover"}
+      commandfor={narrow ? "fh-du-sheet" : "fh-account-menu"}
+      aria-label={m.account_menu({ name: user.displayName })}
+      src={mediaUrl("avatar", user.avatarKey)}
+      alt=""
+    />
+  {:else}
+    <!-- The name is hidden text, not aria-label: an aria-label that doesn't
+         contain the visible initials fails "label in name" (WCAG 2.5.3). -->
+    <Avatar
+      as="button"
+      size="small"
+      class={narrow ? "fh-narrow-only" : "fh-wide-only"}
+      command={narrow ? "show-modal" : "toggle-popover"}
+      commandfor={narrow ? "fh-du-sheet" : "fh-account-menu"}
+    >
+      <span aria-hidden="true">{initials}</span>
+      <span class="ui-sr-only">{m.account_menu({ name: user.displayName })}</span>
+    </Avatar>
+  {/if}
+{/snippet}
+
 <div class="fh-shell">
   <!-- Past the header and the menu, straight to the page. -->
   <a class="fh-skip" href="#fh-content">{m.skip_to_content()}</a>
   <header class="fh-shell-header ui-layout-row ui-small">
-    <Button
-      class="fh-shell-menu"
-      size="small"
-      variant="transparent"
-      command="show-modal"
-      commandfor="fh-nav-drawer"
-      aria-label={m.nav_open()}
-    >
-      <Icon name="menu" />
-    </Button>
     <a class="fh-brand" href="/"><Mascot class="fh-brand-mascot" />{m.site_name()}</a>
     <MemberCounter count={memberTotal} class="fh-header-counter" />
 
+    {#if shoutButton}
+      <!-- 📣 Megafonen: a link to /shouts, or the drawer with JavaScript. The
+           dot says there's news; the name says so too, for screen readers. -->
+      <Button
+        class={["fh-shout-button", home && "fh-shout-button-home"]}
+        href="/shouts"
+        size="small"
+        variant="transparent"
+        round
+        onclick={openShouts}
+      >
+        <span class="fh-shout-glyph" aria-hidden="true">📣</span>
+        <span class="ui-sr-only">{m.shoutbox_title()}</span>
+        {#if newShouts}<span class="fh-dot"></span><span class="ui-sr-only">({m.shoutbox_new()})</span>{/if}
+      </Button>
+    {/if}
+
+    <!-- Wide screens: messages and notifications as popovers here. Narrow
+         ones have them in the tab bar. -->
     <!-- The count is in the button's name (the badge's own label would sit outside it). -->
-    <Badge class="fh-pm-button" color="critical" invisible={pmUnread === 0}>
+    <Badge class="fh-pm-button fh-wide-only" color="critical" invisible={pmUnread === 0}>
       <Button
         type="button"
         size="small"
@@ -201,7 +271,7 @@
     </Badge>
     <MessagesMenu id="fh-pm-menu" />
 
-    <Badge class="fh-bell" color="critical" invisible={unread === 0}>
+    <Badge class="fh-bell fh-wide-only" color="critical" invisible={unread === 0}>
       <Button
         type="button"
         size="small"
@@ -216,24 +286,8 @@
     </Badge>
     <NotificationsMenu id="fh-notif-menu" />
 
-    {#if user.avatarKey}
-      <Avatar
-        as="button"
-        size="small"
-        command="toggle-popover"
-        commandfor="fh-account-menu"
-        aria-label={m.account_menu({ name: user.displayName })}
-        src={mediaUrl("avatar", user.avatarKey)}
-        alt=""
-      />
-    {:else}
-      <!-- The name is hidden text, not aria-label: an aria-label that doesn't
-           contain the visible initials fails "label in name" (WCAG 2.5.3). -->
-      <Avatar as="button" size="small" command="toggle-popover" commandfor="fh-account-menu">
-        <span aria-hidden="true">{initials}</span>
-        <span class="ui-sr-only">{m.account_menu({ name: user.displayName })}</span>
-      </Avatar>
-    {/if}
+    {@render accountAvatar(false)}
+    {@render accountAvatar(true)}
     <Menu
       id="fh-account-menu"
       align="end"
@@ -260,7 +314,11 @@
     </form>
     <form id="fh-logout" method="post" action="/logout" hidden></form>
   </header>
-  {#if !tickerHidden}<Ticker onmembers={(n) => (liveMembers = n)} />{/if}
+  {#if !tickerHidden}
+    <div class={["fh-ticker-slot", !home && "fh-ticker-elsewhere"]}>
+      <Ticker onmembers={(n) => (liveMembers = n)} onopen={openShouts} />
+    </div>
+  {/if}
 
   <div class="fh-shell-body">
     <nav class="fh-shell-sidebar" aria-label={m.nav_main()}>
@@ -277,21 +335,28 @@
   </div>
 </div>
 
-<!-- Not where it would be in the way: the shoutbox page, the splash, the card,
-     and the chat view (it would sit on the send button). -->
-{#if !["/shouts", "/reveal", "/admin/bp/card"].includes(page.url.pathname) && !page.route.id?.startsWith("/(chat)")}
-  <Button
-    class={["fh-shout-fab", page.url.pathname === "/" && "fh-shout-fab-home"]}
-    href="/shouts"
-    variant="filled"
-    color="primary"
-    onclick={openShouts}
-  >
-    <span class="fh-shout-fab-glyph" aria-hidden="true">📣</span>
-    <!-- On a phone only the megaphone shows; the name stays for screen readers. -->
-    <span class="fh-shout-fab-text">{m.shoutbox_title()}</span>
-    {#if newShouts}<span class="fh-dot"></span><span class="ui-sr-only">({m.shoutbox_new()})</span>{/if}
-  </Button>
+<!-- Phones and tablets: the main places in thumb reach. Wide screens have the sidebar. -->
+{#if !tabbarHidden}
+  <nav class="fh-tabbar" aria-label={m.nav_main()}>
+    {#each TABS as tab (tab.href)}
+      {@const count = badgeFor(tab)}
+      <a
+        href={tab.href}
+        class={["fh-tab", tab.action && "fh-tab-action"]}
+        aria-current={!tab.action && isCurrent(tab.href, page.url.pathname) ? "page" : undefined}
+      >
+        {#if tab.unreadBadge}
+          <Badge color="critical" invisible={count === 0} label={m.nav_unread({ count })} hideLabel>
+            <span class="fh-tab-icon"><Icon name={tab.icon} /></span>
+            {#snippet indicator()}{count}{/snippet}
+          </Badge>
+        {:else}
+          <span class="fh-tab-icon"><Icon name={tab.icon} /></span>
+        {/if}
+        <span class={tab.action ? "ui-sr-only" : "fh-tab-label"}>{tab.label()}</span>
+      </a>
+    {/each}
+  </nav>
 {/if}
 
 <!-- oncancel: a tap outside closes the drawer, and must not also click what's under it. -->
@@ -318,18 +383,69 @@
   </DrawerContent>
 </Drawer>
 
+<!-- "Du": your account on phones and tablets, from the avatar. Everything the
+     wide account Menu has, plus what the sidebar has beyond the tab bar. -->
+<Drawer id="fh-du-sheet" side="block-end" class="fh-du-sheet" oncancel={swallowClickThrough}>
+  <DrawerHeader closeLabel={m.close()}>
+    <DrawerTitle>{user.displayName}</DrawerTitle>
+  </DrawerHeader>
+  <DrawerContent>
+    <List variant="transparent" dense class="fh-du-list">
+      <ListItem href="/u/{user.username}" label={m.nav_profile()} description="@{user.username}">
+        {#snippet start()}
+          {#if user.avatarKey}
+            <Avatar size="small" src={mediaUrl("avatar", user.avatarKey, "t")} alt="" />
+          {:else}
+            <Avatar size="small" aria-hidden="true">{initials}</Avatar>
+          {/if}
+        {/snippet}
+      </ListItem>
+      {#each [
+        { emoji: "✏️", label: m.nav_edit_profile(), href: `/u/${user.username}?edit=1` },
+        { emoji: "🎨", label: m.nav_theme(), href: "/settings/theme" },
+        { emoji: "🏆", label: m.nav_leaderboard(), href: "/leaderboard" },
+        { emoji: "💌", label: m.nav_invites(), href: "/invites" },
+        ...(user.role === "admin" ? [{ emoji: "🛡️", label: m.nav_admin(), href: "/admin" }] : []),
+        { emoji: "🔑", label: m.nav_security(), href: "/settings/security" },
+        { emoji: "🔔", label: m.nav_push(), href: "/settings/notifications" },
+        { emoji: "🗂️", label: m.nav_account(), href: "/settings/account" },
+      ] as link (link.href)}
+        <ListItem href={link.href} aria-current={isCurrent(link.href, page.url.pathname) ? "page" : undefined}>
+          {#snippet start()}<span class="fh-du-emoji" aria-hidden="true">{link.emoji}</span>{/snippet}
+          {link.label}
+        </ListItem>
+      {/each}
+    </List>
+
+    <div class="fh-du-settings">
+      <!-- Without JavaScript: the hidden "light" counts when the switch is off. -->
+      <form method="post" action="/scheme" class="fh-du-row">
+        <Switch label={m.scheme_dark()} name="scheme" value="dark" checked={showing === "dark"} spread onchange={switchScheme} />
+        <input type="hidden" name="scheme" value="light" />
+        <input type="hidden" name="back" value={here} />
+        <noscript><Button type="submit" size="small" variant="outlined">{m.du_save()}</Button></noscript>
+      </form>
+      <form method="post" action="/language" class="fh-du-row" onchange={switchLanguage}>
+        <fieldset class="fh-du-fieldset">
+          <legend>{m.du_language()}</legend>
+          <ToggleGroup name="locale" size="small" value={language}>
+            <ToggleButton value="sv" lang="sv">Svenska</ToggleButton>
+            <ToggleButton value="en" lang="en">English</ToggleButton>
+          </ToggleGroup>
+        </fieldset>
+        <input type="hidden" name="back" value={here} />
+        <noscript><Button type="submit" size="small" variant="outlined">{m.du_save()}</Button></noscript>
+      </form>
+      <form method="post" action="/logout" class="fh-du-row">
+        <MemberCounter count={memberTotal} />
+        <Button type="submit" variant="outlined" size="small"><Icon name="logout" /> {m.log_out()}</Button>
+      </form>
+    </div>
+  </DrawerContent>
+</Drawer>
+
 <!-- Who reacted: one drawer for every reaction bar on the page. -->
 <ReactorsDrawer />
 
 <!-- The little profile over any name or avatar link. -->
 <ProfileHoverCard />
-
-<Drawer id="fh-nav-drawer" aria-label={m.nav_main()} oncancel={swallowClickThrough}>
-  <DrawerHeader closeLabel={m.close()}>
-    <DrawerTitle>{m.site_name()}</DrawerTitle>
-  </DrawerHeader>
-  <DrawerContent>
-    {@render navList()}
-    <MemberCounter count={memberTotal} class="fh-drawer-counter" />
-  </DrawerContent>
-</Drawer>

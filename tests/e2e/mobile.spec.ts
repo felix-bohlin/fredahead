@@ -26,19 +26,30 @@ test("the menu, a post with a reaction, the shoutbox sheet, and no sideways scro
   await page.getByRole("button", { name: `Logga in som ${name}` }).click()
   await expect(page).toHaveURL(/\/settings\/security/)
 
-  // The navigation is behind the menu button.
+  // The main places are a tab bar at the bottom, in thumb reach.
   await visit(page, "/")
-  await expect(page.getByRole("navigation", { name: "Huvudmeny" })).toBeHidden()
-  await page.getByRole("button", { name: "Öppna menyn" }).click()
-  const drawer = page.getByRole("dialog", { name: "Huvudmeny" })
-  await expect(drawer).toBeVisible()
-  await drawer.getByRole("link", { name: /Meddelanden/ }).click()
+  const tabs = page.getByRole("navigation", { name: "Huvudmeny" })
+  await expect(tabs).toBeVisible()
+  await expect(tabs).toHaveCSS("position", "fixed")
+  await tabs.getByRole("link", { name: /Snack/ }).click()
   await expect(page).toHaveURL("/messages")
-  // The drawer closes, so the new page isn't hidden behind it.
-  await expect(drawer).toBeHidden()
   await expect(
     page.getByRole("heading", { name: "Meddelanden", level: 1 }),
   ).toBeVisible()
+  await expect(tabs.getByRole("link", { name: /Snack/ })).toHaveAttribute(
+    "aria-current",
+    "page",
+  )
+
+  // The rest is in the "Du" sheet behind the avatar, and it closes on the
+  // way out, so the new page isn't hidden behind it.
+  await page.getByRole("button", { name: `Kontomeny för ${name}` }).click()
+  const du = page.getByRole("dialog", { name })
+  await expect(du).toBeVisible()
+  await expect(du.getByRole("switch", { name: "Mörkt läge" })).toBeVisible()
+  await du.getByRole("link", { name: "Topplista" }).click()
+  await expect(page).toHaveURL("/leaderboard")
+  await expect(du).toBeHidden()
 
   // A post, and a reaction from the picker.
   await visit(page, "/")
@@ -56,7 +67,7 @@ test("the menu, a post with a reaction, the shoutbox sheet, and no sideways scro
     "true",
   )
 
-  // The shoutbox opens as a sheet from the bottom.
+  // The shoutbox opens as a sheet from the bottom, from the header's 📣.
   await page.getByRole("link", { name: /Megafonen/ }).click()
   const sheet = page.getByRole("dialog", { name: /Megafonen/ })
   await expect(sheet).toBeVisible()

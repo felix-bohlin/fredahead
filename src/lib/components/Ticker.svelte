@@ -14,7 +14,14 @@
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
 
-  let { onmembers }: { onmembers?: (count: number) => void } = $props()
+  let {
+    onmembers,
+    onopen,
+  }: {
+    onmembers?: (count: number) => void
+    /** The label is a link to Megafonen; this opens it in place instead. */
+    onopen?: (event: MouseEvent) => void
+  } = $props()
 
   let items = $state<TickerItem[]>([])
   // What the list was loaded at, so a pulse with the same heads changes nothing.
@@ -82,7 +89,8 @@
 {/snippet}
 
 <section class="fh-ticker" aria-labelledby="fh-ticker-label">
-  <span class="fh-ticker-label" id="fh-ticker-label">{m.ticker_label()}</span>
+  <!-- The label is a way in: the shouts it scrolls are Megafonen's. -->
+  <a class="fh-ticker-label" id="fh-ticker-label" href="/shouts" onclick={onopen}>{m.ticker_label()}<span class="ui-sr-only">, {m.ticker_open()}</span></a>
   <div class="fh-ticker-window">
     {#if items.length}
       <div class="fh-ticker-belt" style:--fh-ticker-lap="{lap}s">

@@ -2,10 +2,15 @@
   import "../app.css"
   import { Toaster } from "opui-css/svelte"
   import { onMount } from "svelte"
+  import { MediaQuery } from "svelte/reactivity"
   import AppShell from "#lib/components/AppShell.svelte"
   import { m } from "#lib/paraglide/messages.js"
 
   let { children, data } = $props()
+
+  // Toasts sit at the bottom, except where the tab bar is (phones and
+  // tablets, see app.css): there they come in at the top.
+  const tabbar = new MediaQuery("width < 56rem", false)
 
   // Marks the page as interactive (the e2e tests wait for it before clicking
   // enhanced forms; before hydration they post the no-JavaScript way).
@@ -23,4 +28,4 @@
 {/if}
 
 <!-- One stack for every confirmation toast (see src/lib/client/toast.ts). -->
-<Toaster id="fh-toaster" closeLabel={m.close()} />
+<Toaster id="fh-toaster" closeLabel={m.close()} side={tabbar.current && data.user ? "block-start" : "block-end"} />

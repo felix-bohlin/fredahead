@@ -43,7 +43,7 @@ test("the guestbook: every greeting oldest first, ready to print", async ({
     vera.page.getByRole("button", { name: /Skriv ut eller spara som PDF/ }),
   ).toBeHidden()
   await expect(
-    vera.page.getByRole("button", { name: "Öppna menyn" }),
+    vera.page.getByRole("button", { name: /^Kontomeny för/ }),
   ).toBeHidden()
   await vera.page.emulateMedia({ media: "screen" })
 

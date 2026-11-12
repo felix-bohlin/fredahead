@@ -203,7 +203,7 @@
     background: var(--fh-header);
     color: var(--fh-on-header);
 
-    & .fh-shell-menu,
+    & .fh-shout-button,
     & .fh-bell .ui-button,
     & .fh-pm-button .ui-button {
       color: var(--fh-on-header);
@@ -211,6 +211,39 @@
 
     & > .ui-avatar {
       outline: 2px solid var(--fh-ink);
+    }
+  }
+
+  /* Megafonen in the header: the emoji, with the news dot on its corner. */
+  .fh-shout-button {
+    position: relative;
+
+    & .fh-shout-glyph {
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    & .fh-dot {
+      inset-block-start: 0.1rem;
+      inset-inline-end: 0.1rem;
+      margin: 0;
+      outline: 2px solid var(--fh-header);
+      position: absolute;
+    }
+  }
+
+  /* Wide screens use the sidebar, the popovers and the account Menu; phones
+     and tablets the tab bar and the "Du" sheet. Media queries (not the
+     shell's container) so the fixed tab bar and the sidebar agree. */
+  @media (width < 56rem) {
+    .fh-wide-only {
+      display: none !important;
+    }
+  }
+
+  @media (width >= 56rem) {
+    .fh-narrow-only {
+      display: none !important;
     }
   }
 
@@ -283,11 +316,7 @@
     display: none;
   }
 
-  @container (inline-size >= 56rem) {
-    .fh-shell-menu {
-      display: none;
-    }
-
+  @media (width >= 56rem) {
     .fh-shell-body {
       grid-template-columns: 15rem 1fr;
     }
@@ -1490,7 +1519,7 @@
 
   /* ─── The chat view: the inbox on the side, the open chat next to it ─── */
 
-  /* The view fills the screen under the header; no room for the shout button. */
+  /* The view fills the screen between the header and the tab bar. */
   .fh-shell-main:has(> .fh-chat-frame) {
     padding-block-end: 0;
   }
@@ -1500,7 +1529,7 @@
   }
 
   .fh-chat {
-    block-size: calc(100dvb - var(--fh-header-size));
+    block-size: calc(100dvb - var(--fh-header-size) - var(--fh-tabbar-size));
     display: grid;
     grid-template-columns: minmax(15rem, 21rem) minmax(0, 1fr);
     min-block-size: 24rem;
@@ -1950,55 +1979,164 @@
     --fh-shouts-height: 55dvb;
   }
 
-  /* Room under the content so the floating button never covers the last thing. */
+  /* ─── The tab bar (phones and tablets) ─── */
+
+  :root {
+    --fh-tabbar-size: 0px;
+  }
+
+  @media (width < 56rem) {
+    /* Only while it's there: an open conversation and the shows have none. */
+    :root:has(.fh-tabbar) {
+      --fh-tabbar-size: calc(4rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
+  /* Room under the content so the tab bar never covers the last thing. */
   .fh-shell-main {
-    padding-block-end: 4.5rem;
+    padding-block-end: calc(var(--fh-tabbar-size) + var(--ui-space-6, 2rem));
   }
 
-  .fh-shout-fab {
-    box-shadow: var(--ui-shadow-overlay, var(--ui-shadow-control));
-    inset-block-end: max(var(--ui-space-4, 1rem), env(safe-area-inset-bottom));
-    inset-inline-end: var(--ui-space-4, 1rem);
-    position: fixed;
-    z-index: 2;
+  .fh-tabbar {
+    display: none;
   }
 
-  /* On a phone the button is just the megaphone, out of the way of the page. */
-  @media (width < 40rem) {
-    /* Not the primary orange: the megaphone is orange itself (pale peach on
-       an iPhone) and has to stand out from its button. A deep green does it
-       by lightness, in light and dark, whatever hue a profile's theme has. */
-    .fh-shout-fab {
-      --_accent-fill: oklch(
-        from var(--ui-palette-source) 0.38 0.07 calc(h + 115)
-      );
-      --_on-accent-fill: oklch(0.97 0.01 90);
-      --_size: 3rem;
+  @media (width < 56rem) {
+    .fh-tabbar {
+      align-items: center;
+      background: var(--ui-surface);
+      border-block-start: var(--ui-border-width, 2px) solid
+        var(--ui-border-color);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      inset: auto 0 0;
+      min-block-size: var(--fh-tabbar-size);
+      padding: 0.3rem env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      position: fixed;
+      z-index: 2;
+    }
+  }
 
+  .fh-tab {
+    align-items: center;
+    color: var(--ui-text-subtle);
+    display: grid;
+    font-size: 0.7rem;
+    font-weight: 700;
+    gap: 0.15rem;
+    justify-items: center;
+    padding-block: 0.25rem;
+    text-decoration: none;
+
+    &:focus-visible {
+      outline: 2px solid var(--ui-focus-ring-color, var(--ui-primary));
+      outline-offset: -2px;
+      border-radius: var(--ui-radius);
+    }
+  }
+
+  .fh-tab-label {
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fh-tab-icon {
+    border-radius: 999px;
+    display: grid;
+    inline-size: 3.25rem;
+    justify-items: center;
+    padding-block: 0.15rem;
+  }
+
+  /* Where you are: ink text on the yellow highlighter pill, like the sidebar. */
+  .fh-tab[aria-current="page"] {
+    color: var(--ui-text);
+
+    & .fh-tab-icon {
+      background: var(--fh-highlight);
+      box-shadow: inset 0 0 0 var(--ui-border-width, 2px) var(--ui-border-color);
+    }
+  }
+
+  /* ＋ posts: a round raised sticker in the middle. */
+  .fh-tab-action {
+    & .fh-tab-icon {
       aspect-ratio: 1;
-      gap: 0;
+      background: var(--ui-primary);
+      border: var(--ui-border-width, 2px) solid var(--ui-border-color);
+      box-shadow: var(--ui-shadow-control);
+      color: var(--ui-on-primary);
+      inline-size: 3.25rem;
+      margin-block-start: -1.4rem;
+      place-content: center;
+    }
+
+    & svg {
+      block-size: 1.75rem;
+      inline-size: 1.75rem;
+    }
+  }
+
+  /* The ticker is news: on phones, only on the home page. */
+  @media (width < 56rem) {
+    .fh-ticker-elsewhere {
+      display: none;
+    }
+  }
+
+  /* ─── "Du": your account, a bottom sheet on phones and tablets ─── */
+
+  .fh-du-sheet {
+    --_block-size: auto;
+  }
+
+  .fh-du-list .fh-du-emoji {
+    display: inline-grid;
+    font-size: 1.15rem;
+    inline-size: 1.75rem;
+    place-content: center;
+  }
+
+  .fh-du-settings {
+    border-block-start: 1px solid var(--fh-hairline);
+    display: grid;
+    gap: var(--ui-space-3, 0.75rem);
+    margin-block-start: var(--ui-space-2, 0.5rem);
+    padding-block-start: var(--ui-space-3, 0.75rem);
+  }
+
+  .fh-du-row {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2, 0.5rem);
+    justify-content: space-between;
+
+    & > .ui-switch {
+      flex: 1;
+    }
+  }
+
+  .fh-du-fieldset {
+    align-items: center;
+    border: 0;
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2, 0.5rem);
+    justify-content: space-between;
+    margin: 0;
+    padding: 0;
+
+    /* Like the Switch's label next to it. */
+    & legend {
+      float: inline-start;
+      font-size: var(--ui-font-size-small, 0.875rem);
+      font-weight: var(--ui-font-weight-bold, 700);
       padding: 0;
-    }
-
-    .fh-shout-fab-glyph {
-      font-size: 1.5em;
-    }
-
-    .fh-shout-fab-text {
-      block-size: 1px;
-      clip-path: inset(50%);
-      inline-size: 1px;
-      overflow: hidden;
-      position: absolute;
-      white-space: nowrap;
-    }
-
-    /* The dot for news sits on the corner instead of after the name. */
-    .fh-shout-fab .fh-dot {
-      inset-block-start: -0.2rem;
-      inset-inline-end: -0.2rem;
-      margin: 0;
-      position: absolute;
     }
   }
 
@@ -2037,7 +2175,8 @@
       --fh-shouts-height: calc(100dvb - 16rem);
     }
 
-    .fh-shout-fab-home {
+    /* The side column is Megafonen here; no button for it. */
+    .fh-shout-button-home {
       display: none;
     }
   }
@@ -2295,7 +2434,7 @@
     .fh-shell-header,
     .fh-shell-sidebar,
     .fh-party-banner,
-    .fh-shout-fab,
+    .fh-tabbar,
     .fh-card-tools,
     .fh-print-tools,
     .fh-skip,
@@ -2367,6 +2506,7 @@
     letter-spacing: 0.04em;
     padding: 0.1rem 0.55rem;
     rotate: -2deg;
+    text-decoration: none;
   }
 
   .fh-ticker-window {
@@ -2488,7 +2628,7 @@
     text-transform: uppercase;
   }
 
-  /* In the header: only when there's room; phones see it in the menu. */
+  /* In the header: only when there's room; phones see it in the "Du" sheet. */
   .fh-header-counter {
     display: none;
   }
@@ -2503,11 +2643,6 @@
     .fh-shell-header .fh-brand {
       margin-inline-end: 0;
     }
-  }
-
-  .fh-drawer-counter {
-    margin-block-start: var(--ui-space-4, 1rem);
-    margin-inline: var(--ui-space-3, 0.75rem);
   }
 
   /* "I rampljuset": square pictures edge to edge. */

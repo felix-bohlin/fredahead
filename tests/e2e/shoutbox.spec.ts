@@ -71,7 +71,7 @@ test("shout with an @mention picked from the autocomplete; drawer, dot and notif
   await expect(mention).toHaveCSS("display", "inline")
   await expect(field).toHaveValue("")
 
-  // Elsewhere: a floating button with a dot for news opens it in a drawer.
+  // Elsewhere: the header's 📣, with a dot for news, opens it in a drawer.
   await visit(gustav.page, "/members")
   await pollNow(gustav.page)
   const button = gustav.page.getByRole("link", { name: /Megafonen/ })
@@ -128,12 +128,12 @@ test("on a phone: just the megaphone, and a tap outside the drawer only closes i
   await expect(page).toHaveURL(/\/settings\/security/)
   await visit(page, "/members")
 
-  // The button keeps its name, but shows only the emoji: a small square.
+  // The header's button keeps its name, but shows only the emoji: a small circle.
   const button = page.getByRole("link", { name: /Megafonen/ })
   const size = (await button.boundingBox())!
   expect(size.width).toBeLessThan(64)
   expect(Math.abs(size.width - size.height)).toBeLessThan(1)
-  // Not on the primary orange: the megaphone is orange too, and got lost.
+  // Not on the primary pink: the megaphone is orange too, and got lost.
   const colors = await button.evaluate((element) => {
     const probe = document.createElement("span")
     probe.style.backgroundColor = "var(--ui-primary)"
