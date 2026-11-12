@@ -55,7 +55,9 @@ test("ask, accept, see it in the feed, set a status, unfriend", async ({
   await asa.page.getByRole("button", { name: /Ändra humör å status/ }).click()
   const sheet = asa.page.getByRole("dialog", { name: "Ändra humör å status" })
   await sheet.getByLabel("Din status").fill("Bakar tårta 🎂")
-  await sheet.getByRole("radio", { name: /busig/ }).check({ force: true })
+  // The moods are a ToggleGroup: a visually hidden radio in each label.
+  await sheet.locator("label").filter({ hasText: "busig" }).click()
+  await expect(sheet.getByRole("radio", { name: /busig/ })).toBeChecked()
   await sheet.getByRole("button", { name: "Uppdatera" }).click()
   await expect(sheet).toBeHidden()
   await expect(toast(asa.page, "Snyggt! Statusen är uppdaterad.")).toBeVisible()

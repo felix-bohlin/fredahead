@@ -21,11 +21,13 @@
 
 <svelte:head>
   <!-- Without JavaScript: the comment fields that wait behind 💬 show, and
-       what needs a script (the 💬 button, adding photos) doesn't. -->
+       so does what stands in for a sheet (a chat message's delete), while
+       what needs a script (💬, adding photos, a message's ···) doesn't. -->
   <noscript>
     <style>
       .fh-comment-form-folded, .fh-comments-empty { display: grid !important; }
-      .fh-comment-toggle, .fh-compose-photos { display: none !important; }
+      .fh-nojs-only { display: revert !important; }
+      .fh-comment-toggle, .fh-compose-photos, .fh-js-only { display: none !important; }
     </style>
   </noscript>
 </svelte:head>

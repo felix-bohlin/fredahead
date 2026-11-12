@@ -14,6 +14,7 @@
   import Icon from "#lib/components/Icon.svelte"
   import NewChatDialog from "#lib/components/NewChatDialog.svelte"
   import RelativeTime from "#lib/components/RelativeTime.svelte"
+  import GroupFaces from "#lib/components/GroupFaces.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { THREAD_POLL_MS } from "#lib/domain/messages.ts"
   import { m } from "#lib/paraglide/messages.js"
@@ -27,6 +28,33 @@
   const matches = (name: string) =>
     !filter.trim() || name.toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase())
   const shown = $derived(data.inbox.filter((item) => matches(nameOf(item))))
+
+  // The on-screen keyboard. An iPhone doesn't shrink the page for it (dvb
+  // stays the same) and scrolls the whole page instead, taking the chat's
+  // head out of view: the chat follows the visual viewport's height
+  // (--fh-vvh, see app.css). Android resizes the page itself when the
+  // viewport meta asks, for the chat view only (elsewhere the tab bar would
+  // ride up on the keyboard).
+  onMount(() => {
+    const viewport = window.visualViewport
+    const root = document.documentElement
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]')
+    const before = meta?.content ?? ""
+    if (meta && !before.includes("interactive-widget")) meta.content = `${before}, interactive-widget=resizes-content`
+    const follow = () => {
+      if (!viewport) return
+      root.style.setProperty("--fh-vvh", `${Math.round(viewport.height)}px`)
+      // The page itself never needs to scroll here; undo the browser's nudge.
+      if (window.scrollY && root.scrollHeight <= viewport.height + window.scrollY + 1) window.scrollTo(0, 0)
+    }
+    follow()
+    viewport?.addEventListener("resize", follow)
+    return () => {
+      viewport?.removeEventListener("resize", follow)
+      root.style.removeProperty("--fh-vvh")
+      if (meta) meta.content = before
+    }
+  })
 
   // One refresh for the whole view: the inbox and the open chat together.
   onMount(() => {
@@ -87,7 +115,11 @@
               data-typing={item.typing ? "" : undefined}
             >
               {#snippet start()}
-                <UserAvatar name={nameOf(item)} size="small" avatarKey={item.type === "pm" ? item.other.avatarKey : null} />
+                {#if item.type === "group"}
+                  <GroupFaces name={nameOf(item)} faces={item.faces} />
+                {:else}
+                  <UserAvatar name={nameOf(item)} size="small" avatarKey={item.other.avatarKey} />
+                {/if}
               {/snippet}
               {#snippet end()}
                 <span class="fh-muted fh-chat-when"><RelativeTime time={item.updatedAt} now={data.inboxNow} /></span>

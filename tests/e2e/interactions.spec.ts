@@ -259,7 +259,11 @@ test("reactions and comments work without JavaScript", async ({ browser }) => {
   await again
     .getByRole("textbox", { name: "Skriv en kommentar" })
     .fill("Funkar fint!")
-  await tap(again.getByRole("button", { name: "Kommentera" }))
+  // A forced tap clicks where the button is right now: wait until the
+  // scroll to the post (#s-…) has settled.
+  const send = again.getByRole("button", { name: "Kommentera" })
+  await expect(send).toBeInViewport()
+  await tap(send)
   await expect(
     postWith(olle.page, "Utan JavaScript då?")
       .locator("li.fh-comment")

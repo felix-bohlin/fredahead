@@ -363,3 +363,42 @@ test("typing indicators, unread counts, the new-messages line and the jump butto
   await hugo.context.close()
   await ida.context.close()
 })
+
+test("a message's sheet: hold or right-click a bubble to copy or delete it", async ({
+  browser,
+}) => {
+  const ada = await loginAs(browser, "pm_ada", "Ada Ark")
+  await loginAs(browser, "pm_ben", "Ben Bläck")
+  await visit(ada.page, "/messages/pm_ben")
+  await ada.page
+    .getByRole("textbox", { name: "Skriv till Ben Bläck" })
+    .fill("Ett meddelande att ångra")
+  await ada.page.getByRole("button", { name: "Skicka" }).click()
+  const bubble = chat(ada.page)
+    .locator(".ui-message")
+    .filter({ hasText: "Ett meddelande att ångra" })
+  await expect(bubble).toBeVisible()
+  // No "Ta bort" under the bubble: it's in the sheet.
+  await expect(bubble.getByRole("button", { name: /^Ta bort/ })).toHaveCount(0)
+
+  await bubble.locator(".ui-content").click({ button: "right" })
+  const sheet = ada.page.getByRole("dialog", { name: /Meddelandet från/ })
+  await expect(sheet).toBeVisible()
+  await expect(sheet.getByRole("button", { name: "Kopiera" })).toBeVisible()
+  ada.page.once("dialog", (dialog) => dialog.accept())
+  await sheet.getByRole("button", { name: /^Ta bort/ }).click()
+  await expect(sheet).toBeHidden()
+  await expect(bubble).toHaveCount(0)
+
+  // The keyboard's way in: the ··· under a bubble.
+  await ada.page
+    .getByRole("textbox", { name: "Skriv till Ben Bläck" })
+    .fill("Ett till")
+  await ada.page.getByRole("button", { name: "Skicka" }).click()
+  await chat(ada.page)
+    .getByRole("button", { name: /^Mer om meddelandet från/ })
+    .last()
+    .click()
+  await expect(sheet).toBeVisible()
+  await ada.context.close()
+})

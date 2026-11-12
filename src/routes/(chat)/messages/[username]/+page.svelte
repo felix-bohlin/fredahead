@@ -9,10 +9,12 @@
   import { invalidate } from "$app/navigation"
   import { enterSends, excerpt, typingPinger, typingText, newChat } from "#lib/client/chat.svelte.ts"
   import { swallowClickThrough } from "#lib/client/click-through.ts"
+  import { longPress } from "#lib/client/long-press.ts"
   import { pulse } from "#lib/client/pulse.svelte.ts"
   import { keepFocus, withToast } from "#lib/client/toast.ts"
   import ChatPane from "#lib/components/ChatPane.svelte"
   import Icon from "#lib/components/Icon.svelte"
+  import MessageActions, { MESSAGE_ACTIONS_ID, type PickedMessage } from "#lib/components/MessageActions.svelte"
   import ReactionBar from "#lib/components/ReactionBar.svelte"
   import RichText from "#lib/components/RichText.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
@@ -73,6 +75,22 @@
     ;(document.getElementById(INFO) as HTMLDialogElement | null)?.close()
     newChat.open("group", [data.other.id])
   }
+
+  // One message's sheet (copy, delete): hold a bubble, right-click it, or its ··· button.
+  let picked = $state<PickedMessage | null>(null)
+  // `released`: a held press opens the sheet once the finger (or button) is
+  // up, or the release itself would dismiss it as a tap outside.
+  async function pick(id: number, released?: Promise<void>) {
+    const message = data.messages.find((one) => one.id === id)
+    if (!message || !message.body) return
+    picked = { id, body: message.body, fromMe: message.fromMe, time: time(message.createdAt) }
+    await released
+    ;(document.getElementById(MESSAGE_ACTIONS_ID) as HTMLDialogElement | null)?.showModal()
+  }
+  const hold = longPress(".ui-message > .ui-content", (bubble, released) => {
+    const id = Number(bubble.closest(".ui-message")?.id.slice(2))
+    if (id) void pick(id, released)
+  })
 </script>
 
 <svelte:head>
@@ -92,6 +110,8 @@
   {/snippet}
 
   {#if data.messages.length}
+    <!-- Hold (or right-click) a bubble for its sheet; Messages doesn't pass attachments on. -->
+    <div class="fh-message-hold" {@attach hold}>
     <Messages aria-label={m.thread_title({ name: data.other.displayName })}>
       {#each data.messages as message, i (message.id)}
         {#if message.id === dividerBefore}
@@ -115,8 +135,12 @@
                 mine={message.mine}
                 back="/messages/{data.other.username}#s-{message.id}"
               />
+              <Button type="button" size="x-small" variant="transparent" round class="fh-js-only fh-message-more" aria-label={m.message_more({ time: time(message.createdAt) })} title={m.message_more({ time: time(message.createdAt) })} onclick={() => pick(message.id)}>
+                <Icon name="more" />
+              </Button>
               {#if message.fromMe}
-                <form method="post" action="?/delete" use:enhance={withToast(m.thread_deleted, { confirm: m.thread_delete_confirm })}>
+                <!-- Without JavaScript (no sheet): delete right here. -->
+                <form method="post" action="?/delete" class="fh-nojs-only" use:enhance={withToast(m.thread_deleted, { confirm: m.thread_delete_confirm })}>
                   <input type="hidden" name="id" value={message.id} />
                   <Button type="submit" size="x-small" variant="transparent">{m.delete()}<span class="ui-sr-only"> {m.message_from_time({ time: time(message.createdAt) })}</span></Button>
                 </form>
@@ -127,6 +151,7 @@
         </Message>
       {/each}
     </Messages>
+    </div>
   {:else}
     <p class="fh-muted fh-chat-empty">{m.thread_empty()}</p>
   {/if}
@@ -174,3 +199,5 @@
     </div>
   </DrawerContent>
 </Drawer>
+
+<MessageActions {picked} />

@@ -492,6 +492,11 @@ export async function groupsOf(db: Db, userId: number, now = Date.now()) {
           AND u.sender_id <> ${userId} AND u.id > ${groupMembers.lastReadId})`,
       typingUntil: sql<number>`(SELECT COALESCE(max(t.typing_until), 0) FROM group_members t
         WHERE t.group_id = ${groupChats.id} AND t.user_id <> ${userId})`,
+      // Two other members' faces for the group's avatar (the first to join).
+      faces: sql<string>`(SELECT json_group_array(json_object('displayName', f.display_name, 'avatarKey', f.avatar_key))
+        FROM (SELECT u.display_name, u.avatar_key FROM group_members fm JOIN users u ON u.id = fm.user_id
+          WHERE fm.group_id = ${groupChats.id} AND fm.user_id <> ${userId} AND u.status <> 'deleted'
+          ORDER BY fm.joined_at, fm.user_id LIMIT 2) f)`,
     })
     .from(groupMembers)
     .innerJoin(groupChats, eq(groupChats.id, groupMembers.groupId))
@@ -512,7 +517,28 @@ export async function groupsOf(db: Db, userId: number, now = Date.now()) {
       ? row.unreadCount
       : 0,
     typing: isTyping(row.typingUntil, now),
+    faces: parseFaces(row.faces),
   }))
+}
+
+/** The faces column (a JSON array from SQLite), never failing a page over it. */
+function parseFaces(
+  json: string | null,
+): { displayName: string; avatarKey: string | null }[] {
+  try {
+    const faces: unknown = JSON.parse(json ?? "[]")
+    return Array.isArray(faces)
+      ? faces
+          .filter((face) => typeof face?.displayName === "string")
+          .map((face) => ({
+            displayName: face.displayName,
+            avatarKey:
+              typeof face.avatarKey === "string" ? face.avatarKey : null,
+          }))
+      : []
+  } catch {
+    return []
+  }
 }
 
 /** Says the viewer is typing in a group until `until` (0: stopped). */

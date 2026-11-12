@@ -18,6 +18,7 @@
   import Icon from "#lib/components/Icon.svelte"
   import RelativeTime from "#lib/components/RelativeTime.svelte"
   import RichText from "#lib/components/RichText.svelte"
+  import GroupFaces from "#lib/components/GroupFaces.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { MESSAGE_MAX, THREAD_POLL_MS } from "#lib/domain/messages.ts"
   import { shortTime } from "#lib/domain/time.ts"
@@ -257,11 +258,11 @@
             data-typing={item.typing ? "" : undefined}
           >
             {#snippet start()}
-              <UserAvatar
-                name={nameOf(item)}
-                size="small"
-                avatarKey={item.type === "pm" ? item.other.avatarKey : null}
-              />
+              {#if item.type === "group"}
+                <GroupFaces name={nameOf(item)} faces={item.faces} />
+              {:else}
+                <UserAvatar name={nameOf(item)} size="small" avatarKey={item.other.avatarKey} />
+              {/if}
             {/snippet}
             {#snippet end()}
               <span class="fh-muted"><RelativeTime time={item.updatedAt} {now} /></span>

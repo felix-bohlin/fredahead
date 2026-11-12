@@ -761,7 +761,8 @@
   }
 
   .fh-comment-form-folded,
-  .fh-comments-empty {
+  .fh-comments-empty,
+  .fh-nojs-only {
     display: none;
   }
 
@@ -1716,6 +1717,18 @@
 
   /* ─── The chat view: the inbox on the side, the open chat next to it ─── */
 
+  /* An open conversation on a phone: no site header, the chat's own head
+     (with the way back) is the top of the screen. */
+  @media (width < 56rem) {
+    .fh-shell-thread .fh-shell-header {
+      display: none;
+    }
+
+    html:has(.fh-shell-thread) {
+      --fh-header-size: 0px;
+    }
+  }
+
   /* The view fills the screen between the header and the tab bar. */
   .fh-shell-main:has(> .fh-chat-frame) {
     padding-block-end: 0;
@@ -1726,7 +1739,11 @@
   }
 
   .fh-chat {
-    block-size: calc(100dvb - var(--fh-header-size) - var(--fh-tabbar-size));
+    /* --fh-vvh: the visual viewport's height while a chat is open (the chat
+       layout keeps it), so the reply box stays above an iPhone's keyboard. */
+    block-size: calc(
+      var(--fh-vvh, 100dvb) - var(--fh-header-size) - var(--fh-tabbar-size)
+    );
     display: grid;
     grid-template-columns: minmax(15rem, 21rem) minmax(0, 1fr);
     min-block-size: 24rem;
@@ -3097,5 +3114,29 @@
       inset: auto 0.3rem 0.1rem auto;
       position: absolute;
     }
+  }
+}
+
+@layer app {
+  /* A chat message's sheet: the message, then copy and delete. */
+  .fh-message-quote {
+    border-inline-start: 4px solid var(--ui-primary);
+    margin: 0 0 var(--ui-space-3, 0.75rem);
+    max-block-size: 6lh;
+    overflow: hidden;
+    padding-inline-start: var(--ui-space-2, 0.5rem);
+    white-space: pre-wrap;
+  }
+
+  .fh-message-action-list {
+    gap: var(--ui-space-2, 0.5rem);
+
+    & .ui-button {
+      inline-size: 100%;
+    }
+  }
+
+  .fh-message-more {
+    color: color-mix(in oklch, var(--ui-text) 60%, transparent);
   }
 }

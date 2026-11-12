@@ -240,7 +240,9 @@
   {/if}
 {/snippet}
 
-<div class="fh-shell">
+<!-- In an open conversation on a phone the chat has the whole screen (its
+     own head has the way back), see app.css. -->
+<div class={["fh-shell", tabbarHidden && page.route.id?.startsWith("/(chat)") && "fh-shell-thread"]}>
   <!-- Past the header and the menu, straight to the page. -->
   <a class="fh-skip" href="#fh-content">{m.skip_to_content()}</a>
   <header class="fh-shell-header ui-layout-row ui-small">
