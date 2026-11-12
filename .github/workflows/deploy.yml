@@ -45,8 +45,11 @@ jobs:
         run: |
           pnpm exec wrangler d1 info fredahead-eu >/dev/null 2>&1 \
             || node scripts/ci/move-d1.ts fredahead fredahead-eu weur
-          pnpm exec wrangler r2 bucket info fredahead-media >/dev/null 2>&1 \
-            || pnpm exec wrangler r2 bucket create fredahead-media
+          pnpm exec wrangler r2 bucket info fredahead-media-eu >/dev/null 2>&1 \
+            || pnpm exec wrangler r2 bucket create fredahead-media-eu --location weur
+          # For the record while media moves (runbook): where each bucket is.
+          pnpm exec wrangler r2 bucket info fredahead-media || true
+          pnpm exec wrangler r2 bucket info fredahead-media-eu
           pnpm exec wrangler r2 bucket info fredahead-backups >/dev/null 2>&1 \
             || pnpm exec wrangler r2 bucket create fredahead-backups
 

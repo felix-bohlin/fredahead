@@ -6,7 +6,7 @@ import {
   r2Trash,
   sessions,
 } from "../../src/lib/server/db/schema.ts"
-import { sweep } from "../../src/lib/server/services/maintenance.ts"
+import { moveMedia, sweep } from "../../src/lib/server/services/maintenance.ts"
 import { addComposerPhoto } from "../../src/lib/server/services/photos.ts"
 import { createPost } from "../../src/lib/server/services/posts.ts"
 import { freshDb } from "./d1.ts"
@@ -103,5 +103,34 @@ describe("sweep", () => {
         (d) => d.id,
       ),
     ).toEqual(["dl-new"])
+  })
+})
+
+describe("moveMedia", () => {
+  it("copies what the new bucket lacks, keeps types, and says when it's through", async () => {
+    const type = { httpMetadata: { contentType: "image/webp" } }
+    await env.mediaOld.put("a/moveavatar000000001/t", "old-thumb", type)
+    await env.mediaOld.put("a/moveavatar000000001/f", "old-full", type)
+    // Already copied (a member looked at it): left as it is.
+    await env.mediaOld.put("p/movephoto0000000001/t", "old", type)
+    await env.media.put("p/movephoto0000000001/t", "new", type)
+
+    expect(await moveMedia(env.db, env.mediaOld, env.media)).toEqual({
+      checked: 3,
+      copied: 2,
+      done: true,
+    })
+    const thumb = await env.media.get("a/moveavatar000000001/t")
+    expect(await thumb?.text()).toBe("old-thumb")
+    expect(thumb?.httpMetadata?.contentType).toBe("image/webp")
+    expect(await (await env.media.get("p/movephoto0000000001/t"))?.text()).toBe(
+      "new",
+    )
+    // Once through, later nights do nothing.
+    expect(await moveMedia(env.db, env.mediaOld, env.media)).toEqual({
+      checked: 0,
+      copied: 0,
+      done: true,
+    })
   })
 })

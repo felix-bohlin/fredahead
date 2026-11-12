@@ -38,6 +38,7 @@ export async function freshDb() {
     d1,
     db: getDb(d1),
     media: proxy.env.MEDIA,
+    mediaOld: proxy.env.MEDIA_OLD!,
     dispose: () => proxy.dispose(),
   }
 }

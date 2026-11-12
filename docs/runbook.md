@@ -103,7 +103,7 @@ Never move media to a public R2 domain (it would bypass the Worker's request cap
 
   4. Point `database_name` in `wrangler.jsonc` and `workers/cron/wrangler.jsonc` at `fredahead-restored` in a PR, and merge it to deploy.
 - The JSON files under `d1/` are from the cron Worker's old weekly backup (until 10 Nov 2026). R2 deletes them after 90 days.
-- **Media** (photos, avatars) live in `fredahead-media`, and deleted ones are removed nightly. Before a risky change, make a D1 Time Travel note:
+- **Media** (photos, avatars) live in `fredahead-media-eu`, and deleted ones are removed nightly. Before a risky change, make a D1 Time Travel note:
 
   ```bash
   pnpm exec wrangler d1 time-travel info fredahead
@@ -114,6 +114,10 @@ Never move media to a public R2 domain (it would bypass the Worker's request cap
   ```bash
   pnpm exec wrangler d1 delete fredahead
   ```
+
+- **The old media bucket.** Media moved from `fredahead-media` (North America) to `fredahead-media-eu` (Western Europe) on 12 Nov 2026. Until it's done, the old bucket is bound as `MEDIA_OLD`: a photo that isn't in the new bucket yet is read from the old one and copied over, and the cron Worker copies the rest, 100 objects a night. Its log says `media move {"checked":…,"copied":…,"done":true}` once a pass is through. Then:
+  1. Remove the `MEDIA_OLD` entries from `wrangler.jsonc` (top level and `env.dev`) and `workers/cron/wrangler.jsonc`, and push.
+  2. Empty and delete `fredahead-media` in the dashboard (R2 → the bucket → Settings → Delete bucket; it offers to empty it first).
 
 ## Members leaving
 

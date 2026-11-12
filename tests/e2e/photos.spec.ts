@@ -1,4 +1,8 @@
 import AxeBuilder from "@axe-core/playwright"
+import { execFileSync } from "node:child_process"
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { type Browser, expect, type Page, test } from "@playwright/test"
 import { adminLink, toast } from "./helpers.ts"
 
@@ -85,6 +89,16 @@ test("post photos: resized uploads, /media, the photo page, caption, delete", as
   expect(thumb.status()).toBe(200)
   expect(thumb.headers()["content-type"]).toBe("image/webp")
   expect(thumb.headers()["cache-control"]).toContain("immutable")
+  // Again, now from Cloudflare's cache: the same bytes, still private for
+  // the browser, and a 304 when the browser already has them.
+  const again = await page.request.get(src!)
+  expect(again.headers()["cache-control"]).toMatch(/^private/)
+  expect(Buffer.compare(await again.body(), await thumb.body())).toBe(0)
+  const revalidated = await page.request.get(src!, {
+    headers: { "if-none-match": thumb.headers()["etag"] },
+  })
+  expect(revalidated.status()).toBe(304)
+  // Members only, even once it's in the cache.
   const anonymous = await browser.newContext()
   expect(
     (await anonymous.request.get(`http://localhost:8787${src}`)).status(),
@@ -163,4 +177,54 @@ test("avatars show everywhere", async ({ browser }) => {
     owner.page.getByRole("button", { name: "Ta bort profilbilden" }),
   ).toHaveCount(0)
   await owner.context.close()
+})
+
+test("media still in the old bucket is served, and copied over", async ({
+  browser,
+}) => {
+  // The move to the European bucket (runbook): MEDIA_OLD is a local bucket
+  // here. Put an object only there, then read it through /media.
+  const { context, page } = await loginAs(browser, "old_media", "Gammal Bild")
+  const key = "a/oldbucketavatar00001/t"
+  const dir = mkdtempSync(join(tmpdir(), "fh-old-"))
+  const r2 = (args: string[]) =>
+    execFileSync(
+      "pnpm",
+      [
+        "exec",
+        "wrangler",
+        "r2",
+        "object",
+        ...args,
+        "--local",
+        "--env",
+        "dev",
+      ].concat(["--persist-to", ".wrangler/e2e"]),
+      { stdio: "pipe" },
+    )
+  writeFileSync(join(dir, "in"), "old-bucket-bytes")
+  r2([
+    "put",
+    `fredahead-media-old/${key}`,
+    "--file",
+    join(dir, "in"),
+    "--content-type",
+    "image/webp",
+  ])
+
+  const res = await page.request.get(`/media/${key}`)
+  expect(res.status()).toBe(200)
+  expect(await res.text()).toBe("old-bucket-bytes")
+  expect(res.headers()["content-type"]).toBe("image/webp")
+  await expect
+    .poll(() => {
+      try {
+        r2(["get", `fredahead-media/${key}`, "--file", join(dir, "out")])
+        return readFileSync(join(dir, "out"), "utf8")
+      } catch {
+        return null
+      }
+    })
+    .toBe("old-bucket-bytes")
+  await context.close()
 })

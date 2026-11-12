@@ -8,6 +8,7 @@
  */
 import { getDb } from "../../../src/lib/server/db/client.ts"
 import {
+  moveMedia,
   reconcileMedia,
   sweep,
 } from "../../../src/lib/server/services/maintenance.ts"
@@ -18,11 +19,21 @@ import { announcePollEnds } from "../../../src/lib/server/services/polls.ts"
 interface Env {
   DB: D1Database
   MEDIA: R2Bucket
+  /** The old (North American) media bucket while its objects move to MEDIA. */
+  MEDIA_OLD?: R2Bucket
 }
 
 export default {
   async scheduled(controller, env) {
     const now = controller.scheduledTime
+    // Before the sweep: copy a page of the old bucket into the new one.
+    if (env.MEDIA_OLD)
+      console.log(
+        "media move",
+        JSON.stringify(
+          await moveMedia(getDb(env.DB), env.MEDIA_OLD, env.MEDIA),
+        ),
+      )
     const swept = await sweep(getDb(env.DB), env.MEDIA, now)
     console.log("sweep", JSON.stringify(swept))
     // R2 objects no row points at (one page of the bucket a night).

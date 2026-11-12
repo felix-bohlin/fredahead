@@ -19,6 +19,11 @@ declare global {
     interface Env {
       DB: D1Database
       MEDIA: R2Bucket
+      /**
+       * The old media bucket (North America) while its objects move to MEDIA
+       * (Western Europe). Production only; reads fall back to it.
+       */
+      MEDIA_OLD?: R2Bucket
       ASSETS: Fetcher
       ENVIRONMENT: "production" | "preview" | "development"
       /** Origin other hosts redirect to (production only), e.g. https://fredahead.party */
