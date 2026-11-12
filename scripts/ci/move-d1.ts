@@ -56,12 +56,11 @@ function query<T>(db: string, sql: string): T[] {
 }
 
 function rowCounts(db: string, tables: string[]) {
-  const sql = tables
-    .map((t) => `SELECT '${t}' AS name, count(*) AS n FROM "${t}"`)
-    .join(" UNION ALL ")
-  return new Map(
-    query<{ name: string; n: number }>(db, sql).map((r) => [r.name, r.n]),
-  )
+  // One row, a column per table: D1 caps the terms of a UNION ALL well
+  // below the number of tables, but not scalar subqueries.
+  const sql = `SELECT ${tables.map((t) => `(SELECT count(*) FROM "${t}") AS "${t}"`).join(", ")}`
+  const [row] = query<Record<string, number>>(db, sql)
+  return new Map(tables.map((t) => [t, row[t]]))
 }
 
 if (!exists(from)) {
