@@ -1,5 +1,6 @@
 import { parseCursor } from "#lib/domain/feed.ts"
 import { db } from "#lib/server/db/index.ts"
+import { bestFriendName } from "#lib/server/services/best-friends.ts"
 import {
   listNotifications,
   markRead,
@@ -8,10 +9,12 @@ import type { Actions, PageServerLoad } from "./$types"
 
 export const load: PageServerLoad = async ({ locals, url }) => {
   const before = parseCursor(url.searchParams.get("before"))
-  return {
-    now: Date.now(),
-    ...(await listNotifications(db(), locals.user!.id, before)),
-  }
+  const [list, bestFriend] = await Promise.all([
+    listNotifications(db(), locals.user!.id, before),
+    bestFriendName(db(), locals.user!.id),
+  ])
+  // A bästis request answered with yes ends the current one: say so first.
+  return { now: Date.now(), ...list, bestFriend }
 }
 
 export const actions: Actions = {

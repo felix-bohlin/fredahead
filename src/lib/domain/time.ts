@@ -24,3 +24,22 @@ export function shortTime(
     minute: "2-digit",
   }).format(at)
 }
+
+export type DayBucket = "today" | "yesterday" | "earlier"
+
+const calendarDay = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: TIME_ZONE,
+  dateStyle: "short",
+})
+
+/** Idag, Igår or Tidigare, by the Swedish calendar (not 24-hour steps). */
+export function dayBucket(at: number, now: number): DayBucket {
+  const today = calendarDay.format(now)
+  const day = calendarDay.format(at)
+  if (day === today) return "today"
+  const [year, month, date] = today.split("-").map(Number)
+  const yesterday = new Date(Date.UTC(year, month - 1, date - 1))
+    .toISOString()
+    .slice(0, 10)
+  return day === yesterday ? "yesterday" : "earlier"
+}

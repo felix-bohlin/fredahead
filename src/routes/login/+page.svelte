@@ -73,7 +73,7 @@
       {#if unsupported}
         <Callout severity="warning"><CalloutContent><p>{m.login_no_webauthn()}</p></CalloutContent></Callout>
       {/if}
-      <form class="ui-form" onsubmit={(e) => { e.preventDefault(); void run(false) }}>
+      <form class="ui-form fh-tight-form" onsubmit={(e) => { e.preventDefault(); void run(false) }}>
         <TextField
           label={m.login_username()}
           name="username"

@@ -3,7 +3,8 @@
   JavaScript, a search field narrows the list (ticked people stay ticked).
 -->
 <script lang="ts">
-  import { Button, Checkbox, FieldDescription, FieldLegend, Fieldset, TextField } from "opui-css/svelte"
+  import PersonPick from "#lib/components/PersonPick.svelte"
+  import { Button, FieldDescription, FieldLegend, Fieldset, TextField } from "opui-css/svelte"
   import { GROUP_MAX_MEMBERS, GROUP_NAME_MAX } from "#lib/domain/groups.ts"
   import { m } from "#lib/paraglide/messages.js"
 
@@ -52,7 +53,7 @@
       <ul class="fh-pick-list">
         {#each data.people as person (person.id)}
           <li hidden={!matches(person.displayName)}>
-            <Checkbox label={person.displayName} name="member" value={String(person.id)} checked={ticked(person.id, person.preset)} />
+            <PersonPick {person} checked={ticked(person.id, person.preset)} />
           </li>
         {/each}
       </ul>

@@ -5,6 +5,7 @@
  */
 import { db } from "#lib/server/db/index.ts"
 import { chatPeople, conversations } from "#lib/server/services/inbox.ts"
+import { krypinFacts } from "#lib/server/services/krypin.ts"
 import type { LayoutServerLoad } from "./$types"
 
 export const load: LayoutServerLoad = async ({ locals, depends }) => {
@@ -16,5 +17,9 @@ export const load: LayoutServerLoad = async ({ locals, depends }) => {
     conversations(db(), me.id),
     chatPeople(db(), me.id),
   ])
-  return { inboxNow: Date.now(), inbox, people }
+  // An empty inbox suggests saying hi to whoever invited you.
+  const inviter = inbox.length
+    ? null
+    : ((await krypinFacts(db(), me.id))?.inviter ?? null)
+  return { inboxNow: Date.now(), inbox, people, inviter }
 }

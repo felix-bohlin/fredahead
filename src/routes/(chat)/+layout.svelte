@@ -131,6 +131,11 @@
         {#if !shown.length}<p class="fh-muted fh-chat-note">{m.chat_no_hits()}</p>{/if}
       {:else}
         <p class="fh-muted fh-chat-note">{m.messages_empty()} {m.messages_empty_hint()}</p>
+        {#if data.inviter}
+          <div class="fh-chat-note">
+            <Button href="/messages/{data.inviter.username}" size="small" variant="filled" color="primary">👋 {m.messages_hello({ name: data.inviter.displayName })}</Button>
+          </div>
+        {/if}
       {/if}
     </section>
 

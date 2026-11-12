@@ -827,8 +827,7 @@
   /* Page-level lists (members, inbox, notifications) and the leaderboard:
      one sticker each, rows inside. */
   .fh-main > :is(.ui-list.ui-bordered, .fh-notifications),
-  .fh-main > section > .ui-list.ui-bordered,
-  .fh-leaderboard {
+  .fh-main > section > :is(.ui-list.ui-bordered, .fh-notifications) {
     background: var(--ui-surface);
     border: var(--ui-border-width, 2px) solid var(--ui-border-color);
     border-radius: var(--ui-radius);
@@ -839,21 +838,6 @@
   /* Hairlines between the rows, not ink. */
   .fh-main .ui-list.ui-bordered > li {
     --_divider-border-color: var(--fh-hairline);
-  }
-
-  .fh-leaderboard {
-    border-collapse: separate;
-    border-spacing: 0;
-  }
-
-  .fh-leaderboard-member a {
-    color: var(--ui-text);
-    font-weight: 700;
-    text-decoration: none;
-
-    &:hover {
-      text-decoration: underline;
-    }
   }
 
   .fh-notifications {
@@ -882,6 +866,30 @@
   .fh-notification-link {
     color: inherit;
     text-decoration: none;
+  }
+
+  /* Idag / Igår / Tidigare: a small label over each day's rows. */
+  .fh-notification-day {
+    display: grid;
+    gap: var(--ui-space-2, 0.5rem);
+
+    & > h2 {
+      color: var(--ui-text-subtle);
+      font-size: var(--ui-font-size-small, 0.875rem);
+      margin: 0;
+    }
+  }
+
+  .fh-notification-body {
+    display: grid;
+    gap: var(--ui-space-2, 0.5rem);
+    min-inline-size: 0;
+  }
+
+  .fh-notification-answer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2, 0.5rem);
   }
 
   .fh-notification-link:is(:hover, :focus-visible) strong {
@@ -1225,7 +1233,8 @@
     display: none;
   }
 
-  .fh-profile-editor .fh-composer-actions {
+  .fh-profile-editor .fh-composer-actions,
+  .fh-theme-form > .fh-composer-actions {
     background: var(--ui-surface);
     border-block-start: 1px solid var(--fh-hairline);
     inset-block-end: var(--fh-tabbar-size);
@@ -1501,16 +1510,37 @@
     padding: 0;
   }
 
+  /* Pinned under the header while you pick: heading and text, the button beside. */
   .fh-theme-preview {
+    align-items: center;
+    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    box-shadow: var(--ui-shadow-surface);
+    column-gap: var(--ui-space-3, 0.75rem);
     display: grid;
-    gap: var(--ui-space-2, 0.5rem);
-    justify-items: start;
+    grid-template-columns: minmax(0, 1fr) auto;
+    inset-block-start: calc(var(--fh-header-size) + var(--ui-space-2, 0.5rem));
     margin-block: 0;
-    padding: var(--ui-space-4, 1rem);
-  }
+    padding: var(--ui-space-3, 0.75rem);
+    position: sticky;
+    row-gap: var(--ui-space-1, 0.25rem);
+    z-index: 2;
 
-  .fh-theme-preview > * {
-    margin: 0;
+    & > * {
+      margin: 0;
+    }
+
+    & > h3 {
+      font-size: var(--ui-font-size-500, 1.15rem);
+    }
+
+    & > p {
+      font-size: var(--ui-font-size-small, 0.875rem);
+    }
+
+    & > .ui-button {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
   }
 
   /* Level on the profile, and the visitor log */
@@ -1854,7 +1884,7 @@
   }
 
   .fh-typing-who {
-    color: var(--ui-text-muted, inherit);
+    color: var(--ui-text-subtle);
     font-size: var(--ui-font-size-caption, 0.75rem);
     margin: 0;
 
@@ -3138,5 +3168,274 @@
 
   .fh-message-more {
     color: color-mix(in oklch, var(--ui-text) 60%, transparent);
+  }
+}
+
+@layer app {
+  /* A person to tick: face and name. */
+  .fh-pick-person {
+    align-items: center;
+    display: inline-flex;
+    gap: var(--ui-space-2, 0.5rem);
+  }
+}
+
+@layer app {
+  /* "Fixa ditt krypin!": a new member's checklist, a sticker of its own. */
+  .fh-krypin {
+    background: var(--fh-highlight);
+    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    border-radius: var(--ui-radius);
+    box-shadow: var(--ui-shadow-surface);
+    color: var(--ui-text);
+    display: grid;
+    gap: var(--ui-space-2, 0.5rem);
+    padding: var(--ui-space-3, 0.75rem);
+
+    & h2 {
+      font-size: var(--ui-font-size-500, 1.2rem);
+      margin: 0;
+    }
+
+    & p {
+      margin: 0;
+    }
+
+    & > form {
+      justify-self: end;
+    }
+  }
+
+  .fh-krypin-head {
+    display: grid;
+    gap: var(--ui-space-1, 0.25rem);
+  }
+
+  .fh-krypin-steps {
+    display: grid;
+    gap: var(--ui-space-1, 0.25rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    & a,
+    & summary {
+      align-items: center;
+      background: var(--ui-surface);
+      border: 1.5px solid var(--ui-border-color);
+      border-radius: calc(var(--ui-radius) - 4px);
+      color: var(--ui-text);
+      cursor: pointer;
+      display: flex;
+      font-weight: 700;
+      gap: var(--ui-space-2, 0.5rem);
+      padding: 0.55rem 0.75rem;
+      text-decoration: none;
+    }
+
+    & a > :last-child {
+      margin-inline-start: auto;
+    }
+
+    & details[open] {
+      display: grid;
+      gap: var(--ui-space-2, 0.5rem);
+    }
+
+    & details > :not(summary) {
+      margin-inline: 0.75rem;
+    }
+  }
+}
+
+@layer app {
+  /* A field and its button: OPUI's form gap is sized for long forms. */
+  .fh-tight-form {
+    gap: var(--ui-space-3, 0.75rem);
+  }
+
+  .fh-invite-passkey {
+    display: grid;
+    gap: var(--ui-space-1, 0.25rem);
+
+    & p {
+      margin: 0;
+    }
+
+    & summary {
+      cursor: pointer;
+      font-weight: 700;
+    }
+  }
+
+  /* The landing page's language: small, under the card's one button. */
+  .fh-landing-language {
+    justify-content: center;
+    padding-block: 0 var(--ui-space-3, 0.75rem);
+
+    & [aria-pressed="true"] {
+      font-weight: 800;
+      text-decoration: underline;
+    }
+  }
+}
+
+@layer app {
+  /* Medlemmar: the heading with Bjud in beside it. */
+  .fh-members-head {
+    align-items: start;
+    display: flex;
+    gap: var(--ui-space-3, 0.75rem);
+    justify-content: space-between;
+  }
+
+  /* "Fyller år snart 🎂": a sticker of upcoming birthdays. */
+  .fh-birthdays {
+    background: var(--ui-surface);
+    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    border-radius: var(--ui-radius);
+    box-shadow: var(--ui-shadow-surface);
+    display: grid;
+    gap: var(--ui-space-2, 0.5rem);
+    padding: var(--ui-space-3, 0.75rem);
+
+    & > h2 {
+      font-size: var(--ui-font-size-500, 1.125rem);
+      margin: 0;
+    }
+
+    & > ul {
+      display: grid;
+      gap: var(--ui-space-2, 0.5rem);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    & a {
+      align-items: center;
+      color: inherit;
+      display: flex;
+      gap: var(--ui-space-2, 0.5rem);
+      text-decoration: none;
+    }
+
+    & a:is(:hover, :focus-visible) strong {
+      text-decoration: underline;
+    }
+  }
+}
+
+@layer app {
+  /* Topplista: the top three on a podium, first in the middle and highest. */
+  .fh-podium {
+    align-items: end;
+    border-block-end: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    display: grid;
+    gap: var(--ui-space-2, 0.5rem);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    & > li {
+      display: grid;
+      gap: var(--ui-space-1, 0.25rem);
+      grid-row: 1;
+      justify-items: center;
+      text-align: center;
+    }
+
+    & > li:nth-child(1) {
+      grid-column: 2;
+    }
+
+    & > li:nth-child(2) {
+      grid-column: 1;
+    }
+
+    & > li:nth-child(3) {
+      grid-column: 3;
+    }
+
+    & .fh-name {
+      color: var(--ui-text);
+      font-weight: 700;
+      overflow-wrap: anywhere;
+      text-decoration: none;
+
+      &:is(:hover, :focus-visible) {
+        text-decoration: underline;
+      }
+    }
+
+    & .fh-muted {
+      font-size: var(--ui-font-size-small, 0.875rem);
+    }
+  }
+
+  .fh-podium-medal {
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+
+  /* The steps: blocks of ink-bordered sticker, tallest for first place. */
+  .fh-podium-step {
+    background: var(--ui-surface-tonal);
+    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    border-block-end: 0;
+    border-start-end-radius: var(--ui-radius);
+    border-start-start-radius: var(--ui-radius);
+    display: grid;
+    font-family: var(--ui-font-heading, inherit);
+    font-size: 1.5rem;
+    font-weight: 800;
+    inline-size: 100%;
+    margin-block-start: var(--ui-space-1, 0.25rem);
+    min-block-size: 2.5rem;
+    place-items: center;
+  }
+
+  .fh-podium > li:nth-child(1) .fh-podium-step {
+    background: var(--fh-highlight);
+    min-block-size: 5rem;
+  }
+
+  .fh-podium > li:nth-child(2) .fh-podium-step {
+    min-block-size: 3.5rem;
+  }
+
+  .fh-leaderboard-rank {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    min-inline-size: 1.5em;
+    text-align: end;
+  }
+
+  .fh-leaderboard .ui-start {
+    align-items: center;
+    display: flex;
+    gap: var(--ui-space-2, 0.5rem);
+  }
+
+  /*
+   * Your own row: sticks above the tab bar until you scroll to it. Clip
+   * (not hidden) keeps the list's round corners without making it a
+   * scroll box, which would trap the sticky row inside it.
+   */
+  .fh-main > .ui-list.ui-bordered.fh-leaderboard {
+    overflow: clip;
+  }
+
+  .fh-leaderboard > .fh-leaderboard-me,
+  .fh-leaderboard > .fh-leaderboard-me > a {
+    background: var(--fh-highlight);
+  }
+
+  .fh-leaderboard > .fh-leaderboard-me {
+    border-block: var(--ui-border-width, 2px) solid var(--ui-border-color);
+    inset-block-end: calc(var(--fh-tabbar-size) + var(--ui-space-2, 0.5rem));
+    position: sticky;
+    z-index: 1;
   }
 }

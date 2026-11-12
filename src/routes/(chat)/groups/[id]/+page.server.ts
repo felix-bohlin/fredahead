@@ -107,6 +107,7 @@ export const load: PageServerLoad = async ({
     addable: addable.map((person) => ({
       id: person.id,
       displayName: person.displayName,
+      avatarKey: person.avatarKey,
     })),
   }
 }

@@ -27,15 +27,19 @@ test("ask, accept, see it in the feed, set a status, unfriend", async ({
     }),
   ).toBeVisible()
 
-  // Bo gets a notification that leads to Åsa's profile, where he accepts.
-  await bo.page.goto("/notifications")
-  await bo.page
-    .getByRole("link", { name: /Åsa Fråga vill adda dig som vän/ })
-    .click()
-  await expect(bo.page).toHaveURL("/u/fr_asa")
-  await bo.page.locator("html[data-hydrated]").waitFor({ state: "attached" })
-  await expect(bo.page.getByText("Åsa Fråga vill bli din vän")).toBeVisible()
-  await bo.page.getByRole("button", { name: "Ja, gärna!" }).click()
+  // Bo gets a notification (under Idag) and says yes right there.
+  await visit(bo.page, "/notifications")
+  const today = bo.page.getByRole("region", { name: "Idag" })
+  await expect(
+    today.getByRole("link", { name: /Åsa Fråga vill adda dig som vän/ }),
+  ).toBeVisible()
+  const answer = today.getByRole("group", { name: "Svara Åsa Fråga" })
+  await answer.getByRole("button", { name: "Ja, gärna!" }).click()
+  await expect(toast(bo.page, "Fixat!")).toBeVisible()
+  // Answered, so the request is gone from the list.
+  await expect(answer).toBeHidden()
+
+  await visit(bo.page, "/u/fr_asa")
   await expect(bo.page.getByText("Ni är polare 🤝")).toBeVisible()
   const friends = bo.page.getByRole("region", { name: /Vänner/ })
   // Åsa's friends now include Bo.
@@ -43,6 +47,15 @@ test("ask, accept, see it in the feed, set a status, unfriend", async ({
   await expect(bo.page.getByRole("heading", { name: /^Vänner/ })).toContainText(
     "1 vän",
   )
+
+  // Medlemmar: search as you type.
+  await visit(bo.page, "/members")
+  await bo.page
+    .getByRole("searchbox", { name: "Leta efter en polare" })
+    .fill("fråga")
+  const main = bo.page.getByRole("main")
+  await expect(main.getByRole("link", { name: /Åsa Fråga/ })).toBeVisible()
+  await expect(main.getByRole("link", { name: /Bo Svar/ })).toHaveCount(0)
 
   await bo.page.goto("/?tab=events")
   await expect(

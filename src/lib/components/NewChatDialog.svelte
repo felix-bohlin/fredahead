@@ -7,9 +7,9 @@
   /groups/new.
 -->
 <script lang="ts">
+  import PersonPick from "#lib/components/PersonPick.svelte"
   import {
     Button,
-    Checkbox,
     Dialog,
     DialogContent,
     DialogFooter,
@@ -152,12 +152,7 @@
             <ul class="fh-pick-list">
               {#each people as person (person.id)}
                 <li hidden={!matches(person.displayName)}>
-                  <Checkbox
-                    label={person.displayName}
-                    name="member"
-                    value={String(person.id)}
-                    checked={newChat.preset.includes(person.id)}
-                  />
+                  <PersonPick {person} checked={newChat.preset.includes(person.id)} />
                 </li>
               {/each}
             </ul>

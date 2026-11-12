@@ -359,6 +359,21 @@ Order: 1 is quick wins, 2 is the shell the rest builds on (it removes the floati
    - Level-up confetti the first time you see "Du nådde nivå 3", reusing the reveal's CSS.
    - Manifest `shortcuts` (Posta, Meddelanden, Megafonen) and `share_target` (Android: photos from the gallery into a new post).
 
+### Phase 1 as built (12 Nov)
+
+Steps 1–7 are on `main`; step 8 is next. Where the build differs from the list above:
+
+- **Breakpoint**: the tab bar shows below 56rem, not 40rem. Between the two the sidebar left too little room for the feed.
+- **Safe areas**: `viewport-fit` stays `auto`. OPUI has no safe-area support yet (ui#443, phase 2), and this phase adds no app-side padding hacks.
+- **Composer**: an inline one-line composer that unfolds (pure CSS: it opens when there's text, photos, a poll or an error, so it also works without JavaScript) instead of a compose sheet. ＋ jumps to it (`/#fh-compose`) and focuses it; on other pages it goes home first. Polls keep today's form.
+- **Profiles**: Vänner and Besökare as compact panels side by side instead of Tabs, with the wall right under the actions. Editing stays inline (`?edit=1`) with a sticky Spara.
+- **Chat**: the long-press sheet has Kopiera and Ta bort; reactions stay on the bubble (OPUI's Reactions always renders its add button, ui#443). The pickers got faces; Chips for the picked people were left out. "Lämna gruppen" was already last and red.
+- **Krypin card**: lists only the next three steps, so it doesn't push the feed off the first screen.
+- **Notiser**: the tab already went to the page. Requests are answered through the profile's own form actions, so without JavaScript you land on the profile.
+- **Topplista**: a List instead of a Table (rows read better on a phone). Your row sticks above the tab bar until you scroll to it.
+- **Stil & tema**: the site style saves on tap (the Byt stil button is only for no JavaScript); the profile preview sticks under the header.
+- **Still needs a real iPhone**: safe areas, the keyboard in a chat, installing, push.
+
 ### Phase 2: OPUI first, then Fredahead
 
 Each is an entry in ui#443. Fix or build it upstream (or in `src/lib/opui-next/` in upstream shape, with its PR), release, then adopt it here. Phase 2 can also take on the older open entries in ui#443.

@@ -68,10 +68,14 @@ test("visits are logged, posting levels you up, and the leaderboard ranks everyo
   // The leaderboard has her, with level and points.
   await petra.page.getByRole("link", { name: "Nivå 2: Hälsar på" }).click()
   await expect(petra.page).toHaveURL("/leaderboard")
-  const row = petra.page.getByRole("row").filter({ hasText: "Petra Poäng" })
+  // On the podium or in the rows below it, marked as her.
+  const row = petra.page
+    .getByRole("main")
+    .getByRole("listitem")
+    .filter({ hasText: "Petra Poäng" })
   await expect(row).toContainText("Nivå 2: Hälsar på")
-  await expect(row.getByRole("cell").last()).toHaveText("31")
-  await expect(row).toHaveAttribute("aria-current", "true")
+  await expect(row).toContainText("31 poäng")
+  await expect(row).toContainText("det är du!")
 
   await petra.context.close()
   await olof.context.close()

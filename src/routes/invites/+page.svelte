@@ -5,7 +5,6 @@
     CalloutContent,
     Card,
     CardContent,
-    CardHeader,
     Chip,
     Copy,
     List,
@@ -20,6 +19,8 @@
 
   let { data, form } = $props()
   const canShare = typeof navigator !== "undefined" && "share" in navigator
+  // On a phone the share sheet (sms, the group chat) is the way: it goes first.
+  const shareFirst = canShare && typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches
 
   function share(url: string) {
     void navigator.share({ title: m.site_name(), text: m.invite_share(), url }).catch(() => {})
@@ -38,13 +39,11 @@
   {/if}
 
   <Card as="section" variant="outlined">
-    <CardHeader>
+    <CardContent>
       <p>{m.invites_lead()}</p>
       {#if data.invitesLeft !== null && data.invitesLeft > 0}
         <p class="fh-muted">{m.invites_left({ count: data.invitesLeft })}</p>
       {/if}
-    </CardHeader>
-    <CardContent>
       {#if data.invitesLeft === 0}
         <p><strong>{m.invites_used_up()}</strong></p>
         {#if data.requested || (form && "requested" in form)}
@@ -66,8 +65,11 @@
           <TextField hideLabel label={m.invites_new()} readonly value={form.link} />
         </Copy>
         <div class="ui-layout-row">
+          {#if shareFirst}
+            <Button variant="filled" color="primary" onclick={() => share(form.link)}>{m.invites_share()}</Button>
+          {/if}
           <Button command="--copy" commandfor="invite-link" variant="outlined">{m.copy()}</Button>
-          {#if canShare}
+          {#if canShare && !shareFirst}
             <Button variant="outlined" onclick={() => share(form.link)}>{m.invites_share()}</Button>
           {/if}
         </div>

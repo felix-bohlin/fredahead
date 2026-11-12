@@ -7,7 +7,6 @@
 <script lang="ts">
   import {
     Button,
-    Checkbox,
     Drawer,
     DrawerContent,
     DrawerHeader,
@@ -34,6 +33,7 @@
   import ReactionBar from "#lib/components/ReactionBar.svelte"
   import RichText from "#lib/components/RichText.svelte"
   import GroupFaces from "#lib/components/GroupFaces.svelte"
+  import PersonPick from "#lib/components/PersonPick.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { GROUP_NAME_MAX, roomLeft } from "#lib/domain/groups.ts"
   import { MESSAGE_MAX } from "#lib/domain/messages.ts"
@@ -283,7 +283,7 @@
             {/if}
             <ul class="fh-pick-list">
               {#each data.addable as person (person.id)}
-                <li><Checkbox label={person.displayName} name="member" value={String(person.id)} /></li>
+                <li><PersonPick {person} /></li>
               {/each}
             </ul>
           </Fieldset>

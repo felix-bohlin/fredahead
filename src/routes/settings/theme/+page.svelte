@@ -18,8 +18,13 @@
   let { data, form } = $props()
 
   // The whole site's look. Saved on the server (it puts the class on <html>
-  // from then on); with JavaScript it switches right away too.
+  // from then on); with JavaScript a tap switches and saves it right away.
   let style = $state<SiteStyle>(untrack(() => data.siteStyle))
+  let styleForm = $state<HTMLFormElement>()
+  function pickStyle() {
+    applyStyle(style)
+    styleForm?.requestSubmit()
+  }
   const styleNames: Record<SiteStyle, [() => string, () => string]> = {
     sticker: [m.style_sticker, m.style_sticker_hint],
     portal: [m.style_portal, m.style_portal_hint],
@@ -84,6 +89,7 @@
       <p class="fh-muted">{m.style_intro()}</p>
     </hgroup>
     <form
+      bind:this={styleForm}
       method="post"
       action="?/style"
       class="ui-form fh-style-form"
@@ -94,7 +100,7 @@
         <div class="fh-style-choices">
           {#each SITE_STYLES as value (value)}
             <label class="fh-style-choice fh-style-choice-{value}">
-              <input type="radio" name="style" {value} bind:group={style} />
+              <input type="radio" name="style" {value} bind:group={style} onchange={pickStyle} />
               <span class="fh-style-sample" aria-hidden="true">
                 <span class="fh-style-sample-bar"></span>
                 <span class="fh-style-sample-card"></span>
@@ -108,7 +114,8 @@
         </div>
       </Fieldset>
       {#if form?.problem === "style"}<p class="ui-invalid-text" role="alert">{m.theme_problem()}</p>{/if}
-      <div class="ui-layout-row fh-composer-actions">
+      <!-- With JavaScript a tap saves; this is for without. -->
+      <div class="fh-composer-actions fh-nojs-only">
         <Button type="submit" variant="filled" color="primary">{m.style_save()}</Button>
       </div>
     </form>
@@ -120,6 +127,13 @@
   </hgroup>
 
   <form method="post" action="?/save" class="ui-form fh-theme-form" use:enhance={withToast(m.theme_saved, { reset: false })}>
+    <!-- Stays in view while you pick, so every tap shows. -->
+    <section class={["fh-theme-preview", "fh-profile-theme", preview?.class]} style={preview?.style} aria-label={m.theme_preview()}>
+      <h3>{m.theme_preview_title()}</h3>
+      <p>{m.theme_preview_text()}</p>
+      <Button variant="filled" color="primary" size="small" type="button">{m.theme_preview_button()}</Button>
+    </section>
+
     <Fieldset>
       <legend>{m.theme_color()}</legend>
       <div class="fh-swatches">
@@ -167,12 +181,6 @@
     </Fieldset>
 
     {#if form?.problem === "theme"}<p class="ui-invalid-text" role="alert">{m.theme_problem()}</p>{/if}
-
-    <section class={["fh-theme-preview", "fh-profile-theme", preview?.class]} style={preview?.style} aria-label={m.theme_preview()}>
-      <h2>{m.theme_preview_title()}</h2>
-      <p>{m.theme_preview_text()}</p>
-      <Button variant="filled" color="primary" type="button">{m.theme_preview_button()}</Button>
-    </section>
 
     <div class="ui-layout-row fh-composer-actions">
       <Button href="/u/{data.username}" variant="outlined">{m.theme_view_profile()}</Button>

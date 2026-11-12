@@ -141,8 +141,8 @@ test("Portalen: the whole site switches style, and it sticks", async ({
   await expect(page.getByText(/\d+ Fredaheadare/).first()).toBeAttached()
 
   await visit(page, "/settings/theme")
+  // A tap switches and saves (the Byt stil button is for no JavaScript).
   await page.getByRole("radio", { name: /^Portalen/ }).check()
-  await page.getByRole("button", { name: "Byt stil" }).click()
   await expect(
     toast(page, "Tjoho! Nu har du ny stil på hela sajten!"),
   ).toBeVisible()
@@ -159,7 +159,6 @@ test("Portalen: the whole site switches style, and it sticks", async ({
 
   // And back.
   await page.getByRole("radio", { name: /^Klistermärke/ }).check()
-  await page.getByRole("button", { name: "Byt stil" }).click()
   await expect(html).not.toHaveClass(/fh-style-portal/)
   await context.close()
 })

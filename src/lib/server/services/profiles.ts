@@ -241,6 +241,8 @@ export function members(db: Db) {
       avatarKey: users.avatarKey,
       statusText: users.statusText,
       statusMood: users.statusMood,
+      birthdayDay: users.birthdayDay,
+      birthdayMonth: users.birthdayMonth,
       friends: userStats.friends,
       points: sql<number>`coalesce(${sql.raw(pointsSql(POINTS_CONFIG))}, 0)`,
     })

@@ -21,7 +21,7 @@
   import { enhance } from "$app/forms"
   import { swallowClickThrough } from "#lib/client/click-through.ts"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
-  import { withToast } from "#lib/client/toast.ts"
+  import { confirmToast, withToast } from "#lib/client/toast.ts"
   import MoodBadge, { MOOD_NAMES } from "#lib/components/MoodBadge.svelte"
   import RichText from "#lib/components/RichText.svelte"
   import RelativeTime from "#lib/components/RelativeTime.svelte"
@@ -78,6 +78,21 @@
     opened = false
     await tick()
     document.querySelector<HTMLElement>(".fh-edit-profile")?.focus()
+  }
+
+  // An empty wall of your own: send it to your pals (the share sheet on a
+  // phone, the clipboard elsewhere).
+  async function shareWall() {
+    const url = `${location.origin}/u/${p.username}`
+    try {
+      if (navigator.share) await navigator.share({ title: m.site_name(), url })
+      else {
+        await navigator.clipboard.writeText(url)
+        confirmToast(m.copied())
+      }
+    } catch {
+      // Cancelled, or no clipboard: nothing to say.
+    }
   }
 
   // Your mood and status, set in a sheet from the status line itself.
@@ -203,6 +218,7 @@
       {/if}
     {:else}
       <p class="fh-muted">{m.friends_none()}</p>
+      {#if data.isMe}<a href="/members">{m.friends_find()} →</a>{/if}
     {/if}
   </section>
 
@@ -253,8 +269,14 @@
     {#each data.wall.posts as post (post.id)}
       <PostCard {post} now={data.now} deleteAction="?/deletePost" />
     {:else}
-      <EmptyState label={m.wall_empty()} description={data.canWrite ? m.wall_empty_hint() : undefined} dense>
+      <EmptyState label={m.wall_empty()} description={data.isMe ? m.wall_empty_own_hint() : data.canWrite ? m.wall_empty_hint() : undefined} dense>
         {#snippet icon()}✍️{/snippet}
+        {#snippet actions()}
+          {#if data.isMe}
+            <!-- Sharing needs a script (the system share sheet, or the clipboard). -->
+            <Button type="button" size="small" variant="outlined" class="fh-js-only" onclick={shareWall}>{m.wall_share()}</Button>
+          {/if}
+        {/snippet}
       </EmptyState>
     {/each}
 

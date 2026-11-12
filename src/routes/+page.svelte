@@ -8,6 +8,7 @@
   import Composer from "#lib/components/Composer.svelte"
   import FeedEvent from "#lib/components/FeedEvent.svelte"
   import FeedEventGroup from "#lib/components/FeedEventGroup.svelte"
+  import KrypinCard from "#lib/components/KrypinCard.svelte"
   import MemeCard from "#lib/components/MemeCard.svelte"
   import PostCard from "#lib/components/PostCard.svelte"
   import Spotlight from "#lib/components/Spotlight.svelte"
@@ -117,6 +118,9 @@
     {/each}
     {#if !data.feed.older}
       <Composer name={firstName} me={data.user} {form} />
+      {#if data.krypin}
+        <KrypinCard state={data.krypin.state} me={data.user.username} friends={data.krypin.friends} inviter={data.krypin.inviter} />
+      {/if}
       <Spotlight people={data.spotlight} />
     {/if}
 
@@ -219,25 +223,27 @@
       </CardHeader>
       <CardContent>
         <p>{m.coming_soon()}</p>
+        <p class="fh-muted">{m.landing_invite_hint()}</p>
       </CardContent>
       <CardActions>
         <Button href="/login" variant="filled" color="primary">{m.log_in()}</Button>
-        <form method="post" action="/language" class="ui-layout-row">
-          <input type="hidden" name="back" value={page.url.pathname + page.url.search} />
-          {#each locales as locale (locale)}
-            <Button
-              type="submit"
-              name="locale"
-              value={locale}
-              variant={getLocale() === locale ? "tonal" : "outlined"}
-              size="small"
-              aria-pressed={getLocale() === locale}
-            >
-              {locale === "sv" ? m.language_sv() : m.language_en()}
-            </Button>
-          {/each}
-        </form>
       </CardActions>
+      <!-- The language is a small toggle under the card's one button. -->
+      <form method="post" action="/language" class="ui-layout-row fh-landing-language">
+        <input type="hidden" name="back" value={page.url.pathname + page.url.search} />
+        {#each locales as locale (locale)}
+          <Button
+            type="submit"
+            name="locale"
+            value={locale}
+            variant="transparent"
+            size="x-small"
+            aria-pressed={getLocale() === locale}
+          >
+            {locale === "sv" ? m.language_sv() : m.language_en()}
+          </Button>
+        {/each}
+      </form>
     </Card>
 </main>
 {/if}

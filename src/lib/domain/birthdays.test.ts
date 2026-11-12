@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 import {
   birthdayKeysToday,
+  daysUntilBirthday,
   isBirthday,
   isLeapYear,
   isPastDay,
@@ -95,5 +96,30 @@ describe("birthdays", () => {
       { day: 29, month: 2 },
     ])
     expect(birthdayKeysToday(at(2028, 2, 28))).toEqual([{ day: 28, month: 2 }])
+  })
+})
+
+describe("daysUntilBirthday", () => {
+  // 12 Nov 2026, 00:30 in Stockholm.
+  const now = Date.UTC(2026, 10, 11, 23, 30)
+
+  it("counts Stockholm days, 0 on the day", () => {
+    expect(daysUntilBirthday({ day: 12, month: 11 }, now)).toBe(0)
+    expect(daysUntilBirthday({ day: 13, month: 11 }, now)).toBe(1)
+    expect(daysUntilBirthday({ day: 1, month: 12 }, now)).toBe(19)
+  })
+
+  it("wraps to next year once this year's has passed", () => {
+    expect(daysUntilBirthday({ day: 11, month: 11 }, now)).toBe(364)
+    expect(daysUntilBirthday({ day: 2, month: 1 }, now)).toBe(51)
+  })
+
+  it("moves 29 February to the 28th in other years", () => {
+    const feb = Date.UTC(2027, 1, 20, 12, 0)
+    expect(daysUntilBirthday({ day: 29, month: 2 }, feb)).toBe(8)
+  })
+
+  it("is null without a birthday", () => {
+    expect(daysUntilBirthday({ day: null, month: null }, now)).toBe(null)
   })
 })

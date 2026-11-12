@@ -107,3 +107,25 @@ export function parseDayMonth(
     d <= new Date(Date.UTC(2000, m, 0)).getUTCDate()
   return valid ? { birthdayDay: d, birthdayMonth: m } : null
 }
+
+/** "Fyller år snart": birthdays this many days ahead (today included). */
+export const BIRTHDAY_SOON_DAYS = 14
+
+/** Days until the next birthday in Stockholm (0 on the day), or null without one. */
+export function daysUntilBirthday(
+  birthday: { day: number | null; month: number | null },
+  now: number,
+): number | null {
+  if (!birthday.day || !birthday.month) return null
+  const today = stockholmDay(now)
+  const start = Date.UTC(today.year, today.month - 1, today.day)
+  for (const year of [today.year, today.year + 1]) {
+    const day =
+      birthday.month === 2 && birthday.day === 29 && !isLeapYear(year)
+        ? 28
+        : birthday.day
+    const at = Date.UTC(year, birthday.month - 1, day)
+    if (at >= start) return Math.round((at - start) / (24 * 60 * 60 * 1000))
+  }
+  return null
+}

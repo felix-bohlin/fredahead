@@ -567,6 +567,7 @@ export async function addableMembers(db: Db, groupId: number) {
       id: users.id,
       displayName: users.displayName,
       username: users.username,
+      avatarKey: users.avatarKey,
     })
     .from(users)
     .where(and(eq(users.status, "active"), notInArray(users.id, inGroup)))

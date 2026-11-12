@@ -58,6 +58,7 @@
       <CardHeader>
         <h1>{m.invite_title()}</h1>
         <p>{m.invite_lead({ name: data.inviterName ?? "" })}</p>
+        {#if data.members > 1}<p class="fh-invite-members"><strong>{m.invite_members({ count: data.members })}</strong></p>{/if}
       </CardHeader>
       <CardContent>
         <Callout severity="info"><CalloutContent><p>{m.invite_secret()}</p></CalloutContent></Callout>
@@ -71,9 +72,10 @@
             required
             bind:value={displayName}
           />
+          <!-- The hint becomes the address it makes, as you type. -->
           <TextField
             label={m.invite_username()}
-            endText={m.invite_username_hint()}
+            endText={username.trim() ? `${page.url.host}/u/${username.trim()}` : m.invite_username_hint()}
             name="username"
             autocomplete="username"
             autocapitalize="none"
@@ -84,7 +86,14 @@
             error={problem === m.problem_username_taken() || problem === m.problem_bad_username()}
             bind:value={username}
           />
-          <p class="fh-muted">{m.invite_passkey_explain()}</p>
+          <!-- One line about passkeys keeps the button in view on a phone; the rest is a tap away. -->
+          <div class="fh-muted fh-invite-passkey">
+            <p>{m.invite_passkey_short()}</p>
+            <details>
+              <summary>{m.invite_passkey_what()}</summary>
+              <p>{m.invite_passkey_explain()}</p>
+            </details>
+          </div>
           <Button type="submit" variant="filled" color="primary" disabled={busy} aria-busy={busy}>
             {busy ? m.login_working() : m.invite_create()}
           </Button>

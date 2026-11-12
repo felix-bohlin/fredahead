@@ -68,6 +68,14 @@ async function facts(db: Db, a: number, b: number) {
   }
 }
 
+/** Who the member is best friends with now (their name), if anyone. */
+export async function bestFriendName(db: Db, userId: number) {
+  const me = (await load(db, [userId])).get(userId)
+  if (!me?.bestFriendId) return null
+  const them = await load(db, [me.bestFriendId])
+  return them.get(me.bestFriendId)?.displayName ?? null
+}
+
 /** What the profile needs to show between the viewer and someone. */
 export async function bfStatus(db: Db, viewerId: number, otherId: number) {
   const people = await load(db, [viewerId, otherId])
