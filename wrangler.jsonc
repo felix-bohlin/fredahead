@@ -9,6 +9,10 @@
     "directory": ".svelte-kit/cloudflare",
   },
   "observability": { "enabled": true },
+  // Smart Placement (free): Cloudflare may run the Worker near D1 instead of
+  // near the visitor when that's faster, since most pages make several
+  // queries. Static assets are still served from the nearest location.
+  "placement": { "mode": "smart" },
 
   // Production: https://fredahead.party (custom domain). The workers.dev URL
   // stays on but redirects to the custom domain (see hooks.server.ts), so

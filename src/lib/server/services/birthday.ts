@@ -2,7 +2,7 @@
  * The birthday person (BP): created ahead of time as a placeholder so friends
  * can fill their wall during seeding; they claim the account on reveal day.
  */
-import { and, count, eq, ne, sql } from "drizzle-orm"
+import { and, count, eq, inArray, ne, notInArray, sql } from "drizzle-orm"
 import { newId } from "#lib/domain/ids.ts"
 import { randomToken, sha256Hex } from "#lib/domain/tokens.ts"
 import { newSession } from "../auth/session.ts"
@@ -141,19 +141,25 @@ export async function seedingProgress(
 }
 
 async function readSeedingProgress(db: Db) {
-  const bp = await birthdayPerson(db)
-  if (!bp || bp.status !== "placeholder") return null
-  const [[stats], [people], date] = await Promise.all([
+  // All at once (one round trip to D1, not two): the counts find the
+  // birthday person themselves instead of waiting for bp.id.
+  const bpId = db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.isBirthdayPerson, true))
+  const [bp, [stats], [people], date] = await Promise.all([
+    birthdayPerson(db),
     db
       .select({ wallPosts: userStats.wallPostsReceived })
       .from(userStats)
-      .where(eq(userStats.userId, bp.id)),
+      .where(inArray(userStats.userId, bpId)),
     db
       .select({ n: count() })
       .from(users)
-      .where(and(eq(users.status, "active"), ne(users.id, bp.id))),
+      .where(and(eq(users.status, "active"), notInArray(users.id, bpId))),
     revealDate(db),
   ])
+  if (!bp || bp.status !== "placeholder") return null
   return {
     bp: { username: bp.username, displayName: bp.displayName },
     wallPosts: stats?.wallPosts ?? 0,

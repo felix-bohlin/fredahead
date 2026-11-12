@@ -5,6 +5,7 @@
  * reunion is "regained", and the feed gets its meme cards.
  */
 import { and, eq, inArray, isNull, or, sql } from "drizzle-orm"
+import { alias } from "drizzle-orm/sqlite-core"
 import {
   type BfProblem,
   type Ending,
@@ -70,10 +71,14 @@ async function facts(db: Db, a: number, b: number) {
 
 /** Who the member is best friends with now (their name), if anyone. */
 export async function bestFriendName(db: Db, userId: number) {
-  const me = (await load(db, [userId])).get(userId)
-  if (!me?.bestFriendId) return null
-  const them = await load(db, [me.bestFriendId])
-  return them.get(me.bestFriendId)?.displayName ?? null
+  // One round trip: the member's row joined to their best friend's.
+  const bf = alias(users, "bf")
+  const [row] = await db
+    .select({ name: bf.displayName })
+    .from(users)
+    .innerJoin(bf, eq(bf.id, users.bestFriendId))
+    .where(eq(users.id, userId))
+  return row?.name ?? null
 }
 
 /** What the profile needs to show between the viewer and someone. */

@@ -64,11 +64,17 @@ export async function leaderboard(
  * Returns true when it re-baselined.
  */
 async function rebaseline(db: Db, config: PointsConfig, version: string) {
+  // The version only changes with a deploy, so once an isolate has seen it
+  // match, the layout (every full page load) skips this round trip to D1.
+  if (baselined.get(db) === version) return false
   const [row] = await db
     .select({ value: appSettings.value })
     .from(appSettings)
     .where(eq(appSettings.key, VERSION_KEY))
-  if (row?.value === version) return false
+  if (row?.value === version) {
+    baselined.set(db, version)
+    return false
+  }
   await db.batch([
     db.update(users).set({
       levelReached: sql`coalesce((SELECT ${sql.raw(levelSql(config))} FROM user_stats WHERE user_stats.user_id = ${users.id}), 1)`,
@@ -78,8 +84,12 @@ async function rebaseline(db: Db, config: PointsConfig, version: string) {
       .values({ key: VERSION_KEY, value: version })
       .onConflictDoUpdate({ target: appSettings.key, set: { value: version } }),
   ])
+  baselined.set(db, version)
   return true
 }
+
+/** Per database object (one per isolate): the points version known to be stored. */
+const baselined = new WeakMap<Db, string>()
 
 /**
  * Posts "Anna reached level 3" for everyone (or one member) whose points

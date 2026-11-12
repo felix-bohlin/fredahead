@@ -12,6 +12,7 @@ import {
   bfDrop,
   bfEnd,
   bfRequest,
+  bestFriendName,
   bfStatus,
 } from "../../src/lib/server/services/best-friends.ts"
 import { friendAction } from "../../src/lib/server/services/friends.ts"
@@ -241,5 +242,16 @@ describe("best friends", () => {
       await bfAccept(env.db, { viewer: b, fromId: a.id, now: tick() }),
     ).toBe("not_friends")
     expect(await bfOf(a.id)).toBeNull()
+  })
+
+  it("names the best friend for the notifications page, or null", async () => {
+    const a = await member("Ada")
+    const b = await member("Bea")
+    expect(await bestFriendName(env.db, a.id)).toBeNull()
+    await befriend(a, b)
+    await bfRequest(env.db, { viewer: a, otherId: b.id, now: tick() })
+    await bfAccept(env.db, { viewer: b, fromId: a.id, now: tick() })
+    expect(await bestFriendName(env.db, a.id)).toBe("Bea")
+    expect(await bestFriendName(env.db, b.id)).toBe("Ada")
   })
 })
