@@ -702,24 +702,10 @@
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .fh-comment-form > .ui-textarea {
-    inline-size: 100%;
-  }
-
-  /* One line to start with; autoFit grows it as you write. */
+  /* One line to start with; a Textarea grows in height as you write. */
   .fh-comment-form textarea {
     min-block-size: calc(var(--_field-padding-block-fit, 0.5rem) * 2 + 1lh);
     resize: none;
-  }
-
-  /*
-   * autoFit sizes the field by its content, the placeholder included, in
-   * both directions. Here only the height follows: the width is the row's,
-   * however narrow the screen or large the text.
-   */
-  .fh-comment-form :is(.ui-field, textarea) {
-    inline-size: 100%;
-    min-inline-size: 0;
   }
 
   /* Unread counts */
@@ -1619,62 +1605,18 @@
     }
   }
 
-  /* "Anna skriver…": three bouncing dots in an incoming bubble, then the words. */
+  /* "Anna skriver…": OPUI's typing bubble, with who it is in words below. */
   .fh-typing {
-    align-items: center;
-    color: var(--ui-text-muted, inherit);
-    display: flex;
-    font-size: var(--ui-font-size-caption, 0.75rem);
-    gap: var(--ui-space-2, 0.5rem);
     margin-block-start: var(--ui-space-2, 0.5rem);
   }
 
-  .fh-typing-dots {
-    background: var(--fh-mint);
-    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
-    border-radius: 1.25rem;
-    box-shadow: var(--ui-shadow-control);
-    display: inline-flex;
-    gap: 0.25rem;
-    padding: 0.6rem 0.75rem;
+  .fh-typing-who {
+    color: var(--ui-text-muted, inherit);
+    font-size: var(--ui-font-size-caption, 0.75rem);
+    margin: 0;
 
-    & > span {
-      animation: fh-typing 1.2s ease-in-out infinite;
-      background: currentColor;
-      block-size: 0.45rem;
-      border-radius: 50%;
-      color: var(--ui-text);
-      inline-size: 0.45rem;
-      opacity: 0.35;
-    }
-
-    & > span:nth-child(2) {
-      animation-delay: 0.15s;
-    }
-
-    & > span:nth-child(3) {
-      animation-delay: 0.3s;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      & > span {
-        animation: none;
-        opacity: 0.6;
-      }
-    }
-  }
-
-  @keyframes fh-typing {
-    0%,
-    60%,
-    100% {
-      opacity: 0.35;
-      translate: 0 0;
-    }
-
-    30% {
-      opacity: 1;
-      translate: 0 -0.2rem;
+    &:not(:empty) {
+      margin-block-start: var(--ui-space-1, 0.25rem);
     }
   }
 
@@ -1769,6 +1711,24 @@
     overscroll-behavior: contain;
     padding: var(--ui-space-3, 0.75rem) var(--ui-space-4, 1rem);
     scroll-padding-block: var(--ui-space-4, 1rem);
+  }
+
+  /*
+   * Scrolling boxes are positioned. Visually hidden text inside them
+   * (.ui-sr-only, and the author names OPUI hides in a run of bubbles) is
+   * position: absolute, so without a positioned box around it, it stays put
+   * while the rest scrolls and stretches whatever is positioned further out:
+   * an open chat made a phone page as tall as the whole conversation, and
+   * the messages panel scrolled away from its own header.
+   */
+  .fh-chat-scroll,
+  .fh-chat-list,
+  .fh-pm-list,
+  .fh-pm-thread,
+  .fh-pick-list,
+  .fh-shouts,
+  .fh-spotlight ul {
+    position: relative;
   }
 
   .fh-chat-older {

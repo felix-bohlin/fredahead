@@ -312,6 +312,8 @@ test("typing indicators, unread counts, the new-messages line and the jump butto
     ida.page.getByRole("status").filter({ hasText: "Hugo Skriv skriver…" }),
   ).toBeVisible({ timeout: 15_000 })
   await expect(row).toContainText("skriver…")
+  // The dots are OPUI's typing bubble.
+  await expect(chat(ida.page).locator(".ui-message.ui-typing")).toBeVisible()
   // Sending stops it.
   await hugo.page.bringToFront()
   await toIda.press("Enter")
@@ -344,6 +346,19 @@ test("typing indicators, unread counts, the new-messages line and the jump butto
   await jump.click()
   await expect(chat(ida.page).getByText("Hallå där uppe!")).toBeInViewport()
   await expect(jump).toBeHidden()
+
+  // The same long conversation in the header's panel: the bubbles scroll
+  // between its header and reply box; the panel itself has nothing to scroll.
+  await ida.page
+    .getByRole("button", { name: "Meddelanden", exact: true })
+    .click()
+  const popover = ida.page.locator("#fh-pm-menu")
+  await popover.getByRole("link", { name: /Hugo Skriv/ }).click()
+  await expect(popover.getByText("Hallå där uppe!")).toBeVisible()
+  expect(
+    await popover.evaluate((panel) => panel.scrollHeight - panel.clientHeight),
+    "the messages panel scrolls as a whole",
+  ).toBeLessThanOrEqual(1)
 
   await hugo.context.close()
   await ida.context.close()

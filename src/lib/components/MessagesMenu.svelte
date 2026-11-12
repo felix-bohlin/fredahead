@@ -221,7 +221,6 @@
               name="body"
               maxlength={MESSAGE_MAX}
               rows={1}
-              autoFit
               required
               bind:value={draft}
               error={!!sendProblem}

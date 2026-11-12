@@ -475,12 +475,12 @@ Each is an entry in ui#443. Fix or build it upstream (or in `src/lib/opui-next/`
 
 ## Known OPUI facts that shape the build
 
-- `engines.node >= 26.10` (the sandbox has 22, so install Node 26 for dev and CI).
+- `engines.node >= 26.10`. With pnpm that's a warning, not an error, and Fredahead builds and tests on the sandbox's Node 22; dev and CI use Node 26 anyway, to match.
 - The Astro build uses `AsyncLocalStorage`; we use the Svelte package. Workers still need `nodejs_compat` for some deps.
 - Vite 8 rewrites `light-dark()`, so `.ui-light`/`.ui-dark`/`--ui-color-scheme` per section need `build.cssTarget: ["chrome123","edge123","firefox120","safari17.5"]`. This is critical for profile theming.
 - Nuxt/SvelteKit setup: `@import "opui-css/css/imports.css"`. Svelte components from `opui-css/svelte` (Svelte ≥ 5.57).
 - Missing in OPUI (build ourselves, log as friction): skeleton, pagination/infinite load, empty state, file upload UI, combobox/@mention, relative time, icons (bring inline SVG), Menu arrow-key nav.
-- Pieces to use: Avatar/AvatarGroup + Badge, Card (`as="article"`, media, `.ui-card-link`), Textarea (autoFit, characterCount), Message, Tabs, Menu, Dialog, Drawer, Toast, Chip, List, Carousel, Timeline, Tooltip/Anchor (hover cards), One-time code (device-link code entry), blocks (Chat, Inbox, Notifications, App shell, User directory, Sign in/up, Account settings).
+- Pieces to use: Avatar/AvatarGroup + Badge, Card (`as="article"`, media, `.ui-card-link`), Textarea (characterCount), Message, Tabs, Menu, Dialog, Drawer, Toast, Chip, List, Carousel, Timeline, Tooltip/Anchor (hover cards), One-time code (device-link code entry), blocks (Chat, Inbox, Notifications, App shell, User directory, Sign in/up, Account settings).
 
 ## Prerequisites the user must do
 

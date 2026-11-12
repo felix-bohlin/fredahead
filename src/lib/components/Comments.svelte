@@ -109,7 +109,6 @@
       name="body"
       maxlength={1000}
       rows={1}
-      autoFit
       required
       error={!!problem}
       endText={problem === "too_long" ? m.comment_problem_too_long() : problem ? m.comment_problem_empty() : undefined}

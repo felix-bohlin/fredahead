@@ -77,6 +77,41 @@ test("the menu, a post with a reaction, the shoutbox sheet, and no sideways scro
   }
 })
 
+test("an open chat fits the screen: the messages scroll, not the page", async ({
+  page,
+}, info) => {
+  const username = `cht_${info.project.name}`.slice(0, 20)
+  const peer = `chp_${info.project.name}`.slice(0, 20)
+  // Someone to write to (the link makes the account).
+  adminLink(peer, "Pelle Prat")
+  await page.goto(adminLink(username, "Chatta Chatt"))
+  await page.getByRole("button", { name: "Logga in som Chatta Chatt" }).click()
+  await expect(page).toHaveURL(/\/settings\/security/)
+
+  // A run of bubbles from one person: OPUI hides every author name but the
+  // first, and each bubble has hidden text of ours (the delete label).
+  await visit(page, `/messages/${peer}`)
+  const origin = new URL(page.url()).origin
+  for (let i = 1; i <= 20; i++) {
+    const response = await page.request.post(`/messages/${peer}?/send`, {
+      form: { body: `Rad ${i}` },
+      headers: { origin, "x-sveltekit-action": "true" },
+    })
+    expect(response.ok()).toBe(true)
+  }
+  await visit(page, `/messages/${peer}`)
+  const thread = page.locator(".fh-chat-scroll")
+  await expect(thread.getByText("Rad 20", { exact: true })).toBeVisible()
+  expect(
+    await thread.evaluate((box) => box.scrollHeight - box.clientHeight),
+    "the thread has something to scroll",
+  ).toBeGreaterThan(100)
+  const taller = await page.evaluate(
+    () => document.documentElement.scrollHeight - window.innerHeight,
+  )
+  expect(taller, "the page is taller than the screen").toBeLessThanOrEqual(1)
+})
+
 test("without a network, pages say so (and come back)", async ({
   page,
   browserName,

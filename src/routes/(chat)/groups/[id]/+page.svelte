@@ -200,7 +200,6 @@
         name="body"
         maxlength={MESSAGE_MAX}
         rows={1}
-        autoFit
         required
         value={sendProblem ? (form?.body ?? "") : ""}
         error={!!sendProblem}
