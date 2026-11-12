@@ -46,7 +46,7 @@ nicknames for features ("Krypin"), and a hug-and-kiss sign-off.
 - Slang and words that fit: superballa/ball/balla, häftig(a), kaxig, grym(t),
   sjukt (as in "sjukt kul"), fett (sparingly), asså, typ, mysig, kul, hihi,
   tjena/tjabba/hallå där, bejb/bejbs (sprinkle it in now and then, also
-  next to vän/vänner, which stay), bästis, polare, kompis, Fredaheadare (members),
+  next to vän/vänner, which stay; mix bejb, polare å vän so no one word takes over), bästis, polare, kompis, Fredaheadare (members),
   kika, spana in, klottra (write on a wall), snacka, fixa, kram/puss å kram, <3,
   :) ;) :P (sparingly, not on every line).
 - More from the second sample: himla (as in "himla massa"), balla töser å

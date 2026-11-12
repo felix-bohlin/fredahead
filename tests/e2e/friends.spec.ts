@@ -51,7 +51,7 @@ test("ask, accept, see it in the feed, set a status, unfriend", async ({
   // Bejbs: search as you type.
   await visit(bo.page, "/members")
   await bo.page
-    .getByRole("searchbox", { name: "Leta efter en bejb" })
+    .getByRole("searchbox", { name: "Leta efter en polare" })
     .fill("fråga")
   const main = bo.page.getByRole("main")
   await expect(main.getByRole("link", { name: /Åsa Fråga/ })).toBeVisible()
