@@ -68,6 +68,10 @@ test("the menu, a post with a reaction, the shoutbox sheet, and no sideways scro
   )
 
   // The shoutbox opens as a sheet from the bottom, from the header's 📣.
+  // On a short screen: an iPhone with the browser's bars showing is about
+  // 375 × 600, where a full log once pushed the form out of the sheet.
+  const screen = page.viewportSize()!
+  await page.setViewportSize({ width: 375, height: 600 })
   await page.getByRole("link", { name: /Megafonen/ }).click()
   const sheet = page.getByRole("dialog", { name: /Megafonen/ })
   await expect(sheet).toBeVisible()
@@ -75,8 +79,42 @@ test("the menu, a post with a reaction, the shoutbox sheet, and no sideways scro
   await sheet.getByRole("textbox", { name: "Skriv i Megafonen" }).fill(shout)
   await sheet.getByRole("button", { name: "Shouta!" }).click()
   await expect(sheet.getByText(shout)).toBeVisible()
+
+  // A full log scrolls inside the sheet; the form stays whole and in view.
+  // (Long shouts, 1.5 s apart: Megafonen has a cooldown.)
+  for (let i = 1; i <= 3; i++) {
+    await page.waitForTimeout(1600)
+    const long = `Rad ${i}: ${"bla ".repeat(70)}`.trim()
+    await sheet.getByRole("textbox", { name: "Skriv i Megafonen" }).fill(long)
+    await sheet.getByRole("button", { name: "Shouta!" }).click()
+    await expect(sheet.getByText(long)).toBeVisible()
+  }
+  const log = sheet.getByRole("log", { name: "Megafonen" })
+  expect(
+    await log.evaluate((el) => el.scrollHeight > el.clientHeight),
+    "the log is full enough to scroll",
+  ).toBe(true)
+  // Only the log scrolls: the sheet's content around it fits as it is, so
+  // the form needs no scrolling to reach, and nothing sticks out sideways.
+  const overflow = await sheet
+    .locator(":scope > .ui-content")
+    .evaluate((el) => ({
+      block: el.scrollHeight - el.clientHeight,
+      inline: el.scrollWidth - el.clientWidth,
+    }))
+  expect(overflow).toEqual({ block: 0, inline: 0 })
+
   await sheet.getByRole("button", { name: "Stäng" }).click()
   await expect(sheet).toBeHidden()
+
+  // A tap outside closes a sheet: by `closedby` in Chromium, and by
+  // client/light-dismiss.ts in WebKit (the "iphone" project), which has none.
+  await page.getByRole("link", { name: /Megafonen/ }).click()
+  await expect(sheet).toBeVisible()
+  await page.mouse.click(20, 20)
+  await expect(sheet).toBeHidden()
+
+  await page.setViewportSize(screen)
 
   // Nothing is wider than the screen.
   for (const path of PAGES) {

@@ -7,6 +7,7 @@
   import AppShell from "#lib/components/AppShell.svelte"
   // Catches Android's install prompt as early as it comes (client/install.svelte.ts).
   import "#lib/client/install.svelte.ts"
+  import { installLightDismiss } from "#lib/client/light-dismiss.ts"
   import { m } from "#lib/paraglide/messages.js"
 
   let { children, data } = $props()
@@ -32,6 +33,9 @@
   onMount(() => {
     document.documentElement.dataset.hydrated = ""
   })
+
+  // A tap outside closes a drawer or dialog in Safari too (no `closedby` there yet).
+  onMount(installLightDismiss)
 </script>
 
 <svelte:head>

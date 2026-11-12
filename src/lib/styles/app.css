@@ -2370,16 +2370,35 @@
     gap: var(--ui-space-2, 0.5rem);
   }
 
+  /* min-inline-size: a text field is as wide as its input wants by default,
+     which pushed "Shouta!" past the edge on narrow phones. */
   .fh-shout-form > :first-child {
     flex: 1;
+    min-inline-size: 0;
   }
 
   .fh-shout-page .fh-shouts {
     --fh-shouts-height: 65dvb;
   }
 
+  /* In the sheet the log takes what the header and the form leave, so the
+     form is always at the bottom and in view. A fixed height (it was 55dvb)
+     plus the header and form outgrew the sheet's min(80dvb, 650px) on
+     phones and cut the form off. */
+  .fh-shout-drawer > .ui-content {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
+  .fh-shout-drawer .fh-shoutbox {
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-block-size: 0;
+  }
+
   .fh-shout-drawer .fh-shouts {
-    --fh-shouts-height: 55dvb;
+    --fh-shouts-height: none;
   }
 
   /* ─── The tab bar (phones and tablets) ─── */
