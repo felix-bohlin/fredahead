@@ -1,6 +1,8 @@
 <!--
   Skeleton: a placeholder shaped like the content that's loading. Always
-  hidden from assistive tech; mark the loading region aria-busy instead.
+  hidden from assistive tech: pair it with a visually hidden status
+  ("Loading…"). Marking the region aria-busy would also draw OPUI's
+  aria-busy spinner on it (see felix-bohlin/ui#443).
   The class works on its own too (e.g. behind lazy images).
   Upstream-shaped for Open Props UI (felix-bohlin/ui#441).
 -->
