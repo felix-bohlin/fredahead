@@ -140,6 +140,7 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
     - A poll is a timeline post of kind "poll": its question is the post text, so reactions, comments and @mentions work as usual.
     - The composer has a `<details>` "📊 Gör en omröstning" with six option fields and "Pågår" (until further notice, 1 day, 3 days, 1 week). It works without JavaScript; filling in any option makes the post a poll.
     - Rules (`domain/polls.ts`): 2–6 options of ≤80 characters, no duplicates, no photos. One vote per person, final. Results show once you've voted, or for everyone after the end.
+    - Votes aren't secret (12 Nov): with the results you see who picked what ("Vem röstade vad?"), and the vote button says so ("Psst! Rösterna är inte hemliga."). The names only reach the page once the results show.
     - Results are OPUI Progress bars whose percentages add up to exactly 100, with the leader in bold and your vote marked.
     - The nightly cron posts a "poll ended" feed event and notifies the author once.
   - **Profile theming:**
@@ -391,7 +392,7 @@ Each is an entry in [`docs/opui-log.md`](opui-log.md). Fix or build it upstream 
 3. **Photo viewer**: Carousel always crops (`object-fit: cover` with an aspect ratio) and Dialog has no full-screen variant. Upstream: a contain fit for Carousel and a full-screen Dialog (or a Lightbox block). Then Fredahead's swipeable full-screen viewer for a post's photos, with `/photos/<id>` kept as the fallback and share link.
 4. **FileUpload: a compact touch layout** (opui-next, PR #433): a row of square thumbnails with ✕ and an add tile; no drop zone (no drag and drop on phones) and no filenames (IMG_4821). Then the compose sheet's photo picker uses it.
 5. **Reactions: a quick reaction** (opui-next, PR #422): tap for 👍, hold for the picker. Liking takes two taps today. Then double-tap a photo for ❤️.
-6. **Meter**: grouped results instead of Progress. Then poll results become one bar per option with the friends who picked it as an AvatarGroup (the split bars move behind "Visa detaljer").
+6. **Meter**: grouped results instead of Progress. The poll side is done (12 Nov): one bar per option with the faces of the friends who picked it, and "Vem röstade vad?" opens a sheet with everyone's names under their pick and the friends/rest split. Its bars are app CSS until a Meter replaces them.
 7. **Message: hide an incoming author visually** (1:1 chats), as OPUI already does for outgoing bubbles. Then 1:1 threads drop the repeated name.
 8. **Menu**: in brutalist the current row is a solid primary fill that reads as pressed (the account menu's "Svenska"); and a long Menu on a phone could present as a sheet.
 9. **Avatar: grapheme-safe initials from a name**, part of the `label` prop suggestion. Then `UserAvatar` drops phase 1's helper.

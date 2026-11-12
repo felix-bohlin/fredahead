@@ -4,6 +4,7 @@ import type { Viewer } from "../../src/lib/domain/permissions.ts"
 import { DAY } from "../../src/lib/domain/time.ts"
 import {
   activities,
+  friendships,
   notifications,
   userStats,
 } from "../../src/lib/server/db/schema.ts"
@@ -69,6 +70,7 @@ describe("polls", () => {
       mine: null,
       showResults: false,
       total: 0,
+      voters: {},
     })
     expect(mine.options.map((o) => o.label)).toEqual([
       "Prinsesstårta",
@@ -109,6 +111,17 @@ describe("polls", () => {
       }),
     ).toBe("voted")
 
+    // Who voted what stays hidden until you've voted yourself.
+    const [low, high] = [bo.id, cia.id].sort((a, b) => a - b)
+    await env.db
+      .insert(friendships)
+      .values({ userLow: low, userHigh: high, createdAt: clock })
+    const dana = await member("pl_dana0")
+    const before = (
+      await pollsFor(env.db, dana.id, [{ id: postId, endsAt: null }], clock)
+    ).get(postId)!
+    expect(before.voters).toEqual({})
+
     mine = (
       await pollsFor(env.db, bo.id, [{ id: postId, endsAt: null }], clock)
     ).get(postId)!
@@ -117,6 +130,15 @@ describe("polls", () => {
       showResults: true,
       total: 3,
     })
+    // Every option is listed, friends first (Cia), then the rest in voting order.
+    const who = (id: number) =>
+      mine.voters[id].map((voter) => [voter.username, voter.friend])
+    expect(who(optionIds[0])).toEqual([])
+    expect(who(optionIds[1])).toEqual([
+      ["pl_cia", true],
+      ["pl_bo", false],
+    ])
+    expect(who(optionIds[2])).toEqual([["pl_anna", false]])
     expect(mine.options.map((o) => [o.votes, o.percent, o.leading])).toEqual([
       [0, 0, false],
       [2, 67, true],

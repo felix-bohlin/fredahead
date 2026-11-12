@@ -82,6 +82,23 @@ test("make a poll, vote once, see the results", async ({ browser }) => {
       .filter({ hasText: /Prinsesstårta: 50 %/ }),
   ).toBeVisible()
 
+  // Who voted what: a sheet with each option's people.
+  await pollPost(hugo.page)
+    .getByRole("button", { name: "Vem röstade vad?" })
+    .click()
+  const sheet = hugo.page.getByRole("dialog", {
+    name: "Så här röstade folket!",
+  })
+  await expect(sheet).toBeVisible()
+  await expect(
+    sheet.locator(".fh-poll-voters").filter({ hasText: "Kladdkaka" }),
+  ).toContainText("Ida Svar")
+  await expect(
+    sheet.locator(".fh-poll-voters").filter({ hasText: "Prinsesstårta" }),
+  ).toContainText("Hugo Fråga")
+  await sheet.getByRole("button", { name: "Stäng" }).click()
+  await expect(sheet).toBeHidden()
+
   await hugo.context.close()
   await ida.context.close()
 })

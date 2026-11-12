@@ -26,6 +26,7 @@ import {
   pollVotes,
   posts,
   subjects,
+  users,
 } from "../db/schema.ts"
 import { mentionNotifications, mentionRecipients } from "./mentions.ts"
 
@@ -122,6 +123,16 @@ export async function vote(
   }
 }
 
+/** Someone who voted, as the results list them. */
+export type PollVoter = {
+  username: string
+  displayName: string
+  status: string
+  avatarKey: string | null
+  /** One of the viewer's friends ("Dina polare"). */
+  friend: boolean
+}
+
 export type PollView = {
   endsAt: number | null
   open: boolean
@@ -133,6 +144,11 @@ export type PollView = {
   options: OptionResult[]
   /** The same votes split by the viewer's friends vs the rest (two bars). */
   split: { friends: GroupResult; rest: GroupResult }
+  /**
+   * Who picked each option (by option id): friends first, then everyone
+   * else, each in the order they voted. Empty until the results show.
+   */
+  voters: Record<number, PollVoter[]>
 }
 
 /** Options, counts and the viewer's vote for some poll posts. */
@@ -145,7 +161,8 @@ export async function pollsFor(
   const byPost = new Map<number, PollView>()
   if (!polls.length) return byPost
   const ids = polls.map((poll) => poll.id)
-  // At most ~50 votes a poll: one row each is cheaper than a second grouping.
+  // At most ~50 votes a poll: one row each (with who cast it) is cheaper
+  // than a second grouping, and the results list the names anyway.
   const [optionRows, voteRows, friendRows] = await Promise.all([
     db
       .select({
@@ -161,9 +178,15 @@ export async function pollsFor(
         postId: pollVotes.postId,
         optionId: pollVotes.optionId,
         userId: pollVotes.userId,
+        username: users.username,
+        displayName: users.displayName,
+        status: users.status,
+        avatarKey: users.avatarKey,
       })
       .from(pollVotes)
-      .where(inArray(pollVotes.postId, ids)),
+      .innerJoin(users, eq(users.id, pollVotes.userId))
+      .where(inArray(pollVotes.postId, ids))
+      .orderBy(asc(pollVotes.createdAt)),
     db
       .select({ low: friendships.userLow, high: friendships.userHigh })
       .from(friendships)
@@ -188,18 +211,32 @@ export async function pollsFor(
     const open = isOpen(poll.endsAt, now)
     const shown = results(options, counts)
     const myVote = mine.get(poll.id) ?? null
+    const showResults = myVote !== null || !open
+    const votes = voteRows.filter((row) => row.postId === poll.id)
+    const voters: Record<number, PollVoter[]> = {}
+    if (showResults) {
+      for (const option of options) voters[option.id] = []
+      // Friends first, then the rest; each keeps the voting order.
+      for (const friend of [true, false])
+        for (const row of votes)
+          if (friends.has(row.userId) === friend)
+            voters[row.optionId]?.push({
+              username: row.username,
+              displayName: row.displayName,
+              status: row.status,
+              avatarKey: row.avatarKey,
+              friend,
+            })
+    }
     byPost.set(poll.id, {
       endsAt: poll.endsAt,
       open,
       mine: myVote,
-      showResults: myVote !== null || !open,
+      showResults,
       total: shown.total,
       options: shown.options,
-      split: splitResults(
-        options,
-        voteRows.filter((row) => row.postId === poll.id),
-        (id) => friends.has(id),
-      ),
+      split: splitResults(options, votes, (id) => friends.has(id)),
+      voters,
     })
   }
   return byPost
