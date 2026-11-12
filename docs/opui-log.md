@@ -42,6 +42,7 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 - Suggestion: one `label` prop as the avatar's text, the way Badge has `label` with `dot`: the `alt` with a photo, visually hidden text next to `aria-hidden` initials. With it `src?: string` can fall back to the children (the prop unions entry below), and the types can require a name on a link or button. `alt` then has no job left, so drop it (one concept, one name). This reworks the unreleased Breaking entry "`Avatar` requires `alt` when `src` is set", and makes the Avatar and Badge pages agree.
 - Decided (owner, 12 Nov): `label` replaces `alt`, which is a rename for 5.x users (a row in MIGRATING's Renames table). An avatar without `label` is decorative: `alt=""` on the photo, `aria-hidden` initials. A link or button avatar without a name is a type error and a dev warning. `src?: string` falls back to the children. Initials are not derived from `label` in 6.0.
 - The initials themselves are easy to get wrong too. Fredahead built them in four places with `name.split(/\s+/).map((part) => part[0])`, which takes half of an emoji's surrogate pair, so a group chat named "Fredagsgänget 🍕" showed "F�" (found in a phone UX review on 12 Nov; fixed in felix-bohlin/fredahead@ca247a1 with one `initials()` helper). If the `label` prop derived the initials, by grapheme and skipping anything that isn't a letter, apps wouldn't each have to. Checked: which words and how many letters is policy more than plumbing, so if it's added, make it the fallback only (no children, no `src`), in one helper on `Intl.Segmenter`.
+- PR: [ui#452](https://github.com/felix-bohlin/ui/pull/452) (12 Nov), as decided. The compiler took the markup, so the ports stay compiled. The Message examples leave their avatars without `label`, since `author` already names the message.
 
 #### 🟠 Badge's label sits outside the element it wraps
 
@@ -64,6 +65,7 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
   - Make it a rule: a component that hides text is that text's containing block. For Message that's `position: relative` on the bubble (`.ui-message > .ui-content`; measured: 664px again, in any scroller, Popover and Dialog included). The same on the other seven roots, and on `.ui-carousel`.
   - Test it the way the scan did: an e2e check over every example that no visually hidden element's containing block is outside the example.
   - `.ui-sr-only` can't be fixed from the inside without moving the text, so say in the Accessibility guide that a clipping or scrolling box around hidden text needs `position: relative` or `contain: paint`.
+- PR: [ui#452](https://github.com/felix-bohlin/ui/pull/452) (12 Nov), narrower than suggested. Checkbox, Radio and Switch roots, the Message bubble and `.ui-carousel` are positioned, a new e2e spec checks every HTML example, and the accessibility guide says a clipping or scrolling box around hidden text needs `position: relative`. Button stays unpositioned: a positioned button painted over its neighbor's border in a ControlGroup (seen in a before/after screenshot of the forms stress page), so hidden text in a Button still belongs to the box around it. Copy, Sortable table and Toaster roots are `display: contents` and can't hold their status text, so the spec lists them as known. A blanket rule positioning the parent of any `.ui-sr-only` was dropped: it would move the containing block of a stretched link that holds hidden text.
 
 #### ⚪ Callout renders as `<article>`
 
@@ -72,6 +74,7 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 - Checked: confirmed: a fixed `<article>`, no role, no `as`. Dropping `role="note"` was a `TODO.md` decision; the element wasn't part of it.
 - Suggestion: render a `<div>`, with no role and no `as`. A caller who wants a region passes `role`, and the Accessibility notes already cover `role="status"`. 6.0 already changes Callout's markup, so this rewords the existing Breaking entry; after the release it would be a new one.
 - Decided (owner, 12 Nov): a `<div>`, no role, no `as`, in the next prerelease.
+- PR: [ui#452](https://github.com/felix-bohlin/ui/pull/452) (12 Nov), as decided. The error summary example gets `role="group"` named by its heading, since focus now lands on a plain `<div>`.
 
 ### Components
 
@@ -89,6 +92,7 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 - Checked: reproduced: a submit item logs the warning and stays open, and so does a link handled in place. HTML can't close a popover from either, and closing on `submit` misses the cancelled `confirm()`.
 - Suggestion: don't render `command` and `commandfor` on submit and reset items. In a script Menu loads, close the menu on a click on a link, submit or reset item (not on `keepOpen` items, which then need a marker such as `data-keep-open`). Button items keep `command`, so nothing changes without JavaScript. This is option B of the `TODO.md` item "Menu: the link items in Basics and Custom…", declined when Menu had no script.
 - Decided (owner, 12 Nov): do it, for submit, reset and link items only (a submenu trigger is a button in the menu too, so not for every item), in a new `elements/menu.js` that Menu loads next to `close-on-navigate.js`. This replaces the earlier `TODO.md` answer.
+- PR: [ui#452](https://github.com/felix-bohlin/ui/pull/452) (12 Nov), as decided.
 
 #### 🟠 `closeOnNavigate` closes on URL updates that don't leave the page
 
@@ -96,6 +100,7 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 - Workaround: Fredahead doesn't use `closeOnNavigate`; `AppShell.svelte` closes its drawers and popovers in SvelteKit's `onNavigate`, which only runs for page changes.
 - Checked: reproduced. Two more cases: a hash-only `pushState` is a `push` with `hashChange` false, so hash routers still close; and a navigation cancelled by a later listener has already closed the menu, which is acceptable.
 - Suggestion: close only when the navigation leaves the page: skip `hashChange` and downloads, and skip a `replace` to the same path. Checked in Chromium, with a table and a test plan, in [a comment on ui#445](https://github.com/felix-bohlin/ui/pull/445#issuecomment-6802233530). Add the two cases above to its unit test.
+- PR: [ui#452](https://github.com/felix-bohlin/ui/pull/452) (12 Nov), as suggested, with both extra cases in the unit test.
 
 #### 🟠 A `<form>` around a Dialog's content and footer loses the dialog's layout
 
@@ -173,6 +178,7 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 - Checked: React 19 `ref` and Vue `$el` reach the root. Svelte attachments do only where the component spreads `rest` itself: `defined()` uses `Object.entries` (confirmed in `attrs.ts`), which drops their symbol keys in 28 components, as the last bullet says. No guide covers any of this.
 - Suggestion: no `ref` prop: it would be a Svelte-only prop on some fifty compiled components for something the framework now does. Fix `defined()` as below, then a "Reaching the element" section in the Getting started pages and a contract test that each framework's way hands back the element the rest props land on.
 - Not every component passes them on, though. The 28 Svelte components that spread `defined(rest)` (`components/attrs.ts`; Messages and List among them) drop attachments: `defined()` rebuilds the props with `Object.entries`, which skips symbol keys, and `{@attach}` props are symbol-keyed. Card spreads `rest` directly, so it's fine. Fredahead's long-press handler for chat bubbles (12 Nov) sits on a wrapper `<div>` around `Messages` for that reason. Suggestion: keep symbol keys in `defined()` (e.g. iterate `Reflect.ownKeys`), with a test that an attachment reaches each component's root.
+- PR: [ui#452](https://github.com/felix-bohlin/ui/pull/452) (12 Nov) keeps symbol keys in `defined()`, so an attachment reaches the element (checked in a Svelte app on List and Card). The "Reaching the element" guide section and the contract test are still open.
 
 #### ⚪ Avatar's prop unions make an optional photo awkward
 
@@ -180,6 +186,7 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 - Workaround: the branches.
 - Checked: confirmed in `Avatar/types.ts`.
 - Suggestion: covered by the `label` prop in the Avatar entry above: `src?: string` falling back to the children, and `label` as the one name. Decided with it on 12 Nov.
+- PR: [ui#452](https://github.com/felix-bohlin/ui/pull/452) (12 Nov): `src?: string` on its own, falling back to the children.
 
 #### ⚪ AvatarGroup can't be decorative
 
@@ -264,6 +271,7 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 - Checked: confirmed: `textarea.css:9` sets the minimum (padding plus `3lh`) with no input, while the maximum reads `--_max-block-size`. An empty Textarea measures 76px, and `rows` changes nothing (`rows="1"`, `rows="6"` and none are all 76px), since `field-sizing: content` drops it. So the library's own `rows={4}` and `rows="3"` examples do nothing either.
 - Suggestion: let the minimum follow the `rows` attribute instead of adding an input: `min-block-size: calc(var(--_field-padding-block-fit) * 2 + attr(rows type(<number>), 3) * 1lh)`, the typed `attr()` that `rating.css` and `progress.css` already use, with today's line as the fallback. Tried: no `rows` stays 76px, `rows="1"` is a 40px field that grows with the text, and `rows="6"` is 138px. The default stays three lines, so the CHANGELOG's "minimum height is three lines" holds. A `--_min-block-size` input also works, but a composer would have to read the padding output to use it.
 - Also found: at one line, a Button in the Textarea's `end` part makes the field 48px, not 40px, because `.ui-end` keeps `padding-block: var(--_field-padding-block-fit)` around the 30px button (`text-field.css:182-186`). `padding-block: var(--ui-space-1)` on a Textarea's `.ui-end:has(> .ui-button)` gives 40px. Measured with plain markup, not in Fredahead.
+- PR: [ui#452](https://github.com/felix-bohlin/ui/pull/452) (12 Nov), as suggested, with a Rows example. The `.ui-end` padding under Also found is still open.
 
 #### ⚪ List components always render a `<ul>`, so a ranking can't be an `<ol>`
 
