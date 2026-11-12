@@ -87,6 +87,11 @@ test("adding a friend, taking it back and saying yes, all from the card", async 
   await button(card, "Adda som vän").click()
   await expect(card).toContainText("Vänförfrågan skickad – håller tummarna!")
 
+  // After a reload the card still knows: no stale "Adda som vän".
+  await visit(ada.page, "/members")
+  const again = await hoverName(ada.page, "Bert Hovrad")
+  await expect(again).toContainText("Vänförfrågan skickad – håller tummarna!")
+
   // Only ask, say yes and take back: no saying no or unfriending here.
   const other = await ada.page.request.post("/api/members/hc_bert/friend", {
     data: { do: "unfriend" },

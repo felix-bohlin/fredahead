@@ -1031,12 +1031,16 @@
     column-gap: var(--ui-space-2, 0.5rem);
   }
 
-  /* Where the two of you stand, its button beside it: "Ja, gärna!" or
-     "Ångra". The text wraps; the button keeps its size. */
+  /* A request between the two of you, in a box of its own so it doesn't
+     run into the facts above or the buttons below; its button beside it
+     ("Ja, gärna!" or "Ångra"). The text wraps; the button keeps its size. */
   .fh-hovercard-friend {
     display: flex;
     align-items: center;
     gap: var(--ui-space-2, 0.5rem);
+    padding: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
+    background: var(--ui-surface-tonal);
+    border-radius: var(--ui-radius);
 
     & > :first-child {
       flex: 1;

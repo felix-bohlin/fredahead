@@ -54,7 +54,13 @@
   let anchor: HTMLElement | null = null
   let openTimer: ReturnType<typeof setTimeout> | undefined
   let closeTimer: ReturnType<typeof setTimeout> | undefined
+  /**
+   * Cards already fetched on this page. Emptied on every navigation and form
+   * post: the card's friend buttons follow where you stand, and a friend
+   * request sent from the profile (or answered in Notiser) changes that.
+   */
   const cache = new Map<string, Promise<ProfileCard>>()
+  const forget = () => cache.clear()
 
   function fetchCard(name: string) {
     let pending = cache.get(name)
@@ -173,6 +179,7 @@
     // A click (on the link, or anywhere) means the card has done its job.
     document.addEventListener("pointerdown", onPointerDown, options)
     document.addEventListener("keydown", onKey)
+    document.addEventListener("submit", forget, { capture: true })
     addEventListener("scroll", hide, { passive: true, capture: true })
     addEventListener("resize", hide, options)
     return () => {
@@ -181,6 +188,7 @@
       document.removeEventListener("pointerout", onPointerOut)
       document.removeEventListener("pointerdown", onPointerDown)
       document.removeEventListener("keydown", onKey)
+      document.removeEventListener("submit", forget, { capture: true })
       removeEventListener("scroll", hide, { capture: true })
       removeEventListener("resize", hide)
     }
@@ -190,7 +198,10 @@
     if (!panel?.contains(event.target as Node)) hide()
   }
 
-  afterNavigate(hide)
+  afterNavigate(() => {
+    hide()
+    forget()
+  })
 
   async function friend(action: CardAction) {
     if (!card || sending) return
@@ -233,7 +244,7 @@
   const level = $derived(card ? m.level_line({ number: card.level.number, title: card.level[getLocale()] }) : "")
 </script>
 
-{#snippet friendButton(action: CardAction, label: string, variant: "filled" | "outlined" | "transparent")}
+{#snippet friendButton(action: CardAction, label: string, variant: "filled" | "outlined")}
   {@const busy = sending?.name === card?.username}
   <Button
     type="button"
@@ -295,7 +306,7 @@
       {:else if card.relation === "request_sent"}
         <p class="fh-hovercard-friend">
           <span class="fh-muted">{m.friend_sent()}</span>
-          {@render friendButton("cancel", m.friend_cancel(), "transparent")}
+          {@render friendButton("cancel", m.friend_cancel(), "outlined")}
         </p>
       {/if}
       {#if failedFor === card.username}
