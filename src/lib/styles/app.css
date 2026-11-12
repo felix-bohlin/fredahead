@@ -420,7 +420,16 @@
   .fh-composer-tools {
     display: flex;
     flex: none;
-    font-size: 1.25rem;
+  }
+
+  /* A one-line prompt stays on one line: on a narrow phone a long name
+     would wrap it, and the second line was cut off. Clipped instead, until
+     there's text (which wraps and grows as usual). */
+  textarea[rows="1"]:placeholder-shown,
+  textarea[rows="1"]:placeholder-shown::placeholder {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   #fh-compose .fh-poll-chip {

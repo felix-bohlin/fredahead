@@ -30,6 +30,7 @@
   import { once } from "#lib/client/once.ts"
   import { takeSharedPhotos } from "#lib/client/share.ts"
   import { confirmToast } from "#lib/client/toast.ts"
+  import Icon from "#lib/components/Icon.svelte"
   import PhotoUploader from "#lib/components/PhotoUploader.svelte"
   import { POST_MAX } from "#lib/domain/feed.ts"
   import { mediaUrl } from "#lib/domain/images.ts"
@@ -207,11 +208,13 @@
     <div class="fh-composer-tools">
       <!-- Photos need JavaScript (they're resized and uploaded in the browser);
            without it a <noscript> style in the root layout hides this. -->
+      <!-- SVG icons: OPUI drops an icon-only Button's padding only around an
+           <svg> (with emoji they were wide pills that squeezed the field). -->
       <Button type="button" size="small" variant="transparent" round class="fh-compose-photos" aria-label={m.composer_photos()} title={m.composer_photos()} onclick={addPhotos}>
-        <span aria-hidden="true">📷</span>
+        <Icon name="camera" />
       </Button>
       <Button type="button" size="small" variant="transparent" round command="show-modal" commandfor={pollId} aria-label={m.poll_add()} title={m.poll_add()}>
-        <span aria-hidden="true">📊</span>
+        <Icon name="poll" />
       </Button>
     </div>
   </div>
