@@ -38,7 +38,7 @@
   import ProfileHoverCard from "#lib/components/ProfileHoverCard.svelte"
   import ReactorsDrawer from "#lib/components/ReactorsDrawer.svelte"
   import { mediaUrl } from "#lib/domain/images.ts"
-  import { initials as nameInitials, possessive } from "#lib/domain/names.ts"
+  import { initials as nameInitials, possessive, firstName } from "#lib/domain/names.ts"
   import { nextScheme, type Scheme, SCHEME_COOKIE, schemeClass, schemeCookieOptions } from "#lib/domain/scheme.ts"
   import { DEFAULT_SITE_STYLE, HEADER_COLORS, type SiteStyle } from "#lib/domain/site-style.ts"
   import { formatDay } from "#lib/format.ts"
@@ -365,7 +365,7 @@
     <div class="fh-shell-main" id="fh-content" tabindex="-1">
       {#if revealDay}
         <aside class="fh-party-banner" aria-label={m.party_banner_label()}>
-          <p>🎉 {revealDay.birthday ? m.party_banner({ name: revealDay.displayName }) : m.party_banner_belated({ name: revealDay.displayName })} <a href="/u/{revealDay.username}">{m.party_banner_wall({ owner: possessive(revealDay.displayName, getLocale()) })} →</a></p>
+          <p>🎉 {revealDay.birthday ? m.party_banner({ name: firstName(revealDay.displayName) }) : m.party_banner_belated({ name: firstName(revealDay.displayName) })} <a href="/u/{revealDay.username}">{m.party_banner_wall({ owner: possessive(firstName(revealDay.displayName), getLocale()) })} →</a></p>
         </aside>
       {/if}
       <!-- Not where the page fills the screen under the header (the chat
@@ -374,12 +374,12 @@
         <aside class="fh-seeding" aria-label={m.birthday_crown()}>
           <p>
             🤫 {seeding.revealDate
-              ? m.seeding_banner({ name: seeding.bp.displayName, date: formatDay(seeding.revealDate, getLocale()) })
-              : m.seeding_banner_soon({ name: seeding.bp.displayName })}
+              ? m.seeding_banner({ name: firstName(seeding.bp.displayName), date: formatDay(seeding.revealDate, getLocale()) })
+              : m.seeding_banner_soon({ name: firstName(seeding.bp.displayName) })}
           </p>
           <p class="fh-seeding-meter">
             <strong>{m.seeding_meter({ posts: seeding.wallPosts, members: seeding.members })}</strong>
-            <a href="/u/{seeding.bp.username}">{m.seeding_to_wall({ owner: possessive(seeding.bp.displayName, getLocale()) })} →</a>
+            <a href="/u/{seeding.bp.username}">{m.seeding_to_wall({ owner: possessive(firstName(seeding.bp.displayName), getLocale()) })} →</a>
           </p>
         </aside>
       {/if}

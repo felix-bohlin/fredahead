@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
-import { initials, possessive } from "./names.ts"
+import { firstName, initials, possessive } from "./names.ts"
 
 describe("possessive", () => {
   it("adds a Swedish genitive s except after s, x and z", () => {
@@ -37,5 +37,13 @@ describe("initials", () => {
   it("is empty for an empty name", () => {
     expect(initials("")).toBe("")
     expect(initials("   ")).toBe("")
+  })
+})
+
+describe("firstName", () => {
+  it("keeps only the first word", () => {
+    expect(firstName("Fredrik Berg Anker")).toBe("Fredrik")
+    expect(firstName("  Anna ")).toBe("Anna")
+    expect(firstName("")).toBe("")
   })
 })

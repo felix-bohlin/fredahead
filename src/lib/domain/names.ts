@@ -8,6 +8,11 @@ export function possessive(name: string, locale: "sv" | "en"): string {
   return /s$/i.test(trimmed) ? `${trimmed}'` : `${trimmed}'s`
 }
 
+/** The first word of a display name ("Fredrik Berg Anker" → "Fredrik"). */
+export function firstName(name: string): string {
+  return name.trim().split(/\s+/)[0] ?? ""
+}
+
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" })
 const firstGrapheme = (text: string) =>
   graphemes.segment(text)[Symbol.iterator]().next().value?.segment ?? ""
