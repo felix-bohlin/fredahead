@@ -30,6 +30,7 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 - Workaround: none, on purpose. Fredahead keeps the round checkboxes until the fix lands here (phase 2 of its [phone plan](https://github.com/felix-bohlin/fredahead/blob/main/docs/plan.md#phone-plan-12-nov-review)) rather than overriding the token.
 - Checked: confirmed (14px corners on a 16px box). brutalist's own radius is 5px, not 0 as this entry said, and its 5px checkbox corners are on purpose (CHANGELOG), so `min(2px, …)` would change the theme's own look.
 - Suggestion: `--ui-radius-x-small: var(--ui-radius-small)` in brutalist. That is `min(5px, var(--ui-radius))`: still 5px at the theme's own radius (no baseline changes) and 5px when an app raises it (measured at 14px). No clamp in Checkbox: the token is the theme's to set. A `themes.spec.ts` check that raises `--ui-radius` in every theme and expects a checkbox corner under half its size keeps it from coming back.
+- PR: [ui#449](https://github.com/felix-bohlin/ui/pull/449) (12 Nov), as suggested, with a test that every theme keeps checkbox corners small at a 14px `--ui-radius`.
 
 ### Accessibility
 
@@ -162,6 +163,7 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 - Workaround: none, on purpose. Fredahead keeps `viewport-fit=auto`, where iOS keeps fixed bars and sheets out of those areas itself (the strip under its tab bar shows the page color, not the bar's).
 - Checked: confirmed: nothing reads `env(safe-area-inset-*)`. The insets are 0 without `viewport-fit=cover`, so reading them costs nothing elsewhere, and Chromium can emulate them in a test (`Emulation.setSafeAreaInsetsOverride`, tried).
 - Suggestion: four logical tokens on `html` (`--ui-safe-area-block-start`, `-block-end`, `-inline-start`, `-inline-end`), mapped from `env()` in one place with the inline pair swapped under `:dir(rtl)`, so components read roles and an app can override them. Drawer adds them as padding on its root, on each side that touches the screen edge, and the Toaster adds them to its insets. An e2e check with emulated insets, and `viewport-fit=cover` on the App shell page.
+- PR: [ui#450](https://github.com/felix-bohlin/ui/pull/450) (12 Nov, stacked on ui#449): the tokens are `--ui-safe-area-inset-block-start` and so on, after `env(safe-area-inset-*)`. Drawer pads each side on a screen edge and Toaster measures its insets from them, checked in an e2e test with emulated insets. `viewport-fit=cover` on the App shell is left for its phone variant.
 
 #### ⚪ Card (and the other Svelte components) can't hand back their element
 
@@ -245,6 +247,7 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 - Workaround: Fredahead shows toasts at `side="block-start"` below 56rem, where the tab bar is (12 Nov).
 - Checked: confirmed in `toaster.css`.
 - Suggestion: as written: `--_inset-block` and `--_inset-inline`, both defaulting to `--_inset`, with the width reading the inline one. If the safe-area entry lands, the block inset adds that token.
+- PR: [ui#449](https://github.com/felix-bohlin/ui/pull/449) (12 Nov), as suggested. [ui#450](https://github.com/felix-bohlin/ui/pull/450) adds the safe-area tokens to both insets.
 
 #### ⚪ Button is only round when its one child is an `<svg>`
 
@@ -268,6 +271,7 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 - Workaround: the place is written in each row ("Plats 4" for screen readers), in a `<ul>`.
 - Checked: partly: `List` renders only `<ul role="list">` with no `as`, but a ranking can already be an `<ol>`: `list.css` selects `.ui-list` on any element, and `ListItem` needs no `List`. In Chromium, `ol.ui-list` and `ul.ui-list` differ in 0 of 753 computed properties, and both are a list of items with no marker (`list-style: none`), so the `<ol>` announces nothing new. Fredahead's ranks tie (4, 4, 6), and `value` on a link `ListItem` lands on the `<a>`, so the place stays written in each row either way.
 - Suggestion: say on the List page that the classes work on an `<ol>` with `role="list"` kept (the API's selector row says `ul.ui-list`). If a prop is wanted, it's `as?: "ol" | "ul"` on List, switching the root like Card's `as`, with `start` and `reversed` typed on the `ol` branch. ListItem's `as` picks the inner link or button, so it isn't the precedent. In Fredahead: a hand-written `<ol class="ui-list ui-bordered" role="list" start="4">` around the same ListItems.
+- PR: [ui#449](https://github.com/felix-bohlin/ui/pull/449) (12 Nov) takes the prop route: `as?: "ol" | "ul"` on List, with the `ol` attributes (`start`, `reversed`) typed on that branch, and an Ordered example on the List page.
 
 #### ⚪ ControlGroup: a Textarea that grows keeps a square top-end corner
 
@@ -275,6 +279,7 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 - Workaround: the composer moved its buttons into the field's `end` part (next entry), where they sit by the first line and the field keeps its corners.
 - Checked: OPUI's CHANGELOG says the group "squares the corners they share" and that "the controls line up at the bottom", so a field taller than its buttons doesn't share its top-end corner, yet it's squared. There's no clean fix in a horizontal group: rounding only the unshared corner leaves an L-shaped notch where the buttons meet the field, and stretching the buttons to the field's height makes tall slabs. OPUI's own Chat block doesn't join its buttons to the Textarea either. In a vertical group it works (the only Textarea example): the button spans the field's whole bottom edge, so that edge really is shared.
 - Suggestion: drop Textarea from horizontal groups (keep it in `.ui-vertical`), and say on the ControlGroup page that tools for a multi-line field go in the field's own `end` part, or beside it as in the Chat block.
+- PR: [ui#449](https://github.com/felix-bohlin/ui/pull/449) (12 Nov), as suggested: no Textarea in horizontal groups, and the Vertical orientation section points to the Chat block.
 
 #### ⚪ A button in a named field's `start` or `end` part lands inside its `<label>` and in its name
 
@@ -282,6 +287,7 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 - Workaround: the field has no `label`; it's named with `aria-label`, which gives a `<div>` root and leaves `end` out of the name, as in OPUI's Chat block. A visible label isn't possible that way.
 - Checked: confirmed: in Chromium, the markup `Textarea` renders for a `label` and an `end` part with two buttons names the textarea "Vad händer, Anna? Foton Omröstning" and puts three labelable elements in the `<label>`. Buttons in `bottom` become its description. Two things each cause the joined name on their own: the wrapping `<label>`, and `end` in `aria-labelledby`. One statement above is wrong: a visible label is possible without `label`, as your own `<label class="ui-label" for>` in the default slot, which the grid places in the label's row at the same size (it follows the control in the DOM).
 - Suggestion: `as="div"` on TextField, Textarea and Select, taking the branch `passwordToggle` already has: a `div` root, `<label class="ui-label" for>` with a generated id, and no generated `aria-labelledby`, so `start` and `end` leave the name. `as` is the library's word for the root element, and no CSS changes (tried as markup: the name is "Vad händer, Anna?", and the label, field and buttons keep their boxes). Say on the three pages that a button in `start` or `end` needs it. Always rendering `<label for>` isn't the fix: with `end` still in `aria-labelledby` the name stays joined, and taking affixes out of the name reopens the `TODO.md` item "Select: text in the `start` and `end` affixes reaches neither the name nor the description". The cost of the `div` root: a click in the field's box beside the control no longer focuses it.
+- PR: [ui#451](https://github.com/felix-bohlin/ui/pull/451) (12 Nov) takes the always route agreed for phase 2 instead of an opt-in `as="div"`: every TextField, Textarea and Select (and OneTimeCode, whose end text was in its name) gets a `div` root and a `<label for>`, the label alone names the control, and `start`, `end` and the other parts move from `aria-labelledby` into `aria-describedby`. So the name isn't joined, and the affixes still reach a screen reader (the TODO.md Select item). The cost is as above: a click beside the control no longer focuses it.
 
 ### Missing components (planned in [ui#441](https://github.com/felix-bohlin/ui/issues/441))
 
