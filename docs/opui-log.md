@@ -181,9 +181,10 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 
 #### ⚪ AvatarGroup can't be decorative
 
-- Fredahead's poll results put the faces of the friends who picked an option next to its bar. The option's visually hidden text already names them ("Dina polare som valde den: Anna och Erik."), so the faces are decorative. AvatarGroup always renders `role="group"`, and its Astro, React and Svelte types require `aria-label` or `aria-labelledby`, so there's no typed way to leave it out of the accessibility tree.
-- Workaround: the group's markup by hand, `<div class="ui-avatar-group" aria-hidden="true">`, with Fredahead's avatars and a tonal `+2` Avatar for the rest.
-- Suggestion: accept `aria-hidden="true"` in place of a name in the types, and leave out `role="group"` then.
+- Fredahead's poll results put the faces of the friends who picked an option next to its bar. The option's visually hidden text already names them ("Dina polare som valde den: Anna och Erik."), so the faces are decorative. AvatarGroup always renders `role="group"`, and its Astro, React and Svelte types require `aria-label` or `aria-labelledby`, so hiding it takes a throwaway name (`aria-label="" aria-hidden="true"`).
+- Workaround: the group's markup by hand, `<div class="ui-avatar-group" aria-hidden="true">`, with Fredahead's avatars and a tonal `+2` Avatar for the rest (the docs' Overflow example, as a `div` since nothing in a hidden group may be focusable).
+- Checked: confirmed: `AvatarGroupProps` is `{ "aria-label": string } | { "aria-labelledby": string }` (`components/Avatar/types.ts:33-35`), and tsc rejects `aria-hidden` alone against the Svelte types. `<AvatarGroup aria-label="" aria-hidden="true">` compiles and works, hence the rewording. In Chromium, `role="group" aria-hidden="true"` and a role-less `aria-hidden="true"` are both ignored and look the same, so the role doesn't matter. No decision covers a hidden group: TODO.md:69-78 required the name so screen readers don't "hear an anonymous group", and a hidden one isn't heard.
+- Suggestion: add `| { "aria-hidden": true | "true" }` to `AvatarGroupProps` and keep `role="group"` (Vue already passes dashed attributes through). In `components/AGENTS.md`, the AvatarGroup API's `aria-label` row and the Grouped docs section: "or `aria-hidden="true"` when text next to it already names the people; a hidden group holds no link or button avatars", the Avatar rule from TODO.md:638-642 applied to the group. A button avatar in a hidden group still takes Tab focus in the repro.
 
 #### ⚪ Menu can't show a pressed or checked item
 
