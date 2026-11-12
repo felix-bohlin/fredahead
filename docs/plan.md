@@ -396,6 +396,16 @@ Each is an entry in ui#443. Fix or build it upstream (or in `src/lib/opui-next/`
 9. **Avatar: grapheme-safe initials from a name**, part of the `label` prop suggestion. Then `UserAvatar` drops phase 1's helper.
 10. **Docs blocks from what phase 1 builds**: an App shell phone variant (bottom bar, safe areas, a raised center action), the Chat block's keyboard handling, and long-press message actions on touch.
 
+#### Phase 2 decisions (12 Nov, after phase 1)
+
+- **Where the work goes**: fixes to existing OPUI components (CSS, docs) are PRs straight against the 6.0 branch (`feat/new-components-and-fixes`) in `felix-bohlin/ui`, following its own rules (CHANGELOG, What's new, tests). New parts and components (Lightbox, Meter, compact FileUpload) are built in `opui-next` first, as before. Fredahead adopts each fix when the next rc ships.
+- **Order and PRs**:
+  1. Quick wins, one PR ([felix-bohlin/ui#449](https://github.com/felix-bohlin/ui/pull/449)): brutalist checkbox radius, Toaster block and inline insets (toasts back at the bottom on phones), horizontal Textarea dropped from ControlGroup, List `as="ol"`. The spinner skipping skeleton regions goes to the Skeleton plan PR (#439), since `.ui-skeleton` isn't in 6.0.
+  2. Safe-area tokens, its own PR (unblocks `viewport-fit=cover`).
+  3. Field structure, its own PR: always `<label for>` with a `<div>` root, so `start`/`end` can hold buttons. The name is the label alone; `start`/`end` are never merged into it but read as the description after it, which works in any language and word order. No new built-in strings. Then Fredahead's fields get their `label` back.
+  4. The bigger features (Drawer swipe, photo viewer, compact FileUpload, Reactions split button, Meter, Messages `direct`), one PR each, each design decided with a prototype when it comes up.
+- **Fredahead follow-ups done first**: a phone checklist page (results saved for Claude to read), send buttons inside chat and comment fields, and the Knuff line.
+
 ## Decisions (from the grilling session)
 
 ### Product
