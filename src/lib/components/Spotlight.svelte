@@ -27,10 +27,12 @@
 
 {#if people.length}
   <section class="fh-spotlight" aria-labelledby="fh-spotlight-title">
-    <h2 id="fh-spotlight-title">{m.spotlight_title()}</h2>
+    <!-- A row of faces speaks for itself; the heading is for screen readers. -->
+    <h2 id="fh-spotlight-title" class="ui-sr-only">{m.spotlight_title()}</h2>
     <ul>
       {#each people as person (person.id)}
         {@const mood = parseMood(person.statusMood)}
+        {@const [first, ...rest] = person.displayName.split(/\s+/)}
         <li>
           <a href="/u/{person.username}">
             {#if person.avatarKey}
@@ -38,7 +40,8 @@
             {:else}
               <span class="fh-spotlight-initials" aria-hidden="true">{initials(person.displayName)}</span>
             {/if}
-            <span class="fh-spotlight-name">{person.displayName}</span>
+            <!-- First names fit under a face; the rest is there for screen readers. -->
+            <span class="fh-spotlight-name">{first}{#if rest.length}<span class="ui-sr-only"> {rest.join(" ")}</span>{/if}</span>
           </a>
           {#if mood}<span class="fh-spotlight-mood"><MoodBadge {mood} /></span>{/if}
         </li>

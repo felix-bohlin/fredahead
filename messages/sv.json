@@ -344,6 +344,8 @@
   "feed_end": "Det var allt! Du har spanat in hela flödet! 🎈",
   "event_joined": "{actor} gick med i Fredahead! Säg tjena! 🎉",
   "event_wall_post": "{actor} klottrade på {owner} vägg",
+  "list_more": "{count} till",
+  "list_and": "å",
   "post_edited": "redigerat",
   "post_on_wall": "på {owner} vägg",
   "post_title": "Inlägg av {name}",
@@ -387,6 +389,16 @@
   "comments_title": "Kommentarer",
   "comment_delete_confirm": "Vill du verkligen ta bort kommentaren?",
   "comment_deleted": "Puff! Kommentaren är borta.",
+  "comment_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} kommentar",
+        "countPlural=other": "{count} kommentarer"
+      }
+    }
+  ],
   "comments_show_all": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

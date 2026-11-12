@@ -344,6 +344,8 @@
   "feed_end": "That's all, folks! You've seen the whole feed! 🎈",
   "event_joined": "{actor} joined Fredahead! Say hi! 🎉",
   "event_wall_post": "{actor} scribbled on {owner} wall",
+  "list_more": "{count} more",
+  "list_and": "and",
   "post_edited": "edited",
   "post_on_wall": "on {owner} wall",
   "post_title": "Post by {name}",
@@ -387,6 +389,16 @@
   "comments_title": "Comments",
   "comment_delete_confirm": "Really delete this comment?",
   "comment_deleted": "Poof! Comment deleted.",
+  "comment_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} comment",
+        "countPlural=other": "{count} comments"
+      }
+    }
+  ],
   "comments_show_all": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

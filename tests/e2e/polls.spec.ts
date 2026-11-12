@@ -12,10 +12,9 @@ async function loginAs(browser: Browser, username: string, name: string) {
   return { context, page }
 }
 
-// The plus button under the text opens a menu; "Omröstning" opens the editor.
+// 📊 next to the text opens the editor.
 async function openPollEditor(page: Page) {
-  await page.getByRole("button", { name: "Lägg till", exact: true }).click()
-  await page.getByRole("button", { name: "Omröstning" }).click()
+  await page.getByRole("button", { name: "Omröstning", exact: true }).click()
   const editor = page.getByRole("dialog", { name: "Fixa en omröstning" })
   await expect(editor).toBeVisible()
   return editor

@@ -127,6 +127,17 @@
   // The browser's own bars (Safari's, Android's status bar) in the header's color.
   const headerColors = $derived(HEADER_COLORS[user.siteStyle ?? DEFAULT_SITE_STYLE])
 
+  // The tab bar's ＋ goes to the home page's composer. Already there, it
+  // focuses the field during the tap itself, so a phone's keyboard opens.
+  function composeHere(event: MouseEvent) {
+    if (page.url.pathname !== "/") return
+    const field = document.querySelector<HTMLTextAreaElement>("#fh-compose textarea")
+    if (!field) return
+    event.preventDefault()
+    field.focus()
+    field.scrollIntoView({ block: "center", behavior: "smooth" })
+  }
+
   // The member counter: the server's count, then whatever the ticker brings.
   let liveMembers = $state<number | null>(null)
   const memberTotal = $derived(liveMembers ?? members)
@@ -237,20 +248,22 @@
     <MemberCounter count={memberTotal} class="fh-header-counter" />
 
     {#if shoutButton}
-      <!-- 📣 Megafonen: a link to /shouts, or the drawer with JavaScript. The
-           dot says there's news; the name says so too, for screen readers. -->
-      <Button
-        class={["fh-shout-button", home && "fh-shout-button-home"]}
-        href="/shouts"
-        size="small"
-        variant="transparent"
-        round
-        onclick={openShouts}
-      >
-        <span class="fh-shout-glyph" aria-hidden="true">📣</span>
-        <span class="ui-sr-only">{m.shoutbox_title()}</span>
-        {#if newShouts}<span class="fh-dot"></span><span class="ui-sr-only">({m.shoutbox_new()})</span>{/if}
-      </Button>
+      <!-- Megafonen: a link to /shouts, or the drawer with JavaScript. The dot
+           says there's news; the name says so too, for screen readers. -->
+      <!-- label="": the dot's words are in the button's name (a Badge label sits
+           outside the button, see felix-bohlin/ui#443). -->
+      <Badge class={["fh-shout-button", home && "fh-shout-button-home"]} color="critical" dot label="" invisible={!newShouts}>
+        <Button
+          href="/shouts"
+          size="small"
+          variant="transparent"
+          round
+          onclick={openShouts}
+          aria-label={newShouts ? `${m.shoutbox_title()} (${m.shoutbox_new()})` : m.shoutbox_title()}
+        >
+          <Icon name="megaphone" />
+        </Button>
+      </Badge>
     {/if}
 
     <!-- Wide screens: messages and notifications as popovers here. Narrow
@@ -344,6 +357,7 @@
         href={tab.href}
         class={["fh-tab", tab.action && "fh-tab-action"]}
         aria-current={!tab.action && isCurrent(tab.href, page.url.pathname) ? "page" : undefined}
+        onclick={tab.action ? composeHere : undefined}
       >
         {#if tab.unreadBadge}
           <Badge color="critical" invisible={count === 0} label={m.nav_unread({ count })} hideLabel>

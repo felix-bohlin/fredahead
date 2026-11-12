@@ -49,8 +49,7 @@ test("post photos: resized uploads, /media, the photo page, caption, delete", as
   await page.goto("/")
 
   // A big landscape photo and a small portrait one, in a post with no words.
-  await page.getByRole("button", { name: "Lägg till", exact: true }).click()
-  await page.getByRole("button", { name: "Foton" }).click()
+  await page.getByRole("button", { name: "Foton", exact: true }).click()
   await page.getByLabel(/Välj foton/).setInputFiles([
     {
       name: "stor.png",

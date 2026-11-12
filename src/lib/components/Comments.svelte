@@ -35,6 +35,7 @@
     now,
     back,
     showAllHref,
+    formHidden = false,
   }: {
     parentId: number
     comments: Comment[]
@@ -43,13 +44,16 @@
     now: number
     back: string
     showAllHref?: string
+    /** The field waits behind the post's 💬 button (feed and walls). */
+    formHidden?: boolean
   } = $props()
 
   let problem = $state<string | null>(null)
 </script>
 
 <!-- No aria-label: a named section is a landmark, and a feed would list one per post. -->
-<section class="fh-comments">
+<!-- Nothing to show yet and the field folded away: no empty, ruled-off area. -->
+<section class={["fh-comments", formHidden && !comments.length && "fh-comments-empty"]}>
   {#if showAllHref && total > comments.length}
     <a class="fh-muted" href={showAllHref}>{m.comments_show_all({ count: total })}</a>
   {/if}
@@ -61,13 +65,12 @@
         <li id="s-{comment.id}" class="fh-comment">
           <UserAvatar {name} size="x-small" avatarKey={gone ? null : comment.author.avatarKey} href={gone ? undefined : `/u/${comment.author.username}`} decorative />
           <div class="fh-comment-body">
-            <p class="fh-comment-meta">
-              {#if gone}<strong>{name}</strong>{:else}<a class="fh-name" href="/u/{comment.author.username}">{name}</a>{/if}
-              <span class="fh-muted">· <RelativeTime time={comment.createdAt} {now} /></span>
-            </p>
-            <RichText text={comment.body} />
-            <div class="ui-layout-row ui-small">
-              <ReactionBar subjectId={comment.id} counts={comment.reactionCounts} mine={comment.mine} {back} />
+            <!-- Delete sits up by the name, away from the reaction button below. -->
+            <div class="fh-comment-head">
+              <p class="fh-comment-meta">
+                {#if gone}<strong>{name}</strong>{:else}<a class="fh-name" href="/u/{comment.author.username}">{name}</a>{/if}
+                <span class="fh-muted">· <RelativeTime time={comment.createdAt} {now} /></span>
+              </p>
               {#if comment.canDelete}
                 <form
                   method="post"
@@ -79,6 +82,8 @@
                 </form>
               {/if}
             </div>
+            <RichText text={comment.body} />
+            <ReactionBar subjectId={comment.id} counts={comment.reactionCounts} mine={comment.mine} {back} />
           </div>
         </li>
       {/each}
@@ -87,7 +92,7 @@
   <form
     method="post"
     action="/s/{parentId}?/comment"
-    class="ui-form fh-composer fh-comment-form"
+    class={["ui-form fh-composer fh-comment-form", formHidden && "fh-comment-form-folded"]}
     use:enhance={once(({ formElement }) =>
       async ({ result, update }) => {
         if (result.type === "redirect") {

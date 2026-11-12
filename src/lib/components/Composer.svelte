@@ -1,10 +1,12 @@
 <!--
-  Writes a timeline post: words (works without JavaScript), and from the
-  plus button under the text, up to six photos or a poll. "Foton" shows the
+  Writes a timeline post: words (works without JavaScript), up to six photos
+  or a poll. At rest it's one line (your face, the prompt, 📷 and 📊), so the
+  feed starts on the first screen of a phone; it opens up while you write
+  (CSS only: focus, text, photos or a poll keep it open). 📷 shows the
   uploader: photos upload while you write and are attached when you publish.
-  "Omröstning" opens a dialog for the options, and the text is the question.
-  The dialog's fields are in the form, so closing it keeps the poll; it's
-  sent with "Publicera".
+  📊 opens a dialog for the options, and the text is the question. The
+  dialog's fields are in the form, so closing it keeps the poll; it's sent
+  with "Posta". The tab bar's ＋ comes here (#fh-compose) and focuses it.
 -->
 <script lang="ts">
   import { initials as nameInitials } from "#lib/domain/names.ts"
@@ -16,17 +18,16 @@
     DialogFooter,
     DialogHeader,
     DialogTitle,
-    Menu,
     Select,
     Textarea,
     TextField,
   } from "opui-css/svelte"
-  import { tick, untrack } from "svelte"
+  import { onMount, tick, untrack } from "svelte"
+  import { afterNavigate } from "$app/navigation"
   import { enhance } from "$app/forms"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
   import { once } from "#lib/client/once.ts"
   import { confirmToast } from "#lib/client/toast.ts"
-  import Icon from "#lib/components/Icon.svelte"
   import PhotoUploader from "#lib/components/PhotoUploader.svelte"
   import { POST_MAX } from "#lib/domain/feed.ts"
   import { mediaUrl } from "#lib/domain/images.ts"
@@ -49,8 +50,6 @@
 
   const id = $props.id()
   const uid = `fh-composer-${id}`
-  const labelId = `${uid}-label`
-  const menuId = `${uid}-add`
   const pollId = `${uid}-poll`
   const photosId = `${uid}-photos`
 
@@ -102,16 +101,8 @@
     if (optionProblem) pollDialog()?.showModal()
   })
 
-  // Opening a modal doesn't always close the menu it was opened from.
-  function closeMenu() {
-    document.getElementById(menuId)?.hidePopover()
-  }
-
-  // Shows the uploader (if it isn't already) and moves focus to its file
-  // picker. The menu is closed first, since closing it puts focus back on the
-  // plus button.
+  // Shows the uploader (if it isn't already) and moves focus to its file picker.
   async function addPhotos() {
-    closeMenu()
     showPhotos = true
     await tick()
     document.getElementById(photosId)?.querySelector<HTMLInputElement>('input[type="file"]')?.focus()
@@ -129,6 +120,15 @@
     else pollDialog()?.close()
   }
 
+  // The tab bar's ＋ links here: start writing. (On the home page itself the
+  // tab bar focuses the field during the tap, so the phone's keyboard opens.)
+  let field = $state<HTMLElement>()
+  const focusOnHash = () => {
+    if (location.hash === "#fh-compose") field?.querySelector("textarea")?.focus()
+  }
+  onMount(focusOnHash)
+  afterNavigate(focusOnHash)
+
   function removePoll() {
     options = options.map(() => "")
     ends = "none"
@@ -137,9 +137,11 @@
 </script>
 
 <form
+  id="fh-compose"
   method="post"
   action="?/post"
   class="ui-form fh-composer fh-composer-card"
+  data-photos={showPhotos ? "" : undefined}
   use:enhance={once(() =>
     async ({ result, update, formElement }) => {
       await update()
@@ -155,58 +157,41 @@
       if (!pollDialog()?.open) formElement.querySelector("textarea")?.focus()
     })}
 >
-  <!-- Named by the label text only, not by the buttons in the bottom bar. -->
-  <Textarea
-    name="body"
-    maxlength={POST_MAX}
-    value={form?.body ?? ""}
-    error={!!problem && !optionProblem}
-    endText={problem}
-    aria-labelledby={labelId}
-    {@attach mentionAutocomplete()}
-  >
-    <!-- The avatar is decoration: the field's name is the label text alone. -->
-    {#snippet label()}
-      <span class="fh-composer-prompt">
-        {#if me.avatarKey}
-          <Avatar size="small" src={mediaUrl("avatar", me.avatarKey, "t")} alt="" aria-hidden="true" />
-        {:else}
-          <Avatar size="small" aria-hidden="true">{initials}</Avatar>
-        {/if}
-        <span id={labelId}>{m.composer_label({ name })}</span>
-      </span>
-    {/snippet}
-    {#snippet bottom()}
-      <Button
-        type="button"
-        size="small"
-        variant="transparent"
-        round
-        command="toggle-popover"
-        commandfor={menuId}
-        aria-label={m.composer_add()}
-        title={m.composer_add()}
-      >
-        <Icon name="add" />
+  <div class="fh-composer-row" bind:this={field}>
+    <!-- The avatar is decoration: the field is named by the prompt alone. -->
+    {#if me.avatarKey}
+      <Avatar size="small" src={mediaUrl("avatar", me.avatarKey, "t")} alt="" aria-hidden="true" />
+    {:else}
+      <Avatar size="small" aria-hidden="true">{initials}</Avatar>
+    {/if}
+    <Textarea
+      name="body"
+      maxlength={POST_MAX}
+      rows={1}
+      value={form?.body ?? ""}
+      label={m.composer_label({ name })}
+      hideLabel
+      placeholder={m.composer_label({ name })}
+      error={!!problem && !optionProblem}
+      endText={problem}
+      {@attach mentionAutocomplete()}
+    />
+    <div class="fh-composer-tools">
+      <!-- Photos need JavaScript (they're resized and uploaded in the browser);
+           without it a <noscript> style in the root layout hides this. -->
+      <Button type="button" size="small" variant="transparent" round class="fh-compose-photos" aria-label={m.composer_photos()} title={m.composer_photos()} onclick={addPhotos}>
+        <span aria-hidden="true">📷</span>
       </Button>
-      {#if filled > 0}
-        <Button type="button" size="x-small" variant="tonal" command="show-modal" commandfor={pollId}>
-          📊 {m.poll_attached({ count: filled })}
-        </Button>
-      {/if}
-    {/snippet}
-  </Textarea>
-  <Menu
-    id={menuId}
-    aria-label={m.composer_add()}
-    items={[
-      // Photos need JavaScript (they're resized and uploaded in the browser).
-      // The item stays once the uploader is shown: the menu reuses its button,
-      // so removing it mid-click would run the next item's command.
-      ...(hydrated ? [{ label: `📷 ${m.composer_photos()}`, keepOpen: true, onclick: addPhotos }] : []),
-      { label: `📊 ${m.poll_add()}`, command: "show-modal", commandfor: pollId, onclick: closeMenu },
-    ]}
-  />
+      <Button type="button" size="small" variant="transparent" round command="show-modal" commandfor={pollId} aria-label={m.poll_add()} title={m.poll_add()}>
+        <span aria-hidden="true">📊</span>
+      </Button>
+    </div>
+  </div>
+  {#if filled > 0}
+    <Button type="button" size="x-small" variant="tonal" class="fh-poll-chip" command="show-modal" commandfor={pollId}>
+      📊 {m.poll_attached({ count: filled })}
+    </Button>
+  {/if}
 
   <Dialog id={pollId} class="fh-poll-dialog" closedby="any" onkeydown={nextOnEnter}>
     <DialogHeader closeLabel={m.close()}>

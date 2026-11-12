@@ -93,6 +93,17 @@
 
   const menuId = $derived(`fh-post-menu-${post.id}`)
 
+  // In the feed and on walls the comment field waits behind 💬, so a card
+  // isn't half form. Without JavaScript it's always there (a <noscript>
+  // style in the root layout). The post's own page shows it right away.
+  let commenting = $state(false)
+  const foldComments = $derived(showAllComments && !commenting)
+  async function startCommenting() {
+    commenting = true
+    await tick()
+    card()?.querySelector<HTMLTextAreaElement>(".fh-comment-form textarea")?.focus()
+  }
+
   async function startEditing(event: MouseEvent) {
     event.preventDefault()
     // A link in a menu doesn't close it by itself.
@@ -238,6 +249,12 @@
       {#if post.mine}
         <ReactionBar subjectId={post.id} counts={post.reactionCounts} mine={post.mine} back="{here}#s-{post.id}" />
       {/if}
+      {#if post.mine && foldComments}
+        <Button type="button" size="small" variant="transparent" class="fh-comment-toggle" onclick={startCommenting}>
+          <span aria-hidden="true">💬{#if post.commentCount} {post.commentCount}{/if}</span>
+          <span class="ui-sr-only">{#if post.commentCount}{m.comment_count({ count: post.commentCount })} · {/if}{m.comment_label()}</span>
+        </Button>
+      {/if}
     </div>
     {#if post.mine}
       <Comments
@@ -247,6 +264,7 @@
         {now}
         back="{here}#s-{post.id}"
         showAllHref={showAllComments ? `/s/${post.id}` : undefined}
+        formHidden={foldComments}
       />
     {/if}
   </CardContent>

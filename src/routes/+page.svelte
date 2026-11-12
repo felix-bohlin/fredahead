@@ -7,11 +7,13 @@
   import { pulse } from "#lib/client/pulse.svelte.ts"
   import Composer from "#lib/components/Composer.svelte"
   import FeedEvent from "#lib/components/FeedEvent.svelte"
+  import FeedEventGroup from "#lib/components/FeedEventGroup.svelte"
   import MemeCard from "#lib/components/MemeCard.svelte"
   import PostCard from "#lib/components/PostCard.svelte"
   import Spotlight from "#lib/components/Spotlight.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { FEED_MAX_PAGES, FEED_TABS, type FeedTab } from "#lib/domain/feed.ts"
+  import { groupFeed } from "#lib/domain/feed-groups.ts"
   import { hasNewActivity } from "#lib/domain/pulse.ts"
   import EmptyState from "#lib/opui-next/components/EmptyState/EmptyState.svelte"
   import LoadMore from "#lib/opui-next/components/LoadMore/LoadMore.svelte"
@@ -74,6 +76,23 @@
     }
   }
 
+  // Repeats fold into one row: level-ups to one level and members joining
+  // (close in time), and greetings in a row on one wall.
+  const entries = $derived(
+    groupFeed(
+      data.feed?.items ?? [],
+      (item) =>
+        item.kind === "level_up"
+          ? `level_up:${item.level}`
+          : item.kind === "joined" && !item.birthdayPerson
+            ? "joined"
+            : item.kind === "wall_post"
+              ? `wall_post:${item.target.id}`
+              : null,
+      (key) => key.startsWith("wall_post:"),
+    ),
+  )
+
   // Something newer than what this page loaded with (from the pulse).
   const fresh = $derived(!data.feed?.older && hasNewActivity(pulse.head, data.pulse?.head ?? null))
 </script>
@@ -130,7 +149,11 @@
           ← {m.feed_newer()}
         </Button>
       {/if}
-      {#each data.feed.items as item (item.id)}
+      {#each entries as entry (entry.kind === "group" ? `g${entry.items[0].id}` : entry.item.id)}
+        {#if entry.kind === "group"}
+          <FeedEventGroup items={entry.items as never} now={data.now} />
+        {:else}
+        {@const item = entry.item}
         {#if item.kind === "post"}
           <PostCard post={item.post} now={data.now} />
         {:else if item.kind === "bf_ended"}
@@ -139,6 +162,7 @@
           <MemeCard id={item.id} actor={item.actor} ex={null} next={item.target} regained at={item.createdAt} now={data.now} />
         {:else}
           <FeedEvent {item} now={data.now} />
+        {/if}
         {/if}
       {:else}
         {#if data.feed.tab === "posts"}

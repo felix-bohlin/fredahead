@@ -53,6 +53,7 @@ test("wall posts, reactions and comments notify; reading clears the badge", asyn
   await bar.getByRole("button", { name: "Reagera" }).click()
   await bar.getByRole("button", { name: "Tårta", exact: true }).click()
   await expect(bar.getByRole("button", { name: "Tårta, 1" })).toBeVisible()
+  await post.getByRole("button", { name: "Skriv en kommentar" }).click()
   await post.getByRole("textbox", { name: "Skriv en kommentar" }).fill("Gärna!")
   await post.getByRole("button", { name: "Kommentera" }).click()
   await expect(

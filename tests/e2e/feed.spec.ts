@@ -55,8 +55,7 @@ test("write a post with photos, edit it, filter the feed and delete it", async (
   await expect(toast(page, "Tjoho, postat!")).toBeVisible()
 
   // A post with two photos (and no words).
-  await page.getByRole("button", { name: "Lägg till", exact: true }).click()
-  await page.getByRole("button", { name: "Foton" }).click()
+  await page.getByRole("button", { name: "Foton", exact: true }).click()
   await expect(page.getByLabel(/Välj foton/)).toBeFocused()
   await page.getByLabel(/Välj foton/).setInputFiles([
     {

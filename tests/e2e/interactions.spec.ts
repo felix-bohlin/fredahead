@@ -84,7 +84,11 @@ test("react and comment with JavaScript; who reacted; owners tidy up", async ({
   await expect(unliked).toHaveAttribute("aria-pressed", "false")
   await expect(unliked).toBeFocused()
 
-  // A comment, and a reaction on the comment.
+  // A comment (the field waits behind 💬 in the feed), and a reaction on it.
+  await post.getByRole("button", { name: "Skriv en kommentar" }).click()
+  await expect(
+    post.getByRole("textbox", { name: "Skriv en kommentar" }),
+  ).toBeFocused()
   await post
     .getByRole("textbox", { name: "Skriv en kommentar" })
     .fill("Jag kommer! 🎉")

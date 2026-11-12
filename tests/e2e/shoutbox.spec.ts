@@ -75,7 +75,7 @@ test("shout with an @mention picked from the autocomplete; drawer, dot and notif
   await visit(gustav.page, "/members")
   await pollNow(gustav.page)
   const button = gustav.page.getByRole("link", { name: /Megafonen/ })
-  await expect(button).toContainText("nytt i Megafonen")
+  await expect(button).toHaveAccessibleName(/nytt i Megafonen/)
   await button.click()
   const drawer = gustav.page.getByRole("dialog", { name: /Megafonen/ })
   const fromHanna = shout(drawer, "kolla här!")
@@ -90,7 +90,7 @@ test("shout with an @mention picked from the autocomplete; drawer, dot and notif
   await expect(shout(drawer, "Tjena Hanna!")).toBeVisible()
   await drawer.getByRole("button", { name: "Stäng" }).click()
   // Seen: the dot is gone.
-  await expect(button).not.toContainText("nytt i Megafonen")
+  await expect(button).not.toHaveAccessibleName(/nytt i Megafonen/)
 
   // Hanna's open side column picks up Gustav's reply on its own.
   await hanna.page.bringToFront()

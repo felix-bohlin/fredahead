@@ -19,6 +19,17 @@
   })
 </script>
 
+<svelte:head>
+  <!-- Without JavaScript: the comment fields that wait behind 💬 show, and
+       what needs a script (the 💬 button, adding photos) doesn't. -->
+  <noscript>
+    <style>
+      .fh-comment-form-folded, .fh-comments-empty { display: grid !important; }
+      .fh-comment-toggle, .fh-compose-photos { display: none !important; }
+    </style>
+  </noscript>
+</svelte:head>
+
 {#if data.user}
   <AppShell user={data.user} pulseData={data.pulse} revealDay={data.celebrations?.revealDay ?? null} scheme={data.scheme} members={data.members}>
     {@render children()}

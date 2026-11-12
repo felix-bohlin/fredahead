@@ -203,7 +203,7 @@
     background: var(--fh-header);
     color: var(--fh-on-header);
 
-    & .fh-shout-button,
+    & .fh-shout-button .ui-button,
     & .fh-bell .ui-button,
     & .fh-pm-button .ui-button {
       color: var(--fh-on-header);
@@ -211,24 +211,6 @@
 
     & > .ui-avatar {
       outline: 2px solid var(--fh-ink);
-    }
-  }
-
-  /* Megafonen in the header: the emoji, with the news dot on its corner. */
-  .fh-shout-button {
-    position: relative;
-
-    & .fh-shout-glyph {
-      font-size: 1.35rem;
-      line-height: 1;
-    }
-
-    & .fh-dot {
-      inset-block-start: 0.1rem;
-      inset-inline-end: 0.1rem;
-      margin: 0;
-      outline: 2px solid var(--fh-header);
-      position: absolute;
     }
   }
 
@@ -410,14 +392,63 @@
 
   .fh-composer-card textarea {
     font-size: 1.05rem;
-    min-block-size: 3.25rem;
   }
 
-  /* Your avatar beside the prompt. */
-  .fh-composer-prompt {
-    align-items: center;
-    display: inline-flex;
+  /* The timeline composer at rest: one line (your face, the prompt, 📷 and
+     📊), so a phone's first screen shows the feed. */
+  .fh-composer-row {
+    align-items: flex-start;
+    display: flex;
     gap: var(--ui-space-2, 0.5rem);
+
+    & > .ui-avatar {
+      flex: none;
+      margin-block-start: 0.2rem;
+    }
+
+    & > .ui-textarea {
+      flex: 1;
+      min-inline-size: 0;
+    }
+
+    & textarea {
+      min-block-size: 0;
+      resize: none;
+    }
+  }
+
+  .fh-composer-tools {
+    display: flex;
+    flex: none;
+    font-size: 1.25rem;
+  }
+
+  #fh-compose .fh-poll-chip {
+    justify-self: start;
+  }
+
+  /* While you write (focus, words, photos, a poll or a problem) it opens up:
+     room to write, and the Posta row. Without them it's back to one line. */
+  #fh-compose:is(
+      :focus-within,
+      :has(textarea:not(:placeholder-shown)),
+      [data-photos],
+      :has(.fh-poll-chip),
+      :has([aria-invalid="true"])
+    )
+    textarea {
+    min-block-size: 5.5rem;
+  }
+
+  #fh-compose:not(
+      :focus-within,
+      :has(textarea:not(:placeholder-shown)),
+      [data-photos],
+      :has(.fh-poll-chip),
+      :has([aria-invalid="true"])
+    )
+    .fh-composer-actions {
+    display: none;
   }
 
   /* Publish at the end of its row (with the "wait for photos" message). */
@@ -697,6 +728,27 @@
   .fh-comment-meta,
   .fh-comment-body .fh-rich-text {
     margin: 0;
+  }
+
+  .fh-comment-head {
+    align-items: start;
+    display: flex;
+    gap: var(--ui-space-2, 0.5rem);
+    justify-content: space-between;
+
+    & > form {
+      flex: none;
+      margin-block-start: -0.2rem;
+    }
+  }
+
+  .fh-comment-toggle {
+    font-size: 1rem;
+  }
+
+  .fh-comment-form-folded,
+  .fh-comments-empty {
+    display: none;
   }
 
   /* The name reads as a name (like the post's author), the time as a detail. */
@@ -2645,46 +2697,45 @@
     }
   }
 
-  /* "I rampljuset": square pictures edge to edge. */
+  /* "I rampljuset": a row of round faces with first names under them, like
+     a phone's stories row (the heading is for screen readers). */
   .fh-spotlight {
-    background: var(--ui-surface);
-    border: var(--ui-border-width, 2px) solid var(--ui-border-color);
-    border-radius: var(--ui-radius);
-    box-shadow: var(--ui-shadow-surface);
-    overflow: hidden;
-
-    & h2 {
-      font-size: var(--ui-font-size-400, 1.125rem);
-      margin: 0;
-      padding: 0.5rem 0.75rem;
-    }
-
     & ul {
-      display: grid;
-      grid-auto-columns: minmax(5rem, 8rem);
-      grid-auto-flow: column;
+      display: flex;
+      gap: var(--ui-space-2, 0.5rem);
       list-style: none;
       margin: 0;
       overflow-x: auto;
-      padding: 0;
-      scrollbar-width: thin;
+      padding: 0.3rem 0.2rem 0.2rem;
+      scrollbar-width: none;
     }
 
     & li {
+      flex: none;
+      inline-size: 4.25rem;
       position: relative;
     }
 
     & a {
-      display: block;
-      position: relative;
+      align-items: center;
+      color: var(--ui-text);
+      display: grid;
+      gap: 0.25rem;
+      justify-items: center;
       text-decoration: none;
     }
 
+    /* A ring in the header's color, with a gap, like a sticker on a sticker. */
     & img,
     & .fh-spotlight-initials {
       aspect-ratio: 1;
+      border: var(--ui-border-width, 2px) solid var(--ui-border-color);
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 2px var(--fh-page),
+        0 0 0 4.5px var(--fh-header);
       display: block;
-      inline-size: 100%;
+      inline-size: 3.6rem;
       object-fit: cover;
     }
 
@@ -2693,50 +2744,34 @@
       background: var(--ui-surface-tonal);
       color: var(--ui-text);
       font-family: var(--ui-font-heading);
-      font-size: 1.5rem;
+      font-size: 1.15rem;
       font-weight: 700;
       text-align: center;
     }
 
-    /* The name rises in on hover and focus. */
     & .fh-spotlight-name {
-      background: color-mix(in oklch, var(--fh-ink) 85%, transparent);
-      color: oklch(0.98 0 0);
       font-size: 0.75rem;
       font-weight: 700;
-      inset: auto 0 0;
+      max-inline-size: 100%;
       overflow: hidden;
-      padding: 0.2rem 0.3rem;
-      position: absolute;
       text-overflow: ellipsis;
-      translate: 0 100%;
-      transition: translate var(--ui-duration-fast, 0.15s);
       white-space: nowrap;
     }
 
-    & a:is(:hover, :focus-visible) .fh-spotlight-name {
-      translate: none;
-    }
-
     & a:focus-visible {
-      outline-offset: -3px;
+      border-radius: var(--ui-radius);
+      outline-offset: 2px;
     }
 
     & .fh-spotlight-mood {
       background: var(--ui-surface);
       border-radius: 999px;
-      font-size: 0.875rem;
-      inset: 0.2rem 0.2rem auto auto;
+      font-size: 0.8rem;
+      inset: 0 0.15rem auto auto;
       line-height: 1;
-      padding: 0.15rem;
+      padding: 0.1rem;
       pointer-events: none;
       position: absolute;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .fh-spotlight .fh-spotlight-name {
-      transition: none;
     }
   }
 
