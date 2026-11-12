@@ -13,7 +13,6 @@
   import {
     Avatar,
     Button,
-    ControlGroup,
     Dialog,
     DialogContent,
     DialogFooter,
@@ -194,30 +193,30 @@
     {:else}
       <Avatar size="small" aria-hidden="true">{initials}</Avatar>
     {/if}
-    <!-- One control: the field with 📷 and 📊 joined on (OPUI ControlGroup),
-         so on a narrow phone the prompt keeps the room. Photos need
-         JavaScript (resized and uploaded in the browser); without it a
-         <noscript> style in the root layout hides that button. -->
-    <ControlGroup variant="outlined" class="fh-composer-field">
-      <Textarea
-        name="body"
-        maxlength={POST_MAX}
-        rows={1}
-        value={form?.body ?? sharedText}
-        label={m.composer_label({ name })}
-        hideLabel
-        placeholder={m.composer_label({ name })}
-        error={!!problem && !optionProblem}
-        endText={problem}
-        {@attach mentionAutocomplete()}
-      />
-      <Button type="button" class="fh-compose-photos" aria-label={m.composer_photos()} title={m.composer_photos()} onclick={addPhotos}>
+    <Textarea
+      name="body"
+      maxlength={POST_MAX}
+      rows={1}
+      value={form?.body ?? sharedText}
+      label={m.composer_label({ name })}
+      hideLabel
+      placeholder={m.composer_label({ name })}
+      error={!!problem && !optionProblem}
+      endText={problem}
+      {@attach mentionAutocomplete()}
+    />
+    <!-- Round icon buttons beside the field, as in OPUI's Chat block (not
+         joined to it: a ControlGroup squares a growing field's corner).
+         Photos need JavaScript (resized and uploaded in the browser);
+         without it a <noscript> style in the root layout hides that one. -->
+    <div class="fh-composer-tools">
+      <Button type="button" size="small" variant="transparent" round class="fh-compose-photos" aria-label={m.composer_photos()} title={m.composer_photos()} onclick={addPhotos}>
         <Icon name="camera" />
       </Button>
-      <Button type="button" command="show-modal" commandfor={pollId} aria-label={m.poll_add()} title={m.poll_add()}>
+      <Button type="button" size="small" variant="transparent" round command="show-modal" commandfor={pollId} aria-label={m.poll_add()} title={m.poll_add()}>
         <Icon name="poll" />
       </Button>
-    </ControlGroup>
+    </div>
   </div>
   {#if filled > 0}
     <Button type="button" size="x-small" variant="tonal" class="fh-poll-chip" command="show-modal" commandfor={pollId}>

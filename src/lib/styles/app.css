@@ -406,14 +406,22 @@
       margin-block-start: 0.2rem;
     }
 
-    & > .fh-composer-field {
+    & > .ui-textarea {
       flex: 1;
+      min-inline-size: 0;
     }
 
     & textarea {
       min-block-size: 0;
       resize: none;
     }
+  }
+
+  /* The tools sit by the field's last line as it grows, like a chat box. */
+  .fh-composer-tools {
+    align-self: end;
+    display: flex;
+    flex: none;
   }
 
   /* A one-line prompt stays on one line: on a narrow phone a long name
