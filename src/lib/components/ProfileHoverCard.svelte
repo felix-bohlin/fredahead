@@ -4,6 +4,11 @@
   status, level and a way to the wall or a message. One for the whole app (in
   the app shell), driven by event delegation, so the links stay plain links.
 
+  It can also add them as a friend, say yes to their ask, or take your own
+  ask back (an "Ångra" right there, for a slip of the mouse). Saying no,
+  unfriending and bästisar stay on the profile. The buttons post JSON and
+  the card swaps in the fresh card it gets back.
+
   Mouse only: on touch a tap already opens the profile, and for the keyboard
   the card would only repeat what the profile page says. It's a manual
   popover (top layer, no light dismiss), placed next to the link by script.
@@ -11,7 +16,9 @@
 <script lang="ts">
   import { Button } from "opui-css/svelte"
   import { tick } from "svelte"
-  import { afterNavigate } from "$app/navigation"
+  import { afterNavigate, invalidateAll } from "$app/navigation"
+  import { confirmToast } from "#lib/client/toast.ts"
+  import Icon from "#lib/components/Icon.svelte"
   import MoodBadge from "#lib/components/MoodBadge.svelte"
   import SkeletonRows from "#lib/components/SkeletonRows.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
@@ -29,11 +36,20 @@
   const GAP = 8
   /** Keeps the card off the window's edges. */
   const MARGIN = 8
+  /** How long a friend button may take before it spins (as in client/once.ts). */
+  const SPIN_AFTER_MS = 200
+
+  type CardAction = "request" | "accept" | "cancel"
 
   let panel = $state<HTMLElement>()
   let username = $state<string | null>(null)
   let status = $state<"loading" | "failed" | "ready">("loading")
   let card = $state<ProfileCard | null>(null)
+  /** A friend button on its way, and whose card it was pressed on. */
+  let sending = $state<{ name: string; action: CardAction } | null>(null)
+  let spinning = $state(false)
+  /** Whose card's friend button just failed (shown inline, on that card). */
+  let failedFor = $state<string | null>(null)
 
   let anchor: HTMLElement | null = null
   let openTimer: ReturnType<typeof setTimeout> | undefined
@@ -82,6 +98,7 @@
   async function show(link: HTMLElement, name: string) {
     anchor = link
     username = name
+    failedFor = null
     const pending = fetchCard(name)
     status = "loading"
     card = null
@@ -175,11 +192,66 @@
 
   afterNavigate(hide)
 
+  async function friend(action: CardAction) {
+    if (!card || sending) return
+    const name = card.username
+    sending = { name, action }
+    failedFor = null
+    const spin = setTimeout(() => (spinning = true), SPIN_AFTER_MS)
+    try {
+      const response = await fetch(`/api/members/${encodeURIComponent(name)}/friend`, {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ do: action }),
+      })
+      if (!response.ok) throw new Error(String(response.status))
+      const result = (await response.json()) as { done: boolean; card: ProfileCard }
+      cache.set(name, Promise.resolve(result.card))
+      if (username === name) {
+        card = result.card
+        await tick()
+        place()
+      }
+      // Nothing done means the card was out of date: it has caught up, no toast.
+      if (result.done) confirmToast(action === "request" ? m.friend_toast_sent() : m.friend_toast_done())
+      // The page under the card (their profile, the notifications) catches up too.
+      void invalidateAll()
+    } catch {
+      failedFor = name
+    } finally {
+      clearTimeout(spin)
+      sending = null
+      spinning = false
+    }
+  }
+
+  /** The card is aria-hidden: a click on its buttons mustn't move focus into it. */
+  function keepFocus(event: MouseEvent) {
+    if ((event.target as Element).closest("button")) event.preventDefault()
+  }
+
   const level = $derived(card ? m.level_line({ number: card.level.number, title: card.level[getLocale()] }) : "")
 </script>
 
+{#snippet friendButton(action: CardAction, label: string, variant: "filled" | "outlined" | "transparent")}
+  {@const busy = sending?.name === card?.username}
+  <Button
+    type="button"
+    size="small"
+    {variant}
+    color={variant === "filled" ? "primary" : undefined}
+    tabindex={-1}
+    aria-disabled={busy ? "true" : undefined}
+    aria-busy={busy && spinning && sending?.action === action ? "true" : undefined}
+    onclick={() => void friend(action)}
+  >
+    {label}
+  </Button>
+{/snippet}
+
 <!-- Not a dialog: it never takes focus, and everything in it is on the profile too. -->
-<div bind:this={panel} popover="manual" class="fh-hovercard" aria-hidden="true" data-status={status}>
+<!-- svelte-ignore a11y_no_static_element_interactions (only keeps focus where it was) -->
+<div bind:this={panel} popover="manual" class="fh-hovercard" aria-hidden="true" data-status={status} onmousedown={keepFocus}>
   {#if status === "ready" && card}
     <div class="fh-hovercard-head">
       <UserAvatar
@@ -215,12 +287,38 @@
         <p class="fh-muted">{m.hovercard_you()}</p>
       {:else if card.relation === "friends"}
         <p class="fh-muted">{m.friend_are()}</p>
+      {:else if card.relation === "request_received"}
+        <p class="fh-hovercard-friend">
+          <strong>{m.friend_wants({ name: card.displayName })}</strong>
+          {@render friendButton("accept", m.friend_accept(), "filled")}
+        </p>
+      {:else if card.relation === "request_sent"}
+        <p class="fh-hovercard-friend">
+          <span class="fh-muted">{m.friend_sent()}</span>
+          {@render friendButton("cancel", m.friend_cancel(), "transparent")}
+        </p>
+      {/if}
+      {#if failedFor === card.username}
+        <p class="fh-error">{m.hovercard_friend_failed()}</p>
       {/if}
     {/if}
     <div class="ui-layout-row ui-small">
       <Button href="/u/{card.username}" size="small" variant="filled" color="primary" tabindex={-1}>{m.hovercard_wall()}</Button>
       {#if card.relation !== "self" && card.status === "active"}
-        <Button href="/messages/{card.username}" size="small" variant="outlined" tabindex={-1}>{m.profile_message()}</Button>
+        {#if card.relation === "none"}
+          {@render friendButton("request", m.friend_add(), "outlined")}
+        {/if}
+        <Button
+          href="/messages/{card.username}"
+          size="small"
+          variant="outlined"
+          round
+          aria-label={m.profile_message()}
+          title={m.profile_message()}
+          tabindex={-1}
+        >
+          <Icon name="chat" />
+        </Button>
       {/if}
     </div>
   {:else if status === "failed"}

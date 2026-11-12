@@ -919,6 +919,7 @@
   "hovercard_you": "Det är ju du! Snyggt :)",
   "hovercard_not_here": "{name} har inte hittat hit än, men väggen är öppen!",
   "hovercard_failed": "Hoppsan, kortet strulade. Testa igen!",
+  "hovercard_friend_failed": "Attans, det gick inte fram! Testa igen.",
   "theme_page_intro": "Välj hur hela sajten ser ut för dig, å pimpa din egen profil så alla ser hur ball du är!",
   "theme_profile_title": "Pimpa din profil!",
   "theme_vibe_portal": "Portal",

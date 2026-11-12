@@ -919,6 +919,7 @@
   "hovercard_you": "Hey, that's you! Looking good :)",
   "hovercard_not_here": "{name} hasn't found the way here yet, but the wall is open!",
   "hovercard_failed": "Whoops, the card glitched. Try again!",
+  "hovercard_friend_failed": "Shoot, that didn't go through! Try again.",
   "theme_page_intro": "Pick how the whole site looks for you, and pimp your own profile so everyone sees how cool you are!",
   "theme_profile_title": "Pimp your profile!",
   "theme_vibe_portal": "Portal",

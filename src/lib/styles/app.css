@@ -74,8 +74,10 @@
     color: var(--ui-text-subtle);
   }
 
-  /* A form on its way to the server (client/once.ts): no second press. */
-  form[data-sending] button[aria-disabled="true"] {
+  /* A form on its way to the server (client/once.ts), or the hover card's
+     friend button on its way: no second press. */
+  form[data-sending] button[aria-disabled="true"],
+  .fh-hovercard button[aria-disabled="true"] {
     opacity: var(--ui-disabled-opacity, 0.5);
   }
 
@@ -963,7 +965,8 @@
 
     position: fixed;
     inset: auto;
-    inline-size: min(18rem, calc(100vi - 1rem));
+    /* Wide enough for "Till väggen", "Adda som vän" and 💬 on one row. */
+    inline-size: min(20rem, calc(100vi - 1rem));
     margin: 0;
     padding: var(--ui-space-3, 0.75rem);
     color: var(--ui-text);
@@ -1026,6 +1029,22 @@
     display: flex;
     flex-wrap: wrap;
     column-gap: var(--ui-space-2, 0.5rem);
+  }
+
+  /* Where the two of you stand, its button beside it: "Ja, gärna!" or
+     "Ångra". The text wraps; the button keeps its size. */
+  .fh-hovercard-friend {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-2, 0.5rem);
+
+    & > :first-child {
+      flex: 1;
+    }
+
+    & > .ui-button {
+      flex: none;
+    }
   }
 
   /* The list sits edge to edge and scrolls; header and footer stay put. */
