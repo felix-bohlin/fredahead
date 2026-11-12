@@ -193,30 +193,33 @@
     {:else}
       <Avatar size="small" aria-hidden="true">{initials}</Avatar>
     {/if}
+    <!-- 📷 and 📊 sit inside the field, in its end part (OPUI sizes buttons
+         there and keeps them by the first line). The field is named with
+         aria-label, not `label`: with a label the root is a <label>, and
+         buttons inside it would join the field's name (OPUI's own password
+         toggle swaps to <label for> for that reason). Photos need
+         JavaScript (resized and uploaded in the browser); without it a
+         <noscript> style in the root layout hides that button. -->
     <Textarea
       name="body"
       maxlength={POST_MAX}
       rows={1}
       value={form?.body ?? sharedText}
-      label={m.composer_label({ name })}
-      hideLabel
+      aria-label={m.composer_label({ name })}
       placeholder={m.composer_label({ name })}
       error={!!problem && !optionProblem}
       endText={problem}
       {@attach mentionAutocomplete()}
-    />
-    <!-- Round icon buttons beside the field, as in OPUI's Chat block (not
-         joined to it: a ControlGroup squares a growing field's corner).
-         Photos need JavaScript (resized and uploaded in the browser);
-         without it a <noscript> style in the root layout hides that one. -->
-    <div class="fh-composer-tools">
-      <Button type="button" size="small" variant="transparent" round class="fh-compose-photos" aria-label={m.composer_photos()} title={m.composer_photos()} onclick={addPhotos}>
-        <Icon name="camera" />
-      </Button>
-      <Button type="button" size="small" variant="transparent" round command="show-modal" commandfor={pollId} aria-label={m.poll_add()} title={m.poll_add()}>
-        <Icon name="poll" />
-      </Button>
-    </div>
+    >
+      {#snippet end()}
+        <Button type="button" variant="transparent" round class="fh-compose-photos" aria-label={m.composer_photos()} title={m.composer_photos()} onclick={addPhotos}>
+          <Icon name="camera" />
+        </Button>
+        <Button type="button" variant="transparent" round command="show-modal" commandfor={pollId} aria-label={m.poll_add()} title={m.poll_add()}>
+          <Icon name="poll" />
+        </Button>
+      {/snippet}
+    </Textarea>
   </div>
   {#if filled > 0}
     <Button type="button" size="x-small" variant="tonal" class="fh-poll-chip" command="show-modal" commandfor={pollId}>
