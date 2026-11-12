@@ -179,6 +179,12 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 - Checked: confirmed in `Avatar/types.ts`.
 - Suggestion: covered by the `label` prop in the Avatar entry above: `src?: string` falling back to the children, and `label` as the one name. Decided with it on 12 Nov.
 
+#### ⚪ AvatarGroup can't be decorative
+
+- Fredahead's poll results put the faces of the friends who picked an option next to its bar. The option's visually hidden text already names them ("Dina polare som valde den: Anna och Erik."), so the faces are decorative. AvatarGroup always renders `role="group"`, and its Astro, React and Svelte types require `aria-label` or `aria-labelledby`, so there's no typed way to leave it out of the accessibility tree.
+- Workaround: the group's markup by hand, `<div class="ui-avatar-group" aria-hidden="true">`, with Fredahead's avatars and a tonal `+2` Avatar for the rest.
+- Suggestion: accept `aria-hidden="true"` in place of a name in the types, and leave out `role="group"` then.
+
 #### ⚪ Menu can't show a pressed or checked item
 
 - The account menu has a language picker: "Svenska" and "English" as submit buttons (`type`, `form`, `name` and `value` passed through `items`, which worked nicely). rc.2 had no way to show which language is active: `aria-current` on the item wasn't styled, and there's no `menuitemradio` / `menuitemcheckbox` kind of item.
@@ -213,10 +219,10 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 #### ⚪ Progress has one value, so results split in two groups need custom bars
 
 - Fredahead's poll results show two bars per option, like old community polls' "Killar/Tjejer" bars, split by the viewer's friends vs everyone else, each group adding up to 100. OPUI's Progress is one value per bar and is announced as a progress bar, which suits upload progress better than results.
-- Workaround (Fredahead's `Poll.svelte`): `aria-hidden` bars in app CSS with a legend, and the numbers as visually hidden text per option.
+- Workaround (Fredahead's `Poll.svelte`): `aria-hidden` bars in app CSS, and the numbers as visually hidden text per option. Since 12 Nov the post shows one bar per option (app CSS drawn like Progress: its track, outline and radius), and the two-bar split with its legend is in the "Vem röstade vad?" sheet.
 - Checked: confirmed: no Meter. Grouped series with a legend are a chart, the parked BarChart ([ui#418](https://github.com/felix-bohlin/ui/issues/418)).
 - Suggestion: Meter as a class on the native `<meter>`, sharing Progress's track, for one value per bar. That's enough for the one-bar-per-option polls below. Leave grouped series to BarChart.
-- Next (12 Nov phone review): two bars per option are a lot to read on a phone (eight bars and twelve percentages for four options). The plan is one bar per option with the friends who picked it as an AvatarGroup on it, and the split behind "Visa detaljer". That waits for a Meter rather than reusing Progress.
+- Next (12 Nov phone review): two bars per option are a lot to read on a phone (eight bars and twelve percentages for four options). Done the same day without waiting for a Meter: one bar per option with the faces of the friends who picked it, and the split behind "Vem röstade vad?". The bars are still app CSS, so a Meter would replace them as they are.
 
 #### ⚪ Messages can't hide an incoming author visually
 
