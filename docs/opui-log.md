@@ -147,6 +147,12 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
   - Tonal, outlined and transparent: the text can't flip there, so those are the theme's alphas and shades to fix (brutalist's 25% pressed layer, bootstrap's `shade-all`), once a test shows them.
   - Test: every Button variant and color at rest, hover and pressed, in every theme and scheme, plus a few sources between L 0.55 and 0.75, with real pointer input as in `hover.spec.ts`. It fails in 21 places today.
 
+#### 🟠 Dialog and Drawer don't close on a tap outside in Safari: `closedby` is all there is
+
+- Drawer defaults to `closedby="any"`, and Dialog takes it, and that attribute is the whole of "a tap outside closes it". Safari has no `closedby` in a stable release yet ([webkit.org/b/284592](https://bugs.webkit.org/show_bug.cgi?id=284592)), and every browser on an iPhone is WebKit. So on iPhones not one of Fredahead's sheets closed on a tap on the backdrop: only the ✕ (no Escape on a phone, and no swipe, see the next entry). Reported from a real iPhone (Brave) on 12 Nov as "it doesn't feel like every drawer closes when you tap outside".
+- Workaround (Fredahead's `client/light-dismiss.ts`, installed in the root layout): where `"closedBy" in HTMLDialogElement.prototype` is false, a click whose target is an open modal `dialog[closedby="any"]` and whose point is outside the dialog's box (a backdrop tap) calls `requestClose()`, or fires a cancelable `cancel` and closes when it isn't cancelled. So `cancel` listeners still run and can still say no.
+- Suggestion: ship that as a small script Dialog and Drawer load (next to `close-on-navigate.js`), a no-op where `closedby` is supported, and say on both pages that `closedby="any"` needs it in Safari until WebKit ships the attribute.
+
 #### 🟠 Bottom-sheet Drawers can't be swiped down to close
 
 - Fredahead's [phone plan](https://github.com/felix-bohlin/fredahead/blob/main/docs/plan.md#phone-plan-12-nov-review) (from a UX review on 12 Nov) moves more into `side="block-end"` Drawers on phones: the account items, the post composer, a chat message's actions, "who reacted" and the Megafonen shoutbox. On a phone people close a sheet by dragging it down, and there's nothing to grab: closing takes the close button or a tap on the backdrop.
