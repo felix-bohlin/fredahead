@@ -7,6 +7,7 @@ as a birthday present. Also a real-world stress test of
 - **Stack:** SvelteKit 3 (Svelte 5) on Cloudflare Workers + D1 + R2, built
   with [Vite+](https://viteplus.dev) (Vite, Vitest, Oxlint, Oxfmt).
 - **UI:** `opui-css` 6.0.0-rc.2 only. Gaps and bugs are logged in
+  [`docs/opui-log.md`](docs/opui-log.md), indexed for the library in
   [felix-bohlin/ui#443](https://github.com/felix-bohlin/ui/issues/443).
 - **i18n:** Swedish + English via Paraglide.
 - **Plan and schedule:** [`docs/plan.md`](docs/plan.md).

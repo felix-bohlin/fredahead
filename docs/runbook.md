@@ -131,7 +131,7 @@ Never move media to a public R2 domain (it would bypass the Worker's request cap
 
 ## Dependency updates
 
-Dependabot opens grouped PRs once a month (npm minor and patch versions together, majors one by one, GitHub Actions together). Each one runs the full CI and a preview; merge it when everything is green. `opui-css` is excluded: it's upgraded by hand, with the friction log (felix-bohlin/ui#443) open.
+Dependabot opens grouped PRs once a month (npm minor and patch versions together, majors one by one, GitHub Actions together). Each one runs the full CI and a preview; merge it when everything is green. `opui-css` is excluded: it's upgraded by hand, with the friction log ([`docs/opui-log.md`](opui-log.md)) open.
 
 ## Nightly housekeeping (cron Worker)
 

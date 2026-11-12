@@ -17,6 +17,7 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
 - **10 Nov — domain is fredahead.party** (not fredahead.se), registered on Cloudflare and attached to the `fredahead` Worker. Previews are Worker Previews at `https://pr-<n>.fredahead.party` (also on `pr-<n>-fredahead.felix-bohlin.workers.dev`) with their own D1/R2 (`previews` block in `wrangler.jsonc`); the separate `staging` env is gone. `fredahead.felix-bohlin.workers.dev` redirects to the custom domain so passkeys only see one RP ID in production. Local dev uses wrangler env `dev`.
 - **10 Nov — opui-css 6.0.0-rc.2 published to `next`**; installed from npm (byte-identical to the vendored tarball, which is removed).
 - **10 Nov — friction log moved to [felix-bohlin/ui#443](https://github.com/felix-bohlin/ui/issues/443)** (user's request). The issue body is the log and gets updated as the build goes; `docs/opui-friction.md` is gone.
+- **12 Nov — friction log moved back to a file, [`docs/opui-log.md`](opui-log.md)** (user's request). The issue body had reached GitHub's 65,536 character limit, and every edit rewrote it whole. ui#443 stays as the library's index of the open entries, written by `scripts/opui-index.ts`, and each new entry is vetted with the `opui-vet` agent (see `AGENTS.md`).
 - **10 Nov — `main` will be created by the user**; this branch gets rebased onto it and opened as a PR. D1/R2 are created by name in CI on the first deploy (no IDs in config).
 - **10 Nov — first admin login = "Admin login link" workflow** (user's choice): a manual GitHub Actions workflow (`workflow_dispatch`, inputs: production|preview, username) creates the admin account on first run and writes a one-time 24 h login link into the run summary (repo is private). Locally, `pnpm admin:link` does the same against the local D1. Built with auth on 12 Nov.
 - **10 Nov — required checks on `main`**: no ruleset API in this session, and rulesets on private repos need GitHub Pro; until/unless the user enables one, Claude only merges with `check` and `preview` green.
@@ -304,7 +305,7 @@ The phone layout today is the desktop layout in one column: the first screen is 
 **The rule** (user, 12 Nov):
 
 - **Phase 1** is app work built from OPUI as it is now (rc.3): its components, their documented inputs (`--_block-size`, `variant`, …) and app markup around them, the way the App shell block's sidebar already is. No overriding a component's outputs or internals, no token patches for an OPUI bug, no app-side stand-in for something OPUI should own.
-- **Phase 2** is everything that needs OPUI to change. Each item is logged in ui#443 when it's found (including new ones found while building phase 1), fixed upstream (or in `src/lib/opui-next/` in upstream shape and sent as a PR), then adopted here. Until then Fredahead lives with it.
+- **Phase 2** is everything that needs OPUI to change. Each item is logged in [`docs/opui-log.md`](opui-log.md) (indexed in ui#443) when it's found (including new ones found while building phase 1), fixed upstream (or in `src/lib/opui-next/` in upstream shape and sent as a PR), then adopted here. Until then Fredahead lives with it.
 - Copy follows `docs/voice.md`. Each step ships on its own (a push to `main` deploys): `pnpm check`, `pnpm test`, `pnpm test:e2e` (the `phone` project, and `iphone` in CI), axe in light and dark, and before/after screenshots at 390 × 664. Steps marked 📱 also need a pass on a real iPhone (safe areas, keyboard, install, push).
 
 ### Phase 1: the app
@@ -383,7 +384,7 @@ All eight steps are on `main`. Where the build differs from the list above:
 
 ### Phase 2: OPUI first, then Fredahead
 
-Each is an entry in ui#443. Fix or build it upstream (or in `src/lib/opui-next/` in upstream shape, with its PR), release, then adopt it here. Phase 2 can also take on the older open entries in ui#443.
+Each is an entry in [`docs/opui-log.md`](opui-log.md). Fix or build it upstream (or in `src/lib/opui-next/` in upstream shape, with its PR), release, then adopt it here. Phase 2 can also take on the older open entries in ui#443.
 
 1. **brutalist ties `--ui-radius-x-small` to `--ui-radius`**, so with Fredahead's 14px radius checkboxes are circles and read as radio buttons (new group, add people, the account deletion box). No token override in Fredahead meanwhile.
 2. **Drawer: swipe down to close, with a grab handle**, for `block-end` sheets. Phase 1 adds several sheets; they get it when OPUI does.
@@ -480,7 +481,7 @@ Each is an entry in ui#443. Fix or build it upstream (or in `src/lib/opui-next/`
 - Domain **fredahead.party** (bought at a .se registrar, nameservers moved to Cloudflare).
 - **`opui-css@6.0.0-rc.2` pinned exactly.** The user publishes rc.2 to `next` first.
   - OPUI only, no other UI/CSS library. Gaps are built from Open Props tokens in the OPUI style.
-  - **Friction log** in [felix-bohlin/ui#443](https://github.com/felix-bohlin/ui/issues/443), kept up to date.
+  - **Friction log** in [`docs/opui-log.md`](opui-log.md), kept up to date and indexed in [felix-bohlin/ui#443](https://github.com/felix-bohlin/ui/issues/443).
 - **Reactions upstream:**
   - Prototype in fredahead from PR #422's `elements/reactions.js`, adding progressive-enhancement `<form>` + `aria-pressed` buttons, a pending state, standalone styling, who-reacted, and Svelte types.
   - **In parallel**, port the improvements to felix-bohlin/ui as a **new branch + PR from the v6 head that supersedes #422**:
@@ -543,7 +544,7 @@ wrangler.jsonc            app Worker: nodejs_compat, D1 "DB", R2 "MEDIA", previe
 workers/cron/             daily cron Worker (birthdays, sweeps), weekly stats reconcile + D1 export → R2 "BACKUPS"
 drizzle/                  0000_init.sql, 0001_triggers.sql (custom)
 messages/{sv,en}.json     project.inlang (baseLocale sv)
-docs/runbook.md           (friction log lives in felix-bohlin/ui#443)
+docs/runbook.md           (friction log lives in docs/opui-log.md)
 src/lib/domain/           PURE TS (clock/RNG injected), unit-tested: ids, tokens, sessions, invites, admin-links,
                           device-link, permissions, friends, best-friends, points, reactions (emoji catalog),
                           text (linebreak/autolink/@mention tokenizer, no {@html}), feed, notifications,
