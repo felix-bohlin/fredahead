@@ -432,10 +432,14 @@ test("a Knuff shakes the other open chat, once, and not again right away", async
   })
   // And a line in both threads, not a message.
   await expect(
-    chat(bo.page).locator(".fh-group-line").filter({ hasText: "Anna Knuff skickade en knuff! 📳" }),
+    chat(bo.page)
+      .locator(".fh-group-line")
+      .filter({ hasText: "Anna Knuff skickade en knuff! 📳" }),
   ).toBeVisible()
   await expect(
-    chat(anna.page).locator(".fh-group-line").filter({ hasText: "Du skickade en knuff! 📳" }),
+    chat(anna.page)
+      .locator(".fh-group-line")
+      .filter({ hasText: "Du skickade en knuff! 📳" }),
   ).toBeVisible()
 
   // Another one right away waits.
