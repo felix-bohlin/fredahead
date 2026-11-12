@@ -62,7 +62,17 @@ try {
   const ordered = join(dir, "restore.sql")
   writeFileSync(ordered, restoreOrder(readFileSync(file, "utf8")))
   if (writeTo) writeFileSync(writeTo, readFileSync(ordered))
-  wrangler(["d1", "execute", "DB", ...local, "--file", ordered, "--yes"])
+  // Remote D1 checks foreign keys row by row during an import (the export's
+  // defer_foreign_keys doesn't hold), so the drill imports without it too.
+  const strict = join(dir, "restore-strict.sql")
+  writeFileSync(
+    strict,
+    readFileSync(ordered, "utf8").replace(
+      /^PRAGMA defer_foreign_keys.*$/gim,
+      "",
+    ),
+  )
+  wrangler(["d1", "execute", "DB", ...local, "--file", strict, "--yes"])
   lines.push(
     `- Imported into a scratch database in ${((Date.now() - started) / 1000).toFixed(1)} s.`,
   )
