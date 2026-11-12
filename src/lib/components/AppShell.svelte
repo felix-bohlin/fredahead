@@ -41,12 +41,14 @@
   import { initials as nameInitials, possessive } from "#lib/domain/names.ts"
   import { nextScheme, type Scheme, SCHEME_COOKIE, schemeClass, schemeCookieOptions } from "#lib/domain/scheme.ts"
   import { DEFAULT_SITE_STYLE, HEADER_COLORS, type SiteStyle } from "#lib/domain/site-style.ts"
+  import { formatDay } from "#lib/format.ts"
   import { isCurrent, NAV, TABS } from "#lib/nav.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale, type Locale } from "#lib/paraglide/runtime.js"
 
   let {
     user,
+    seeding = null,
     pulseData,
     revealDay = null,
     scheme: pinned = null,
@@ -60,6 +62,13 @@
       avatarKey: string | null
       siteStyle?: SiteStyle | null
     }
+    /** Until the birthday person claims their account: the 🤫 banner. */
+    seeding?: {
+      bp: { username: string; displayName: string }
+      wallPosts: number
+      members: number
+      revealDate: string | null
+    } | null
     pulseData: {
       unread: number
       pmUnread: number
@@ -357,6 +366,21 @@
       {#if revealDay}
         <aside class="fh-party-banner" aria-label={m.party_banner_label()}>
           <p>🎉 {revealDay.birthday ? m.party_banner({ name: revealDay.displayName }) : m.party_banner_belated({ name: revealDay.displayName })} <a href="/u/{revealDay.username}">{m.party_banner_wall({ owner: possessive(revealDay.displayName, getLocale()) })} →</a></p>
+        </aside>
+      {/if}
+      <!-- Not where the page fills the screen under the header (the chat
+           view, Megafonen, the shows): the ticker's pages. -->
+      {#if seeding && !tickerHidden}
+        <aside class="fh-seeding" aria-label={m.birthday_crown()}>
+          <p>
+            🤫 {seeding.revealDate
+              ? m.seeding_banner({ name: seeding.bp.displayName, date: formatDay(seeding.revealDate, getLocale()) })
+              : m.seeding_banner_soon({ name: seeding.bp.displayName })}
+          </p>
+          <p class="fh-seeding-meter">
+            <strong>{m.seeding_meter({ posts: seeding.wallPosts, members: seeding.members })}</strong>
+            <a href="/u/{seeding.bp.username}">{m.seeding_to_wall({ owner: possessive(seeding.bp.displayName, getLocale()) })} →</a>
+          </p>
         </aside>
       {/if}
       {@render children()}
