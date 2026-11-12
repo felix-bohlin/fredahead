@@ -427,10 +427,11 @@
     justify-self: start;
   }
 
-  /* While you write (focus, words, photos, a poll or a problem) it opens up:
-     room to write, and the Posta row. Without them it's back to one line. */
-  #fh-compose:is(
-      :focus-within,
+  /* Once there's something in it (words, photos, a poll or a problem) a
+     folding form (the timeline composer, a wall's) opens up: room to write,
+     and its button. Not on focus alone: folding again on blur moved the page
+     under the finger, so a tap meant for a post below landed elsewhere. */
+  .fh-fold:is(
       :has(textarea:not(:placeholder-shown)),
       [data-photos],
       :has(.fh-poll-chip),
@@ -440,14 +441,27 @@
     min-block-size: 5.5rem;
   }
 
-  #fh-compose:not(
-      :focus-within,
+  .fh-fold:not(
       :has(textarea:not(:placeholder-shown)),
       [data-photos],
       :has(.fh-poll-chip),
       :has([aria-invalid="true"])
     )
-    .fh-composer-actions {
+    :is(.fh-composer-actions, .fh-fold-hide) {
+    display: none;
+  }
+
+  .fh-fold textarea {
+    min-block-size: 0;
+    resize: none;
+  }
+
+  /* The count only matters once there's something to count. */
+  .fh-fold:not(
+      :has(textarea:not(:placeholder-shown)),
+      :has([aria-invalid="true"])
+    )
+    opui-character-count {
     display: none;
   }
 
@@ -1065,9 +1079,46 @@
     margin: var(--ui-space-1, 0.25rem) 0 0;
   }
 
-  .fh-status-form {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
+  /* Your own status line is a button: tap it to change mood and status. */
+  .fh-status-edit {
+    background: none;
+    border: 0;
+    border-radius: var(--ui-radius);
+    color: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    flex-wrap: wrap;
+    font: inherit;
+    font-style: italic;
+    gap: 0.35rem;
+    align-items: center;
+    padding: 0.15rem 0.3rem;
+    margin-inline-start: -0.3rem;
+    text-align: start;
+
+    &:hover {
+      background: var(--ui-surface-tonal);
+    }
+  }
+
+  .fh-status-form > .ui-button {
+    justify-self: end;
+  }
+
+  /* The moods as a grid of chips to tap, the legend like a field label. */
+  .fh-mood-fieldset {
+    border: 0;
+    display: grid;
+    gap: var(--ui-space-2, 0.5rem);
+    margin: 0;
+    padding: 0;
+
+    & legend {
+      font-size: var(--ui-font-size-small, 0.875rem);
+      font-weight: var(--ui-font-weight-bold, 700);
+      margin-block-end: var(--ui-space-2, 0.5rem);
+      padding: 0;
+    }
   }
 
   /* The actions under a profile (yours or someone else's), set apart from
@@ -1084,8 +1135,21 @@
     }
 
     /* A button's own form shouldn't be a box of its own in a row. */
-    & :is(.fh-profile-tools, .fh-profile-pending, .fh-profile-quiet) > form {
+    & :is(.fh-profile-tools, .fh-profile-pending, .fh-profile-main) > form {
       display: contents;
+    }
+  }
+
+  /* Someone else's profile: write on the wall first, then add or ask, a
+     message and the friendship sheet, wrapping as needed. */
+  .fh-profile-main {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2, 0.5rem);
+
+    & .fh-profile-write {
+      flex: 1 1 12rem;
     }
   }
 
@@ -1145,12 +1209,28 @@
     gap: 0 var(--ui-space-2, 0.5rem);
   }
 
-  /* Unfriending and breaking up: there, but quiet and out of the way. */
+  /* Unfriending and breaking up: in their own sheet, out of the way. */
   .fh-profile-quiet {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ui-space-1, 0.25rem);
-    justify-content: end;
+    gap: var(--ui-space-2, 0.5rem);
+
+    & > form,
+    & .ui-button {
+      inline-size: 100%;
+    }
+  }
+
+  /* Editing your profile: the form is the page, its buttons always in reach. */
+  .fh-profile[data-editing] > :not(.fh-profile-card) {
+    display: none;
+  }
+
+  .fh-profile-editor .fh-composer-actions {
+    background: var(--ui-surface);
+    border-block-start: 1px solid var(--fh-hairline);
+    inset-block-end: var(--fh-tabbar-size);
+    padding-block: var(--ui-space-3, 0.75rem);
+    position: sticky;
+    z-index: 1;
   }
 
   .fh-friend-row {
@@ -1470,6 +1550,71 @@
       font-size: var(--ui-font-size-small, 0.875rem);
       grid-column: 2;
       line-height: 1.15;
+    }
+  }
+
+  /* Phones: friends and visitors are short rows of faces, so the wall comes
+     soon after the profile's top. */
+  .fh-profile-panels {
+    display: contents;
+  }
+
+  @media (width < 40rem) {
+    /* Side by side, each a short row of faces. */
+    .fh-profile-panels {
+      align-items: start;
+      display: grid;
+      gap: var(--ui-space-2, 0.5rem);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .fh-panel {
+      padding: 0.6rem 0.7rem;
+
+      & > h2 {
+        font-size: var(--ui-font-size-400, 1rem);
+      }
+
+      & .fh-heading-note {
+        font-size: var(--ui-font-size-small, 0.875rem);
+      }
+    }
+
+    .fh-friend-row {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .fh-visitors {
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .fh-visitors li {
+      flex: none;
+      grid-template-columns: none;
+      inline-size: 4.5rem;
+      justify-items: center;
+      row-gap: 0.1rem;
+      text-align: center;
+
+      & > .ui-avatar {
+        grid-row: auto;
+      }
+
+      & > a {
+        max-inline-size: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      & > .fh-muted {
+        font-size: var(--ui-font-size-caption, 0.75rem);
+        grid-column: auto;
+      }
     }
   }
 

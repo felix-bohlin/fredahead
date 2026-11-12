@@ -1,11 +1,18 @@
 <!--
   What you can do on someone else's profile, in a fixed order so it reads
   calmly on a phone: a request to answer (in its own box), where the two of
-  you stand, the main buttons side by side, and last the quiet "undo the
-  friendship" buttons. Plain forms; enhanced with toasts.
+  you stand, then the main row: write on the wall (what people come for),
+  add or ask to be bästisar, a message, and ··· for the quiet "undo the
+  friendship" buttons in a sheet. Asking someone to be your bästis when you
+  already have one asks first ("…slutar du vara bästis med Sara"), instead
+  of saying it before you've tapped anything. Plain forms; enhanced with
+  toasts. The sheet opens with invoker commands, so it works without
+  JavaScript too.
 -->
 <script lang="ts">
-  import { Button } from "opui-css/svelte"
+  import { Button, Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "opui-css/svelte"
+  import { swallowClickThrough } from "#lib/client/click-through.ts"
+  import Icon from "#lib/components/Icon.svelte"
   import { enhance } from "$app/forms"
   import { withToast } from "#lib/client/toast.ts"
   import type { Relation } from "#lib/domain/friends.ts"
@@ -31,6 +38,16 @@
   } = $props()
 
   const canAskBf = $derived(!!bf?.friends && !bf.together && !bf.sent && !bf.received)
+
+  // "Klottra på väggen": to the wall's field, focused during the tap so a
+  // phone's keyboard opens (without JavaScript it's a link to the field).
+  function writeOnWall(event: MouseEvent) {
+    const field = document.querySelector<HTMLTextAreaElement>("#fh-wall-write textarea")
+    if (!field) return
+    event.preventDefault()
+    field.focus()
+    field.scrollIntoView({ block: "center", behavior: "smooth" })
+  }
 </script>
 
 {#snippet act(
@@ -88,24 +105,41 @@
     </div>
   {/if}
 
-  <div class="fh-profile-tools">
+  <div class="fh-profile-main">
+    <Button href="#fh-wall-write" size="small" variant="filled" color="primary" class="fh-profile-write" onclick={writeOnWall}>
+      <span aria-hidden="true">✍️</span> {m.wall_write_button()}
+    </Button>
     {#if relation === "none"}
-      {@render act("?/friend", "request", m.friend_add(), "filled", m.friend_toast_sent)}
+      {@render act("?/friend", "request", m.friend_add(), "outlined", m.friend_toast_sent)}
     {:else if canAskBf}
-      {@render act("?/bf", "request", m.bf_ask(), "outlined", m.bf_toast_sent)}
+      {@render act("?/bf", "request", m.bf_ask(), "outlined", m.bf_toast_sent, bf?.wouldDrop ? () => m.bf_would_drop({ name, current: bf!.wouldDrop! }) : undefined)}
     {/if}
-    <Button href="/messages/{username}" size="small" variant="outlined">💬 {m.profile_message()}</Button>
+    <Button href="/messages/{username}" size="small" variant="outlined" round aria-label={m.profile_message()} title={m.profile_message()}>
+      <Icon name="chat" />
+    </Button>
+    {#if relation === "friends"}
+      <Button type="button" size="small" variant="outlined" round command="show-modal" commandfor="fh-friend-sheet" aria-label={m.profile_more()} title={m.profile_more()}>
+        <Icon name="more" />
+      </Button>
+    {/if}
   </div>
 
-  {#if canAskBf && bf?.wouldDrop}<p class="fh-muted">{m.bf_would_drop({ name, current: bf.wouldDrop })}</p>{/if}
   {#if bf?.theirs && !bf.received && !bf.together}<p class="fh-muted">{m.bf_theirs({ name, other: bf.theirs })}</p>{/if}
-
-  {#if relation === "friends"}
-    <div class="fh-profile-quiet">
-      {#if bf?.together}
-        {@render act("?/bf", "end", m.bf_end(), "transparent", m.bf_toast_done, m.bf_end_confirm)}
-      {/if}
-      {@render act("?/friend", "unfriend", m.friend_remove(), "transparent", m.friend_toast_done, m.friend_remove_confirm)}
-    </div>
-  {/if}
 </div>
+
+{#if relation === "friends"}
+  <!-- The quiet ones: ending a bästis pair or a friendship, out of the way. -->
+  <Drawer id="fh-friend-sheet" side="block-end" class="fh-friend-sheet" oncancel={swallowClickThrough}>
+    <DrawerHeader closeLabel={m.close()}>
+      <DrawerTitle>{m.profile_more()}</DrawerTitle>
+    </DrawerHeader>
+    <DrawerContent>
+      <div class="ui-layout-column fh-profile-quiet">
+        {#if bf?.together}
+          {@render act("?/bf", "end", m.bf_end(), "outlined", m.bf_toast_done, m.bf_end_confirm)}
+        {/if}
+        {@render act("?/friend", "unfriend", m.friend_remove(), "outlined", m.friend_toast_done, m.friend_remove_confirm)}
+      </div>
+    </DrawerContent>
+  </Drawer>
+{/if}

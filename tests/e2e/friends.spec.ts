@@ -49,11 +49,15 @@ test("ask, accept, see it in the feed, set a status, unfriend", async ({
     bo.page.locator(".fh-event").filter({ hasText: "är nu vänner" }).first(),
   ).toContainText("Bo Svar å Åsa Fråga är nu vänner! 🤝")
 
-  // A status line on Åsa's profile and in the feed.
+  // A status line on Åsa's profile and in the feed, set in a sheet from
+  // the status line itself.
   await visit(asa.page, "/u/fr_asa")
-  await asa.page.getByLabel("Din status").fill("Bakar tårta 🎂")
-  await asa.page.getByLabel("Mitt humör").selectOption("busig")
-  await asa.page.getByRole("button", { name: "Uppdatera" }).click()
+  await asa.page.getByRole("button", { name: /Ändra humör å status/ }).click()
+  const sheet = asa.page.getByRole("dialog", { name: "Ändra humör å status" })
+  await sheet.getByLabel("Din status").fill("Bakar tårta 🎂")
+  await sheet.getByRole("radio", { name: /busig/ }).check({ force: true })
+  await sheet.getByRole("button", { name: "Uppdatera" }).click()
+  await expect(sheet).toBeHidden()
   await expect(toast(asa.page, "Snyggt! Statusen är uppdaterad.")).toBeVisible()
   await expect(asa.page.locator(".fh-status")).toContainText("”Bakar tårta 🎂”")
   await expect(asa.page.locator(".fh-status")).toContainText("busig")
@@ -67,8 +71,9 @@ test("ask, accept, see it in the feed, set a status, unfriend", async ({
   )
   await expect(statusEvent).toContainText("busig")
 
-  // Unfriending asks first.
+  // Unfriending is in the friendship sheet, and asks first.
   await visit(asa.page, "/u/fr_bo")
+  await asa.page.getByRole("button", { name: "Vänskapsgrejer" }).click()
   asa.page.once("dialog", (dialog) => dialog.accept())
   await asa.page.getByRole("button", { name: "Ta bort som vän" }).click()
   await expect(

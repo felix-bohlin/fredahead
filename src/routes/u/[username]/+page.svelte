@@ -7,13 +7,19 @@
     Card,
     CardContent,
     CardHeader,
+    Drawer,
+    DrawerContent,
+    DrawerHeader,
+    DrawerTitle,
     Progress,
-    Select,
     Textarea,
     TextField,
+    ToggleButton,
+    ToggleGroup,
   } from "opui-css/svelte"
-  import { onMount, tick } from "svelte"
+  import { onMount, tick, untrack } from "svelte"
   import { enhance } from "$app/forms"
+  import { swallowClickThrough } from "#lib/client/click-through.ts"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
   import { withToast } from "#lib/client/toast.ts"
   import MoodBadge, { MOOD_NAMES } from "#lib/components/MoodBadge.svelte"
@@ -74,6 +80,10 @@
     document.querySelector<HTMLElement>(".fh-edit-profile")?.focus()
   }
 
+  // Your mood and status, set in a sheet from the status line itself.
+  let moodChoice = $state(untrack(() => (form && "mood" in form ? (form.mood ?? "") : (parseMood(data.profile.statusMood) ?? ""))))
+  const closeStatus = () => (document.getElementById("fh-status-sheet") as HTMLDialogElement | null)?.close()
+
   // A visit counts once the page is actually shown (not when a link
   // preloads it). Without JavaScript nobody is logged, which is fine.
   onMount(() => {
@@ -90,7 +100,12 @@
   <title>{m.profile_title({ owner: possessive(p.displayName, getLocale()) })} · {m.site_name()}</title>
 </svelte:head>
 
-<main class={["fh-main", "ui-layout-column", "fh-profile", scope && "fh-profile-theme", scope?.class]} style={scope?.style} data-theme-scope={scope ? "" : undefined}>
+<main
+  class={["fh-main", "ui-layout-column", "fh-profile", scope && "fh-profile-theme", scope?.class]}
+  style={scope?.style}
+  data-theme-scope={scope ? "" : undefined}
+  data-editing={editing ? "" : undefined}
+>
   <Card as="section" variant="outlined" class="fh-profile-card">
     {#if editing}
     <CardContent>
@@ -104,7 +119,18 @@
           <h1>{p.displayName}</h1>
           <p class="fh-muted">@{p.username}</p>
           {#if data.birthdayToday}<p class="fh-birthday-today">🎂 {m.profile_birthday_today()}</p>{/if}
-          {#if p.statusText || mood}
+          {#if data.isMe}
+            <!-- Tap your status to change it (a sheet; invoker commands, so no script needed). -->
+            <button type="button" class="fh-status fh-status-edit" command="show-modal" commandfor="fh-status-sheet">
+              {#if p.statusText || mood}
+                {#if mood}<MoodBadge {mood} label />{/if}
+                {#if p.statusText}”{p.statusText}”{/if}
+              {:else}
+                <span class="fh-muted">{m.status_placeholder()}</span>
+              {/if}
+              <span aria-hidden="true">✏️</span><span class="ui-sr-only">{m.status_edit()}</span>
+            </button>
+          {:else if p.statusText || mood}
             <p class="fh-status">
               {#if mood}<MoodBadge {mood} label />{/if}
               {#if p.statusText}”{p.statusText}”{/if}
@@ -125,7 +151,7 @@
             <a href="/leaderboard"><strong>{m.level_line({ number: level.number, title: level.level[getLocale()] })}</strong></a>
             <span class="fh-muted">· {m.points_count({ count: level.points })}</span>
           </p>
-          {#if level.next}
+          {#if level.next && data.isMe}
             <Progress
               value={Math.round(level.progress * 100)}
               max={100}
@@ -147,28 +173,6 @@
       </p>
       {#if data.isMe}
         <div class="ui-layout-column fh-profile-actions">
-          <form method="post" action="?/status" class="ui-form fh-composer fh-status-form" use:enhance={withToast(m.status_saved, { reset: false })}>
-            <Select
-              label={m.mood_label()}
-              name="mood"
-              class="fh-mood-select"
-              items={[
-                { value: "", label: m.mood_none() },
-                ...MOOD_IDS.map((id) => ({ value: id, label: `${MOODS[id]} ${MOOD_NAMES[id]()}` })),
-              ]}
-              value={form && "mood" in form ? (form.mood ?? "") : (mood ?? "")}
-            />
-            <TextField
-              label={m.status_label()}
-              name="status"
-              maxlength={80}
-              placeholder={m.status_placeholder()}
-              value={form && "status" in form ? form.status : (p.statusText ?? "")}
-              error={form?.problem === "status"}
-              endText={form?.problem === "status" ? m.status_too_long() : undefined}
-            />
-            <Button type="submit" variant="outlined">{m.status_save()}</Button>
-          </form>
           <div class="fh-profile-tools fh-profile-tiles">
             <Button href="?edit=1" class="fh-edit-profile" size="small" variant="tonal" aria-expanded={editing} onclick={startEditing}><span aria-hidden="true">✏️</span> <span class="ui-text">{m.nav_edit_profile()}</span></Button>
             <Button href="/settings/theme" size="small" variant="tonal"><span aria-hidden="true">🎨</span> <span class="ui-text">{m.nav_theme()}</span></Button>
@@ -182,6 +186,8 @@
     {/if}
   </Card>
 
+  <!-- Phones: side by side; wide screens: the side column (the wrapper is display: contents). -->
+  <div class="fh-profile-panels">
   <section class="ui-layout-column fh-panel fh-panel-friends" aria-labelledby="friends-title">
     <h2 id="friends-title">{m.friends_title()} <span class="fh-muted fh-heading-note">· {m.friends_count({ count: data.friendCount })}</span></h2>
     {#if data.friends.length}
@@ -217,13 +223,19 @@
     {/if}
   </section>
 
+  </div>
+
   <section class="ui-layout-column fh-wall" aria-labelledby="wall-title">
     <h2 id="wall-title">{m.wall_title()}</h2>
 
     {#if data.canWrite}
-      <form method="post" action="?/wallPost" class="ui-form fh-composer fh-composer-card" use:enhance={withToast(m.wall_posted)}>
+      <!-- One line until you write in it (like the timeline composer). -->
+      <form id="fh-wall-write" method="post" action="?/wallPost" class="ui-form fh-composer fh-composer-card fh-fold" use:enhance={withToast(m.wall_posted)}>
         <Textarea
           label={data.isMe ? m.wall_write_own() : m.wall_write_label({ owner: possessive(p.displayName, getLocale()) })}
+          hideLabel
+          placeholder={data.isMe ? m.wall_write_own() : m.wall_write_label({ owner: possessive(p.displayName, getLocale()) })}
+          rows={1}
           name="body"
           maxlength={2000}
           characterCount
@@ -234,7 +246,7 @@
           endText={form?.problem ? problems[form.problem]?.() : undefined}
           {@attach mentionAutocomplete()}
         />
-        <Button type="submit" variant="filled" color="primary">{m.wall_post()}</Button>
+        <Button type="submit" variant="filled" color="primary" class="fh-fold-hide">{m.wall_post()}</Button>
       </form>
     {/if}
 
@@ -251,3 +263,44 @@
     {/if}
   </section>
 </main>
+
+{#if data.isMe}
+  <!-- Your mood and status: twelve moods to tap, and a line of text. -->
+  <Drawer id="fh-status-sheet" side="block-end" class="fh-status-sheet" oncancel={swallowClickThrough}>
+    <DrawerHeader closeLabel={m.close()}>
+      <DrawerTitle>{m.status_edit()}</DrawerTitle>
+    </DrawerHeader>
+    <DrawerContent>
+      <form
+        method="post"
+        action="?/status"
+        class="ui-form fh-composer fh-status-form"
+        use:enhance={withToast(m.status_saved, {
+          reset: false,
+          onsuccess: closeStatus,
+          focus: () => document.querySelector<HTMLElement>(".fh-status-edit"),
+        })}
+      >
+        <fieldset class="fh-mood-fieldset">
+          <legend>{m.mood_label()}</legend>
+          <ToggleGroup name="mood" size="small" bind:value={moodChoice} class="fh-mood-picker">
+            <ToggleButton value="">{m.mood_none()}</ToggleButton>
+            {#each MOOD_IDS as id (id)}
+              <ToggleButton value={id}><span aria-hidden="true">{MOODS[id]}</span> {MOOD_NAMES[id]()}</ToggleButton>
+            {/each}
+          </ToggleGroup>
+        </fieldset>
+        <TextField
+          label={m.status_label()}
+          name="status"
+          maxlength={80}
+          placeholder={m.status_placeholder()}
+          value={form && "status" in form ? form.status : (p.statusText ?? "")}
+          error={form?.problem === "status"}
+          endText={form?.problem === "status" ? m.status_too_long() : undefined}
+        />
+        <Button type="submit" variant="filled" color="primary">{m.status_save()}</Button>
+      </form>
+    </DrawerContent>
+  </Drawer>
+{/if}

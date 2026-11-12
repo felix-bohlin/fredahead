@@ -201,6 +201,11 @@ test("the sticky header doesn't cover what the browser scrolls to", async ({
   // the browser does for a field that gets focus. (The on-screen keyboard that
   // does this on a real phone can't be emulated; it scrolls the same way.)
   const field = `#${id} .fh-comment-form textarea`
+  // In the feed the field waits behind 💬.
+  await page
+    .locator(`#${id}`)
+    .getByRole("button", { name: "Skriv en kommentar" })
+    .click()
   await page.evaluate((field) => {
     const textarea = document.querySelector<HTMLTextAreaElement>(field)!
     const top = textarea.getBoundingClientRect().top + window.scrollY

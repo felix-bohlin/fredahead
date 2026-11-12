@@ -50,10 +50,12 @@ test("visits are logged, posting levels you up, and the leaderboard ranks everyo
     ).toBeVisible()
   }
   await petra.page.reload()
+  // Others reaching level 2 the same day fold into the same row.
   await expect(
-    petra.page.locator(".fh-event").filter({
-      hasText: "Petra Poäng klättrade till nivå 2: Hälsar på! Grymt!",
-    }),
+    petra.page
+      .locator(".fh-event")
+      .filter({ hasText: "Petra Poäng" })
+      .filter({ hasText: "klättrade till nivå 2: Hälsar på! Grymt!" }),
   ).toBeVisible()
 
   // The profile shows the level and the way to the next one.

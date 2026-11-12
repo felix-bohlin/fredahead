@@ -140,7 +140,7 @@
   id="fh-compose"
   method="post"
   action="?/post"
-  class="ui-form fh-composer fh-composer-card"
+  class="ui-form fh-composer fh-composer-card fh-fold"
   data-photos={showPhotos ? "" : undefined}
   use:enhance={once(() =>
     async ({ result, update, formElement }) => {
