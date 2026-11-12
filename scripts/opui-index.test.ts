@@ -57,24 +57,27 @@ describe("The OPUI log index", () => {
     ])
   })
 
-  it("lists every open entry with its severity, and links a section without entries", () => {
+  it("lists every open entry with its severity, under a link to its section", () => {
     const body = index(log)
     expect(body).toContain("## Open (3)")
     expect(body).toContain(
-      "- ⚪ [Callout renders as `<article>`](https://github.com/felix-bohlin/fredahead/blob/main/docs/opui-log.md#-callout-renders-as-article)",
+      "### [Components](https://github.com/felix-bohlin/fredahead/blob/main/docs/opui-log.md#components)",
     )
-    expect(body).toContain("### Missing components (planned in ui#441)")
+    expect(body).toContain("- ⚪ Callout renders as `<article>`")
     expect(body).toContain(
-      "- [In the log](https://github.com/felix-bohlin/fredahead/blob/main/docs/opui-log.md#missing-components-planned-in-ui441)",
+      "### [Missing components (planned in ui#441)](https://github.com/felix-bohlin/fredahead/blob/main/docs/opui-log.md#missing-components-planned-in-ui441)",
     )
+    expect(body).toContain("- In the log.")
     expect(body).not.toContain("Not an open entry")
   })
 
-  it("fits the real log in an issue body", () => {
+  it("fits the real log in an issue body, with every link short enough to survive the GitHub tool", () => {
     const body = index(
       readFileSync(new URL("../docs/opui-log.md", import.meta.url), "utf8"),
     )
     expect(body.length).toBeLessThan(65_536)
     expect(body).toMatch(/## Open \(\d+\)/)
+    for (const [, url] of body.matchAll(/\]\((https[^)]*)\)/g))
+      expect(url.length).toBeLessThan(150)
   })
 })

@@ -1,11 +1,16 @@
 /**
  * Writes the body of felix-bohlin/ui#443 from `docs/opui-log.md`: a pointer
- * to the log and one line per open entry, linked to its heading. The issue
- * is the library's view of the log, so it's derived, never written by hand:
+ * to the log and one line per open entry, under a link to its section. The
+ * issue is the library's view of the log, so it's derived, never written by
+ * hand:
  *
  *   node scripts/opui-index.ts
  *
- * prints the body to paste into the issue.
+ * prints the body to write to the issue.
+ *
+ * The entries are titles, not links: an entry's anchor is its whole heading,
+ * and the GitHub tool an agent writes the issue with wrapped every URL of
+ * 150 characters or more in backticks (12 Nov), which broke those links.
  */
 import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
@@ -64,15 +69,13 @@ export function index(log: string): string {
     `## Open (${count})`,
   ]
   for (const { heading, entries } of sections) {
-    lines.push("", `### ${headingText(heading)}`, "")
-    if (entries.length === 0)
-      lines.push(`- [In the log](${LOG_URL}#${anchor(heading)})`)
-    for (const entry of entries) {
-      const [severity, ...title] = entry.split(" ")
-      lines.push(
-        `- ${severity} [${title.join(" ")}](${LOG_URL}#${anchor(entry)})`,
-      )
-    }
+    lines.push(
+      "",
+      `### [${headingText(heading)}](${LOG_URL}#${anchor(heading)})`,
+      "",
+    )
+    if (entries.length === 0) lines.push("- In the log.")
+    for (const entry of entries) lines.push(`- ${entry}`)
   }
   lines.push(
     "",
