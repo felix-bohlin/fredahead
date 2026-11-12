@@ -663,6 +663,7 @@
   "knuff_to": "till {name}",
   "knuff_sent": "Knuff skickad! Nu skakar det hos {name} 📳",
   "knuff_got": "{name} skickade en knuff! 📳",
+  "knuff_line_mine": "Du skickade en knuff! 📳",
   "knuff_wait": "Lugn i stormen! Vänta en liten stund innan nästa knuff.",
   "thread_seen": "Sett",
   "thread_empty": "Säg tjena! 👋",

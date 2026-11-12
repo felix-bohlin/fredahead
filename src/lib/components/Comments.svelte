@@ -107,9 +107,9 @@
       })}
   >
     <input type="hidden" name="back" value={back} />
+    <!-- Send inside the field's end part, named with aria-label (see Composer). -->
     <Textarea
-      label={m.comment_label()}
-      hideLabel
+      aria-label={m.comment_label()}
       placeholder={m.comment_label()}
       name="body"
       maxlength={1000}
@@ -118,9 +118,12 @@
       error={!!problem}
       endText={problem === "too_long" ? m.comment_problem_too_long() : problem ? m.comment_problem_empty() : undefined}
       {@attach mentionAutocomplete()}
-    />
-    <Button type="submit" variant="filled" color="primary" aria-label={m.comment_send()} title={m.comment_send()}>
-      <Icon name="send" />
-    </Button>
+    >
+      {#snippet end()}
+        <Button type="submit" variant="filled" color="primary" round aria-label={m.comment_send()} title={m.comment_send()}>
+          <Icon name="send" />
+        </Button>
+      {/snippet}
+    </Textarea>
   </form>
 </section>

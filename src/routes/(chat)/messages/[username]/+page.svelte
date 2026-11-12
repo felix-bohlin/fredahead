@@ -70,7 +70,11 @@
     })
   })
   const sendKnuff: SubmitFunction = once(() => async ({ result }) => {
-    if (result.type === "success") confirmToast(m.knuff_sent({ name: data.other.displayName }))
+    if (result.type === "success") {
+      // Your own line shows in the thread right away.
+      await invalidate("pm:thread")
+      confirmToast(m.knuff_sent({ name: data.other.displayName }))
+    }
     else if (result.type === "failure") toast.warning(m.knuff_wait())
   })
 
@@ -83,9 +87,17 @@
   const typer = typingPinger()
   onDestroy(() => typer.stop())
 
+  // Messages and Knuff lines in one timeline (their ids sort by time).
+  const timeline = $derived(
+    [
+      ...data.messages.map((message) => ({ id: message.id, message, knuff: null })),
+      ...data.knuffs.map((knuff) => ({ id: knuff.id, message: null, knuff })),
+    ].sort((a, b) => a.id - b.id),
+  )
+
   const newest = $derived.by(() => {
-    const last = data.messages.at(-1)
-    return last ? { id: last.id, fromMe: last.fromMe } : null
+    const last = timeline.at(-1)
+    return last ? { id: last.id, fromMe: (last.message ?? last.knuff)?.fromMe ?? false } : null
   })
 
   function groupWithThem() {
@@ -134,15 +146,24 @@
     {/if}
   {/snippet}
 
-  {#if data.messages.length}
+  {#if timeline.length}
     <!-- Hold (or right-click) a bubble for its sheet; Messages doesn't pass attachments on. -->
     <div class="fh-message-hold" {@attach hold}>
     <Messages aria-label={m.thread_title({ name: data.other.displayName })}>
-      {#each data.messages as message, i (message.id)}
+      {#each timeline as entry, i (entry.id)}
+        {#if entry.knuff}
+          <li class="fh-group-line fh-muted" id="k-{entry.knuff.id}">
+            <span class="ui-sr-only">{m.group_line_prefix()} </span>{entry.knuff.fromMe
+              ? m.knuff_line_mine()
+              : m.knuff_got({ name: data.other.displayName })} · {time(entry.knuff.createdAt)}
+          </li>
+        {:else if entry.message}
+        {@const message = entry.message}
         {#if message.id === dividerBefore}
           <li class="fh-new-divider"><span>{m.chat_new_divider()}</span></li>
         {/if}
-        {@const newAuthor = i === 0 || data.messages[i - 1].senderId !== message.senderId}
+        {@const previous = timeline[i - 1]}
+        {@const newAuthor = !previous?.message || previous.message.senderId !== message.senderId}
         <Message
           outgoing={message.fromMe}
           {newAuthor}
@@ -174,6 +195,7 @@
             </div>
           {/snippet}
         </Message>
+        {/if}
       {/each}
     </Messages>
     </div>
@@ -188,9 +210,10 @@
       {#if form && "knuffProblem" in form}<p class="fh-muted">{m.knuff_wait()}</p>{/if}
       {#if form && "knuff" in form}<p class="fh-muted">{m.knuff_sent({ name: data.other.displayName })}</p>{/if}
       <form method="post" action="?/send" class="ui-form fh-composer fh-comment-form" onsubmit={typer.sent} use:enhance={keepFocus({ focus: (form) => form.querySelector("textarea") })}>
+        <!-- Send sits inside the field (its end part); the field is named with
+             aria-label so the button stays out of its name (see Composer). -->
         <Textarea
-          label={m.thread_label({ name: data.other.displayName })}
-          hideLabel
+          aria-label={m.thread_label({ name: data.other.displayName })}
           placeholder={m.thread_label({ name: data.other.displayName })}
           name="body"
           maxlength={MESSAGE_MAX}
@@ -200,9 +223,14 @@
           error={!!form?.problem}
           endText={form?.problem === "too_long" ? m.thread_problem_too_long() : form?.problem ? m.wall_problem_empty() : undefined}
           onkeydown={enterSends}
-        oninput={typer.oninput}
-        />
-        <Button type="submit" variant="filled" color="primary">{m.thread_send()}</Button>
+          oninput={typer.oninput}
+        >
+          {#snippet end()}
+          <Button type="submit" variant="filled" color="primary" round aria-label={m.thread_send()} title={m.thread_send()}>
+            <Icon name="send" />
+          </Button>
+        {/snippet}
+        </Textarea>
       </form>
     {:else}
       <p class="fh-muted">{m.thread_unavailable({ name: data.other.displayName })}</p>

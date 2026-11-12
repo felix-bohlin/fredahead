@@ -797,11 +797,10 @@
     --ui-field-radius: 999px;
   }
 
-  /* The field takes the row and shrinks; the send button keeps its size. */
+  /* The field takes the row; its send button sits inside it (end part). */
   .fh-comment-form {
-    align-items: end;
     gap: var(--ui-space-2, 0.5rem);
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* One line to start with; a Textarea grows in height as you write. */

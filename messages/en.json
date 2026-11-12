@@ -663,6 +663,7 @@
   "knuff_to": "to {name}",
   "knuff_sent": "Nudge sent! {name}’s screen is shaking 📳",
   "knuff_got": "{name} sent you a nudge! 📳",
+  "knuff_line_mine": "You sent a nudge! 📳",
   "knuff_wait": "Easy there! Wait a moment before the next nudge.",
   "thread_seen": "Seen",
   "thread_empty": "Say hey! 👋",

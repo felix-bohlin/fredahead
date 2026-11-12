@@ -216,9 +216,9 @@
       <PopoverFooter class="fh-pm-foot">
         {#if peek.canSend}
           <form class="ui-form fh-comment-form fh-pm-reply" onsubmit={send}>
+            <!-- Send inside the field's end part, named with aria-label (see Composer). -->
             <Textarea
-              label={m.thread_label({ name: peek.title })}
-              hideLabel
+              aria-label={m.thread_label({ name: peek.title })}
               placeholder={m.thread_label({ name: peek.title })}
               name="body"
               maxlength={MESSAGE_MAX}
@@ -228,10 +228,13 @@
               error={!!sendProblem}
               endText={sendProblem ?? undefined}
               onkeydown={enterSends}
-            />
-            <Button type="submit" size="small" variant="filled" color="primary" disabled={sending}>
-              <Icon name="send" /><span class="ui-sr-only">{m.thread_send()}</span>
-            </Button>
+            >
+              {#snippet end()}
+                <Button type="submit" variant="filled" color="primary" round disabled={sending} aria-label={m.thread_send()} title={m.thread_send()}>
+                  <Icon name="send" />
+                </Button>
+              {/snippet}
+            </Textarea>
           </form>
         {/if}
         <Button href={peek.href} size="small" variant="transparent">{m.messages_peek_full()} →</Button>

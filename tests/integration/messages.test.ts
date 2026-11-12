@@ -5,6 +5,7 @@ import {
   inbox,
   inConversationOf,
   markThreadRead,
+  sendKnuff,
   sendMessage,
   setTyping,
   thread,
@@ -189,5 +190,55 @@ describe("typing and unread counts", () => {
     expect((await row(anna, clock)).typing).toBe(false)
     expect((await row(erik)).unreadCount).toBe(0)
     expect((await row(anna)).unreadCount).toBe(1)
+  })
+})
+
+describe("Knuff", () => {
+  it("needs a conversation, waits out the cooldown, and shows as a line that isn't a message", async () => {
+    const anna = await member()
+    const erik = await member()
+    const knuff = (from: Viewer, to: Viewer, now: number) =>
+      sendKnuff(env.db, {
+        viewer: from,
+        otherId: to.id,
+        otherActive: true,
+        now,
+      })
+
+    expect(await knuff(anna, erik, tick())).toBe("no_chat")
+    const hello = await send(anna, erik, "Hallå?")
+    await markThreadRead(env.db, erik.id, anna.id, hello)
+
+    expect(await knuff(anna, erik, tick())).toBe("sent")
+    expect(await knuff(anna, erik, tick())).toBe("too_soon")
+    clock += 30_000
+    expect(await knuff(anna, erik, tick())).toBe("sent")
+    const reply = await send(erik, anna, "Ja ja, jag är här!")
+
+    // Both lines, between the first message and the reply.
+    const eriks = await thread(env.db, { viewerId: erik.id, otherId: anna.id })
+    expect(eriks.knuffs).toHaveLength(2)
+    expect(eriks.knuffs.every((one) => one.senderId === anna.id)).toBe(true)
+    expect(eriks.knuffs[0].id).toBeGreaterThan(hello)
+    expect(eriks.knuffs[1].id).toBeLessThan(reply)
+
+    // Not a message: the inbox shows the reply, and Erik has nothing unread.
+    const [row] = await inbox(env.db, erik.id)
+    expect(row.lastBody).toBe("Ja ja, jag är här!")
+    expect(await unreadConversations(env.db, erik.id)).toBe(0)
+  })
+
+  it("can't nudge someone who isn't an active member", async () => {
+    const anna = await member()
+    const gone = await member()
+    await send(anna, gone, "Hej")
+    expect(
+      await sendKnuff(env.db, {
+        viewer: anna,
+        otherId: gone.id,
+        otherActive: false,
+        now: tick(),
+      }),
+    ).toBe("not_allowed")
   })
 })

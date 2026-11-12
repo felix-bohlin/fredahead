@@ -3,7 +3,7 @@
  * Messages are subjects, so they take reactions (only from the two people
  * in the conversation; see reactions.ts).
  */
-import { and, desc, eq, lt, or, sql } from "drizzle-orm"
+import { and, desc, eq, gt, lt, or, sql } from "drizzle-orm"
 import { alias } from "drizzle-orm/sqlite-core"
 import { friendPair } from "#lib/domain/friends.ts"
 import { newId } from "#lib/domain/ids.ts"
@@ -16,7 +16,13 @@ import {
 } from "#lib/domain/messages.ts"
 import { isActive, type Viewer } from "#lib/domain/permissions.ts"
 import type { Db } from "../db/client.ts"
-import { pmConversations, pmMessages, subjects, users } from "../db/schema.ts"
+import {
+  pmConversations,
+  pmKnuffs,
+  pmMessages,
+  subjects,
+  users,
+} from "../db/schema.ts"
 import { wantPush } from "../push/queue.ts"
 
 const other = alias(users, "other")
@@ -159,7 +165,8 @@ export async function thread(
   input: { viewerId: number; otherId: number; before?: number },
 ) {
   const conversation = await conversationOf(db, input.viewerId, input.otherId)
-  if (!conversation) return { conversation: null, messages: [], more: false }
+  if (!conversation)
+    return { conversation: null, messages: [], more: false, knuffs: [] }
   const rows = await db
     .select({
       id: pmMessages.id,
@@ -178,11 +185,27 @@ export async function thread(
     )
     .orderBy(desc(pmMessages.id))
     .limit(THREAD_PAGE + 1)
-  return {
-    conversation,
-    messages: rows.slice(0, THREAD_PAGE).reverse(),
-    more: rows.length > THREAD_PAGE,
-  }
+  const messages = rows.slice(0, THREAD_PAGE).reverse()
+  const more = rows.length > THREAD_PAGE
+  // Knuffs between this page's oldest message and where it ends (ids sort
+  // by time, so they slot in among the messages). Older ones come with
+  // the older page.
+  const knuffs = await db
+    .select({
+      id: pmKnuffs.id,
+      senderId: pmKnuffs.senderId,
+      createdAt: pmKnuffs.createdAt,
+    })
+    .from(pmKnuffs)
+    .where(
+      and(
+        eq(pmKnuffs.conversationId, conversation.id),
+        more && messages[0] ? gt(pmKnuffs.id, messages[0].id) : undefined,
+        input.before ? lt(pmKnuffs.id, input.before) : undefined,
+      ),
+    )
+    .orderBy(pmKnuffs.id)
+  return { conversation, messages, more, knuffs }
 }
 
 /** Moves the viewer's read pointer up to `upTo` (never back). */
@@ -240,7 +263,16 @@ export async function sendKnuff(
           AND ${sql.raw(column)} <= ${now - KNUFF_COOLDOWN_MS}
         RETURNING id`,
   )
-  if (sent.length) return "sent"
+  if (sent.length) {
+    // The line both sides see in the thread.
+    await db.insert(pmKnuffs).values({
+      id: newId(now),
+      conversationId: sent[0].id,
+      senderId: viewer.id,
+      createdAt: now,
+    })
+    return "sent"
+  }
   return (await conversationOf(db, viewer.id, otherId)) ? "too_soon" : "no_chat"
 }
 

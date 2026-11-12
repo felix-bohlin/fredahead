@@ -632,6 +632,27 @@ export const pmMessages = sqliteTable(
 )
 
 /**
+ * Knuffs (MSN's nudge) in 1:1 chats, as lines in the thread. Their own
+ * table, so a Knuff never counts as unread, never becomes the inbox's last
+ * message and can't be deleted like one. Ids come from the same clock as
+ * messages, so they sort into a thread by id.
+ */
+export const pmKnuffs = sqliteTable(
+  "pm_knuffs",
+  {
+    id: integer("id").primaryKey(),
+    conversationId: integer("conversation_id")
+      .notNull()
+      .references(() => pmConversations.id, { onDelete: "cascade" }),
+    senderId: integer("sender_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [index("pm_knuffs_conversation").on(t.conversationId, t.id)],
+)
+
+/**
  * Group chats: any member can add people, rename it, or leave; it's gone
  * when the last one leaves. Each member's read pointer is on their row.
  */

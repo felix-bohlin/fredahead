@@ -223,9 +223,9 @@
   {#snippet composer()}
     <p class="ui-sr-only" role="status">{announced}</p>
     <form method="post" action="?/send" class="ui-form fh-composer fh-comment-form" onsubmit={typer.sent} use:enhance={keepFocus({ focus: (form) => form.querySelector("textarea") })}>
+      <!-- Send sits inside the field (its end part), named with aria-label (see Composer). -->
       <Textarea
-        label={m.group_write({ name: data.group.name })}
-        hideLabel
+        aria-label={m.group_write({ name: data.group.name })}
         placeholder={m.group_write({ name: data.group.name })}
         name="body"
         maxlength={MESSAGE_MAX}
@@ -237,8 +237,13 @@
         onkeydown={enterSends}
         oninput={typer.oninput}
         {@attach mentionAutocomplete()}
-      />
-      <Button type="submit" variant="filled" color="primary">{m.thread_send()}</Button>
+      >
+        {#snippet end()}
+          <Button type="submit" variant="filled" color="primary" round aria-label={m.thread_send()} title={m.thread_send()}>
+            <Icon name="send" />
+          </Button>
+        {/snippet}
+      </Textarea>
     </form>
   {/snippet}
 </ChatPane>

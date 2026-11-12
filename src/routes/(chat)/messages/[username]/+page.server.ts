@@ -37,7 +37,7 @@ export const load: PageServerLoad = async ({
   const me = locals.user!
   const other = await otherOf(params.username, me.id)
   const before = Number(url.searchParams.get("before")) || undefined
-  const { conversation, messages, more } = await thread(db(), {
+  const { conversation, messages, more, knuffs } = await thread(db(), {
     viewerId: me.id,
     otherId: other.id,
     before,
@@ -79,6 +79,12 @@ export const load: PageServerLoad = async ({
       reactionCounts: message.reactionCounts ?? {},
     })),
     more,
+    /** Knuff lines in this page of the thread, oldest first. */
+    knuffs: knuffs.map((knuff) => ({
+      id: knuff.id,
+      fromMe: knuff.senderId === me.id,
+      createdAt: knuff.createdAt,
+    })),
     seenId:
       conversation && lastMine && seenByOther(conversation, me.id, lastMine.id)
         ? lastMine.id
