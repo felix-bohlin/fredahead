@@ -12,6 +12,6 @@
   // Every night at 03:17 UTC.
   "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": true },
-  "d1_databases": [{ "binding": "DB", "database_name": "fredahead" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "fredahead-eu" }],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "fredahead-media" }],
 }

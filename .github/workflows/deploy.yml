@@ -39,10 +39,12 @@ jobs:
       - run: pnpm build
 
       # Idempotent: creates the database and bucket on the very first deploy.
+      # The database lives in Western Europe (--location weur), near the
+      # members: D1 has one primary, and every query travels to it.
       - name: Ensure D1 and R2 exist
         run: |
-          pnpm exec wrangler d1 info fredahead >/dev/null 2>&1 \
-            || pnpm exec wrangler d1 create fredahead
+          pnpm exec wrangler d1 info fredahead-eu >/dev/null 2>&1 \
+            || node scripts/ci/move-d1.ts fredahead fredahead-eu weur
           pnpm exec wrangler r2 bucket info fredahead-media >/dev/null 2>&1 \
             || pnpm exec wrangler r2 bucket create fredahead-media
           pnpm exec wrangler r2 bucket info fredahead-backups >/dev/null 2>&1 \
@@ -51,7 +53,7 @@ jobs:
       # Deploys and previews need database_id; look it up by name and pin it
       # into this checkout's wrangler.jsonc (ids are not committed).
       - name: Pin D1 ids
-        run: node scripts/ci/pin-d1-ids.ts fredahead --config workers/cron/wrangler.jsonc
+        run: node scripts/ci/pin-d1-ids.ts fredahead-eu --config workers/cron/wrangler.jsonc
 
       # Before the deploy, so new code never runs against an old schema.
       # Migrations must be additive (expand, deploy, then contract later).

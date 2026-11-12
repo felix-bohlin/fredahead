@@ -42,7 +42,7 @@ jobs:
         run: |
           day=$(date -u +%F)
           echo "DAY=$day" >> "$GITHUB_ENV"
-          pnpm exec wrangler d1 export fredahead --remote --output "fredahead-$day.sql"
+          pnpm exec wrangler d1 export fredahead-eu --remote --output "fredahead-$day.sql"
           ls -l "fredahead-$day.sql"
 
       - name: Store it in R2

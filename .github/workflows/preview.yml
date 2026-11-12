@@ -51,7 +51,7 @@ jobs:
       # Deploys and previews need database_id; look it up by name and pin it
       # into this checkout's wrangler.jsonc (ids are not committed).
       - name: Pin D1 ids
-        run: node scripts/ci/pin-d1-ids.ts fredahead-preview --optional fredahead
+        run: node scripts/ci/pin-d1-ids.ts fredahead-preview --optional fredahead-eu
 
       # `wrangler d1` reads only top-level bindings, so point a throwaway
       # config at the preview database to migrate it.

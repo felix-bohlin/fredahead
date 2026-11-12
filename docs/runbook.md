@@ -34,7 +34,7 @@ Short answers for running the site. Commands use the repo's wrangler
 The app polls `/api/pulse` every 30 s at most (it backs off when nothing changes). To slow everyone down without a deploy:
 
 ```bash
-pnpm exec wrangler d1 execute fredahead --remote --command "INSERT OR REPLACE INTO app_settings (key, value) VALUES ('pulse_min_ms', '90000')"
+pnpm exec wrangler d1 execute fredahead-eu --remote --command "INSERT OR REPLACE INTO app_settings (key, value) VALUES ('pulse_min_ms', '90000')"
 ```
 
 Delete the row to go back to normal.
@@ -51,7 +51,7 @@ Workers and D1 stop at their free limits (the site errors until the next day) an
 How full is it?
 
 ```bash
-pnpm exec wrangler d1 execute fredahead --remote --command "SELECT sum(photo_bytes) / 1e9 AS gb, max(photo_bytes) / 1e9 AS biggest_member_gb FROM user_stats"
+pnpm exec wrangler d1 execute fredahead-eu --remote --command "SELECT sum(photo_bytes) / 1e9 AS gb, max(photo_bytes) / 1e9 AS biggest_member_gb FROM user_stats"
 ```
 
 Set up once in the Cloudflare dashboard (no code):
@@ -70,11 +70,11 @@ Never move media to a public R2 domain (it would bypass the Worker's request cap
   ```
 
   ```bash
-  pnpm exec wrangler d1 time-travel restore fredahead --timestamp=2026-12-03T12:00:00Z
+  pnpm exec wrangler d1 time-travel restore fredahead-eu --timestamp=2026-12-03T12:00:00Z
   ```
 
 - **Weekly SQL exports** (`.github/workflows/backup.yml`, Mondays 03:41 UTC, or run it by hand from the Actions tab):
-  1. `wrangler d1 export fredahead --remote` (no Worker CPU involved)
+  1. `wrangler d1 export fredahead-eu --remote` (no Worker CPU involved)
   2. stored in R2 at `fredahead-backups/sql/fredahead-<date>.sql`; R2 deletes them after 26 weeks
   3. **the restore drill**: the export is imported into a scratch database and checked (quick check, foreign keys, no missing migration, members present). The report is in the run's summary; a failed drill fails the run, and GitHub emails you.
   - Every PR also runs the drill on the database the end-to-end tests filled, so a schema change that breaks restores shows up before it merges.
@@ -109,6 +109,12 @@ Never move media to a public R2 domain (it would bypass the Worker's request cap
   pnpm exec wrangler d1 time-travel info fredahead
   ```
 
+- **The old database.** Production moved from `fredahead` (North America) to `fredahead-eu` (Western Europe) on 12 Nov 2026. `fredahead` is the copy from just before the move. Once the site has run fine for a couple of weeks, delete it:
+
+  ```bash
+  pnpm exec wrangler d1 delete fredahead
+  ```
+
 ## Members leaving
 
 - Anyone can download their data and delete their account at `/settings/account` (account menu → Ditt konto).
@@ -124,7 +130,7 @@ Never move media to a public R2 domain (it would bypass the Worker's request cap
 - The VAPID key lives in `app_settings` (`vapid_key`). To rotate it, delete the row and empty `push_subscriptions`; everyone then turns notifications on again.
 
   ```bash
-  pnpm exec wrangler d1 execute fredahead --remote --command "DELETE FROM app_settings WHERE key = 'vapid_key'; DELETE FROM push_subscriptions"
+  pnpm exec wrangler d1 execute fredahead-eu --remote --command "DELETE FROM app_settings WHERE key = 'vapid_key'; DELETE FROM push_subscriptions"
   ```
 
 - Sends are logged as `push {"sent":…,"gone":…,"failed":…}` in Workers Observability.

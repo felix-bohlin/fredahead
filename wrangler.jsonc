@@ -31,7 +31,7 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "fredahead",
+      "database_name": "fredahead-eu",
       "migrations_dir": "drizzle",
     },
   ],
