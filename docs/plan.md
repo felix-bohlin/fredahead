@@ -295,6 +295,84 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - **Profile vibes:** a fourth vibe, "portal", gives any profile Portalen's shapes; in Portalen, "brutalist" profiles keep Klistermärke's shapes, and soft/glossy keep theirs.
   - **New in both styles:** "LAJV!" (`Ticker.svelte`, `/api/ticker`): a strip under the header scrolling the latest shouts and happenings (two shouts, then one event), loaded after the page and again when the pulse sees something new; paused on hover/focus, static with reduced motion; hidden on the chat view, /shouts and the reveal. The member counter (`MemberCounter.svelte`): odometer digits in the header (in the menu drawer on phones) that roll up when someone joined since this browser last looked. "Mitt humör": an optional mood from a fixed list of 12 (`domain/moods.ts`, `users.status_mood`) set with the status; a mood alone is a status too; shown on the profile, hover card, member list, feed and ticker. Poll results as two bars an option: your friends' votes vs everyone else's ("Dina polare"/"Resten", `splitResults`). "I rampljuset" (`Spotlight.svelte`): eight random active members' pictures on the start page, those with a picture first.
 - **10 Nov — passkey spike passed in workerd**: `@simplewebauthn/server` 14.1 register + two logins verified locally through a Chromium virtual authenticator (`/dev/passkey`, 404 in production). Workers freeze timers during execution, so CPU numbers wait for the first deploy (Workers Observability).
+- **12 Nov — phone UX review → a two-phase phone plan** (user: "do a ux review of the site, especially focus on mobile flows … be ambitious", then "plan out how to tackle all of this"). The review (a private Artifact: [Fredahead Phone Review](https://claude.ai/artifact/3ZKZ83BTmLNco7vgkvaLKD)) walked a seeded local copy at 390 × 664 in Chromium with an iPhone user agent. Its one false positive: fields measured 14px, but OPUI rc.3's `compat/text-field.css` already lifts them to 16px on real iOS (`@supports (-webkit-touch-callout: none)`), so there's no zoom on focus. The user's rule for the follow-up: **anything that should go upstream to OPUI goes in ui#443, with no workaround in Fredahead, and is done in a second phase after everything else.** See [Phone plan](#phone-plan-12-nov-review).
+
+## Phone plan (12 Nov review)
+
+The phone layout today is the desktop layout in one column: the first screen is mostly chrome (the first feed item starts 550px down a 664px screen), the main actions sit along the top edge, and a floating 📣 covers content. The plan makes phones the primary target.
+
+**The rule** (user, 12 Nov):
+
+- **Phase 1** is app work built from OPUI as it is now (rc.3): its components, their documented inputs (`--_block-size`, `variant`, …) and app markup around them, the way the App shell block's sidebar already is. No overriding a component's outputs or internals, no token patches for an OPUI bug, no app-side stand-in for something OPUI should own.
+- **Phase 2** is everything that needs OPUI to change. Each item is logged in ui#443 when it's found (including new ones found while building phase 1), fixed upstream (or in `src/lib/opui-next/` in upstream shape and sent as a PR), then adopted here. Until then Fredahead lives with it.
+- Copy follows `docs/voice.md`. Each step ships on its own (a push to `main` deploys): `pnpm check`, `pnpm test`, `pnpm test:e2e` (the `phone` project, and `iphone` in CI), axe in light and dark, and before/after screenshots at 390 × 664. Steps marked 📱 also need a pass on a real iPhone (safe areas, keyboard, install, push).
+
+### Phase 1: the app
+
+Order: 1 is quick wins, 2 is the shell the rest builds on (it removes the floating button and adds the ＋ and the sheets), then 3–7 in any order, 8 last.
+
+1. **Quick fixes** (small)
+   - Page-heading highlighter breaks when a heading wraps (`app.css:137` paints the block; `box-decoration-break` only works on inline boxes): put the highlight on an inline `<span>` inside each highlighted heading.
+   - Initials split emoji ("Fredagsgänget 🍕" → "F�"), copied in `UserAvatar`, `AppShell`, `Composer` and `Spotlight`: one `initials(name)` in `domain/names.ts` using `Intl.Segmenter`, skipping non-letters, with unit tests (emoji, "Åsa Öberg", decomposed accents, one word).
+   - `<meta name="theme-color">` from the server, per site style and scheme (`media="(prefers-color-scheme: dark)"`), from the same colors as `--fh-header`.
+   - "Logga in med telefonen" / "Godkänn den här datorn" on a phone: device-aware copy on `/login` and `/link` ("Ny telefon? Godkänn den här från en enhet där du redan är inne").
+2. **Shell: bottom tab bar and the "Du" sheet** (medium, 📱)
+   - Under 40rem: a bottom bar Hem · Medlemmar · ＋ · Snack · Notiser with unread Badges and `aria-current`; the hamburger drawer goes on phones (it repeated Notiser and Meddelanden and hid the rest). The sidebar stays on wide screens.
+   - Phone header: logo, 📣 with the new-shouts dot (opens the Megafonen sheet), avatar. The floating 📣 button goes. The LAJV! ticker shows only on Hem and opens Megafonen when tapped.
+   - The avatar opens a "Du" sheet (Drawer `block-end`): your face, name and level; Min profil, Stil & tema, Inloggning, Aviseringar, Ditt konto, Topplista, Bjud in (Admin for admins); Mörkt läge as a Switch; Svenska/English as a ToggleGroup; Logga ut always visible. Wide screens keep the account Menu.
+   - `viewport-fit=cover`, with safe-area padding on the header (top) and the bar (bottom).
+   - Tests: `mobile.spec.ts` moves from the menu drawer to the tab bar and the Du sheet; no sideways scrolling; axe on the phone project.
+3. **Feed first** (medium)
+   - The composer becomes a one-line pill (your face, "Vad händer, Anna?", 📷 and 📊 visible, not behind ＋) that opens a full-height compose sheet (Drawer `block-end` with `--_block-size`). The ＋ tab opens the same sheet from any page. Without JavaScript the pill links to the full form.
+   - Polls in the sheet: the text field is the question (its label says so in poll mode); two options to start, "Lägg till alternativ" up to six.
+   - "I rampljuset" becomes a row of round faces with mood badges (about 80px instead of 127px).
+   - Comments: the field hides behind a "💬 N" button next to the reactions, which reveals and focuses it; the two latest comments still show. Without JavaScript it links to the post page. A comment's "Ta bort" moves into a "…" Menu.
+   - Group repeated feed events (level-ups to the same level, several wall posts on one wall, close in time): "Anna, Jonas, Sara å 2 till klättrade till nivå 2 🎉". Grouping in `domain/feed.ts`, unit-tested.
+4. **Profiles: wall first** (medium)
+   - On phones: hero, a one-line facts row (level, birthday, "Ni är polare"), then the actions, then Tabs Väggen · Vänner · Besökare · Om (with panels), Väggen first. The wall composer is a pill until tapped.
+   - A visitor's actions: "✍️ Klottra på väggen" (primary, opens the wall composer with the keyboard up), 💬, and ··· for friend, bästis and unfriend in a sheet. The bästis warning moves into that confirmation.
+   - Your own profile: the status line is tappable ("Vad pysslar du med? ✏️") and opens a sheet with the 12 moods as a ToggleGroup and the status field. That replaces the always-open status form, and with it the truncated mood Select.
+   - Editing your profile: a full-height sheet with a sticky Spara footer. `?edit=1` stays as the no-JavaScript page.
+5. **Chat** (medium, 📱)
+   - On phones, hide the site header in a thread (the chat head has the back arrow).
+   - The thread's height follows `visualViewport` (a custom property set on resize), and the viewport meta gets `interactive-widget=resizes-content`, so the keyboard doesn't push the chat head off screen. Check on a real iPhone.
+   - Long-press a bubble (right-click or a ··· for mouse and keyboard; `client/long-press.ts` already exists) for a sheet with the reactions and Kopiera / Ta bort, instead of a react button and "Ta bort" under every bubble.
+   - Group avatars become an AvatarGroup of two members' faces. The people pickers (new group, add people) get faces, with the picked people as Chips above the search.
+   - Group details drawer: sections, "Lämna gruppen" last in red.
+   - Backlog (needs schema): "Svara", quoting a message.
+6. **First run, home screen, notifications** (medium, 📱)
+   - "Fixa ditt krypin!" card at the top of a new member's feed: profilbild, presentation, adda 3 polare (the inviter first), klottra på någons vägg, lägg Fredahead på hemskärmen, slå på pling. Each step is one tap; done steps are worked out from data (and `display-mode: standalone` / the push state in the browser). Dismissible, and gone when done.
+   - Home screen: on iPhone, a card with the steps (Dela → Lägg till på hemskärmen) and a small illustration; on Android, an Installera button from `beforeinstallprompt`. In the installed app, ask for notifications right away (iOS only allows push there).
+   - Invite page: the inviter's face and an AvatarGroup of members ("7 Fredaheadare är redan här"), the passkey text cut to a line plus a "Vad är en passkey?" disclosure so the button is above the fold, and the profile address shown live under the username.
+   - Empty states that lead somewhere: 0 vänner → Hitta polare; an empty inbox → "Säg tjena till {inviter}"; your own empty wall → share your profile.
+   - Landing and login: language as a small toggle, not a third button; a line for people without a link ("Fått en inbjudan? Öppna länken du fick"); a tighter login form.
+7. **Lists and settings** (small to medium)
+   - Notiser: "Ja, gärna!" / "Nej tack" right in friend and bästis request rows; Idag / Igår / Tidigare dividers. On phones the Notiser tab goes to the page (no popover).
+   - Medlemmar: search, a "Fyller år snart 🎂" row, the level as a small badge, Bjud in at the top.
+   - Topplista on phones: a podium for the top three, then rows (face, name, level, points), and a sticky "Du" row.
+   - Bjud in: "Dela" is the filled button on touch screens, Kopiera second; the intro at body size.
+   - Stil & tema: the site style applies on tap; a small preview of your profile header stays pinned while you pick color, font and feel; one sticky Spara.
+8. **Delight** (small each)
+   - `navigator.setAppBadge(unread)` in the installed app, from the pulse.
+   - Knuff (MSN's nudge) in chats: shakes the other screen (not with reduced motion), vibrates on Android, rate-limited.
+   - Pull to refresh in the installed iPhone app (it has none), with Fredde spinning.
+   - Level-up confetti the first time you see "Du nådde nivå 3", reusing the reveal's CSS.
+   - Manifest `shortcuts` (Posta, Meddelanden, Megafonen) and `share_target` (Android: photos from the gallery into a new post).
+
+### Phase 2: OPUI first, then Fredahead
+
+Each is an entry in ui#443. Fix or build it upstream (or in `src/lib/opui-next/` in upstream shape, with its PR), release, then adopt it here. Phase 2 can also take on the older open entries in ui#443.
+
+1. **brutalist ties `--ui-radius-x-small` to `--ui-radius`**, so with Fredahead's 14px radius checkboxes are circles and read as radio buttons (new group, add people, the account deletion box). No token override in Fredahead meanwhile.
+2. **Drawer: swipe down to close, with a grab handle**, for `block-end` sheets. Phase 1 adds several sheets; they get it when OPUI does.
+3. **Photo viewer**: Carousel always crops (`object-fit: cover` with an aspect ratio) and Dialog has no full-screen variant. Upstream: a contain fit for Carousel and a full-screen Dialog (or a Lightbox block). Then Fredahead's swipeable full-screen viewer for a post's photos, with `/photos/<id>` kept as the fallback and share link.
+4. **FileUpload: a compact touch layout** (opui-next, PR #433): a row of square thumbnails with ✕ and an add tile; no drop zone (no drag and drop on phones) and no filenames (IMG_4821). Then the compose sheet's photo picker uses it.
+5. **Reactions: a quick reaction** (opui-next, PR #422): tap for 👍, hold for the picker. Liking takes two taps today. Then double-tap a photo for ❤️.
+6. **Meter**: grouped results instead of Progress. Then poll results become one bar per option with the friends who picked it as an AvatarGroup (the split bars move behind "Visa detaljer").
+7. **Message: hide an incoming author visually** (1:1 chats), as OPUI already does for outgoing bubbles. Then 1:1 threads drop the repeated name.
+8. **Menu**: in brutalist the current row is a solid primary fill that reads as pressed (the account menu's "Svenska"); and a long Menu on a phone could present as a sheet.
+9. **Avatar: grapheme-safe initials from a name**, part of the `label` prop suggestion. Then `UserAvatar` drops phase 1's helper.
+10. **Docs blocks from what phase 1 builds**: an App shell phone variant (bottom bar, safe areas, a raised center action), the Chat block's keyboard handling, and long-press message actions on touch.
 
 ## Decisions (from the grilling session)
 
