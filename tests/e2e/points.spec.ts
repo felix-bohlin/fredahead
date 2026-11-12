@@ -1,5 +1,5 @@
 import { type Browser, expect, test } from "@playwright/test"
-import { adminLink, visit } from "./helpers.ts"
+import { adminLink, toast, visit } from "./helpers.ts"
 
 test.describe.configure({ mode: "serial" })
 
@@ -57,6 +57,15 @@ test("visits are logged, posting levels you up, and the leaderboard ranks everyo
       .filter({ hasText: "Petra Poäng" })
       .filter({ hasText: "klättrade till nivå 2: Hälsar på! Grymt!" }),
   ).toBeVisible()
+  // The first time she sees her own level-up: a toast (and confetti).
+  await expect(
+    toast(petra.page, "Du nådde nivå 2: Hälsar på! 🎉"),
+  ).toBeVisible()
+  await expect(petra.page.locator(".fh-confetti")).toBeAttached()
+  // Only once on this device.
+  await petra.page.reload()
+  await expect(petra.page.locator(".fh-event").first()).toBeVisible()
+  await expect(petra.page.locator(".fh-confetti")).toHaveCount(0)
 
   // The profile shows the level and the way to the next one.
   await visit(petra.page, "/u/pt_petra")

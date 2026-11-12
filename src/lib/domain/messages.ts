@@ -44,6 +44,31 @@ export function otherTypingUntil(
     : conversation.lowTypingUntil
 }
 
+/**
+ * Knuff (MSN's nudge): shakes the other person's open chat. It rides on the
+ * thread's refresh like typing, so it's felt within a refresh or two. One
+ * per side per KNUFF_COOLDOWN_MS; and only while fresh, so a chat opened
+ * much later doesn't shake for an old one.
+ */
+export const KNUFF_COOLDOWN_MS = 30_000
+export const KNUFF_FRESH_MS = 60_000
+
+/** Each side's last Knuff, from the viewer's point of view. */
+export function knuffsOf(
+  conversation: { userLow: number; lowKnuffAt: number; highKnuffAt: number },
+  me: number,
+) {
+  const mineLow = me === conversation.userLow
+  return {
+    mine: mineLow ? conversation.lowKnuffAt : conversation.highKnuffAt,
+    theirs: mineLow ? conversation.highKnuffAt : conversation.lowKnuffAt,
+  }
+}
+
+/** Is their Knuff still worth a shake? */
+export const isFreshKnuff = (at: number, now: number) =>
+  at > 0 && now - at < KNUFF_FRESH_MS
+
 export function readPointerOf(conversation: ConversationState, userId: number) {
   return userId === conversation.userLow
     ? conversation.lowLastReadId

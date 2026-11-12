@@ -9,6 +9,7 @@
   import FeedEvent from "#lib/components/FeedEvent.svelte"
   import FeedEventGroup from "#lib/components/FeedEventGroup.svelte"
   import KrypinCard from "#lib/components/KrypinCard.svelte"
+  import LevelParty from "#lib/components/LevelParty.svelte"
   import MemeCard from "#lib/components/MemeCard.svelte"
   import PostCard from "#lib/components/PostCard.svelte"
   import Spotlight from "#lib/components/Spotlight.svelte"
@@ -94,6 +95,12 @@
     ),
   )
 
+  const levelUps = $derived(
+    (data.feed?.items ?? []).flatMap((item) =>
+      item.kind === "level_up" ? [{ actor: item.actor, level: item.level, createdAt: item.createdAt }] : [],
+    ),
+  )
+
   // Something newer than what this page loaded with (from the pulse).
   const fresh = $derived(!data.feed?.older && hasNewActivity(pulse.head, data.pulse?.head ?? null))
 </script>
@@ -121,6 +128,7 @@
       {#if data.krypin}
         <KrypinCard state={data.krypin.state} me={data.user.username} friends={data.krypin.friends} inviter={data.krypin.inviter} />
       {/if}
+      <LevelParty {levelUps} me={data.user.username} />
       <Spotlight people={data.spotlight} />
     {/if}
 

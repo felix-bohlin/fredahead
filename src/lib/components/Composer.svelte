@@ -23,10 +23,12 @@
     TextField,
   } from "opui-css/svelte"
   import { onMount, tick, untrack } from "svelte"
-  import { afterNavigate } from "$app/navigation"
+  import { afterNavigate, replaceState } from "$app/navigation"
+  import { page } from "$app/state"
   import { enhance } from "$app/forms"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
   import { once } from "#lib/client/once.ts"
+  import { takeSharedPhotos } from "#lib/client/share.ts"
   import { confirmToast } from "#lib/client/toast.ts"
   import PhotoUploader from "#lib/components/PhotoUploader.svelte"
   import { POST_MAX } from "#lib/domain/feed.ts"
@@ -73,7 +75,7 @@
   let showPhotos = $state(false)
   let photoIds = $state<number[]>([])
   let busy = $state(false)
-  let uploader = $state<{ reset: () => void }>()
+  let uploader = $state<{ reset: () => void; add: (files: File[]) => void }>()
   // Buttons that only work with JavaScript wait for it.
   let hydrated = $state(false)
   $effect(() => {
@@ -129,6 +131,32 @@
   onMount(focusOnHash)
   afterNavigate(focusOnHash)
 
+  // Shared from another app (manifest share_target): the words come with
+  // the page (so they work without JavaScript too), the photos from the
+  // service worker's cache (client/share.ts).
+  const sharedText = untrack(() => page.url.searchParams.get("text") ?? "")
+  onMount(async () => {
+    const shared = page.url.searchParams.has("text") || page.url.searchParams.has("share")
+    if (!shared) return
+    if (page.url.searchParams.get("share") === "photos") {
+      const files = await takeSharedPhotos()
+      if (files.length) {
+        showPhotos = true
+        await tick()
+        uploader?.add(files)
+      }
+    }
+    // Once taken, a reload or a published post shouldn't bring it back.
+    // (An untouched field follows its default, so keep the words first.)
+    const textarea = field?.querySelector("textarea")
+    if (textarea) {
+      const words = textarea.value
+      textarea.defaultValue = ""
+      textarea.value = words
+    }
+    replaceState("/#fh-compose", page.state)
+  })
+
   function removePoll() {
     options = options.map(() => "")
     ends = "none"
@@ -168,7 +196,7 @@
       name="body"
       maxlength={POST_MAX}
       rows={1}
-      value={form?.body ?? ""}
+      value={form?.body ?? sharedText}
       label={m.composer_label({ name })}
       hideLabel
       placeholder={m.composer_label({ name })}

@@ -4,18 +4,11 @@
 -->
 <script lang="ts">
   import { Button } from "opui-css/svelte"
+  import Confetti from "#lib/components/Confetti.svelte"
   import { m } from "#lib/paraglide/messages.js"
 
   let { data } = $props()
 
-  const pieces = ["🎉", "🎂", "🎈", "✨", "🥳", "🎁", "🍰", "💖"]
-  // Fixed positions and timings (no randomness: same on server and client).
-  const confetti = Array.from({ length: 36 }, (_, i) => ({
-    glyph: pieces[i % pieces.length],
-    left: (i * 37) % 100,
-    delay: ((i * 7) % 30) / 10,
-    duration: 4 + ((i * 3) % 5),
-  }))
   const first = $derived(data.bp.displayName.split(/\s+/)[0])
   const title = $derived(data.birthday ? m.reveal_title({ name: first }) : m.reveal_title_belated({ name: first }))
 </script>
@@ -24,11 +17,7 @@
   <title>🎂 {title} · {m.site_name()}</title>
 </svelte:head>
 
-<div class="fh-confetti" aria-hidden="true">
-  {#each confetti as piece, i (i)}
-    <span style="left: {piece.left}%; animation-delay: {piece.delay}s; animation-duration: {piece.duration}s">{piece.glyph}</span>
-  {/each}
-</div>
+<Confetti />
 
 <main class="fh-main ui-layout-column fh-reveal">
   <p class="fh-claim-cake" aria-hidden="true">🎂</p>

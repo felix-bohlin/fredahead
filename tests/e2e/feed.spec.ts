@@ -189,6 +189,40 @@ test("wall posts show up as events", async ({ browser }) => {
   await context.close()
 })
 
+test("shared from another app: the words and photos land in the composer", async ({
+  browser,
+}) => {
+  const { context, page } = await loginAs(browser, "feed_sharer", "Sam Delare")
+  await page.goto("/")
+  const image = await png(page, 40, 30, "#ff44aa")
+  // What the service worker keeps from a share (keepShare in service-worker.ts).
+  await page.evaluate(
+    async (bytes) => {
+      const cache = await caches.open("fh-share")
+      await cache.put(
+        "/share/0",
+        new Response(new Uint8Array(bytes), {
+          headers: { "content-type": "image/png", "x-name": "delad.png" },
+        }),
+      )
+    },
+    [...image],
+  )
+
+  await page.goto("/?share=photos&text=Kolla%20h%C3%A4r!#fh-compose")
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" })
+  await expect(page.getByLabel("Vad händer, Sam?")).toHaveValue("Kolla här!")
+  await expect(page.getByText("delad.png")).toBeVisible()
+  // Taken once: the address loses the share.
+  await expect(page).toHaveURL(/\/#fh-compose$/)
+  // Still there once the share is taken.
+  await expect(page.getByLabel("Vad händer, Sam?")).toHaveValue("Kolla här!")
+  await page.getByRole("button", { name: "Posta" }).click()
+  await expect(postWith(page, "Kolla här!").locator("img")).toHaveCount(1)
+
+  await context.close()
+})
+
 test("older posts load in place", async ({ browser }) => {
   const { context, page } = await loginAs(browser, "feed_pager", "Pelle Pager")
   await page.goto("/")

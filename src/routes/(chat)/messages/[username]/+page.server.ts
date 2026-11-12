@@ -1,6 +1,8 @@
 import { error, fail } from "@sveltejs/kit"
 import {
+  isFreshKnuff,
   isTyping,
+  knuffsOf,
   otherTypingUntil,
   readPointerOf,
   seenByOther,
@@ -10,6 +12,7 @@ import { db } from "#lib/server/db/index.ts"
 import {
   deleteMessage,
   markThreadRead,
+  sendKnuff,
   sendMessage,
   setTyping,
   thread,
@@ -55,6 +58,11 @@ export const load: PageServerLoad = async ({
       conversation && isTyping(otherTypingUntil(conversation, me.id), now)
         ? [other.displayName]
         : [],
+    /** Their latest Knuff while it's fresh (the page shakes once per Knuff). */
+    knuff:
+      conversation && isFreshKnuff(knuffsOf(conversation, me.id).theirs, now)
+        ? knuffsOf(conversation, me.id).theirs
+        : null,
     /** Where my reading stopped, for the "new messages" line. */
     readUpTo: conversation ? readPointerOf(conversation, me.id) : 0,
     other: {
@@ -115,6 +123,18 @@ export const actions: Actions = {
       on ? Date.now() + TYPING_MS : 0,
     )
     return { typing: on }
+  },
+  knuff: async ({ params, locals }) => {
+    const other = await otherOf(params.username, locals.user!.id)
+    const result = await sendKnuff(db(), {
+      viewer: locals.user!,
+      otherId: other.id,
+      otherActive: other.status === "active",
+      now: Date.now(),
+    })
+    if (result === "not_allowed") error(403)
+    if (result !== "sent") return fail(409, { knuffProblem: result })
+    return { knuff: true }
   },
   delete: async ({ locals, request }) => {
     const id = Number((await request.formData()).get("id"))

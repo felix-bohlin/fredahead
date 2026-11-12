@@ -600,6 +600,9 @@ export const pmConversations = sqliteTable(
     /** Each side's "typing" until this time (ms); 0 when not. */
     lowTypingUntil: integer("low_typing_until").notNull().default(0),
     highTypingUntil: integer("high_typing_until").notNull().default(0),
+    /** Each side's last Knuff (a nudge that shakes the other's screen), ms; 0 for never. */
+    lowKnuffAt: integer("low_knuff_at").notNull().default(0),
+    highKnuffAt: integer("high_knuff_at").notNull().default(0),
     updatedAt: integer("updated_at").notNull(),
   },
   (t) => [

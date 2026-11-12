@@ -11,6 +11,7 @@ import {
   checkMessage,
   isTyping,
   isUnread,
+  KNUFF_COOLDOWN_MS,
   THREAD_PAGE,
 } from "#lib/domain/messages.ts"
 import { isActive, type Viewer } from "#lib/domain/permissions.ts"
@@ -218,6 +219,29 @@ export async function setTyping(
     sql`UPDATE pm_conversations SET ${sql.raw(column)} = ${until}
         WHERE user_low = ${pair.userLow} AND user_high = ${pair.userHigh}`,
   )
+}
+
+/**
+ * Sends a Knuff to someone: only in an existing conversation (after a first
+ * message), to an active member, and not again within the cooldown.
+ */
+export async function sendKnuff(
+  db: Db,
+  input: { viewer: Viewer; otherId: number; otherActive: boolean; now: number },
+): Promise<"sent" | "too_soon" | "no_chat" | "not_allowed"> {
+  const { viewer, otherId, now } = input
+  if (!isActive(viewer) || !input.otherActive) return "not_allowed"
+  const pair = friendPair(viewer.id, otherId)
+  const column = viewer.id === pair.userLow ? "low_knuff_at" : "high_knuff_at"
+  // The cooldown is checked in the same statement, so two quick taps send one.
+  const sent = await db.all<{ id: number }>(
+    sql`UPDATE pm_conversations SET ${sql.raw(column)} = ${now}
+        WHERE user_low = ${pair.userLow} AND user_high = ${pair.userHigh}
+          AND ${sql.raw(column)} <= ${now - KNUFF_COOLDOWN_MS}
+        RETURNING id`,
+  )
+  if (sent.length) return "sent"
+  return (await conversationOf(db, viewer.id, otherId)) ? "too_soon" : "no_chat"
 }
 
 /** Unread conversations, for the badge (also part of the pulse statement). */

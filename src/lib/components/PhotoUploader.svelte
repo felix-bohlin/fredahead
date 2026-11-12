@@ -147,6 +147,11 @@
     syncUploaded()
   }
 
+  /** Adds photos from elsewhere (shared from another app), as if picked. */
+  export function add(files: File[]) {
+    onselect(files)
+  }
+
   /** Empties the list (after the post was published). */
   export function reset() {
     entries.forEach(forget)

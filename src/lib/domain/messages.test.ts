@@ -6,6 +6,9 @@ import {
   isUnread,
   MESSAGE_MAX,
   otherTypingUntil,
+  isFreshKnuff,
+  KNUFF_FRESH_MS,
+  knuffsOf,
   readPointerOf,
   seenByOther,
 } from "./messages.ts"
@@ -73,5 +76,19 @@ describe("typing", () => {
     expect(isTyping(5_000, 4_999)).toBe(true)
     expect(isTyping(5_000, 5_000)).toBe(false)
     expect(isTyping(0, 1)).toBe(false)
+  })
+})
+
+describe("Knuff", () => {
+  it("tells each side's apart", () => {
+    const conversation = { userLow: 1, lowKnuffAt: 100, highKnuffAt: 200 }
+    expect(knuffsOf(conversation, 1)).toEqual({ mine: 100, theirs: 200 })
+    expect(knuffsOf(conversation, 2)).toEqual({ mine: 200, theirs: 100 })
+  })
+
+  it("only shakes while fresh", () => {
+    expect(isFreshKnuff(0, 5)).toBe(false)
+    expect(isFreshKnuff(1_000, 1_000 + KNUFF_FRESH_MS - 1)).toBe(true)
+    expect(isFreshKnuff(1_000, 1_000 + KNUFF_FRESH_MS)).toBe(false)
   })
 })

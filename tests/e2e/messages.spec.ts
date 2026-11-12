@@ -1,5 +1,5 @@
 import { type Browser, expect, type Page, test } from "@playwright/test"
-import { adminLink, visit } from "./helpers.ts"
+import { adminLink, toast, visit } from "./helpers.ts"
 
 test.describe.configure({ mode: "serial" })
 
@@ -401,4 +401,42 @@ test("a message's sheet: hold or right-click a bubble to copy or delete it", asy
     .click()
   await expect(sheet).toBeVisible()
   await ada.context.close()
+})
+
+test("a Knuff shakes the other open chat, once, and not again right away", async ({
+  browser,
+}) => {
+  const anna = await loginAs(browser, "kn_anna", "Anna Knuff")
+  const bo = await loginAs(browser, "kn_bo", "Bo Knuff")
+
+  // No Knuff before there's a conversation.
+  await visit(anna.page, "/messages/kn_bo")
+  const knuff = anna.page.getByRole("button", { name: "Knuff till Bo Knuff" })
+  await expect(knuff).toHaveCount(0)
+  await anna.page
+    .getByRole("textbox", { name: "Skriv till Bo Knuff" })
+    .fill("Hallå?")
+  await anna.page.getByRole("button", { name: "Skicka" }).click()
+  await expect(chat(anna.page).getByText("Hallå?")).toBeVisible()
+
+  await visit(bo.page, "/messages/kn_anna")
+  await knuff.click()
+  await expect(
+    toast(anna.page, "Knuff skickad! Nu skakar det hos Bo Knuff 📳"),
+  ).toBeVisible()
+
+  // Bo's open chat feels it on its next refresh.
+  await pollNow(bo.page)
+  await expect(toast(bo.page, "Anna Knuff skickade en knuff! 📳")).toBeVisible({
+    timeout: 15_000,
+  })
+
+  // Another one right away waits.
+  await knuff.click()
+  await expect(
+    toast(anna.page, "Lugn i stormen! Vänta en liten stund innan nästa knuff."),
+  ).toBeVisible()
+
+  await anna.context.close()
+  await bo.context.close()
 })

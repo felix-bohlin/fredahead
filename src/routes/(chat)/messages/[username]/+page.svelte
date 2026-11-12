@@ -3,15 +3,17 @@
   sends) and a details drawer (their profile, or a group with them).
 -->
 <script lang="ts">
-  import { Button, Drawer, DrawerContent, DrawerHeader, DrawerTitle, Message, Messages, Textarea } from "opui-css/svelte"
+  import { Button, Drawer, DrawerContent, DrawerHeader, DrawerTitle, Message, Messages, Textarea, toast } from "opui-css/svelte"
+  import type { SubmitFunction } from "$app/forms"
   import { onDestroy, untrack } from "svelte"
   import { enhance } from "$app/forms"
   import { invalidate } from "$app/navigation"
   import { enterSends, excerpt, typingPinger, typingText, newChat } from "#lib/client/chat.svelte.ts"
   import { swallowClickThrough } from "#lib/client/click-through.ts"
+  import { feelKnuff } from "#lib/client/knuff.ts"
   import { longPress } from "#lib/client/long-press.ts"
   import { pulse } from "#lib/client/pulse.svelte.ts"
-  import { keepFocus, withToast } from "#lib/client/toast.ts"
+  import { confirmToast, keepFocus, withToast } from "#lib/client/toast.ts"
   import ChatPane from "#lib/components/ChatPane.svelte"
   import Icon from "#lib/components/Icon.svelte"
   import MessageActions, { MESSAGE_ACTIONS_ID, type PickedMessage } from "#lib/components/MessageActions.svelte"
@@ -56,6 +58,20 @@
       newestSeen = newest
     })
   })
+
+  // Knuff: theirs shakes this chat once (it arrives with the thread's refresh).
+  $effect(() => {
+    const at = data.knuff
+    if (!at) return
+    untrack(() => {
+      if (feelKnuff(data.other.username, at, document.querySelector(".fh-chat-thread")))
+        toast.info(m.knuff_got({ name: data.other.displayName }))
+    })
+  })
+  const sendKnuff: SubmitFunction = () => async ({ result }) => {
+    if (result.type === "success") confirmToast(m.knuff_sent({ name: data.other.displayName }))
+    else if (result.type === "failure") toast.warning(m.knuff_wait())
+  }
 
   // The "new since you last looked" line: above the first message from
   // others past where your reading stopped, as it was when you opened the
@@ -107,6 +123,14 @@
   {#snippet head()}
     <UserAvatar name={data.other.displayName} size="small" avatarKey={data.other.avatarKey} href="/u/{data.other.username}" />
     <h1 class="fh-chat-title">{data.other.displayName}</h1>
+    {#if data.other.canReceive && data.messages.length}
+      <form method="post" action="?/knuff" class="fh-knuff" use:enhance={sendKnuff}>
+        <Button type="submit" size="small" variant="tonal">
+          <span aria-hidden="true">📳</span>
+          <span class="ui-text">{m.knuff()}<span class="ui-sr-only"> {m.knuff_to({ name: data.other.displayName })}</span></span>
+        </Button>
+      </form>
+    {/if}
   {/snippet}
 
   {#if data.messages.length}
@@ -159,6 +183,9 @@
   {#snippet composer()}
     {#if data.other.canReceive}
       <p class="ui-sr-only" role="status">{announced}</p>
+      <!-- Without JavaScript, how the Knuff went. -->
+      {#if form && "knuffProblem" in form}<p class="fh-muted">{m.knuff_wait()}</p>{/if}
+      {#if form && "knuff" in form}<p class="fh-muted">{m.knuff_sent({ name: data.other.displayName })}</p>{/if}
       <form method="post" action="?/send" class="ui-form fh-composer fh-comment-form" onsubmit={typer.sent} use:enhance={keepFocus({ focus: (form) => form.querySelector("textarea") })}>
         <Textarea
           label={m.thread_label({ name: data.other.displayName })}

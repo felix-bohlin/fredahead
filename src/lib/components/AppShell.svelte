@@ -22,9 +22,10 @@
     ToggleGroup,
   } from "opui-css/svelte"
   import { MediaQuery } from "svelte/reactivity"
-  import { onNavigate } from "$app/navigation"
+  import { invalidateAll, onNavigate } from "$app/navigation"
   import { page } from "$app/state"
   import { swallowClickThrough } from "#lib/client/click-through.ts"
+  import { pullToRefresh } from "#lib/client/pull-refresh.ts"
   import { pulse } from "#lib/client/pulse.svelte.ts"
   import { shoutbox } from "#lib/client/shoutbox.svelte.ts"
   import Icon from "#lib/components/Icon.svelte"
@@ -96,6 +97,14 @@
     if (data) untrack(() => pulse.start(data))
   })
   $effect(() => () => pulse.stop())
+
+  // The installed app has no pull to refresh of its own: Fredde does it.
+  const installed = new MediaQuery("(display-mode: standalone) and (pointer: coarse)", false)
+  let pullIndicator = $state<HTMLElement>()
+  $effect(() => {
+    if (!installed.current || !pullIndicator) return
+    return pullToRefresh(pullIndicator, () => Promise.all([invalidateAll(), pulse.refresh()]))
+  })
   const unread = $derived(pulse.live ? pulse.unread : (pulseData?.unread ?? 0))
   const pmUnread = $derived(pulse.live ? pulse.pmUnread : (pulseData?.pmUnread ?? 0))
   const badgeFor = (item: { unreadBadge?: "notifications" | "messages" }) =>
@@ -335,6 +344,10 @@
     </div>
   {/if}
 
+  {#if installed.current}
+    <!-- Pull to refresh (installed app only): Fredde follows the finger, then spins. -->
+    <div class="fh-pull" bind:this={pullIndicator} aria-hidden="true"><Mascot size="2.5rem" /></div>
+  {/if}
   <div class="fh-shell-body">
     <nav class="fh-shell-sidebar" aria-label={m.nav_main()}>
       {@render navList()}

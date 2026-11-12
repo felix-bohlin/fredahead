@@ -10,10 +10,16 @@
  *   serve a stale app.
  * - Web Push: pushes arrive empty (see src/lib/server/push/send.ts), so it
  *   asks /api/push/summary what's new and shows that as one notification
- *   that each push replaces. A tap opens the page it's about.
+ *   that each push replaces. A tap opens the page it's about. It also sets
+ *   the installed app's icon badge.
+ * - Sharing to Fredahead (the manifest's share_target, Android): photos
+ *   shared from the gallery are kept for a moment in a cache of their own,
+ *   and the composer takes them from there (client/share.ts).
  */
 import { version } from "$app/env"
 import { self as sw } from "$app/service-worker"
+import { SHARE_CACHE } from "#lib/client/share.ts"
+import { MAX_POST_PHOTOS } from "#lib/domain/feed.ts"
 
 const CACHE = `fh-offline-${version}`
 const OFFLINE = "/offline.html"
@@ -41,13 +47,57 @@ sw.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       for (const key of await caches.keys())
-        if (key !== CACHE) await caches.delete(key)
+        if (key !== CACHE && key !== SHARE_CACHE) await caches.delete(key)
       await sw.clients.claim()
     })(),
   )
 })
 
+/**
+ * A share from another app: keep its photos for the composer (in order),
+ * then open it with the shared words. Without this worker the same POST
+ * reaches the server (routes/share), which keeps the words only.
+ */
+async function keepShare(request: Request) {
+  const form = await request.formData()
+  const text = ["title", "text", "url"]
+    .map((key) => form.get(key))
+    .filter(
+      (value): value is string =>
+        typeof value === "string" && value.trim() !== "",
+    )
+    .join(" ")
+  const files = form
+    .getAll("photos")
+    .filter((value): value is File => value instanceof File && value.size > 0)
+    .slice(0, MAX_POST_PHOTOS)
+  await caches.delete(SHARE_CACHE)
+  if (files.length) {
+    const cache = await caches.open(SHARE_CACHE)
+    for (const [i, file] of files.entries())
+      await cache.put(
+        `/share/${i}`,
+        new Response(file, {
+          headers: {
+            "content-type": file.type,
+            "x-name": encodeURIComponent(file.name),
+          },
+        }),
+      )
+  }
+  const target = new URL("/", request.url)
+  if (files.length) target.searchParams.set("share", "photos")
+  if (text) target.searchParams.set("text", text.slice(0, 2000))
+  target.hash = "fh-compose"
+  return Response.redirect(target.href, 303)
+}
+
 sw.addEventListener("fetch", (event) => {
+  const url = new URL(event.request.url)
+  if (event.request.method === "POST" && url.pathname === "/share") {
+    event.respondWith(keepShare(event.request))
+    return
+  }
   if (event.request.mode !== "navigate") return
   event.respondWith(
     fetch(event.request).catch(
@@ -56,7 +106,13 @@ sw.addEventListener("fetch", (event) => {
   )
 })
 
-type Summary = { title: string; body: string; url: string; tag: string }
+type Summary = {
+  title: string
+  body: string
+  url: string
+  tag: string
+  count?: number
+}
 
 sw.addEventListener("push", (event) => {
   event.waitUntil(
@@ -83,6 +139,9 @@ sw.addEventListener("push", (event) => {
       } catch {
         // Keep the fallback.
       }
+      // The installed app's icon shows the count too (where supported).
+      if (typeof note.count === "number" && "setAppBadge" in sw.navigator)
+        await sw.navigator.setAppBadge(note.count).catch(() => {})
       await sw.registration.showNotification(note.title, {
         body: note.body,
         tag: note.tag,

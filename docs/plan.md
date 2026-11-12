@@ -361,7 +361,7 @@ Order: 1 is quick wins, 2 is the shell the rest builds on (it removes the floati
 
 ### Phase 1 as built (12 Nov)
 
-Steps 1–7 are on `main`; step 8 is next. Where the build differs from the list above:
+All eight steps are on `main`. Where the build differs from the list above:
 
 - **Breakpoint**: the tab bar shows below 56rem, not 40rem. Between the two the sidebar left too little room for the feed.
 - **Safe areas**: `viewport-fit` stays `auto`. OPUI has no safe-area support yet (ui#443, phase 2), and this phase adds no app-side padding hacks.
@@ -372,6 +372,12 @@ Steps 1–7 are on `main`; step 8 is next. Where the build differs from the list
 - **Notiser**: the tab already went to the page. Requests are answered through the profile's own form actions, so without JavaScript you land on the profile.
 - **Topplista**: a List instead of a Table (rows read better on a phone). Your row sticks above the tab bar until you scroll to it.
 - **Stil & tema**: the site style saves on tap (the Byt stil button is only for no JavaScript); the profile preview sticks under the header.
+- **Delight**:
+  - The app badge follows the pulse while the app is open, and each push sets it too (the summary now carries the count).
+  - Knuff is for 1:1 chats only. It's felt on the other side's next thread refresh (about 6 s), at most once per Knuff and only within a minute; one per 30 s per side. It isn't a message, so it doesn't reach the inbox or push.
+  - Pull to refresh runs in any installed app on a touch screen (Android's has none either), never from inside a scrolled box, a sheet or a menu.
+  - The level-up confetti plays the first time the home feed shows your own level-up from the last week, once per device.
+  - Shortcuts: Posta nåt, Snack, Megafonen. The share target works through the service worker (photos wait in a cache of their own until the composer takes them). Without the worker, `/share` keeps only the words, and SvelteKit's cross-site form check may refuse that POST anyway.
 - **Still needs a real iPhone**: safe areas, the keyboard in a chat, installing, push.
 
 ### Phase 2: OPUI first, then Fredahead

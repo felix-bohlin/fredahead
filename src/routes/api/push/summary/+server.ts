@@ -23,6 +23,8 @@ export const GET: RequestHandler = async ({ locals }) => {
       url: now.pmUnread ? "/messages" : "/notifications",
       // One notification on the device, replaced by the next push.
       tag: "fredahead",
+      // For the installed app's icon badge.
+      count: now.unread + now.pmUnread,
     },
     { headers: { "cache-control": "no-store" } },
   )

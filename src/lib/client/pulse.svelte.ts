@@ -13,6 +13,14 @@ type PulseData = {
   minMs: number
 }
 
+/** The installed app's icon badge (a no-op where it isn't supported). */
+function badge(count: number) {
+  if (!("setAppBadge" in navigator)) return
+  void (count ? navigator.setAppBadge(count) : navigator.clearAppBadge()).catch(
+    () => {},
+  )
+}
+
 class Pulse {
   unread = $state(0)
   pmUnread = $state(0)
@@ -36,6 +44,7 @@ class Pulse {
 
   stop() {
     this.#started = false
+    badge(0)
     clearTimeout(this.#timer)
     document.removeEventListener("visibilitychange", this.#onVisibility)
   }
@@ -58,6 +67,7 @@ class Pulse {
       data.head !== this.head ||
       data.shoutHead !== this.shoutHead
     this.#unchanged = changed ? 0 : this.#unchanged + 1
+    if (changed || !this.live) badge(data.unread + data.pmUnread)
     this.unread = data.unread
     this.pmUnread = data.pmUnread
     this.head = data.head
