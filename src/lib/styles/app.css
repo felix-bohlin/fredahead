@@ -56,6 +56,20 @@
     --_size: var(--ui-space-5, 1.25rem);
   }
 
+  /* Copy that depends on the device in hand: a phone (a touch screen) or
+     a computer. CSS picks, so the server's first paint is already right. */
+  @media (pointer: coarse) {
+    .fh-for-mouse {
+      display: none;
+    }
+  }
+
+  @media not (pointer: coarse) {
+    .fh-for-touch {
+      display: none;
+    }
+  }
+
   .fh-muted {
     color: var(--ui-text-subtle);
   }
@@ -134,7 +148,10 @@
     }
   }
 
-  /* A yellow highlighter swipe behind page and section headings. */
+  /* A yellow highlighter swipe behind page and section headings. It's a
+     thick underline pulled up into the letters (underlines paint under the
+     text), so it follows each line when a long name wraps the heading. A
+     background on the block heading painted one full-width bar instead. */
   :is(
     .fh-main > h1,
     .fh-main > hgroup > h1,
@@ -142,13 +159,11 @@
     .fh-wall > h2,
     .fh-home-shouts > h2
   ) {
-    background: linear-gradient(
-      transparent 58%,
-      var(--fh-highlight) 58% 90%,
-      transparent 90%
-    );
-    box-decoration-break: clone;
-    inline-size: fit-content;
+    text-decoration-color: var(--fh-highlight);
+    text-decoration-line: underline;
+    text-decoration-skip-ink: none;
+    text-decoration-thickness: 0.36em;
+    text-underline-offset: -0.26em;
   }
 
   h1,

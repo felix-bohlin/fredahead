@@ -18,3 +18,17 @@ export function parseSiteStyle(value: unknown): SiteStyle | null {
 export function siteStyleClass(style: SiteStyle | null | undefined): string {
   return style && style !== DEFAULT_SITE_STYLE ? `fh-style-${style}` : ""
 }
+
+/**
+ * The header bar's color in each style and scheme, for `<meta name="theme-color">`
+ * (the browser's own bars match the header). The meta needs a plain color,
+ * so these are `--fh-header` worked out for the site's palette source:
+ * Klistermärke oklch(0.72 0.2 355) / (0.62 0.2 355), Portalen
+ * oklch(0.47 0.08 225) / (0.36 0.07 225). Keep them in step with theme.css
+ * and portal.css.
+ */
+export const HEADER_COLORS: Record<SiteStyle, { light: string; dark: string }> =
+  {
+    sticker: { light: "#ff64ab", dark: "#db428c" },
+    portal: { light: "#19647c", dark: "#004459" },
+  }

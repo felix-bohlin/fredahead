@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
-import { possessive } from "./names.ts"
+import { initials, possessive } from "./names.ts"
 
 describe("possessive", () => {
   it("adds a Swedish genitive s except after s, x and z", () => {
@@ -16,5 +16,26 @@ describe("possessive", () => {
     expect(possessive("Anna", "en")).toBe("Anna's")
     expect(possessive("James", "en")).toBe("James'")
     expect(possessive("Felix ", "en")).toBe("Felix's")
+  })
+})
+
+describe("initials", () => {
+  it("takes the first letter of the first two words", () => {
+    expect(initials("Anna Andersson")).toBe("AA")
+    expect(initials("Fredrik Berg Anker")).toBe("FB")
+    expect(initials("kim")).toBe("K")
+    expect(initials("  Åsa   Öberg ")).toBe("ÅÖ")
+  })
+
+  it("never cuts an emoji or a decomposed letter in half", () => {
+    expect(initials("Fredagsgänget 🍕")).toBe("F")
+    expect(initials("🍕 Gänget")).toBe("G")
+    expect(initials("🍕🎉")).toBe("🍕")
+    expect(initials("A\u030asa Berg")).toBe("ÅB")
+  })
+
+  it("is empty for an empty name", () => {
+    expect(initials("")).toBe("")
+    expect(initials("   ")).toBe("")
   })
 })

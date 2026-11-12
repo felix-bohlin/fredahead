@@ -7,6 +7,7 @@
   sent with "Publicera".
 -->
 <script lang="ts">
+  import { initials as nameInitials } from "#lib/domain/names.ts"
   import {
     Avatar,
     Button,
@@ -44,13 +45,7 @@
     form: { problem?: string; body?: string; options?: string[]; ends?: string } | null | undefined
   } = $props()
 
-  const initials = $derived(
-    me.displayName
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? "")
-      .join(""),
-  )
+  const initials = $derived(nameInitials(me.displayName))
 
   const id = $props.id()
   const uid = `fh-composer-${id}`

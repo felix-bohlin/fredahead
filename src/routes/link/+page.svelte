@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from "svelte"
+  import { MediaQuery } from "svelte/reactivity"
   import { renderSVG } from "uqr"
   import { Button, Callout, CalloutContent, Card, CardContent, CardHeader } from "opui-css/svelte"
   import { DEVICE_LINK_POLL_MS } from "#lib/domain/device-link.ts"
@@ -10,6 +11,9 @@
     | { step: "waiting"; code: string; qr: string }
     | { step: "done" }
     | { step: "problem"; message: string }
+
+  // A touch screen is the phone being logged in, approved from another device.
+  const touch = new MediaQuery("pointer: coarse", false)
 
   let view = $state<State>({ step: "idle" })
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -56,7 +60,7 @@
   let codeEl = $state<HTMLElement>()
   const announcement = $derived(
     view.step === "waiting"
-      ? m.link_announce({ code: view.code.split("").join(" ") })
+      ? (touch.current ? m.link_announce_touch : m.link_announce)({ code: view.code.split("").join(" ") })
       : view.step === "problem"
         ? view.message
         : "",
@@ -68,29 +72,30 @@
 </script>
 
 <svelte:head>
-  <title>{m.link_title()} · {m.site_name()}</title>
+  <title>{touch.current ? m.link_title_touch() : m.link_title()} · {m.site_name()}</title>
 </svelte:head>
 
 <main class="fh-page">
   <Card as="section" variant="outlined" density="spacious" class="fh-hero">
     <CardHeader>
-      <h1>{m.link_title()}</h1>
-      <p>{m.link_lead()}</p>
+      <!-- On a phone this is a new or borrowed phone, approved from another device. -->
+      <h1><span class="fh-for-mouse">{m.link_title()}</span><span class="fh-for-touch">{m.link_title_touch()}</span></h1>
+      <p><span class="fh-for-mouse">{m.link_lead()}</span><span class="fh-for-touch">{m.link_lead_touch()}</span></p>
     </CardHeader>
     <CardContent>
       <noscript><p>{m.js_required()}</p></noscript>
       {#if view.step === "idle"}
         <Button variant="filled" color="primary" onclick={start}>{m.link_start()}</Button>
       {:else if view.step === "waiting"}
-        <p>{m.link_step_scan()}</p>
+        <p>{touch.current ? m.link_step_scan_touch() : m.link_step_scan()}</p>
         <div class="fh-link-code">
-          <figure class="fh-qr" aria-label={m.link_qr_label()}>{@html view.qr}</figure>
+          <figure class="fh-qr" aria-label={touch.current ? m.link_qr_label_touch() : m.link_qr_label()}>{@html view.qr}</figure>
           <p>
             <span class="fh-muted">{m.link_code_label()}</span>
             <output class="fh-code" data-testid="device-code" tabindex="-1" bind:this={codeEl}>{view.code}</output>
           </p>
         </div>
-        <p class="fh-muted">{m.link_waiting()}</p>
+        <p class="fh-muted">{touch.current ? m.link_waiting_touch() : m.link_waiting()}</p>
       {:else if view.step === "problem"}
         <Callout severity="warning"><CalloutContent><p>{view.message}</p></CalloutContent></Callout>
         <Button variant="filled" color="primary" onclick={start}>{m.link_new_code()}</Button>

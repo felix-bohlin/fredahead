@@ -31,8 +31,9 @@
   import ProfileHoverCard from "#lib/components/ProfileHoverCard.svelte"
   import ReactorsDrawer from "#lib/components/ReactorsDrawer.svelte"
   import { mediaUrl } from "#lib/domain/images.ts"
-  import { possessive } from "#lib/domain/names.ts"
+  import { initials as nameInitials, possessive } from "#lib/domain/names.ts"
   import { nextScheme, type Scheme, SCHEME_COOKIE, schemeClass, schemeCookieOptions } from "#lib/domain/scheme.ts"
+  import { DEFAULT_SITE_STYLE, HEADER_COLORS, type SiteStyle } from "#lib/domain/site-style.ts"
   import { isCurrent, NAV } from "#lib/nav.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
@@ -50,6 +51,7 @@
       username: string
       role: "member" | "admin"
       avatarKey: string | null
+      siteStyle?: SiteStyle | null
     }
     pulseData: {
       unread: number
@@ -95,13 +97,7 @@
     item.unreadBadge === "notifications" ? unread : item.unreadBadge === "messages" ? pmUnread : 0
 
   const items = $derived(NAV.filter((item) => !item.adminOnly || user.role === "admin"))
-  const initials = $derived(
-    user.displayName
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? "")
-      .join(""),
-  )
+  const initials = $derived(nameInitials(user.displayName))
   const here = $derived(page.url.pathname + page.url.search)
 
   // Light or dark: the toggle pins one in a cookie (the server puts the class
@@ -120,6 +116,9 @@
     const secure = location.protocol === "https:" ? "; secure" : ""
     document.cookie = `${SCHEME_COOKIE}=${next}; path=${schemeCookieOptions.path}; max-age=${schemeCookieOptions.maxAge}; samesite=${schemeCookieOptions.sameSite}${secure}`
   }
+
+  // The browser's own bars (Safari's, Android's status bar) in the header's color.
+  const headerColors = $derived(HEADER_COLORS[user.siteStyle ?? DEFAULT_SITE_STYLE])
 
   // The member counter: the server's count, then whatever the ticker brings.
   let liveMembers = $state<number | null>(null)
@@ -143,6 +142,15 @@
     shoutsOpen = true
   }
 </script>
+
+<svelte:head>
+  {#if chosen}
+    <meta name="theme-color" content={headerColors[chosen]} />
+  {:else}
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content={headerColors.light} />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content={headerColors.dark} />
+  {/if}
+</svelte:head>
 
 {#snippet navList()}
   <List variant="transparent" class="fh-nav">

@@ -1,5 +1,6 @@
 <!-- OPUI Avatar: the profile picture, or initials, plus the birthday crown. -->
 <script lang="ts">
+  import { initials as nameInitials } from "#lib/domain/names.ts"
   import { Avatar, Badge } from "opui-css/svelte"
   import { mediaUrl } from "#lib/domain/images.ts"
   import { m } from "#lib/paraglide/messages.js"
@@ -25,13 +26,7 @@
   } = $props()
   const hidden = $derived(decorative ? { tabindex: -1, "aria-hidden": "true" as const } : {})
 
-  const initials = $derived(
-    name
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? "")
-      .join(""),
-  )
+  const initials = $derived(nameInitials(name))
   // Thumbnails are 128 px; the large profile avatar uses the 512 px picture.
   const src = $derived(
     avatarKey ? mediaUrl("avatar", avatarKey, size === "large" ? "f" : "t") : undefined,

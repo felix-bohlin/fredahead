@@ -5,6 +5,7 @@
   profile; the name shows under the picture on hover and focus.
 -->
 <script lang="ts">
+  import { initials } from "#lib/domain/names.ts"
   import MoodBadge from "#lib/components/MoodBadge.svelte"
   import { mediaUrl } from "#lib/domain/images.ts"
   import { parseMood } from "#lib/domain/moods.ts"
@@ -22,12 +23,6 @@
     }[]
   } = $props()
 
-  const initials = (name: string) =>
-    name
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? "")
-      .join("")
 </script>
 
 {#if people.length}

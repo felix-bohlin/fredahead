@@ -91,7 +91,8 @@
     <CardActions>
       <div class="ui-layout-column">
         <p class="fh-muted"><strong>{m.login_other_ways()}</strong></p>
-        <Button href="/link" variant="outlined">{m.login_with_phone()}</Button>
+        <!-- On a phone, "with your phone" would point at the phone you're holding. -->
+        <Button href="/link" variant="outlined"><span class="fh-for-mouse">{m.login_with_phone()}</span><span class="fh-for-touch">{m.login_with_phone_touch()}</span></Button>
         <p class="fh-muted">{m.login_help_admin()}</p>
       </div>
     </CardActions>
