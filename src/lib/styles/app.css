@@ -467,8 +467,12 @@
     }
   }
 
-  .fh-poll-results li[data-leading] .fh-poll-bar > span {
-    background-color: var(--ui-primary);
+  /* Not in forced colors: this rule outranks the one below, and a
+     background there is forced to Canvas, so the winner's bar went blank. */
+  @media not (forced-colors: active) {
+    .fh-poll-results li[data-leading] .fh-poll-bar > span {
+      background-color: var(--ui-primary);
+    }
   }
 
   @media (forced-colors: active) {
