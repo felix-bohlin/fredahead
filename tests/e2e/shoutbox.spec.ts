@@ -51,7 +51,7 @@ test("shout with an @mention picked from the autocomplete; drawer, dot and notif
   await field.click()
   await field.pressSequentially("Hej @sb_g")
   const suggestions = hanna.page.getByRole("listbox", {
-    name: "Medlemmar att nämna",
+    name: "Bejbs att nämna",
   })
   await expect(
     suggestions.getByRole("option", { name: /Gustav Rop/ }),

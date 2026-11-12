@@ -45,7 +45,8 @@ nicknames for features ("Krypin"), and a hug-and-kiss sign-off.
 - Don't write "mä" for "med" or "ä" for "är": keep those spelled normally.
 - Slang and words that fit: superballa/ball/balla, häftig(a), kaxig, grym(t),
   sjukt (as in "sjukt kul"), fett (sparingly), asså, typ, mysig, kul, hihi,
-  tjena/tjabba/hallå där, bejbs, bästis, polare, kompis, Fredaheadare (members),
+  tjena/tjabba/hallå där, bejb/bejbs (sprinkle it in now and then, also
+  next to vän/vänner, which stay), bästis, polare, kompis, Fredaheadare (members),
   kika, spana in, klottra (write on a wall), snacka, fixa, kram/puss å kram, <3,
   :) ;) :P (sparingly, not on every line).
 - More from the second sample: himla (as in "himla massa"), balla töser å
@@ -61,7 +62,8 @@ nicknames for features ("Krypin"), and a hug-and-kiss sign-off.
   button.
 - Keep feature names recognizable: Väggen, Megafonen (the shoutbox; "The
   Megaphone" in English, renamed from Shoutbox on 11 Nov), Topplista, Notiser,
-  Meddelanden, Medlemmar, Foton, Grupper/gruppchatt, Bästis, Nivå, Poäng,
+  Meddelanden, Bejbs (the members list, renamed from Medlemmar on 12 Nov),
+  Foton, Grupper/gruppchatt, Bästis, Nivå, Poäng,
   Omröstning. You may add flavor around them ("Väggen", "klottra på väggen").
 - It's fine to keep a string as it is when it's already short and fitting, or
   when changing it would only add noise (e.g. "Admin", a plain "Spara").

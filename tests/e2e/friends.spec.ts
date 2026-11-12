@@ -22,7 +22,7 @@ test("ask, accept, see it in the feed, set a status, unfriend", async ({
   await asa.page.getByRole("button", { name: "Adda som vän" }).click()
   await expect(toast(asa.page, "Vänförfrågan är på väg! 💌")).toBeVisible()
   await expect(
-    asa.page.getByText("Vänförfrågan skickad – håller tummarna!", {
+    asa.page.getByText("Vänförfrågan skickad – håller tummarna, bejb!", {
       exact: true,
     }),
   ).toBeVisible()
@@ -48,10 +48,10 @@ test("ask, accept, see it in the feed, set a status, unfriend", async ({
     "1 vän",
   )
 
-  // Medlemmar: search as you type.
+  // Bejbs: search as you type.
   await visit(bo.page, "/members")
   await bo.page
-    .getByRole("searchbox", { name: "Leta efter en polare" })
+    .getByRole("searchbox", { name: "Leta efter en bejb" })
     .fill("fråga")
   const main = bo.page.getByRole("main")
   await expect(main.getByRole("link", { name: /Åsa Fråga/ })).toBeVisible()

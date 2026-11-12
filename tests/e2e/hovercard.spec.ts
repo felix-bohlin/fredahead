@@ -76,7 +76,7 @@ test("adding a friend, taking it back and saying yes, all from the card", async 
   await button(card, "Adda som vän").click()
   await expect(toast(ada.page, "Vänförfrågan är på väg! 💌")).toBeVisible()
   // The card stays open and shows where you stand now, with a way back.
-  await expect(card).toContainText("Vänförfrågan skickad – håller tummarna!")
+  await expect(card).toContainText("Vänförfrågan skickad – håller tummarna, bejb!")
   await expect(button(card, "Adda som vän")).toHaveCount(0)
 
   await button(card, "Ångra").click()
@@ -85,12 +85,12 @@ test("adding a friend, taking it back and saying yes, all from the card", async 
   await expect(card).not.toContainText("Vänförfrågan skickad")
 
   await button(card, "Adda som vän").click()
-  await expect(card).toContainText("Vänförfrågan skickad – håller tummarna!")
+  await expect(card).toContainText("Vänförfrågan skickad – håller tummarna, bejb!")
 
   // After a reload the card still knows: no stale "Adda som vän".
   await visit(ada.page, "/members")
   const again = await hoverName(ada.page, "Bert Hovrad")
-  await expect(again).toContainText("Vänförfrågan skickad – håller tummarna!")
+  await expect(again).toContainText("Vänförfrågan skickad – håller tummarna, bejb!")
 
   // Only ask, say yes and take back: no saying no or unfriending here.
   const other = await ada.page.request.post("/api/members/hc_bert/friend", {

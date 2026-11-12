@@ -152,7 +152,7 @@ test("without a network, pages say so (and come back)", async ({
   await page.context().setOffline(false)
   await page.getByRole("link", { name: "Försök igen" }).click()
   await expect(
-    page.getByRole("heading", { name: /Medlemmar/, level: 1 }),
+    page.getByRole("heading", { name: /Bejbs/, level: 1 }),
   ).toBeVisible()
 })
 

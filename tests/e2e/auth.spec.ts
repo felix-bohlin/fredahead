@@ -136,7 +136,7 @@ test("admins make login links for members (Select + Copy)", async ({
 
   await visit(page, "/admin/login-links")
   await page
-    .getByLabel("Medlem")
+    .getByLabel("Bejb")
     .selectOption({ label: "Mia Medlem (@member_e2e)" })
   await page.getByRole("button", { name: "Fixa en länk" }).click()
   const field = page.getByRole("textbox", {
