@@ -108,7 +108,7 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 - Workaround: Fredahead doesn't use `closeOnNavigate`; `AppShell.svelte` closes its drawers and popovers in SvelteKit's `onNavigate`, which only runs for page changes.
 - Checked: reproduced. Two more cases: a hash-only `pushState` is a `push` with `hashChange` false, so hash routers still close; and a navigation cancelled by a later listener has already closed the menu, which is acceptable.
 - Suggestion: close only when the navigation leaves the page: skip `hashChange` and downloads, and skip a `replace` to the same path. Checked in Chromium, with a table and a test plan, in [a comment on ui#445](https://github.com/felix-bohlin/ui/pull/445#issuecomment-6802233530). Add the two cases above to its unit test.
-- PR: [ui#452](https://github.com/felix-bohlin/ui/pull/452) (12 Nov), as suggested, with both extra cases in the unit test.
+- Fixed on the 6.0 branch (felix-bohlin/ui@d4ec7e7, 13 Nov), a little differently: a `pushState()` or `replaceState()` that keeps the path, like a query update, leaves menus and `closeOnNavigate` drawers open. A hash change and Back or Forward still close them, so an in-page `#s-42` link closes a drawer it sits in. [ui#452](https://github.com/felix-bohlin/ui/pull/452) had its own version and dropped it when the rebase met this one.
 
 #### 🟠 A `<form>` around a Dialog's content and footer loses the dialog's layout
 
