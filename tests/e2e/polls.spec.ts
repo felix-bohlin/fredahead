@@ -82,22 +82,26 @@ test("make a poll, vote once, see the results", async ({ browser }) => {
       .filter({ hasText: /Prinsesstårta: 50 %/ }),
   ).toBeVisible()
 
-  // Who voted what: a sheet with each option's people.
-  await pollPost(hugo.page)
-    .getByRole("button", { name: "Vem röstade vad?" })
-    .click()
-  const sheet = hugo.page.getByRole("dialog", {
-    name: "Så här röstade folket!",
+  // Who voted what: unfolds in the post, each option with its people.
+  const details = pollPost(hugo.page).getByRole("button", {
+    name: "Vem röstade vad?",
   })
-  await expect(sheet).toBeVisible()
+  await details.click()
+  await expect(details).toHaveAttribute("aria-expanded", "true")
   await expect(
-    sheet.locator(".fh-poll-voters").filter({ hasText: "Kladdkaka" }),
+    pollPost(hugo.page).getByRole("list", {
+      name: "De som valde Kladdkaka",
+    }),
   ).toContainText("Ida Svar")
   await expect(
-    sheet.locator(".fh-poll-voters").filter({ hasText: "Prinsesstårta" }),
+    pollPost(hugo.page).getByRole("list", {
+      name: "De som valde Prinsesstårta",
+    }),
   ).toContainText("Hugo Fråga")
-  await sheet.getByRole("button", { name: "Stäng" }).click()
-  await expect(sheet).toBeHidden()
+  await details.click()
+  await expect(
+    pollPost(hugo.page).getByRole("list", { name: /^De som valde/ }),
+  ).toHaveCount(0)
 
   await hugo.context.close()
   await ida.context.close()

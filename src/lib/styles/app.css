@@ -480,33 +480,41 @@
     }
   }
 
-  /* "Vem röstade vad?": each option, its split and its people. */
-  .fh-poll-voters + .fh-poll-voters {
-    margin-block-start: var(--ui-space-4, 1rem);
+  /* "Vem röstade vad?" unfolded: under each bar, its split and its people,
+     each a face and a name that wrap along the line. */
+  .fh-poll-chevron {
+    display: inline-block;
+    transition: rotate calc(0.2s * var(--ui-motion, 1)) ease-out;
   }
 
-  .fh-poll-voters-heading {
+  [aria-expanded="true"] > .fh-poll-chevron {
+    rotate: 180deg;
+  }
+
+  .fh-poll-people {
+    align-items: center;
     display: flex;
     flex-wrap: wrap;
-    font-family: var(--ui-font-body);
     font-size: var(--ui-font-size-small, 0.875rem);
-    font-weight: 700;
-    gap: 0 var(--ui-space-2, 0.5rem);
-    justify-content: space-between;
-    margin: 0 0 var(--ui-space-1, 0.25rem);
-
-    & > .fh-muted {
-      font-variant-numeric: tabular-nums;
-      font-weight: 400;
-    }
-  }
-
-  .fh-poll-details .fh-poll-legend {
-    margin-block-end: var(--ui-space-3, 0.75rem);
-  }
-
-  .fh-poll-voters > p {
+    gap: var(--ui-space-1, 0.25rem) var(--ui-space-3, 0.75rem);
+    list-style: none;
     margin: 0;
+    padding: 0;
+  }
+
+  .fh-poll-person {
+    align-items: center;
+    color: inherit;
+    display: inline-flex;
+    gap: 0.4em;
+  }
+
+  a.fh-poll-person:not(:hover, :focus-visible) {
+    text-decoration: none;
+  }
+
+  .fh-poll-nobody {
+    font-size: var(--ui-font-size-small, 0.875rem);
   }
 
   /* The timeline and wall composers: a card of their own. */
@@ -814,9 +822,9 @@
     font-weight: 600;
   }
 
-  /* The drawers of who reacted and who voted what: as tall as their names,
-     up to most of the screen. */
-  :is(.fh-reactors-drawer, .fh-poll-details) {
+  /* The drawer of who reacted: as tall as its names, up to most of the
+     screen. */
+  .fh-reactors-drawer {
     --_block-size: auto;
 
     min-block-size: 30dvb;
@@ -824,7 +832,7 @@
 
   /* On a wide screen: a sheet in the middle, not a band across it. */
   @media (width >= 40rem) {
-    :is(.fh-reactors-drawer, .fh-poll-details) {
+    .fh-reactors-drawer {
       border-inline: var(--_border-width) solid var(--_edge-border-color);
       border-start-end-radius: var(--ui-radius, 0.5rem);
       border-start-start-radius: var(--ui-radius, 0.5rem);
@@ -3171,7 +3179,7 @@
   }
 
   /* "Vem röstade vad?": two bars an option, your friends and the rest. */
-  .fh-poll-details {
+  .fh-poll {
     --fh-poll-friends: var(--ui-primary);
     --fh-poll-rest: oklch(from var(--ui-palette-source) 0.7 0.15 calc(h - 185));
   }
