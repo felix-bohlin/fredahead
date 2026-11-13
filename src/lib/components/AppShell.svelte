@@ -18,6 +18,7 @@
     ListItem,
     Menu,
     Switch,
+    SwitchInput,
     ToggleButton,
     ToggleGroup,
   } from "opui-css/svelte"
@@ -39,7 +40,7 @@
   import ReactorsDrawer from "#lib/components/ReactorsDrawer.svelte"
   import { mediaUrl } from "#lib/domain/images.ts"
   import { initials as nameInitials, possessive, firstName } from "#lib/domain/names.ts"
-  import { nextScheme, type Scheme, SCHEME_COOKIE, schemeClass, schemeCookieOptions } from "#lib/domain/scheme.ts"
+  import { type Scheme, SCHEME_COOKIE, schemeClass, schemeCookieOptions } from "#lib/domain/scheme.ts"
   import { DEFAULT_SITE_STYLE, HEADER_COLORS, type SiteStyle } from "#lib/domain/site-style.ts"
   import { formatDay } from "#lib/format.ts"
   import { isCurrent, NAV, TABS } from "#lib/nav.ts"
@@ -130,10 +131,6 @@
   const deviceDark = new MediaQuery("(prefers-color-scheme: dark)")
   let chosen = $state<Scheme | null>(untrack(() => pinned))
   const showing = $derived<Scheme>(chosen ?? (deviceDark.current ? "dark" : "light"))
-  function toggleScheme(event: SubmitEvent) {
-    event.preventDefault()
-    applyScheme(nextScheme(showing))
-  }
   function applyScheme(next: Scheme) {
     chosen = next
     const root = document.documentElement
@@ -161,8 +158,8 @@
   let liveMembers = $state<number | null>(null)
   const memberTotal = $derived(liveMembers ?? members)
 
-  // The "Du" sheet's dark mode Switch: on is dark, off is light, right away
-  // (without JavaScript its form posts to /scheme).
+  // The dark mode switch (in the account menu and the "Du" sheet): on is
+  // dark, off is light, right away (without JavaScript its form posts to /scheme).
   function switchScheme(event: Event) {
     applyScheme((event.currentTarget as HTMLInputElement).checked ? "dark" : "light")
   }
@@ -332,15 +329,35 @@
         { label: m.nav_security(), href: "/settings/security" },
         { label: m.nav_push(), href: "/settings/notifications" },
         { label: m.nav_account(), href: "/settings/account" },
-        // A toggle: one name, and aria-pressed says whether it's on.
-        { label: m.scheme_dark(), type: "submit", form: "fh-scheme", name: "scheme", value: nextScheme(showing), "aria-pressed": showing === "dark" ? "true" : "false", borderTop: true },
-        { label: "Svenska", type: "submit", form: "fh-language", name: "locale", value: "sv", "aria-current": getLocale() === "sv" ? "true" : undefined },
-        { label: "English", type: "submit", form: "fh-language", name: "locale", value: "en", "aria-current": getLocale() === "en" ? "true" : undefined },
-        { label: m.log_out(), type: "submit", form: "fh-logout", borderTop: true },
       ]}
-    />
-    <!-- The menu's submit buttons point at these forms; they work without JavaScript. -->
-    <form id="fh-scheme" method="post" action="/scheme" hidden onsubmit={toggleScheme}>
+    >
+      <!-- Dark mode as a switch row, like the "Du" sheet's: the menu stays
+           open, so you see it flip. Without JavaScript, Spara posts it. -->
+      <ListItem type="switch" label={m.scheme_dark()} borderTop>
+        {#snippet end()}
+          <SwitchInput form="fh-scheme" name="scheme" value="dark" checked={showing === "dark"} onchange={switchScheme} />
+        {/snippet}
+      </ListItem>
+      <!-- Plain items: a ListItem button is always type="button" (its type
+           prop is the control's), and these submit. See docs/opui-log.md. -->
+      <noscript>
+        <li><button type="submit" form="fh-scheme"><div class="ui-text"><p>{m.du_save()}</p></div></button></li>
+      </noscript>
+      {#each ["sv", "en"] as const as locale (locale)}
+        <li>
+          <button type="submit" form="fh-language" name="locale" value={locale} aria-current={getLocale() === locale ? "true" : undefined}>
+            <div class="ui-text"><p>{locale === "sv" ? "Svenska" : "English"}</p></div>
+          </button>
+        </li>
+      {/each}
+      <li class="ui-border-top">
+        <button type="submit" form="fh-logout"><div class="ui-text"><p>{m.log_out()}</p></div></button>
+      </li>
+    </Menu>
+    <!-- The menu's switch and submit buttons point at these forms; they work
+         without JavaScript. The hidden "light" counts when the switch is off. -->
+    <form id="fh-scheme" method="post" action="/scheme" hidden>
+      <input type="hidden" name="scheme" value="light" />
       <input type="hidden" name="back" value={here} />
     </form>
     <form id="fh-language" method="post" action="/language" hidden>

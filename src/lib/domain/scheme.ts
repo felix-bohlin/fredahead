@@ -1,5 +1,5 @@
 /**
- * Light or dark, chosen with the toggle in the account menu. Kept in a cookie only (no
+ * Light or dark, chosen with the dark mode switch in the account menu. Kept in a cookie only (no
  * database write), so the server can put the class on <html> before the
  * first paint. No cookie means "follow the device".
  */
@@ -23,9 +23,4 @@ export function parseScheme(value: unknown): Scheme | null {
 /** OPUI's class that pins a color scheme ("" follows the device). */
 export function schemeClass(scheme: Scheme | null): string {
   return scheme ? `ui-${scheme}` : ""
-}
-
-/** What the toggle switches to from what is showing now. */
-export function nextScheme(showing: Scheme): Scheme {
-  return showing === "dark" ? "light" : "dark"
 }

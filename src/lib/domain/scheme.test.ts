@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
-import { nextScheme, parseScheme, schemeClass } from "./scheme.ts"
+import { parseScheme, schemeClass } from "./scheme.ts"
 
 describe("scheme", () => {
   it("accepts only light and dark", () => {
@@ -14,10 +14,5 @@ describe("scheme", () => {
     expect(schemeClass("dark")).toBe("ui-dark")
     expect(schemeClass("light")).toBe("ui-light")
     expect(schemeClass(null)).toBe("")
-  })
-
-  it("toggles to the other one", () => {
-    expect(nextScheme("light")).toBe("dark")
-    expect(nextScheme("dark")).toBe("light")
   })
 })

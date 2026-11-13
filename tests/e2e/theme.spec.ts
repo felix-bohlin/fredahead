@@ -72,7 +72,7 @@ test("a dark, blue, pixel-font profile on a light site (and the cssTarget guard)
   await context.close()
 })
 
-test("the account menu toggle turns the site dark and back, and remembers it", async ({
+test("the account menu switch turns the site dark and back, and remembers it", async ({
   browser,
 }) => {
   const context = await browser.newContext({
@@ -86,24 +86,27 @@ test("the account menu toggle turns the site dark and back, and remembers it", a
   await visit(page, "/")
 
   const menu = page.getByRole("button", { name: /^Kontomeny för/ })
-  const toggle = page.getByRole("button", { name: "Mörkt läge" })
+  const toggle = page
+    .locator("#fh-account-menu")
+    .getByRole("switch", { name: "Mörkt läge" })
   const body = page.locator("body")
   await menu.click()
-  await expect(toggle).toHaveAttribute("aria-pressed", "false")
+  await expect(toggle).not.toBeChecked()
   expect(await backgroundLuminance(body)).toBeGreaterThan(0.5)
 
-  // Right away, without a request, and still dark after a reload.
+  // Right away, without a request (the menu stays open), and still dark
+  // after a reload.
   await toggle.click()
-  await menu.click()
-  await expect(toggle).toHaveAttribute("aria-pressed", "true")
+  await expect(toggle).toBeChecked()
   await expect(page.locator("html")).toHaveClass(/\bui-dark\b/)
   expect(await backgroundLuminance(body)).toBeLessThan(0.1)
   await page.reload()
   await expect(page.locator("html")).toHaveClass(/\bui-dark\b/)
   await menu.click()
-  await expect(toggle).toHaveAttribute("aria-pressed", "true")
+  await expect(toggle).toBeChecked()
 
-  // Without JavaScript the toggle is a form: it posts and comes back light.
+  // Without JavaScript the switch is part of a form: Spara posts it, and it
+  // comes back light.
   const nojs = await browser.newContext({
     locale: "sv-SE",
     javaScriptEnabled: false,
@@ -115,7 +118,15 @@ test("the account menu toggle turns the site dark and back, and remembers it", a
   // The menu opens with the browser's own popover commands. Playwright's
   // stability check stalls on the opening menu without JavaScript, so skip it.
   await plain.getByRole("button", { name: /^Kontomeny för/ }).click()
-  await plain.getByRole("button", { name: "Mörkt läge" }).click({ force: true })
+  const menuSwitch = plain
+    .locator("#fh-account-menu")
+    .getByRole("switch", { name: "Mörkt läge" })
+  await expect(menuSwitch).toBeChecked()
+  await menuSwitch.click({ force: true })
+  await plain
+    .locator("#fh-account-menu")
+    .getByRole("button", { name: "Spara" })
+    .click({ force: true })
   await expect(plain).toHaveURL(/\/members$/)
   await expect(plain.locator("html")).toHaveClass(/\bui-light\b/)
   await nojs.close()

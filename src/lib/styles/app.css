@@ -231,11 +231,6 @@
     }
   }
 
-  /* The dark mode toggle in the account menu: a tick while it's on. */
-  #fh-account-menu [aria-pressed="true"] .ui-text p::after {
-    content: " ✓";
-  }
-
   .fh-brand {
     margin-inline-end: auto;
     font-family: var(--ui-font-heading);
