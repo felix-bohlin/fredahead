@@ -115,9 +115,7 @@ Never move media to a public R2 domain (it would bypass the Worker's request cap
   pnpm exec wrangler d1 delete fredahead
   ```
 
-- **The old media bucket.** Media moved from `fredahead-media` (North America) to `fredahead-media-eu` (Western Europe) on 12 Nov 2026. Until it's done, the old bucket is bound as `MEDIA_OLD`: a photo that isn't in the new bucket yet is read from the old one and copied over, and the cron Worker copies the rest, 100 objects a night. Its log says `media move {"checked":…,"copied":…,"done":true}` once a pass is through. Then:
-  1. Remove the `MEDIA_OLD` entries from `wrangler.jsonc` (top level and `env.dev`) and `workers/cron/wrangler.jsonc`, and push.
-  2. Empty and delete `fredahead-media` in the dashboard (R2 → the bucket → Settings → Delete bucket; it offers to empty it first).
+- **The old media bucket.** Media moved from `fredahead-media` (North America) to `fredahead-media-eu` (Western Europe) on 12 Nov 2026; the copy finished on 13 Nov and the code that read the old bucket is gone. If `fredahead-media` is still listed under R2, empty and delete it (R2 → the bucket → Settings → Delete bucket).
 
 ## Members leaving
 

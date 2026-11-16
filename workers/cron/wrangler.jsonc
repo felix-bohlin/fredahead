@@ -13,8 +13,5 @@
   "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": true },
   "d1_databases": [{ "binding": "DB", "database_name": "fredahead-eu" }],
-  "r2_buckets": [
-    { "binding": "MEDIA", "bucket_name": "fredahead-media-eu" },
-    { "binding": "MEDIA_OLD", "bucket_name": "fredahead-media" },
-  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "fredahead-media-eu" }],
 }

@@ -39,13 +39,8 @@
       "migrations_dir": "drizzle",
     },
   ],
-  // Media lives in Western Europe (fredahead-media-eu). MEDIA_OLD is the
-  // first bucket (North America) until its objects are copied over: reads
-  // fall back to it and copy, the cron copies the rest (runbook).
-  "r2_buckets": [
-    { "binding": "MEDIA", "bucket_name": "fredahead-media-eu" },
-    { "binding": "MEDIA_OLD", "bucket_name": "fredahead-media" },
-  ],
+  // Media lives in Western Europe, near the members.
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "fredahead-media-eu" }],
 
   // Worker Previews (`wrangler preview`, one per PR) get their own database,
   // bucket and vars, so a preview can never touch production data.
@@ -92,12 +87,7 @@
           "migrations_dir": "drizzle",
         },
       ],
-      // MEDIA_OLD is an empty local bucket, so the fallback and the move
-      // run (and are tested) locally too.
-      "r2_buckets": [
-        { "binding": "MEDIA", "bucket_name": "fredahead-media" },
-        { "binding": "MEDIA_OLD", "bucket_name": "fredahead-media-old" },
-      ],
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "fredahead-media" }],
     },
   },
 }

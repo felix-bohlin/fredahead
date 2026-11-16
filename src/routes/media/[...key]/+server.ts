@@ -2,12 +2,10 @@
  * Members-only images from R2 (the hooks guard answers 401 to anyone else).
  * Keys are random and never reused, so browsers keep them for a year.
  *
- * Two layers in front of R2, both after the guard:
- * - Cloudflare's cache in the data center that serves the request, so a
- *   photo one member has seen comes from nearby for the next (a named cache
- *   only this route reads, so nothing reaches it without the guard).
- * - While media moves to the European bucket, an object that isn't there
- *   yet is read from the old one and copied over (the cron copies the rest).
+ * In front of R2, after the guard: Cloudflare's cache in the data center
+ * that serves the request, so a photo one member has seen comes from nearby
+ * for the next (a named cache only this route reads, so nothing reaches it
+ * without the guard).
  */
 import { error } from "@sveltejs/kit"
 import { env, waitUntil } from "cloudflare:workers"
@@ -29,12 +27,7 @@ export const GET: RequestHandler = async ({ params, request, url }) => {
   const hit = await cache?.match(cacheKey)
   if (hit) return reply(request, hit.headers, hit.body)
 
-  let object = await env.MEDIA.get(key)
-  let moved = false
-  if (!object && env.MEDIA_OLD) {
-    object = await env.MEDIA_OLD.get(key)
-    moved = object !== null
-  }
+  const object = await env.MEDIA.get(key)
   if (!object) error(404)
 
   const body = await object.arrayBuffer()
@@ -42,8 +35,6 @@ export const GET: RequestHandler = async ({ params, request, url }) => {
   object.writeHttpMetadata(headers)
   headers.set("etag", object.httpEtag)
   headers.set("content-length", String(body.byteLength))
-  if (moved)
-    waitUntil(env.MEDIA.put(key, body, { httpMetadata: object.httpMetadata }))
   if (cache) {
     const cached = new Headers(headers)
     cached.set("cache-control", EDGE_CACHE_CONTROL)
