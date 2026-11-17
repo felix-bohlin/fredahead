@@ -5,7 +5,7 @@ Short answers for running the site. Commands use the repo's wrangler
 
 ## Deploys
 
-- CI (`.github/workflows/ci.yml`) runs `check` first, then the e2e tests, which it skips when a push only changes `docs/`, `.claude/` or top-level Markdown. The restore drill after the e2e tests runs when the schema, migrations, drill scripts, `wrangler.jsonc`, dependencies or CI itself change; the weekly backup drills production either way.
+- CI (`.github/workflows/ci.yml`) runs `check` first, then the e2e tests, which it skips when nothing but `docs/`, `.claude/` or top-level Markdown changed since the last push to `main` that CI passed (a cancelled or failed run's commits count toward the next push). The restore drill after the e2e tests runs when the schema, migrations, drill scripts, `wrangler.jsonc`, dependencies or CI itself change; the weekly backup drills production either way.
 - A push to `main` runs `.github/workflows/deploy.yml` once CI passes on it, for the commit CI tested:
   1. build (CI has checked and tested it; a deploy run by hand from the Actions tab checks and tests first)
   2. make sure D1 and R2 exist
