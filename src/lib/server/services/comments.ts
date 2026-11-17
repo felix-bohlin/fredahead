@@ -12,7 +12,7 @@ import { assertInBatch, isGuardFailure } from "../db/guard.ts"
 import { comments, notifications, subjects, users } from "../db/schema.ts"
 import { wantPush } from "../push/queue.ts"
 import { mentionNotifications, mentionRecipients } from "./mentions.ts"
-import { myReactions } from "./reactions.ts"
+import { myReactionsWithComments } from "./reactions.ts"
 
 export const COMMENT_MAX = 1000
 
@@ -177,7 +177,9 @@ export async function commentsFor(
 ): Promise<Map<number, CommentView[]>> {
   const byParent = new Map<number, CommentView[]>()
   if (!parentIds.length) return byParent
-  let ids: number[] | undefined
+  // With `latest`, the newest few per parent come from a window function,
+  // inside the same query (one round trip to D1).
+  let latestIds
   if (options.latest) {
     const ranked = db
       .select({
@@ -189,12 +191,10 @@ export async function commentsFor(
       .from(comments)
       .where(inArray(comments.parentId, parentIds))
       .as("ranked")
-    const rows = await db
+    latestIds = db
       .select({ id: ranked.id })
       .from(ranked)
       .where(sql`${ranked.rank} <= ${options.latest}`)
-    ids = rows.map((row) => row.id)
-    if (!ids.length) return byParent
   }
   const rows = await db
     .select(commentColumns)
@@ -202,7 +202,9 @@ export async function commentsFor(
     .innerJoin(subjects, eq(subjects.id, comments.id))
     .innerJoin(users, eq(users.id, comments.authorId))
     .where(
-      ids ? inArray(comments.id, ids) : inArray(comments.parentId, parentIds),
+      latestIds
+        ? inArray(comments.id, latestIds)
+        : inArray(comments.parentId, parentIds),
     )
     .orderBy(asc(comments.id))
   for (const row of rows) {
@@ -271,9 +273,12 @@ export async function interactionsFor(
   options: { latest?: number } = {},
 ) {
   const parentIds = parents.map((parent) => parent.id)
-  const byParent = await commentsFor(db, parentIds, options)
-  const commentIds = [...byParent.values()].flat().map((comment) => comment.id)
-  const mine = await myReactions(db, viewer.id, [...parentIds, ...commentIds])
+  // Side by side: the viewer's reactions cover the parents and all their
+  // comments, so they don't wait for the comments.
+  const [byParent, mine] = await Promise.all([
+    commentsFor(db, parentIds, options),
+    myReactionsWithComments(db, viewer.id, parentIds),
+  ])
   const ownerOf = new Map(parents.map((parent) => [parent.id, parent.ownerId]))
   const result = new Map<
     number,

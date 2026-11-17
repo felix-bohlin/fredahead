@@ -874,6 +874,11 @@
     align-items: start;
   }
 
+  /* Written here, not yet saved: faded until the server has it. */
+  .fh-comment-pending[aria-busy="true"] {
+    opacity: 0.6;
+  }
+
   .fh-comment-body {
     display: grid;
     gap: var(--ui-space-1, 0.25rem);

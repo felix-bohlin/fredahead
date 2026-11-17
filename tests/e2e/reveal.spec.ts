@@ -89,7 +89,7 @@ test("the reveal: the card's link, a passkey, the splash, and everyone is told",
   // On the day, the whole site says so.
   await expect(
     admin.page.getByRole("complementary", { name: "Födelsedag", exact: true }),
-  ).toContainText("Idag fyller Freda Födelsedag år! Hurra hurra hurra!")
+  ).toContainText("Idag fyller Freda år! Hurra hurra hurra!")
 
   // The card: a one-time link and a printable page with its QR code.
   const make = admin.page.getByRole("button", {

@@ -7,6 +7,7 @@ import {
   commentById,
   commentsFor,
   deleteComment,
+  interactionsFor,
 } from "../../src/lib/server/services/comments.ts"
 import { createPost } from "../../src/lib/server/services/posts.ts"
 import {
@@ -302,5 +303,54 @@ describe("comments", () => {
     })
     expect(await notificationFor(gone.id, `comment:${postId}`)).toBeUndefined()
     expect(await notificationFor(gone.id, `reaction:${postId}`)).toBeUndefined()
+  })
+})
+
+describe("interactionsFor", () => {
+  it("gives the latest comments and the viewer's reactions on posts and comments", async () => {
+    const anna = await member()
+    const erik = await member()
+    const postId = await post(anna)
+    const otherPost = await post(anna, "Inga kommentarer")
+    for (const body of ["Gammal", "Ny", "Nyast"]) {
+      const added = await addComment(env.db, {
+        author: erik,
+        parentId: postId,
+        body,
+        now: tick(),
+      })
+      if (!added.ok) throw new Error(added.problem)
+    }
+    const shown = (await commentsFor(env.db, [postId])).get(postId)!
+    const [old, newer] = shown
+    for (const [subjectId, emoji] of [
+      [postId, "heart"],
+      [newer.id, "joy"],
+      [old.id, "like"], // on a comment the page doesn't show
+    ] as const)
+      await react(env.db, {
+        viewer: anna,
+        subjectId,
+        emoji,
+        on: true,
+        now: tick(),
+      })
+
+    const result = await interactionsFor(
+      env.db,
+      anna,
+      [
+        { id: postId, ownerId: anna.id },
+        { id: otherPost, ownerId: anna.id },
+      ],
+      { latest: 2 },
+    )
+    const onPost = result.get(postId)!
+    expect(onPost.mine).toEqual(["heart"])
+    expect(onPost.comments.map((c) => [c.body, c.mine, c.canDelete])).toEqual([
+      ["Ny", ["joy"], true],
+      ["Nyast", [], true],
+    ])
+    expect(result.get(otherPost)).toEqual({ mine: [], comments: [] })
   })
 })

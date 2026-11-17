@@ -284,3 +284,63 @@ test("reactions and comments work without JavaScript", async ({ browser }) => {
   )
   await olle.context.close()
 })
+
+test("a reaction and a comment show before the server has answered", async ({
+  browser,
+}) => {
+  const { context, page } = await loginAs(browser, "rx_quick", "Snabb Sara")
+  await page.goto("/")
+  await page.getByLabel("Vad händer, Snabb?").fill("Snabbt nu!")
+  await page.getByRole("button", { name: "Posta" }).click()
+  const post = postWith(page, "Snabbt nu!")
+  await expect(post).toBeVisible()
+
+  // Saves take two seconds from here on; the page doesn't wait for them.
+  const slow = { react: 0, comment: 0 }
+  await page.route(/\/s\/\d+\?\/(react|comment)$/, async (route) => {
+    slow[route.request().url().endsWith("react") ? "react" : "comment"]++
+    await new Promise((resolve) => setTimeout(resolve, 2000))
+    await route.continue()
+  })
+
+  const bar = post.locator("form.ui-reactions").first()
+  await bar.getByRole("button", { name: "Reagera" }).click()
+  await bar.getByRole("button", { name: "Hjärta", exact: true }).click()
+  await expect(bar.getByRole("button", { name: "Hjärta, 1" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+    { timeout: 500 },
+  )
+  // Then saved and announced; still there after the refresh.
+  await expect(bar.getByRole("status")).toHaveText("Du reagerade med hjärta.")
+  await expect(bar.getByRole("button", { name: "Hjärta, 1" })).toBeVisible()
+
+  await post.getByRole("button", { name: "Skriv en kommentar" }).click()
+  const field = post.getByRole("textbox", { name: "Skriv en kommentar" })
+  await field.fill("Direkt!")
+  await post.getByRole("button", { name: "Kommentera" }).click()
+  const pending = post.locator("li.fh-comment-pending", { hasText: "Direkt!" })
+  await expect(pending).toBeVisible({ timeout: 500 })
+  await expect(field).toHaveValue("")
+  // Once saved, the real comment (with its reaction bar) takes its place.
+  const saved = post.locator("li.fh-comment:not(.fh-comment-pending)", {
+    hasText: "Direkt!",
+  })
+  await expect(saved.locator("form.ui-reactions")).toBeVisible()
+  await expect(pending).toHaveCount(0)
+  expect(slow).toEqual({ react: 1, comment: 1 })
+
+  // A save that fails takes the reaction back, and says so.
+  await page.unroute(/\/s\/\d+\?\/(react|comment)$/)
+  await page.route(/\/s\/\d+\?\/react$/, (route) =>
+    route.fulfill({ status: 500, body: "nope" }),
+  )
+  await bar.getByRole("button", { name: "Reagera" }).click()
+  await bar.getByRole("button", { name: "Gilla", exact: true }).click()
+  await expect(
+    toast(page, "Hoppsan! Reaktionen gick inte fram. Försök igen."),
+  ).toBeVisible()
+  await expect(bar.getByRole("button", { name: /^Gilla/ })).toHaveCount(0)
+  await expect(bar.getByRole("button", { name: "Hjärta, 1" })).toBeVisible()
+  await context.close()
+})

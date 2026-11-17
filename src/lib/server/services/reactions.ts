@@ -3,12 +3,18 @@
  * private and group messages). Counts live on subjects.reaction_counts (triggers);
  * the owner gets one notification per item that updates itself.
  */
-import { and, eq, inArray, sql } from "drizzle-orm"
+import { and, eq, inArray, or, sql } from "drizzle-orm"
 import { newId } from "#lib/domain/ids.ts"
 import { isActive, type Viewer } from "#lib/domain/permissions.ts"
 import { REACTIONS, type ReactionId } from "#lib/domain/reactions.ts"
 import type { Db } from "../db/client.ts"
-import { notifications, reactions, subjects, users } from "../db/schema.ts"
+import {
+  comments,
+  notifications,
+  reactions,
+  subjects,
+  users,
+} from "../db/schema.ts"
 import { inGroupOf } from "./groups.ts"
 import { inConversationOf } from "./messages.ts"
 
@@ -117,6 +123,40 @@ export async function myReactions(
       and(
         eq(reactions.userId, viewerId),
         inArray(reactions.subjectId, subjectIds),
+      ),
+    )
+  for (const row of rows) {
+    const list = mine.get(row.subjectId) ?? []
+    list.push(row.emoji as ReactionId)
+    mine.set(row.subjectId, list)
+  }
+  return mine
+}
+
+/** The viewer's reactions on these subjects and on every comment under them. */
+export async function myReactionsWithComments(
+  db: Db,
+  viewerId: number,
+  parentIds: number[],
+): Promise<Map<number, ReactionId[]>> {
+  const mine = new Map<number, ReactionId[]>()
+  if (!parentIds.length) return mine
+  const rows = await db
+    .select({ subjectId: reactions.subjectId, emoji: reactions.emoji })
+    .from(reactions)
+    .where(
+      and(
+        eq(reactions.userId, viewerId),
+        or(
+          inArray(reactions.subjectId, parentIds),
+          inArray(
+            reactions.subjectId,
+            db
+              .select({ id: comments.id })
+              .from(comments)
+              .where(inArray(comments.parentId, parentIds)),
+          ),
+        ),
       ),
     )
   for (const row of rows) {

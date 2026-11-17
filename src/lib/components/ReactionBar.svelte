@@ -1,8 +1,10 @@
 <!--
   Fredahead's reactions on a subject: the opui-next Reactions form, enhanced.
   Without JavaScript it posts to /s/<id>?/react and comes back. With it:
-  repeat clicks are ignored while one is saved, the picker closes, the page
-  data refreshes in place (no optimistic counts) and the change is announced.
+  the pill and count change at once (optimistic), repeat clicks are ignored
+  while one is saved, the picker closes, the change is announced, and the
+  page data refreshes in the background (the layout announces level-ups).
+  If saving fails, the pill goes back and a toast says so.
 
   Who reacted: hover a pill (or focus it from the keyboard) for a tooltip of
   the names behind that reaction. Hold a pill (or right-click it) for the
@@ -45,8 +47,19 @@
 
   let status = $state("")
   const locale = $derived(getLocale())
+
+  // The tapped reaction, shown before the server has it. Dropped once fresh
+  // counts arrive from the server (or if saving fails).
+  let optimistic = $state<{ counts: ReactionCounts; mine: ReactionId[] } | null>(null)
+  $effect.pre(() => {
+    void [counts, mine]
+    optimistic = null
+  })
+  const shownCounts = $derived(optimistic?.counts ?? counts)
+  const shownMine = $derived(optimistic?.mine ?? mine)
+
   const items = $derived(
-    reactionPills(counts, mine, locale).map((pill) => ({
+    reactionPills(shownCounts, shownMine, locale).map((pill) => ({
       value: reactionChoice(pill.id, pill.mine),
       glyph: pill.glyph,
       label: m.reaction_label({ name: pill.name, count: pill.count }),
@@ -56,7 +69,7 @@
   )
   const choices = $derived(
     REACTIONS.map((reaction) => ({
-      value: reactionChoice(reaction.id, mine.includes(reaction.id)),
+      value: reactionChoice(reaction.id, shownMine.includes(reaction.id)),
       glyph: reaction.glyph,
       label: reaction[locale],
     })),
@@ -86,7 +99,7 @@
   const tipMore = $derived(Math.max(0, (tipGroup?.people.length ?? 0) - TIP_NAMES))
 
   // The names, fetched on the first hover and again once the counts change.
-  const countsKey = $derived(JSON.stringify(counts ?? {}))
+  const countsKey = $derived(JSON.stringify(shownCounts ?? {}))
   let fetched: { key: string; groups: Promise<ReactorGroup[]> } | null = null
   function reactorGroups() {
     if (fetched?.key !== countsKey) {
@@ -194,11 +207,23 @@
     const choice = parseReactionChoice((submitter as HTMLButtonElement | null)?.value)
     // Lowercase in a sentence: "Du reagerade med hjärta."
     const name = (REACTIONS.find((reaction) => reaction.id === choice?.emoji)?.[locale] ?? "").toLocaleLowerCase(locale)
+    if (choice) {
+      const base = { ...shownCounts }
+      const had = shownMine.includes(choice.emoji)
+      if (choice.on && !had) base[choice.emoji] = (base[choice.emoji] ?? 0) + 1
+      if (!choice.on && had) base[choice.emoji] = Math.max(0, (base[choice.emoji] ?? 0) - 1)
+      optimistic = {
+        counts: base,
+        mine: choice.on ? [...new Set([...shownMine, choice.emoji])] : shownMine.filter((id) => id !== choice.emoji),
+      }
+    }
     return async ({ result }) => {
       if (result.type === "redirect" || result.type === "success") {
-        await invalidateAll()
         status = choice?.on ? m.reaction_added({ name }) : m.reaction_removed({ name })
+        // Fresh counts (others may have reacted too) without waiting for them.
+        void invalidateAll()
       } else {
+        optimistic = null
         toast.critical(m.reaction_failed())
       }
       pending = false

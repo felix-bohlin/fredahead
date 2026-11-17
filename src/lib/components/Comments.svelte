@@ -2,10 +2,14 @@
   Comments under a post or photo: the list (each with reactions and delete for
   those allowed), an optional "show all" link, and the form to write one.
   Everything posts to /s/<id> and comes back, so it works without JavaScript.
+  With it, a new comment shows at once (marked as sending) and the page data
+  refreshes in the background; if saving fails, the text goes back in the field.
 -->
 <script lang="ts">
   import { Button, Textarea } from "opui-css/svelte"
   import { enhance } from "$app/forms"
+  import { page } from "$app/state"
+  import { untrack } from "svelte"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
   import { once } from "#lib/client/once.ts"
   import { invalidateAll } from "$app/navigation"
@@ -49,15 +53,27 @@
   } = $props()
 
   let problem = $state<string | null>(null)
+
+  // Comments written here that the server data doesn't have yet. Saved ones
+  // go once fresh comments arrive; one that fails is taken back out.
+  type Pending = { key: number; body: string; createdAt: number; saved: boolean }
+  let pending = $state<Pending[]>([])
+  let nextKey = 0
+  $effect.pre(() => {
+    void comments
+    // untrack: this reads `pending` too, and must rerun only for `comments`.
+    untrack(() => (pending = pending.filter((each) => !each.saved)))
+  })
+  const me = $derived(page.data.user as { username: string; displayName: string; avatarKey: string | null } | null)
 </script>
 
 <!-- No aria-label: a named section is a landmark, and a feed would list one per post. -->
 <!-- Nothing to show yet and the field folded away: no empty, ruled-off area. -->
-<section class={["fh-comments", formHidden && !comments.length && "fh-comments-empty"]}>
+<section class={["fh-comments", formHidden && !comments.length && !pending.length && "fh-comments-empty"]}>
   {#if showAllHref && total > comments.length}
     <a class="fh-muted" href={showAllHref}>{m.comments_show_all({ count: total })}</a>
   {/if}
-  {#if comments.length}
+  {#if comments.length || pending.length}
     <ol class="fh-comment-list">
       {#each comments as comment (comment.id)}
         {@const gone = comment.author.status === "deleted"}
@@ -87,24 +103,52 @@
           </div>
         </li>
       {/each}
+      {#if me}
+        {#each pending as each (each.key)}
+          <li class="fh-comment fh-comment-pending" aria-busy={!each.saved}>
+            <UserAvatar name={me.displayName} size="x-small" avatarKey={me.avatarKey} decorative />
+            <div class="fh-comment-body">
+              <div class="fh-comment-head">
+                <p class="fh-comment-meta">
+                  <a class="fh-name" href="/u/{me.username}">{me.displayName}</a>
+                  <span class="fh-muted">· <RelativeTime time={each.createdAt} now={each.createdAt} /></span>
+                </p>
+              </div>
+              <RichText text={each.body} />
+            </div>
+          </li>
+        {/each}
+      {/if}
     </ol>
   {/if}
   <form
     method="post"
     action="/s/{parentId}?/comment"
     class={["ui-form fh-composer fh-comment-form", formHidden && "fh-comment-form-folded"]}
-    use:enhance={once(({ formElement }) =>
-      async ({ result, update }) => {
+    use:enhance={once(({ formElement, formData }) => {
+      // Shown at once, before the server has it.
+      const body = String(formData.get("body") ?? "")
+      const key = nextKey++
+      if (me && body.trim()) {
+        pending = [...pending, { key, body: body.trim(), createdAt: Date.now(), saved: false }]
+        formElement.reset()
+      }
+      return async ({ result, update }) => {
         if (result.type === "redirect") {
-          // Back to this page: refresh in place (no jump to the top).
+          // Back to this page: refresh in place (no jump to the top), in the background.
           problem = null
-          await invalidateAll()
-          formElement.reset()
+          pending = pending.map((each) => (each.key === key ? { ...each, saved: true } : each))
+          void invalidateAll()
           return
         }
+        // Not saved: take it back out and give the text back.
+        pending = pending.filter((each) => each.key !== key)
+        const field = formElement.elements.namedItem("body")
+        if (field instanceof HTMLTextAreaElement && !field.value) field.value = body
         problem = result.type === "failure" ? String(result.data?.problem ?? "empty") : null
         await update({ reset: false })
-      })}
+      }
+    })}
   >
     <input type="hidden" name="back" value={back} />
     <!-- Send inside the field's end part, named with aria-label (see Composer). -->

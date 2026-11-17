@@ -131,8 +131,17 @@ describe("best friends", () => {
     expect(await bfStatus(env.db, salman.id, erik.id)).toMatchObject({
       friends: true,
       received: true,
+      together: false,
       wouldDrop: "Mudasir",
+      theirs: null,
     })
+    // Erik sees who Salman is best friends with now.
+    expect(await bfStatus(env.db, erik.id, salman.id)).toMatchObject({
+      sent: true,
+      theirs: "Mudasir",
+      wouldDrop: null,
+    })
+    expect(await bfStatus(env.db, salman.id, salman.id)).toBeNull()
     expect(
       await bfAccept(env.db, { viewer: salman, fromId: erik.id, now: tick() }),
     ).toBe("paired")

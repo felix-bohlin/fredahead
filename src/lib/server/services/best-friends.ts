@@ -83,23 +83,33 @@ export async function bestFriendName(db: Db, userId: number) {
 
 /** What the profile needs to show between the viewer and someone. */
 export async function bfStatus(db: Db, viewerId: number, otherId: number) {
-  const people = await load(db, [viewerId, otherId])
-  const me = people.get(viewerId)
-  const other = people.get(otherId)
-  if (!me || !other || viewerId === otherId) return null
-  const {
-    friends,
-    aAskedB: sent,
-    bAskedA: received,
-  } = await facts(db, viewerId, otherId)
-  const extraIds = [me.bestFriendId, other.bestFriendId].filter(
-    (id): id is number => id !== null && id !== viewerId && id !== otherId,
-  )
-  const extra = extraIds.length
-    ? await load(db, extraIds)
-    : new Map<number, Person>()
-  const name = (id: number | null) =>
-    id === null ? null : (extra.get(id)?.displayName ?? null)
+  if (viewerId === otherId) return null
+  // One round trip: both people with their best friends' names, and the
+  // facts between them, side by side.
+  const bf = alias(users, "bf")
+  const [rows, pairFacts] = await Promise.all([
+    db
+      .select({
+        id: users.id,
+        bestFriendId: users.bestFriendId,
+        bestFriendName: bf.displayName,
+      })
+      .from(users)
+      .leftJoin(bf, eq(bf.id, users.bestFriendId))
+      .where(inArray(users.id, [viewerId, otherId])),
+    facts(db, viewerId, otherId),
+  ])
+  const me = rows.find((row) => row.id === viewerId)
+  const other = rows.find((row) => row.id === otherId)
+  if (!me || !other) return null
+  const { friends, aAskedB: sent, bAskedA: received } = pairFacts
+  // Names of people other than these two (the viewer's ex, their current).
+  const name = (id: number | null) => {
+    if (id === null || id === viewerId || id === otherId) return null
+    if (id === me.bestFriendId) return me.bestFriendName
+    if (id === other.bestFriendId) return other.bestFriendName
+    return null
+  }
   const drop = wouldDrop(me, otherId)
   return {
     friends,

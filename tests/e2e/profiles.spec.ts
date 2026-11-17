@@ -32,14 +32,10 @@ test("admin creates the birthday person; friends fill the wall while the banner 
   // The seeding banner shows up for everyone (cached up to 30 s, so reload a new page).
   await visit(page, "/members")
   const banner = page.getByRole("complementary", { name: "Födelsedagsbarnet" })
-  await expect(banner).toContainText(
-    "Fredahead öppnar snart för Freda Födelsedag",
-  )
+  await expect(banner).toContainText("Fredahead öppnar snart för Freda.")
 
   // The placeholder has a wall anyone can write on.
-  await banner
-    .getByRole("link", { name: "Klottra på Freda Födelsedags vägg" })
-    .click()
+  await banner.getByRole("link", { name: "Klottra på Fredas vägg" }).click()
   await expect(page).toHaveURL("/u/freda")
   await expect(
     page.getByText("Freda Födelsedag har inte kommit hit än"),
