@@ -238,6 +238,7 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 - Checked: confirmed. `hideAuthors` isn't available: the naming model allows `hide` only in `hideLabel`. OPUI's own Chat block repeats "Saga" too.
 - Suggestion: a `direct` modifier on Messages (`.ui-direct`) for a two-person chat: every author header is visually hidden and kept for screen readers. Use it in the Chat block.
 - Decided (17 Nov, [prototype](https://claude.ai/artifact/RtcScPKYFJusMWt1FDSzmy#chat-b), variant B): `direct` hides the author names visually (a screen reader still hears them) and leaves out the incoming avatars too, like other 1:1 chats. Grouping a run of bubbles is a separate idea for later.
+- PR: [ui#456](https://github.com/felix-bohlin/ui/pull/456) (17 Nov): `direct` (`.ui-direct`) on `MessageList` clips every author name (kept for screen readers) and leaves out the avatars. The Chat block uses it. Once it ships, Fredahead's 1:1 threads take `direct` and drop the repeated names.
 
 #### ⚪ A long Menu on a phone is a scrolling popover
 
