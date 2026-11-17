@@ -112,6 +112,49 @@ test("write a post with photos, edit it, filter the feed and delete it", async (
   ).toHaveAttribute("width", "1200")
   await expect(page.locator(".ui-file-upload")).toHaveCount(0)
 
+  // A tap opens the photos full screen, at that photo; the link stays the
+  // share link. Esc closes it, and so does a swipe down on a phone.
+  const second = photoPost.locator(".fh-post-photos a").nth(1)
+  await expect(second).toHaveAttribute("href", /^\/photos\/\d+$/)
+  await second.click()
+  const viewer = page.getByRole("dialog", { name: "Inläggets foton" })
+  await expect(viewer).toBeVisible()
+  await expect(viewer.locator(".ui-lightbox-count")).toHaveText("2 / 2")
+  await expect(
+    viewer.getByRole("img", { name: "Foto 2 av 2" }),
+  ).toBeInViewport()
+  await expect(page).toHaveURL("/")
+  await page.keyboard.press("Escape")
+  await expect(viewer).toHaveCount(0)
+  await photoPost.locator(".fh-post-photos a").first().click()
+  await expect(viewer.locator(".ui-lightbox-count")).toHaveText("1 / 2")
+  const cdp = await page.context().newCDPSession(page)
+  // A touch screen, so the touches below become pointer events.
+  await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true })
+  const photo = (await viewer
+    .getByRole("img", { name: "Foto 1 av 2" })
+    .boundingBox())!
+  const point = (dy: number) => ({
+    touchPoints: [
+      { x: photo.x + photo.width / 2, y: photo.y + photo.height / 2 + dy },
+    ],
+  })
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    ...point(0),
+  })
+  for (const dy of [20, 60, 120, 180, 240]) {
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      ...point(dy),
+    })
+  }
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  })
+  await expect(viewer).toHaveCount(0)
+
   // Tabs: posts only, events only.
   const tabs = page.locator(".fh-feed-tabs")
   await tabs.getByText("Händelser", { exact: true }).click()

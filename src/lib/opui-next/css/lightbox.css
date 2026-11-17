@@ -1,0 +1,74 @@
+/*
+ * Lightbox (upstream-shaped for Open Props UI): photos full screen and
+ * whole, in a dark block-end Drawer as tall as the screen with a Carousel.
+ * Dark in either color scheme: photos look best on black.
+ */
+@layer components.extended {
+  :where(dialog.ui-drawer.ui-lightbox) {
+    --_backdrop-bg-color: oklch(0 0 0 / 0.6);
+    --_bg-color: oklch(0.12 0 0);
+    --_block-size: 100dvb;
+    --_border-width: 0;
+    --_edge-border-color: transparent;
+    --_shadow: none;
+    --_text-color: oklch(0.97 0 0);
+
+    color-scheme: dark;
+
+    & > .ui-header {
+      border: 0;
+      justify-content: space-between;
+      touch-action: none;
+    }
+
+    & > .ui-content {
+      display: flex;
+      overflow: hidden;
+      padding: 0;
+    }
+
+    :where(.ui-lightbox-count) {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    /* One photo per view, whole. Sideways pans scroll it; a downward swipe
+       is the script's. */
+    :where(.ui-lightbox-track) {
+      --_block-room: 0px;
+      --_inline-room: 0px;
+      --_item-size: 100%;
+
+      block-size: 100%;
+      flex: 1;
+      /* The row is the track's own height, not the tallest photo's. */
+      grid-auto-rows: 100%;
+      margin: 0;
+      min-block-size: 0;
+      padding: 0;
+      touch-action: pan-x pinch-zoom;
+
+      &:focus-visible {
+        outline-offset: calc(-1 * var(--ui-focus-ring-width, 2px));
+      }
+
+      & > li {
+        align-items: center;
+        block-size: 100%;
+        display: flex;
+        justify-content: center;
+        min-block-size: 0;
+      }
+
+      & > li > img {
+        aspect-ratio: auto;
+        block-size: 100%;
+        border-radius: 0;
+        inline-size: 100%;
+        min-block-size: 0;
+        object-fit: contain;
+      }
+    }
+  }
+}

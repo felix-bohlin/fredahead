@@ -384,6 +384,7 @@
   "post_delete": "Ta bort",
   "post_delete_confirm": "Vill du verkligen ta bort inlägget?",
   "post_back": "Till flödet",
+  "post_photos_viewer": "Inläggets foton",
   "post_photo_alt": "Foto {n} av {count}",
   "cancel": "Avbryt",
   "close": "Stäng",

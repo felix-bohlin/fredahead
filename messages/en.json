@@ -393,6 +393,7 @@
   "post_delete": "Delete",
   "post_delete_confirm": "Really delete the post?",
   "post_back": "Back to the feed",
+  "post_photos_viewer": "The post's photos",
   "post_photo_alt": "Photo {n} of {count}",
   "cancel": "Cancel",
   "close": "Close",
