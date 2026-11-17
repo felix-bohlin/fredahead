@@ -18,12 +18,23 @@
     addLabel,
     name = "reaction",
     status = "",
+    quick,
     class: className,
     children,
     ...rest
   }: Props = $props()
 
   const pickerId = $derived(`${id}-picker`)
+
+  // The one-tap reaction comes first, also before anyone has used it.
+  const pills = $derived.by(() => {
+    if (!quick) return items
+    const rest = items.filter((item) => item.glyph !== quick)
+    const used = items.find((item) => item.glyph === quick)
+    if (used) return [used, ...rest]
+    const choice = choices.find((choice) => choice.glyph === quick)
+    return choice ? [{ ...choice, count: 0, pressed: false }, ...rest] : items
+  })
 </script>
 
 <form class={["ui-reactions", className]} method="post" {action} {id} {...rest}>
@@ -33,9 +44,9 @@
   <div class="ui-reactions-group" role="group" aria-label={label}>
   <!-- Keyed by the emoji, not the value: the value flips between add and
        remove, and a new element would drop keyboard focus. -->
-  {#each items as item (item.glyph)}
+  {#each pills as item (item.glyph)}
     <button
-      class="ui-button ui-outlined ui-small ui-round ui-reaction"
+      class={["ui-button ui-outlined ui-small ui-round ui-reaction", { "ui-unused": item.count === 0 }]}
       type="submit"
       {name}
       value={item.value}
@@ -43,7 +54,7 @@
       aria-label={item.label}
     >
       <span aria-hidden="true">{item.glyph}</span>
-      <span aria-hidden="true">{item.count}</span>
+      {#if item.count > 0}<span aria-hidden="true">{item.count}</span>{/if}
     </button>
   {/each}
   <button

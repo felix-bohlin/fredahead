@@ -45,6 +45,12 @@
       }
     }
 
+    /* The one-tap reaction before anyone has used it: there to take, not a
+       count. A dashed border, which forced colors keep. */
+    :where(.ui-reaction.ui-unused) {
+      border-style: dashed;
+    }
+
     /* While a reaction is being saved: no double submits, a hint it's busy. */
     &[aria-busy="true"] :where(.ui-reaction, .ui-reactions-add) {
       cursor: progress;

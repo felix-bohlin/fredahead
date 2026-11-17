@@ -61,7 +61,7 @@ test("react and comment with JavaScript; who reacted; owners tidy up", async ({
   await expect(bar.getByRole("button", { name: /^Tårta/ })).toHaveCount(0)
   await expect(bar.getByRole("button", { name: "Reagera" })).toBeFocused()
   await expect(bar.getByRole("group", { name: "Reaktioner" })).toBeVisible()
-  await bar.getByRole("button", { name: "Reagera" }).click()
+  // 👍 is always the first pill, so liking takes one tap.
   await bar.getByRole("button", { name: "Gilla", exact: true }).click()
   await expect(bar.getByRole("button", { name: "Gilla, 1" })).toHaveAttribute(
     "aria-pressed",
@@ -343,12 +343,14 @@ test("a reaction and a comment show before the server has answered", async ({
   await page.route(/\/s\/\d+\?\/react$/, (route) =>
     route.fulfill({ status: 500, body: "nope" }),
   )
-  await bar.getByRole("button", { name: "Reagera" }).click()
   await bar.getByRole("button", { name: "Gilla", exact: true }).click()
   await expect(
     toast(page, "Hoppsan! Reaktionen gick inte fram. Försök igen."),
   ).toBeVisible()
-  await expect(bar.getByRole("button", { name: /^Gilla/ })).toHaveCount(0)
+  await expect(bar.getByRole("button", { name: "Gilla, 1" })).toHaveCount(0)
+  await expect(
+    bar.getByRole("button", { name: "Gilla", exact: true }),
+  ).toHaveAttribute("aria-pressed", "false")
   await expect(bar.getByRole("button", { name: "Hjärta, 1" })).toBeVisible()
   await context.close()
 })

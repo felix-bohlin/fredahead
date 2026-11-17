@@ -180,6 +180,7 @@
                 counts={message.reactionCounts}
                 mine={message.mine}
                 back="/messages/{data.other.username}#s-{message.id}"
+                oneTap={false}
               />
               <Button type="button" size="x-small" variant="transparent" round class="fh-js-only fh-message-more" aria-label={m.message_more({ time: time(message.createdAt) })} title={m.message_more({ time: time(message.createdAt) })} onclick={() => pick(message.id)}>
                 <Icon name="more" />

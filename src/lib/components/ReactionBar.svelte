@@ -37,12 +37,19 @@
     counts,
     mine,
     back,
+    oneTap = true,
   }: {
     subjectId: number
     counts: ReactionCounts | null | undefined
     mine: ReactionId[]
     /** Where the no-JavaScript submit returns to. */
     back: string
+    /**
+     * 👍 as the first pill, also before anyone has used it, so liking takes
+     * one tap. Off under chat bubbles, where a pill on every message would
+     * be noise and reacting is in the message's own sheet.
+     */
+    oneTap?: boolean
   } = $props()
 
   let status = $state("")
@@ -77,7 +84,7 @@
   const total = $derived(items.reduce((sum, item) => sum + item.count, 0))
 
   // Holding a pill shows who reacted, with that reaction's people first.
-  const hold = longPress(".ui-reaction", (pill, released) => {
+  const hold = longPress(".ui-reaction:not(.ui-unused)", (pill, released) => {
     const first = parseReactionChoice((pill as HTMLButtonElement).value)?.emoji
     void reactors.open(subjectId, { first, released })
   })
@@ -150,7 +157,9 @@
     if (tip?.matches(":popover-open")) tip.hidePopover()
   }
   const pillOf = (event: Event) =>
-    event.target instanceof Element ? event.target.closest<HTMLButtonElement>(".ui-reaction") : null
+    event.target instanceof Element
+      ? event.target.closest<HTMLButtonElement>(".ui-reaction:not(.ui-unused)")
+      : null
   function over(event: PointerEvent) {
     // Fingers hold a pill instead (the drawer).
     if (event.pointerType === "touch") return
@@ -245,6 +254,7 @@
     {choices}
     label={m.reaction_group()}
     addLabel={m.reaction_add()}
+    quick={oneTap ? "👍" : undefined}
     {status}
     {@attach fromAction(enhance, () => submit)}
   >

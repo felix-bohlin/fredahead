@@ -30,4 +30,10 @@ export type Props = {
   name?: string
   /** Text for the polite live region, set after a change. */
   status?: string
+  /**
+   * The glyph of the one-tap reaction, such as "👍". Its pill is always
+   * first, dashed and without a count while nobody has used it, so liking
+   * takes one tap. Its choice in `choices` gives the pill's value and label.
+   */
+  quick?: string
 }
