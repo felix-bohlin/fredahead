@@ -4,6 +4,11 @@
   previews, progress and errors. It doesn't upload anything itself: the app
   gets the files through `onselect` and passes their state back as `items`.
 
+  Narrower than 28rem (a phone), it's one row instead: the add tile first,
+  then square thumbnails with ✕ and progress along their bottom edge. A failed
+  thumbnail says why when tapped. It switches on its own width, not on the
+  pointer, so an iPad still gets the drop zone.
+
   Upstream-shaped for Open Props UI (see felix-bohlin/ui#441).
 -->
 <script lang="ts">
@@ -23,8 +28,13 @@
     onselect,
     onremove,
     class: className,
+    id,
     ...rest
   }: Props = $props()
+
+  // Ids for each failed thumbnail's message, the same on the server and client.
+  const uid = $props.id()
+  const base = $derived(id ?? uid)
 
   let dragging = $state(false)
 
@@ -65,7 +75,8 @@
   }
 </script>
 
-<div class={["ui-file-upload", className]} {...rest}>
+<div class={["ui-file-upload", className]} {id} {...rest}>
+  <div class="ui-file-upload-body">
   <label
     class={["ui-file-upload-zone", { "ui-dragging": dragging }]}
     {ondragover}
@@ -74,6 +85,9 @@
   >
     <input class="ui-sr-only" type="file" {accept} {multiple} {disabled} {name} {onchange} />
     <span class="ui-button ui-outlined">{label}</span>
+    <svg class="ui-file-upload-add" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z" />
+    </svg>
     {#if description}
       <span class="ui-file-upload-description">{description}</span>
     {/if}
@@ -102,7 +116,15 @@
             </div>
           {/if}
           {#if item.message}
-            <span class="ui-file-upload-message">{item.message}</span>
+            <!-- Inline in the wide layout; in the row, the failed thumbnail
+                 opens it (it's a popover, so the scrolling row can't clip it). -->
+            <button
+              type="button"
+              class="ui-file-upload-why"
+              popovertarget="{base}-why-{item.id}"
+              aria-label={item.message}
+            ></button>
+            <span class="ui-file-upload-message" id="{base}-why-{item.id}" popover>{item.message}</span>
           {/if}
           {#if onremove}
             <button
@@ -120,6 +142,7 @@
       {/each}
     </ul>
   {/if}
+  </div>
   <!-- One polite region for the whole list (e.g. "2 files failed"), always
        present so changes are announced. -->
   <span class="ui-sr-only" role="status">{status}</span>
