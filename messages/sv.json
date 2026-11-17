@@ -783,18 +783,17 @@
   "poll_results": "Resultat: {question}",
   "poll_results_short": "Resultat",
   "poll_your_vote": "din röst",
-  "poll_option_result": [
+  "poll_option_value": [
     {
       "declarations": [
         "input count",
-        "input option",
         "input percent",
         "local countPlural = count: plural"
       ],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "{option}: {percent} %, 1 röst",
-        "countPlural=other": "{option}: {percent} %, {count} röster"
+        "countPlural=one": "{percent} %, 1 röst",
+        "countPlural=other": "{percent} %, {count} röster"
       }
     }
   ],

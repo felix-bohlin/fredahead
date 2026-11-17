@@ -73,8 +73,19 @@
         {@const friends = friendsOf(option.id)}
         {@const voters = poll.voters[option.id] ?? []}
         <li data-leading={option.leading ? "" : undefined}>
+          <!-- The row is the bar: a Meter under the option, its name. -->
+          <div class="fh-poll-row">
+          <meter
+            class="ui-meter"
+            min="0"
+            max="100"
+            value={option.percent}
+            style:--_value={option.percent / 100}
+            aria-labelledby="{resultsId}-o{option.id}"
+            aria-valuetext={m.poll_option_value({ percent: option.percent, count: option.votes })}
+          ></meter>
           <div class="fh-poll-option">
-            <span class="fh-poll-label">
+            <span class="fh-poll-label" id="{resultsId}-o{option.id}">
               {option.label}
               {#if poll.mine === option.id}<span class="fh-poll-mine">✓ {m.poll_your_vote()}</span>{/if}
             </span>
@@ -88,11 +99,10 @@
             {/if}
             <span class="fh-poll-percent" aria-hidden="true">{option.percent} %</span>
           </div>
-          <span class="fh-poll-bar" aria-hidden="true"><span style:inline-size="{option.percent}%"></span></span>
-          <span class="ui-sr-only">
-            {m.poll_option_result({ option: option.label, percent: option.percent, count: option.votes })}.
-            {#if friends.length && !unfolded}{m.poll_friends_picked({ names: names(friends) })}{/if}
-          </span>
+          </div>
+          {#if friends.length && !unfolded}
+            <span class="ui-sr-only">{m.poll_friends_picked({ names: names(friends) })}</span>
+          {/if}
           {#if unfolded}
             {@const friendsPercent = poll.split.friends.percent[option.id] ?? 0}
             {@const restPercent = poll.split.rest.percent[option.id] ?? 0}

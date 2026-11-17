@@ -443,41 +443,59 @@
     flex: none;
   }
 
-  /* One bar an option, drawn like OPUI's Progress (a Meter, once OPUI has
-     one: docs/opui-log.md). The winner is solid, the rest softer. */
-  .fh-poll-bar {
-    background-color: var(--ui-track-bg-color, var(--ui-surface-tonal));
-    block-size: 0.5rem;
-    border-radius: var(--ui-radius);
-    display: block;
-    outline: var(--ui-border-width, 1px) solid var(--ui-field-border-color);
-    overflow: hidden;
+  /* The row is the bar (picked on the phase 2 prototype): the option's
+     Meter (opui-next) fills the row under its label, faces and percent.
+     The winner is stronger, the rest softer. */
+  .fh-poll-row {
+    display: grid;
 
-    & > span {
-      /* oklab: oklch would swing the hue on its way to the track's. */
-      background-color: color-mix(in oklab, var(--ui-primary) 45%, transparent);
-      block-size: 100%;
-      display: block;
-      transition: inline-size calc(0.6s * var(--ui-motion, 1)) ease-out;
+    & > * {
+      grid-area: 1 / 1;
     }
-  }
 
-  /* Not in forced colors: this rule outranks the one below, and a
-     background there is forced to Canvas, so the winner's bar went blank. */
-  @media not (forced-colors: active) {
-    .fh-poll-results li[data-leading] .fh-poll-bar > span {
-      background-color: var(--ui-primary);
+    & > meter.ui-meter {
+      /* oklab: oklch would swing the hue on its way to the surface. */
+      --_accent: color-mix(in oklab, var(--ui-primary) 22%, var(--ui-surface));
+      --_block-size: 100%;
+      --_border-color: var(--ui-field-border-color);
+      --_radius: var(--ui-radius);
+      --_track-bg-color: var(--ui-surface);
+
+      border-width: calc(var(--ui-border-width, 1px) * 2);
     }
-  }
 
-  @media (forced-colors: active) {
-    .fh-poll-bar {
-      outline-color: CanvasText;
+    /* Positioned, so it paints above the meter's own positioned parts. */
+    & > .fh-poll-option {
+      min-block-size: 2.75rem;
+      padding: var(--ui-space-1, 0.25rem) var(--ui-space-3, 0.75rem);
+      position: relative;
+    }
 
-      & > span {
-        background-color: SelectedItem;
+    /* Text over a SelectedItem fill can be unreadable, so in forced colors
+       the meter is a bar under the row again. */
+    @media (forced-colors: active) {
+      gap: var(--ui-space-1, 0.25rem);
+
+      & > * {
+        grid-area: auto;
+      }
+
+      & > meter.ui-meter {
+        --_block-size: 0.75rem;
+
+        border-width: var(--ui-border-width, 1px);
+        grid-row: 2;
+      }
+
+      & > .fh-poll-option {
+        min-block-size: 0;
+        padding: 0;
       }
     }
+  }
+
+  .fh-poll-results li[data-leading] meter.ui-meter {
+    --_accent: color-mix(in oklab, var(--ui-primary) 45%, var(--ui-surface));
   }
 
   /* "Vem röstade vad?" unfolded: under each bar, its split and its people,

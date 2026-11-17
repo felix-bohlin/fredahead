@@ -792,18 +792,17 @@
   "poll_results": "Results: {question}",
   "poll_results_short": "Results",
   "poll_your_vote": "your vote",
-  "poll_option_result": [
+  "poll_option_value": [
     {
       "declarations": [
         "input count",
-        "input option",
         "input percent",
         "local countPlural = count: plural"
       ],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "{option}: {percent} %, 1 vote",
-        "countPlural=other": "{option}: {percent} %, {count} votes"
+        "countPlural=one": "{percent} %, 1 vote",
+        "countPlural=other": "{percent} %, {count} votes"
       }
     }
   ],

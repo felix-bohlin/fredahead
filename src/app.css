@@ -13,6 +13,7 @@
 @import "./lib/opui-next/css/empty-state.css";
 @import "./lib/opui-next/css/load-more.css";
 @import "./lib/opui-next/css/skeleton.css";
+@import "./lib/opui-next/css/meter.css";
 @import "./lib/opui-next/css/popover.css";
 /* App-level styles live in their own layer after OPUI's utils. */
 @import "./lib/styles/app.css";

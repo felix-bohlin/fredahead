@@ -75,12 +75,12 @@ test("make a poll, vote once, see the results", async ({ browser }) => {
     .check()
   await pollPost(hugo.page).getByRole("button", { name: "Rösta" }).click()
   await expect(pollPost(hugo.page)).toContainText("2 röster")
+  // Each option's row is a meter named by the option.
   await expect(
     pollPost(hugo.page)
       .getByRole("list", { name: /Resultat/ })
-      .getByRole("listitem")
-      .filter({ hasText: /Prinsesstårta: 50 %/ }),
-  ).toBeVisible()
+      .getByRole("meter", { name: "Prinsesstårta" }),
+  ).toHaveAttribute("aria-valuetext", "50 %, 1 röst")
 
   // Who voted what: unfolds in the post, each option with its people.
   const details = pollPost(hugo.page).getByRole("button", {
