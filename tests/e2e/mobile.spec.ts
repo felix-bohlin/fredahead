@@ -3,7 +3,7 @@
  * "iphone" (iPhone 15, WebKit, which isn't installed in every dev sandbox).
  * Uses the `page` fixture so the device emulation applies.
  */
-import { expect, test } from "@playwright/test"
+import { expect, type Page, test, type TestInfo } from "@playwright/test"
 import { adminLink, toast, visit } from "./helpers.ts"
 
 const PAGES = [
@@ -16,15 +16,28 @@ const PAGES = [
   "/leaderboard",
 ]
 
-test("the menu, a post with a reaction, the shoutbox sheet, and no sideways scrolling", async ({
-  page,
-}, info) => {
-  const username = `mob_${info.project.name}`.slice(0, 20)
-  const name = info.project.name === "iphone" ? "Iris Ifon" : "Pia Pixel"
-  const first = name.split(" ")[0]
+/** Logs a fresh member in on this project's phone; returns their name and first name. */
+async function phoneLogin(
+  page: Page,
+  info: TestInfo,
+  prefix: string,
+  names: { iphone: string; phone: string },
+) {
+  const username = `${prefix}_${info.project.name}`.slice(0, 20)
+  const name = info.project.name === "iphone" ? names.iphone : names.phone
   await page.goto(adminLink(username, name))
   await page.getByRole("button", { name: `Logga in som ${name}` }).click()
   await expect(page).toHaveURL(/\/settings\/security/)
+  return { name, first: name.split(" ")[0] }
+}
+
+test("the tab bar, the Du sheet, and a post with a reaction", async ({
+  page,
+}, info) => {
+  const { name, first } = await phoneLogin(page, info, "mob", {
+    iphone: "Iris Ifon",
+    phone: "Pia Pixel",
+  })
 
   // The main places are a tab bar at the bottom, in thumb reach.
   await visit(page, "/")
@@ -66,16 +79,27 @@ test("the menu, a post with a reaction, the shoutbox sheet, and no sideways scro
     "aria-pressed",
     "true",
   )
+})
+
+test("the shoutbox sheet fits a short screen and closes on a tap outside", async ({
+  page,
+}, info) => {
+  const { first } = await phoneLogin(page, info, "mobsh", {
+    iphone: "Ines Ifon",
+    phone: "Petra Pixel",
+  })
+  await visit(page, "/")
 
   // The shoutbox opens as a sheet from the bottom, from the header's 📣.
   // On a short screen: an iPhone with the browser's bars showing is about
   // 375 × 600, where a full log once pushed the form out of the sheet.
-  const screen = page.viewportSize()!
   await page.setViewportSize({ width: 375, height: 600 })
   await page.getByRole("link", { name: /Megafonen/ }).click()
   const sheet = page.getByRole("dialog", { name: /Megafonen/ })
   await expect(sheet).toBeVisible()
-  const shout = `Tjena från ${first}!`
+  // Unique per run, so a retry against the same database matches only its own.
+  const run = Date.now().toString(36)
+  const shout = `Tjena från ${first}! (${run})`
   await sheet.getByRole("textbox", { name: "Skriv i Megafonen" }).fill(shout)
   await sheet.getByRole("button", { name: "Shouta!" }).click()
   await expect(sheet.getByText(shout)).toBeVisible()
@@ -84,7 +108,7 @@ test("the menu, a post with a reaction, the shoutbox sheet, and no sideways scro
   // (Long shouts, 1.5 s apart: Megafonen has a cooldown.)
   for (let i = 1; i <= 3; i++) {
     await page.waitForTimeout(1600)
-    const long = `Rad ${i}: ${"bla ".repeat(70)}`.trim()
+    const long = `Rad ${i} (${run}): ${"bla ".repeat(70)}`.trim()
     await sheet.getByRole("textbox", { name: "Skriv i Megafonen" }).fill(long)
     await sheet.getByRole("button", { name: "Shouta!" }).click()
     await expect(sheet.getByText(long)).toBeVisible()
@@ -113,9 +137,13 @@ test("the menu, a post with a reaction, the shoutbox sheet, and no sideways scro
   await expect(sheet).toBeVisible()
   await page.mouse.click(20, 20)
   await expect(sheet).toBeHidden()
+})
 
-  await page.setViewportSize(screen)
-
+test("no page scrolls sideways", async ({ page }, info) => {
+  await phoneLogin(page, info, "mobw", {
+    iphone: "Ivar Ifon",
+    phone: "Pelle Pixel",
+  })
   // Nothing is wider than the screen.
   for (const path of PAGES) {
     await page.goto(path)
@@ -141,16 +169,20 @@ test("an open chat fits the screen: the messages scroll, not the page", async ({
   // first, and each bubble has hidden text of ours (the delete label).
   await visit(page, `/messages/${peer}`)
   const origin = new URL(page.url()).origin
+  // Unique per run, so a retry against the same database matches only its own.
+  const run = Date.now().toString(36)
   for (let i = 1; i <= 20; i++) {
     const response = await page.request.post(`/messages/${peer}?/send`, {
-      form: { body: `Rad ${i}` },
+      form: { body: `Rad ${i} (${run})` },
       headers: { origin, "x-sveltekit-action": "true" },
     })
     expect(response.ok()).toBe(true)
   }
   await visit(page, `/messages/${peer}`)
   const thread = page.locator(".fh-chat-scroll")
-  await expect(thread.getByText("Rad 20", { exact: true })).toBeVisible()
+  await expect(
+    thread.getByText(`Rad 20 (${run})`, { exact: true }),
+  ).toBeVisible()
   expect(
     await thread.evaluate((box) => box.scrollHeight - box.clientHeight),
     "the thread has something to scroll",
@@ -206,14 +238,16 @@ test("the sticky header doesn't cover what the browser scrolls to", async ({
   await visit(page, "/")
   // Enough posts that the newest one can scroll up to the header.
   const posts = page.locator('article[id^="s-"]')
+  // Unique per run, so a retry against the same database matches only its own.
+  const run = `${info.project.name}, ${Date.now().toString(36)}`
   for (let i = 1; i <= 4; i++) {
-    const words = `Rubrik ${i} (${info.project.name})`
+    const words = `Rubrik ${i} (${run})`
     await page.getByLabel("Vad händer, Hedda?").fill(words)
     await page.getByRole("button", { name: "Posta" }).click()
     await expect(posts.filter({ hasText: words })).toBeVisible()
   }
   const id = await posts
-    .filter({ hasText: `Rubrik 4 (${info.project.name})` })
+    .filter({ hasText: `Rubrik 4 (${run})` })
     .getAttribute("id")
 
   // How far below the header's bottom edge an element's top is (negative: under it).
