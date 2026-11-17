@@ -154,6 +154,7 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 - Checked: confirmed: no gesture code. Not tried on a device.
 - Suggestion: treat the swipe as one more close request, not a new option. It works where `closedby` allows closing and does nothing with `closedby="none"`, and it closes through `requestClose()`, so a `cancel` listener can still stop it. The grab handle is a CSS pseudo-element, not a part: the close button stays the accessible control. Block sides only. A feature for after 6.0, to try on real phones first.
 - Decided (17 Nov, [prototype](https://claude.ai/artifact/RtcScPKYFJusMWt1FDSzmy#drawer-a), variant A): you drag the grab handle or the title row. The content scrolls on its own and never moves the sheet, and there's no half-height stop.
+- PR: [ui#455](https://github.com/felix-bohlin/ui/pull/455) (17 Nov): `opui-css/elements/drawer-swipe.js`, which the components import. A touch on the handle or header drags the drawer; past a quarter of its size or with a flick it closes through `requestClose()`, otherwise it settles back. The handle is a border drawn on touch screens, and `closedby="none"` turns both off. Checked in Chromium with CDP touches, not yet on a phone.
 
 #### 🟠 No full-screen photo viewer: Carousel always crops, and Dialog has no full-screen variant
 
