@@ -78,11 +78,19 @@ test("react and comment with JavaScript; who reacted; owners tidy up", async ({
   const liked = annaBar.getByRole("button", { name: "Gilla, 2" })
   await expect(liked).toHaveAttribute("aria-pressed", "true")
   await expect(liked).toBeFocused()
+  // The pill changes at once, but a press while it's saved is ignored: the
+  // next one waits for the announcement that it's saved.
+  await expect(annaBar.getByRole("status")).toHaveText(
+    "Du reagerade med gilla.",
+  )
   // And back: Erik's like keeps the pill, and focus stays on it.
   await anna.page.keyboard.press("Enter")
   const unliked = annaBar.getByRole("button", { name: "Gilla, 1" })
   await expect(unliked).toHaveAttribute("aria-pressed", "false")
   await expect(unliked).toBeFocused()
+  await expect(annaBar.getByRole("status")).toHaveText(
+    "Reaktionen gilla är borttagen.",
+  )
 
   // A comment (the field waits behind 💬 in the feed), and a reaction on it.
   await post.getByRole("button", { name: "Skriv en kommentar" }).click()

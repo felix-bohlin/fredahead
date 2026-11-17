@@ -64,7 +64,12 @@ test("the tab bar, the Du sheet, and a post with a reaction", async ({
   await expect(page).toHaveURL("/leaderboard")
   await expect(du).toBeHidden()
 
-  // A post, and a reaction from the picker.
+  // A post, and a reaction from the picker. With reduced motion: Playwright's
+  // WebKit scrolls a picker item into view smoothly, then focuses it on
+  // mousedown (Safari doesn't). When the item ends up in the sticky header's
+  // scroll padding, that focus scrolls the page again, the mouseup lands on
+  // something else and the tap is lost. Reduced motion makes scrolls instant.
+  await page.emulateMedia({ reducedMotion: "reduce" })
   await visit(page, "/")
   const words = `Från telefonen (${info.project.name}, ${Date.now()})`
   await page.getByLabel(`Vad händer, ${first}?`).fill(words)
@@ -204,10 +209,14 @@ test("without a network, pages say so (and come back)", async ({
   await page.getByRole("button", { name: "Logga in som Olle Offline" }).click()
   await expect(page).toHaveURL(/\/settings\/security/)
   await visit(page, "/")
-  // The service worker installs on the first visit and takes over.
+  // The service worker installs on the first visit and takes over. A page
+  // that began loading before it was active, and appeared after it claimed
+  // its pages, stays without it: load that one again.
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready
   })
+  if (!(await page.evaluate(() => Boolean(navigator.serviceWorker.controller))))
+    await visit(page, "/")
   await expect
     .poll(() =>
       page.evaluate(() => Boolean(navigator.serviceWorker.controller)),
