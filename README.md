@@ -42,8 +42,9 @@ as a birthday present. Also a real-world stress test of
 | PR previews | `https://pr-<n>.fredahead.party`               | D1 `fredahead-preview`, R2 `fredahead-media-preview`                         |
 | Local       | `pnpm dev` (`:5173`), `pnpm preview` (`:8787`) | Local D1/R2 in `.wrangler/` (wrangler env `dev`)                             |
 
-- Pushes to `main` deploy production (`.github/workflows/deploy.yml`). Pull
-  requests get a Worker Preview (`preview.yml`) and a comment with its URL.
+- Pushes to `main` deploy production (`.github/workflows/deploy.yml`) once CI
+  passes on them. Pull requests get a Worker Preview (`preview.yml`) and a
+  comment with its URL.
 - `fredahead.felix-bohlin.workers.dev` redirects to https://fredahead.party.
 - Both workflows need the GitHub secrets `CLOUDFLARE_API_TOKEN` (Workers, R2
   and D1 edit) and `CLOUDFLARE_ACCOUNT_ID`. D1 and R2 are created by name on

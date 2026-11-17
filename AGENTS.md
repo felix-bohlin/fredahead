@@ -4,6 +4,8 @@
 
 Work directly on `main`: commit there and push to `origin main`. Don't create feature branches or pull requests, even if the session started on a `claude/...` branch. This holds until the repo owner says otherwise.
 
+Push once, when the session's work is done, not after each commit: every push to `main` runs CI and a deploy on the account's Actions minutes.
+
 ## OPUI upstream log
 
 Fredahead doubles as a stress test of Open Props UI (`opui-css`), and [`docs/opui-log.md`](docs/opui-log.md) is the log of what it teaches. Whenever you learn something that could go upstream (a bug, a gap, a workaround, a component or fix worth porting), in the same session:

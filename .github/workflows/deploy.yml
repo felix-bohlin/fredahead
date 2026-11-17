@@ -1,8 +1,11 @@
 name: Deploy
 
-# Production: every push to main deploys https://fredahead.party.
+# Production: every push to main deploys https://fredahead.party once CI
+# passes on it.
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -22,20 +25,33 @@ defaults:
 
 jobs:
   deploy:
+    # Only CI runs for pushes to this repository: a pull request from a fork
+    # can have a branch named main too.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     environment:
       name: production
       url: https://fredahead.party
     steps:
+      # The commit CI tested, not whatever main points at by now.
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check
-      - run: pnpm test
+      # CI has checked and tested this commit; a deploy by hand does it here.
+      - if: github.event_name == 'workflow_dispatch'
+        run: pnpm check
+      - if: github.event_name == 'workflow_dispatch'
+        run: pnpm test
       - run: pnpm build
 
       # Idempotent: creates the database and bucket on the very first deploy.

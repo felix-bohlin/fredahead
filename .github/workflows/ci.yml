@@ -17,8 +17,41 @@ defaults:
 jobs:
   check:
     runs-on: ubuntu-latest
+    outputs:
+      drill: ${{ steps.changes.outputs.drill }}
+      e2e: ${{ steps.changes.outputs.e2e }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      # A push that only changes docs skips the e2e tests (`pnpm test` still
+      # reads docs/opui-log.md). The restore drill runs when something it
+      # depends on changes; the weekly backup drills production either way.
+      # Without a base to compare with (a new branch, a force push), both run.
+      - name: List what the change touches
+        id: changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "e2e=true" >> "$GITHUB_OUTPUT"
+            echo "drill=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=$(git diff --name-only "$BASE" HEAD)
+          printf '%s\n' "$changed"
+          if printf '%s\n' "$changed" | grep -qvE '^(docs/|\.claude/|[^/]+\.md$)'; then
+            echo "e2e=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Only docs changed, so the e2e tests are skipped"
+            echo "e2e=false" >> "$GITHUB_OUTPUT"
+          fi
+          if printf '%s\n' "$changed" | grep -qE '^(\.github/workflows/ci\.yml|drizzle/|package\.json|pnpm-lock\.yaml|scripts/(restore-drill|sql-dump)\.ts|src/lib/server/db/|wrangler\.jsonc)'; then
+            echo "drill=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "drill=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -33,8 +66,15 @@ jobs:
       # The cron Worker bundles on its own (deployed from main only).
       - run: pnpm exec wrangler deploy --dry-run -c workers/cron/wrangler.jsonc --outdir .wrangler/cron-dry-run
 
+  # After `check`, so a push that fails it, or that the next push replaces
+  # within a few minutes, doesn't pay for the e2e run too.
   e2e:
+    needs: check
+    if: needs.check.outputs.e2e == 'true'
     runs-on: ubuntu-latest
+    # The image has the browsers and system libraries of the Playwright
+    # version in its name: keep it in step with @playwright/test.
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -45,14 +85,17 @@ jobs:
       - run: pnpm install --frozen-lockfile
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
-      - name: Install Chromium and WebKit for Playwright
-        run: pnpm exec playwright install --with-deps chromium webkit
+      # Finds them in the image, and only downloads when @playwright/test has
+      # moved on from the image's version.
+      - name: Make sure Playwright has Chromium and WebKit
+        run: pnpm exec playwright install chromium webkit
       # Builds, then runs the real Worker (wrangler dev) on a fresh local D1.
       - run: pnpm test:e2e
-      # Every PR proves a backup restores: export the database the e2e tests
-      # filled (`d1 export` only reads the default local state) and run the
-      # drill on it, as the weekly backup does with production's.
+      # Proves a backup restores: export the database the e2e tests filled
+      # (`d1 export` only reads the default local state) and run the drill on
+      # it, as the weekly backup does with production's.
       - name: Restore drill on the e2e database
+        if: needs.check.outputs.drill == 'true'
         run: |
           rm -rf .wrangler/state && cp -r .wrangler/e2e .wrangler/state
           pnpm exec wrangler d1 export DB --local --env dev --output e2e-backup.sql
