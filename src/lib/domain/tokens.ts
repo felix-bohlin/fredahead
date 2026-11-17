@@ -18,6 +18,15 @@ export async function sha256Hex(text: string): Promise<string> {
     .join("")
 }
 
+/**
+ * What a passphrase-guarded login link stores: the passphrase hashed with
+ * the link's own token, which the database never has. Spaces around the
+ * passphrase don't count (phone keyboards add them).
+ */
+export function passphraseHash(token: string, passphrase: string) {
+  return sha256Hex(`${token}\n${passphrase.trim()}`)
+}
+
 export function toBase64Url(bytes: Uint8Array): string {
   let binary = ""
   for (const byte of bytes) binary += String.fromCharCode(byte)

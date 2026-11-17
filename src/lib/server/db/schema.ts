@@ -255,6 +255,14 @@ export const adminLoginLinks = sqliteTable("admin_login_links", {
   createdAt: integer("created_at").notNull(),
   expiresAt: integer("expires_at").notNull(),
   usedAt: integer("used_at"),
+  /**
+   * For links that land where others can read them (the workflow's run
+   * summary): the hash of the token and a passphrase, which using the link
+   * asks for. Null: no passphrase.
+   */
+  passphraseHash: text("passphrase_hash"),
+  /** Wrong passphrases so far; the last allowed one uses the link up. */
+  failedAttempts: integer("failed_attempts").notNull().default(0),
 })
 
 export const invites = sqliteTable(

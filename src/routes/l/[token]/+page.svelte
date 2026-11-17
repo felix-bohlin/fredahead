@@ -1,10 +1,12 @@
 <script lang="ts">
-  import { Button, Callout, CalloutContent, Card, CardContent, CardHeader } from "opui-css/svelte"
+  import { Button, Callout, CalloutContent, Card, CardContent, CardHeader, TextField } from "opui-css/svelte"
   import { m } from "#lib/paraglide/messages.js"
 
   let { data, form } = $props()
 
-  const status = $derived(form?.problem ?? data.status)
+  // A wrong passphrase keeps the form; any other problem replaces it.
+  const wrong = $derived(form?.problem === "passphrase")
+  const status = $derived(form?.problem && !wrong ? form.problem : data.status)
 </script>
 
 <svelte:head>
@@ -17,7 +19,18 @@
     <CardContent>
       {#if status === "ok" && data.displayName}
         <p>{m.admin_link_lead({ name: data.displayName })}</p>
-        <form method="post">
+        <form method="post" class="ui-form">
+          {#if data.needsPassphrase}
+            <TextField
+              label={m.admin_link_passphrase()}
+              name="passphrase"
+              type="password"
+              autocomplete="current-password"
+              required
+              error={wrong}
+              bottom={wrong ? m.admin_link_passphrase_wrong({ left: form?.triesLeft ?? 0 }) : m.admin_link_passphrase_hint()}
+            />
+          {/if}
           <Button type="submit" variant="filled" color="primary">
             {m.admin_link_button({ name: data.displayName })}
           </Button>

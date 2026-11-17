@@ -156,6 +156,28 @@ test("admins make login links for members (Select + Copy)", async ({
   await other.close()
 })
 
+test("a link from the workflow asks for the passphrase", async ({ page }) => {
+  const retry = test.info().retry
+  const link = adminLink(
+    retry ? `phrase_e2e_r${retry}` : "phrase_e2e",
+    "Fras Testsson",
+    { passphrase: "korv med bröd" },
+  )
+  await visit(page, link)
+  const field = page.getByLabel("Lösenfras")
+  await expect(field).toBeVisible()
+
+  await field.fill("korv")
+  await page.getByRole("button", { name: "Logga in som Fras Testsson" }).click()
+  await expect(
+    page.getByText("Nope, fel lösenfras. 4 försök kvar, sen är länken slut."),
+  ).toBeVisible()
+
+  await page.getByLabel("Lösenfras").fill("korv med bröd")
+  await page.getByRole("button", { name: "Logga in som Fras Testsson" }).click()
+  await expect(page).toHaveURL(/\/settings\/security\?new=1$/)
+})
+
 test("members can't open admin pages", async ({ page }) => {
   await visit(page, adminLink("plain_admin_check"))
   await page.getByRole("button", { name: /Logga in som/ }).click()

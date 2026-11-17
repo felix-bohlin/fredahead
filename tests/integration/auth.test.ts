@@ -8,13 +8,18 @@ import {
   it,
 } from "vite-plus/test"
 import { DAY, HOUR } from "../../src/lib/domain/time.ts"
-import { randomToken, sha256Hex } from "../../src/lib/domain/tokens.ts"
+import {
+  passphraseHash,
+  randomToken,
+  sha256Hex,
+} from "../../src/lib/domain/tokens.ts"
 import {
   checkSession,
   clearSessionCache,
 } from "../../src/lib/server/auth/session.ts"
 import {
   activities,
+  adminLoginLinks,
   credentials,
   invites,
   notifications,
@@ -274,6 +279,7 @@ describe("admin login links", () => {
     expect(await adminLinkInfo(env.db, token, now)).toEqual({
       status: "ok",
       displayName: "Anna",
+      needsPassphrase: false,
     })
     const first = await consumeAdminLink(env.db, {
       token,
@@ -301,6 +307,64 @@ describe("admin login links", () => {
         now: now + DAY,
       }),
     ).toEqual({ ok: false, problem: "expired" })
+  })
+
+  // The workflow's links (in a run summary anyone can read) carry one.
+  async function guardedLink(passphrase: string) {
+    const anna = await makeUser(env.db, { displayName: "Anna" })
+    const token = await createAdminLink(env.db, {
+      userId: anna,
+      createdBy: null,
+      now,
+    })
+    await env.db
+      .update(adminLoginLinks)
+      .set({ passphraseHash: await passphraseHash(token, passphrase) })
+      .where(eq(adminLoginLinks.tokenHash, await sha256Hex(token)))
+    return token
+  }
+
+  it("ask for their passphrase when they have one", async () => {
+    const token = await guardedLink("korv med bröd")
+    expect((await adminLinkInfo(env.db, token, now)).needsPassphrase).toBe(true)
+    const use = (passphrase: string | null) =>
+      consumeAdminLink(env.db, { token, passphrase, uaLabel: null, now })
+
+    // An empty field isn't a try; a wrong passphrase is.
+    expect(await use(null)).toEqual({
+      ok: false,
+      problem: "passphrase",
+      triesLeft: 5,
+    })
+    expect(await use("korv")).toEqual({
+      ok: false,
+      problem: "passphrase",
+      triesLeft: 4,
+    })
+    // Spaces around it don't count.
+    const right = await use("  korv med bröd ")
+    expect(right.ok).toBe(true)
+    if (right.ok)
+      expect((await checkSession(env.db, right.token, now + 1)).status).toBe(
+        "valid",
+      )
+    expect(await use("korv med bröd")).toEqual({ ok: false, problem: "used" })
+  })
+
+  it("are used up by the fifth wrong passphrase", async () => {
+    const token = await guardedLink("korv med bröd")
+    const use = (passphrase: string) =>
+      consumeAdminLink(env.db, { token, passphrase, uaLabel: null, now })
+    for (const left of [4, 3, 2, 1])
+      expect(await use("gissning")).toEqual({
+        ok: false,
+        problem: "passphrase",
+        triesLeft: left,
+      })
+    expect(await use("gissning")).toEqual({ ok: false, problem: "used" })
+    // Even the right one is too late now.
+    expect(await use("korv med bröd")).toEqual({ ok: false, problem: "used" })
+    expect((await adminLinkInfo(env.db, token, now)).status).toBe("used")
   })
 
   it("don't work for deleted accounts", async () => {

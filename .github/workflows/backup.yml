@@ -60,5 +60,15 @@ jobs:
           grep -q old-json-90-days <<<"$rules" \
             || pnpm exec wrangler r2 bucket lifecycle add fredahead-backups old-json-90-days d1/ --expire-days 90 --force
 
+      # The report counts production's rows, and a failed import quotes
+      # wrangler, which can quote rows: it goes to R2 next to the export, and
+      # the run summary (public in a public repo) only says how it went.
       - name: Restore drill
-        run: node scripts/restore-drill.ts "fredahead-$DAY.sql" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          status=0
+          node scripts/restore-drill.ts "fredahead-$DAY.sql" > "drill-$DAY.md" || status=$?
+          pnpm exec wrangler r2 object put "fredahead-backups/sql/fredahead-$DAY.drill.md" \
+            --file "drill-$DAY.md" --content-type "text/markdown; charset=utf-8" --remote
+          if [ "$status" = 0 ]; then result=passed; else result=failed; fi
+          echo "Restore drill $result. The report is in R2: \`fredahead-backups/sql/fredahead-$DAY.drill.md\`." >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"

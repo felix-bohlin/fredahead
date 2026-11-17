@@ -7,15 +7,16 @@
  * WebAuthn verification happens in the routes; these functions receive the
  * already-verified credential, which keeps them testable against a real D1.
  */
-import { and, desc, eq, sql } from "drizzle-orm"
+import { and, desc, eq, isNull, sql } from "drizzle-orm"
 import { newId } from "#lib/domain/ids.ts"
 import {
+  ADMIN_LINK_TRIES,
   ADMIN_LINK_TTL_MS,
   type OneTimeStatus,
   oneTimeStatus,
 } from "#lib/domain/one-time.ts"
 import { DAY } from "#lib/domain/time.ts"
-import { randomToken, sha256Hex } from "#lib/domain/tokens.ts"
+import { passphraseHash, randomToken, sha256Hex } from "#lib/domain/tokens.ts"
 import {
   normalizeDisplayName,
   normalizeUsername,
@@ -290,6 +291,7 @@ export async function adminLinkInfo(db: Db, token: string, now: number) {
     .select({
       usedAt: adminLoginLinks.usedAt,
       expiresAt: adminLoginLinks.expiresAt,
+      passphraseHash: adminLoginLinks.passphraseHash,
       displayName: users.displayName,
       userStatus: users.status,
     })
@@ -303,15 +305,22 @@ export async function adminLinkInfo(db: Db, token: string, now: number) {
         ? ("unknown" as const)
         : status,
     displayName: row?.displayName ?? null,
+    needsPassphrase: row?.passphraseHash != null,
   }
 }
 
 export async function consumeAdminLink(
   db: Db,
-  input: { token: string; uaLabel: string | null; now: number },
+  input: {
+    token: string
+    passphrase?: string | null
+    uaLabel: string | null
+    now: number
+  },
 ): Promise<
   | { ok: true; userId: number; token: string; locale: "sv" | "en" }
   | { ok: false; problem: OneTimeStatus }
+  | { ok: false; problem: "passphrase"; triesLeft: number }
 > {
   const { now } = input
   const tokenHash = await sha256Hex(input.token)
@@ -321,6 +330,43 @@ export async function consumeAdminLink(
     .where(eq(adminLoginLinks.tokenHash, tokenHash))
   const status = oneTimeStatus(link ?? null, now)
   if (status !== "ok") return { ok: false, problem: status }
+
+  if (link.passphraseHash !== null) {
+    const given = input.passphrase?.trim() ?? ""
+    // An empty field isn't a try.
+    if (!given)
+      return {
+        ok: false,
+        problem: "passphrase",
+        triesLeft: ADMIN_LINK_TRIES - link.failedAttempts,
+      }
+    if ((await passphraseHash(input.token, given)) !== link.passphraseHash) {
+      // Counted in one statement, so parallel guesses can't share a try; the
+      // last allowed one uses the link up.
+      const [after] = await db
+        .update(adminLoginLinks)
+        .set({
+          failedAttempts: sql`${adminLoginLinks.failedAttempts} + 1`,
+          usedAt: sql`CASE WHEN ${adminLoginLinks.failedAttempts} + 1 >= ${ADMIN_LINK_TRIES} THEN ${now} ELSE NULL END`,
+        })
+        .where(
+          and(
+            eq(adminLoginLinks.tokenHash, tokenHash),
+            isNull(adminLoginLinks.usedAt),
+          ),
+        )
+        .returning({
+          failedAttempts: adminLoginLinks.failedAttempts,
+          usedAt: adminLoginLinks.usedAt,
+        })
+      if (!after || after.usedAt !== null) return { ok: false, problem: "used" }
+      return {
+        ok: false,
+        problem: "passphrase",
+        triesLeft: ADMIN_LINK_TRIES - after.failedAttempts,
+      }
+    }
+  }
 
   const session = await newSession(db, {
     userId: link.userId,

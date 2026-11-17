@@ -1,9 +1,11 @@
 name: Admin login link
 
 # Run by hand (Actions → Admin login link → Run workflow). Makes a one-time
-# login link (24 h) and puts it in this run's summary, which only people with
-# access to the private repo can see. Creates the account as an admin if the
-# username doesn't exist yet.
+# login link (24 h) and puts it in this run's summary. Anyone can read that
+# in a public repo, so the link also asks for the passphrase in the
+# ADMIN_LINK_PASSPHRASE secret (the run fails without the secret), and five
+# wrong ones use it up. Creates the account as an admin if the username
+# doesn't exist yet.
 on:
   workflow_dispatch:
     inputs:
@@ -53,6 +55,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ADMIN_LINK_PASSPHRASE: ${{ secrets.ADMIN_LINK_PASSPHRASE }}
           # Inputs via env, never interpolated into the script.
           TARGET: ${{ inputs.target }}
           USERNAME: ${{ inputs.username }}

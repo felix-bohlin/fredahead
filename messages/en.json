@@ -119,6 +119,18 @@
   "admin_link_used": "Oh no, this login link has already been used.",
   "admin_link_expired": "Bummer, this login link has expired. Ask an admin for a new one!",
   "admin_link_unknown": "Hmm, this login link doesn't exist. Check that you got the whole link!",
+  "admin_link_passphrase": "Passphrase",
+  "admin_link_passphrase_hint": "This link came from GitHub, so it wants the passphrase too. You know the one!",
+  "admin_link_passphrase_wrong": [
+    {
+      "declarations": ["input left", "local leftPlural = left: plural"],
+      "selectors": ["leftPlural"],
+      "match": {
+        "leftPlural=one": "Nope, wrong passphrase. {left} more try, then the link is used up.",
+        "leftPlural=other": "Nope, wrong passphrase. {left} more tries, then the link is used up."
+      }
+    }
+  ],
   "security_title": "Sign-in 🔑",
   "security_new_device": "You're in with a one-time link! Save a passkey on this device so you can log in yourself next time.",
   "security_passkeys": "Your passkeys",

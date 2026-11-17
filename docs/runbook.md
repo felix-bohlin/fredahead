@@ -17,7 +17,7 @@ Short answers for running the site. Commands use the repo's wrangler
 
 ## Logging in as admin
 
-- Production: run the **Admin login link** workflow (Actions tab), with target `production` and your username. The one-time link (valid 24 h) is in the run summary.
+- Production: run the **Admin login link** workflow (Actions tab), with target `production` and your username. The one-time link (valid 24 h) is in the run summary. Opening it asks for the passphrase you saved as the repository secret `ADMIN_LINK_PASSPHRASE` (Settings → Secrets and variables → Actions), since anyone can read run summaries in a public repo; the workflow fails without the secret, and five wrong passphrases use the link up.
 - Local: `pnpm admin:link --username you --name "Your Name"`.
 
 ## The birthday person and launch day
@@ -77,7 +77,7 @@ Never move media to a public R2 domain (it would bypass the Worker's request cap
 - **Weekly SQL exports** (`.github/workflows/backup.yml`, Mondays 03:41 UTC, or run it by hand from the Actions tab):
   1. `wrangler d1 export fredahead-eu --remote` (no Worker CPU involved)
   2. stored in R2 at `fredahead-backups/sql/fredahead-<date>.sql`; R2 deletes them after 26 weeks
-  3. **the restore drill**: the export is imported into a scratch database and checked (quick check, foreign keys, no missing migration, members present). The report is in the run's summary; a failed drill fails the run, and GitHub emails you.
+  3. **the restore drill**: the export is imported into a scratch database and checked (quick check, foreign keys, no missing migration, members present). The report (row counts, and on failure what wrangler said) is in R2 at `fredahead-backups/sql/fredahead-<date>.drill.md`, since it can quote production data; the run's summary only says whether it passed. A failed drill fails the run, and GitHub emails you.
   - Every PR also runs the drill on the database the end-to-end tests filled, so a schema change that breaks restores shows up before it merges.
 - **Restoring an export** (when Time Travel's 7 days aren't enough):
   1. Fetch it:

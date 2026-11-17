@@ -15,8 +15,15 @@ function run(script: string, args: string[]): string {
   )
 }
 
-/** A one-time admin login link; creates the account (as admin) if needed. */
-export function adminLink(username: string, name = username): string {
+/**
+ * A one-time admin login link; creates the account (as admin) if needed.
+ * With a passphrase, like the workflow's links, opening it asks for it.
+ */
+export function adminLink(
+  username: string,
+  name = username,
+  options: { passphrase?: string } = {},
+): string {
   const out = run("scripts/admin-link.ts", [
     "--target",
     "local",
@@ -24,6 +31,7 @@ export function adminLink(username: string, name = username): string {
     username,
     "--name",
     name,
+    ...(options.passphrase ? ["--passphrase", options.passphrase] : []),
   ])
   const link = out.match(/http:\/\/\S+\/l\/[\w-]+/)?.[0]
   if (!link) throw new Error(`no link in: ${out}`)

@@ -4,6 +4,8 @@ import { DAY, HOUR } from "./time.ts"
 export const INVITE_TTL_MS = 14 * DAY
 /** Admin-made login links (lost phone, new computer) work once, for a day. */
 export const ADMIN_LINK_TTL_MS = 24 * HOUR
+/** Wrong passphrases a login link takes before it's used up. */
+export const ADMIN_LINK_TRIES = 5
 
 export type OneTimeStatus = "ok" | "used" | "expired" | "unknown"
 

@@ -9,6 +9,12 @@
  *
  * Only the token's SHA-256 goes into the database. The link itself is printed,
  * or, in GitHub Actions, written to the run summary instead of the log.
+ *
+ * Production and preview links need a passphrase, from ADMIN_LINK_PASSPHRASE
+ * (the workflow reads the secret of that name): a run summary is public in a
+ * public repo, so the link alone mustn't be enough. Opening it asks for the
+ * passphrase; five wrong ones use the link up. `--passphrase` sets one for a
+ * local link too.
  */
 import { execFileSync } from "node:child_process"
 import { appendFileSync, mkdtempSync, writeFileSync } from "node:fs"
@@ -17,7 +23,11 @@ import { join } from "node:path"
 import { parseArgs } from "node:util"
 import { newId } from "../src/lib/domain/ids.ts"
 import { ADMIN_LINK_TTL_MS } from "../src/lib/domain/one-time.ts"
-import { randomToken, sha256Hex } from "../src/lib/domain/tokens.ts"
+import {
+  passphraseHash,
+  randomToken,
+  sha256Hex,
+} from "../src/lib/domain/tokens.ts"
 import {
   normalizeDisplayName,
   normalizeUsername,
@@ -30,6 +40,7 @@ const { values } = parseArgs({
     username: { type: "string" },
     name: { type: "string" },
     base: { type: "string" },
+    passphrase: { type: "string" },
     "persist-to": { type: "string" },
   },
 })
@@ -49,16 +60,26 @@ const displayName =
   normalizeDisplayName(values.name || username) ?? die("bad --name")
 
 const sqlString = (text: string) => `'${text.replaceAll("'", "''")}'`
+const passphrase = (
+  values.passphrase ??
+  (target === "local" ? "" : (process.env.ADMIN_LINK_PASSPHRASE ?? ""))
+).trim()
+if (target !== "local" && !passphrase)
+  die(
+    "set ADMIN_LINK_PASSPHRASE (in GitHub: the repository secret of that name): production and preview links need a passphrase",
+  )
+
 const now = Date.now()
 const token = randomToken()
 const tokenHash = await sha256Hex(token)
+const guard = passphrase ? await passphraseHash(token, passphrase) : null
 
 const sql = [
   // Creates the account only if the username is free; never changes an existing one.
   `INSERT OR IGNORE INTO users (id, username, display_name, role, status, webauthn_handle, created_at)
    VALUES (${newId(now)}, ${sqlString(username)}, ${sqlString(displayName)}, 'admin', 'active', ${sqlString(randomToken(16))}, ${now});`,
-  `INSERT INTO admin_login_links (token_hash, user_id, created_by, created_at, expires_at)
-   SELECT ${sqlString(tokenHash)}, id, NULL, ${now}, ${now + ADMIN_LINK_TTL_MS}
+  `INSERT INTO admin_login_links (token_hash, user_id, created_by, created_at, expires_at, passphrase_hash)
+   SELECT ${sqlString(tokenHash)}, id, NULL, ${now}, ${now + ADMIN_LINK_TTL_MS}, ${guard ? sqlString(guard) : "NULL"}
    FROM users WHERE username = ${sqlString(username)} AND status = 'active';`,
   `SELECT username, display_name, role, status,
      (SELECT COUNT(*) FROM admin_login_links WHERE token_hash = ${sqlString(tokenHash)}) AS links
@@ -128,8 +149,9 @@ const base =
 const link = `${base}/l/${token}`
 const about = `${user.display_name} (@${user.username}, ${user.role}) on ${target}`
 
-// Remote links go to the (private) run summary, never the log. Local links
-// are printed, also in CI, where the e2e tests read them.
+// Remote links go to the run summary, never the log, and work only with the
+// passphrase. Local links are printed, also in CI, where the e2e tests read
+// them.
 if (process.env.GITHUB_STEP_SUMMARY && target !== "local") {
   appendFileSync(
     process.env.GITHUB_STEP_SUMMARY,
@@ -138,7 +160,7 @@ if (process.env.GITHUB_STEP_SUMMARY && target !== "local") {
       "",
       base ? link : `Open \`/l/${token}\` on your pull request's preview URL.`,
       "",
-      "Works once, for 24 hours. Open it on the device you want to log in on, then save a passkey there.",
+      "Works once, for 24 hours, with the passphrase in the ADMIN_LINK_PASSPHRASE secret. Open it on the device you want to log in on, then save a passkey there.",
       "",
     ].join("\n"),
   )

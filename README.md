@@ -54,8 +54,9 @@ as a birthday present. Also a real-world stress test of
 
 - **Production / previews:** GitHub → Actions → **Admin login link** → Run
   workflow (target, username, display name for a new account). The one-time
-  link (24 h) is in the run summary. Open it on your phone, then "Spara en
-  passkey på den här enheten".
+  link (24 h) is in the run summary. Open it on your phone, enter the
+  passphrase from the `ADMIN_LINK_PASSPHRASE` secret, then "Spara en passkey
+  på den här enheten".
 - **Locally:** `pnpm dev`, then `pnpm admin:link --username you --name "You"`
   and open the printed link. `node scripts/dev-invite.ts --from you` makes an
   invite link for trying sign-up.
