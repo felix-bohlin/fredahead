@@ -197,6 +197,7 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 - Checked: `aria-pressed` is valid on a button and unstyled. `aria-checked` isn't valid on a button or a link; the Checkable example covers real checkboxes.
 - Suggestion: style `[aria-pressed="true"]` items with the check mark Checkbox draws, at the end of the row. Don't style `aria-checked`, and don't add item keys: the attribute already passes through `items`.
 - The current row in brutalist (12 Nov phone review): `--ui-selected` is the full `--ui-primary` there, so the current language is a solid primary bar, which reads as hovered or pressed more than "this one", and the start-edge bar doesn't stand out against it. A check mark would read better.
+- PR: [ui#463](https://github.com/felix-bohlin/ui/pull/463) (18 Nov): a button item with `aria-pressed="true"` gets the current item's check at the end and keeps its row color, as suggested. The current row in brutalist is left alone: since rc.3 it carries that check in every theme, so the solid fill no longer has to say "this one" by itself, and dropping it in a Menu is a theme decision for the owner.
 
 #### ⚪ No compact layout for a one-field form
 
@@ -235,6 +236,7 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 - Workaround: none needed. Fredahead's phone plan moves those items into a Drawer of its own on phones ("Du", with a Switch and a ToggleGroup), which is a different design rather than a fix.
 - Checked: by design (capped at `60dvb`, scrolls). What's missing is a sign of more below: Dialog content has scroll shadows, Menu has none.
 - Suggestion: the same scroll shadows on a Menu that overflows, and a line on the Menu page on when a Drawer fits better. No sheet mode: Fredahead's own answer was a different design.
+- PR: [ui#463](https://github.com/felix-bohlin/ui/pull/463) (18 Nov), as suggested: a menu that scrolls shows `--ui-shadow-scroll` at each edge with more beyond it (a `scroll-state` container with sticky pseudo-elements, so Chromium only for now), and the Menu page's new Long menus section says when a `block-end` Drawer fits better.
 
 #### ⚪ Button is only round when its one child is an `<svg>`
 
