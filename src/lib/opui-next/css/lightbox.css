@@ -18,7 +18,6 @@
     & > .ui-header {
       border: 0;
       justify-content: space-between;
-      touch-action: none;
     }
 
     & > .ui-content {
@@ -33,12 +32,13 @@
       margin: 0;
     }
 
-    /* One photo per view, whole. Sideways pans scroll it; a downward swipe
-       is the script's. */
+    /* One photo per view, whole. Sideways pans scroll it; the header's
+       downward swipe is the Drawer's. */
     :where(.ui-lightbox-track) {
       --_block-room: 0px;
       --_inline-room: 0px;
       --_item-size: 100%;
+      --_media-fit: contain;
 
       block-size: 100%;
       flex: 1;
@@ -67,7 +67,6 @@
         border-radius: 0;
         inline-size: 100%;
         min-block-size: 0;
-        object-fit: contain;
       }
     }
   }

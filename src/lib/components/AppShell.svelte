@@ -333,7 +333,7 @@
     >
       <!-- Dark mode as a switch row, like the "Du" sheet's: the menu stays
            open, so you see it flip. Without JavaScript, Spara posts it. -->
-      <ListItem type="switch" label={m.scheme_dark()} borderTop>
+      <ListItem choice="switch" label={m.scheme_dark()} borderTop>
         {#snippet end()}
           <SwitchInput form="fh-scheme" name="scheme" value="dark" checked={showing === "dark"} onchange={switchScheme} />
         {/snippet}
@@ -438,7 +438,7 @@
   oncancel={swallowClickThrough}
   onclose={() => (shoutsOpen = false)}
 >
-  <DrawerHeader closeLabel={m.close()}>
+  <DrawerHeader closeButton closeLabel={m.close()}>
     <DrawerTitle>📣 {m.shoutbox_title()}</DrawerTitle>
   </DrawerHeader>
   <DrawerContent>
@@ -457,7 +457,7 @@
 <!-- "Du": your account on phones and tablets, from the avatar. Everything the
      wide account Menu has, plus what the sidebar has beyond the tab bar. -->
 <Drawer id="fh-du-sheet" side="block-end" class="fh-du-sheet" oncancel={swallowClickThrough}>
-  <DrawerHeader closeLabel={m.close()}>
+  <DrawerHeader closeButton closeLabel={m.close()}>
     <DrawerTitle>{user.displayName}</DrawerTitle>
   </DrawerHeader>
   <DrawerContent>

@@ -228,7 +228,7 @@
   {/if}
 
   <Dialog id={pollId} class="fh-poll-dialog" closedby="any" onkeydown={nextOnEnter}>
-    <DialogHeader closeLabel={m.close()}>
+    <DialogHeader closeButton closeLabel={m.close()}>
       <DialogTitle>📊 {m.poll_make()}</DialogTitle>
     </DialogHeader>
     <DialogContent class="ui-layout-column">

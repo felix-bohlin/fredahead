@@ -7,7 +7,7 @@
   put and offers a "N new messages ↓" button instead (unless it's your own).
 -->
 <script lang="ts">
-  import { Button, Message, Messages } from "opui-css/svelte"
+  import { Button, Message, MessageList } from "opui-css/svelte"
   import { type Snippet, tick, untrack } from "svelte"
   import Icon from "#lib/components/Icon.svelte"
   import { m } from "#lib/paraglide/messages.js"
@@ -126,7 +126,7 @@
     <!-- OPUI's typing bubble is the picture; the words are the line below it,
          which is always present so screen readers hear it when someone starts. -->
     {#if typing}
-      <Messages class="fh-typing" aria-hidden="true"><Message typing /></Messages>
+      <MessageList class="fh-typing" aria-hidden="true"><Message typing /></MessageList>
     {/if}
     <p class="fh-typing-who" role="status">{typing ?? ""}</p>
     {#if unseen}

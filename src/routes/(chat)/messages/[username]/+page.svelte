@@ -3,7 +3,7 @@
   sends) and a details drawer (their profile, or a group with them).
 -->
 <script lang="ts">
-  import { Button, Drawer, DrawerContent, DrawerHeader, DrawerTitle, Message, Messages, Textarea, toast } from "opui-css/svelte"
+  import { Button, Drawer, DrawerContent, DrawerHeader, DrawerTitle, Message, MessageList, Textarea, toast } from "opui-css/svelte"
   import type { SubmitFunction } from "$app/forms"
   import { onDestroy, untrack } from "svelte"
   import { enhance } from "$app/forms"
@@ -147,9 +147,9 @@
   {/snippet}
 
   {#if timeline.length}
-    <!-- Hold (or right-click) a bubble for its sheet; Messages doesn't pass attachments on. -->
+    <!-- Hold (or right-click) a bubble for its sheet; MessageList doesn't pass attachments on. -->
     <div class="fh-message-hold" {@attach hold}>
-    <Messages aria-label={m.thread_title({ name: data.other.displayName })}>
+    <MessageList direct aria-label={m.thread_title({ name: data.other.displayName })}>
       {#each timeline as entry, i (entry.id)}
         {#if entry.knuff}
           <li class="fh-group-line fh-muted" id="k-{entry.knuff.id}">
@@ -198,7 +198,7 @@
         </Message>
         {/if}
       {/each}
-    </Messages>
+    </MessageList>
     </div>
   {:else}
     <p class="fh-muted fh-chat-empty">{m.thread_empty()}</p>
@@ -240,7 +240,7 @@
 </ChatPane>
 
 <Drawer id={INFO} side="inline-end" class="fh-chat-info" closeOnNavigate oncancel={swallowClickThrough}>
-  <DrawerHeader closeLabel={m.close()}>
+  <DrawerHeader closeButton closeLabel={m.close()}>
     <DrawerTitle>{m.chat_info()}</DrawerTitle>
   </DrawerHeader>
   <DrawerContent>

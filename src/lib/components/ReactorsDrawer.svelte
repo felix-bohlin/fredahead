@@ -36,7 +36,7 @@
   oncancel={swallowClickThrough}
   onclose={() => reactors.close()}
 >
-  <DrawerHeader closeLabel={m.close()}>
+  <DrawerHeader closeButton closeLabel={m.close()}>
     <DrawerTitle>{m.reactions_title()}</DrawerTitle>
   </DrawerHeader>
   <DrawerContent>

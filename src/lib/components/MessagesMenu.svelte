@@ -6,7 +6,7 @@
   JavaScript the rows are plain links to the thread pages.
 -->
 <script lang="ts">
-  import { Button, List, ListItem, Message, Messages, Textarea } from "opui-css/svelte"
+  import { Button, List, ListItem, Message, MessageList, Textarea } from "opui-css/svelte"
   import Popover from "#lib/opui-next/components/Popover/Popover.svelte"
   import PopoverContent from "#lib/opui-next/components/Popover/PopoverContent.svelte"
   import PopoverFooter from "#lib/opui-next/components/Popover/PopoverFooter.svelte"
@@ -194,7 +194,7 @@
     {#if peekStatus === "ready" && peek}
       <PopoverContent class="fh-pm-thread">
         {#if peek.messages.length}
-          <Messages aria-label={m.thread_title({ name: peek.title })}>
+          <MessageList direct={peek.href.startsWith("/messages/")} aria-label={m.thread_title({ name: peek.title })}>
             {#each peek.messages as message, i (message.id)}
               {@const previous = peek.messages[i - 1]}
               <Message
@@ -207,7 +207,7 @@
                 <RichText text={message.body} />
               </Message>
             {/each}
-          </Messages>
+          </MessageList>
         {:else}
           <p class="fh-muted">{m.thread_empty()}</p>
         {/if}
