@@ -128,19 +128,17 @@ test("write a post with photos, edit it, filter the feed and delete it", async (
   await expect(viewer).toHaveCount(0)
   await photoPost.locator(".fh-post-photos a").first().click()
   await expect(viewer.locator(".ui-lightbox-count")).toHaveText("1 / 2")
-  // Measure the photo once the sheet has slid all the way up.
-  await viewer.evaluate((dialog) =>
-    Promise.all(dialog.getAnimations().map((animation) => animation.finished)),
-  )
   const cdp = await page.context().newCDPSession(page)
   // A touch screen, so the touches below become pointer events.
   await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true })
-  const photo = (await viewer
-    .getByRole("img", { name: "Foto 1 av 2" })
-    .boundingBox())!
+  // A swipe down on the header (here on the counter) closes it: the
+  // Drawer's own swipe. The photos only pan sideways. Measured once the
+  // viewer is done sliding up and fills the screen.
+  await expect.poll(async () => (await viewer.boundingBox())?.y).toBe(0)
+  const grip = (await viewer.locator(".ui-lightbox-count").boundingBox())!
   const point = (dy: number) => ({
     touchPoints: [
-      { x: photo.x + photo.width / 2, y: photo.y + photo.height / 2 + dy },
+      { x: grip.x + grip.width / 2, y: grip.y + grip.height / 2 + dy },
     ],
   })
   await cdp.send("Input.dispatchTouchEvent", {
