@@ -14,7 +14,7 @@
     FieldLegend,
     Fieldset,
     Message,
-    Messages,
+    MessageList,
     Textarea,
     TextField,
   } from "opui-css/svelte"
@@ -166,9 +166,9 @@
   {/snippet}
 
   {#if data.messages.length}
-    <!-- Hold (or right-click) a bubble for its sheet; Messages doesn't pass attachments on. -->
+    <!-- Hold (or right-click) a bubble for its sheet; MessageList doesn't pass attachments on. -->
     <div class="fh-message-hold" {@attach hold}>
-    <Messages aria-label={data.group.name}>
+    <MessageList aria-label={data.group.name}>
       {#each data.messages as message, i (message.id)}
         {#if message.id === dividerBefore}
           <li class="fh-new-divider"><span>{m.chat_new_divider()}</span></li>
@@ -214,7 +214,7 @@
           </Message>
         {/if}
       {/each}
-    </Messages>
+    </MessageList>
     </div>
   {/if}
   {#if !texts.length}
@@ -224,9 +224,10 @@
   {#snippet composer()}
     <p class="ui-sr-only" role="status">{announced}</p>
     <form method="post" action="?/send" class="ui-form fh-composer fh-comment-form" onsubmit={typer.sent} use:enhance={keepFocus({ focus: (form) => form.querySelector("textarea") })}>
-      <!-- Send sits inside the field (its end part), named with aria-label (see Composer). -->
+      <!-- Send sits inside the field (its end part); the hidden label names the field alone. -->
       <Textarea
-        aria-label={m.group_write({ name: data.group.name })}
+        label={m.group_write({ name: data.group.name })}
+        hideLabel
         placeholder={m.group_write({ name: data.group.name })}
         name="body"
         maxlength={MESSAGE_MAX}
@@ -250,7 +251,7 @@
 </ChatPane>
 
 <Drawer id={INFO} side="inline-end" class="fh-chat-info" closeOnNavigate oncancel={swallowClickThrough}>
-  <DrawerHeader closeLabel={m.close()}>
+  <DrawerHeader closeButton closeLabel={m.close()}>
     <DrawerTitle>{m.group_settings()}</DrawerTitle>
   </DrawerHeader>
   <DrawerContent>

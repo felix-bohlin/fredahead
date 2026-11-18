@@ -194,18 +194,17 @@
       <Avatar size="small" aria-hidden="true">{initials}</Avatar>
     {/if}
     <!-- 📷 and 📊 sit inside the field, in its end part (OPUI sizes buttons
-         there and keeps them by the first line). The field is named with
-         aria-label, not `label`: with a label the root is a <label>, and
-         buttons inside it would join the field's name (OPUI's own password
-         toggle swaps to <label for> for that reason). Photos need
-         JavaScript (resized and uploaded in the browser); without it a
-         <noscript> style in the root layout hides that button. -->
+         there and keeps them by the first line). The hidden label names the
+         field alone: it's a <label for>, so the buttons stay out of the name.
+         Photos need JavaScript (resized and uploaded in the browser); without
+         it a <noscript> style in the root layout hides that button. -->
     <Textarea
       name="body"
       maxlength={POST_MAX}
       rows={1}
       value={form?.body ?? sharedText}
-      aria-label={m.composer_label({ name })}
+      label={m.composer_label({ name })}
+      hideLabel
       placeholder={m.composer_label({ name })}
       error={!!problem && !optionProblem}
       endText={problem}
@@ -228,7 +227,7 @@
   {/if}
 
   <Dialog id={pollId} class="fh-poll-dialog" closedby="any" onkeydown={nextOnEnter}>
-    <DialogHeader closeLabel={m.close()}>
+    <DialogHeader closeButton closeLabel={m.close()}>
       <DialogTitle>📊 {m.poll_make()}</DialogTitle>
     </DialogHeader>
     <DialogContent class="ui-layout-column">

@@ -30,8 +30,8 @@ importers:
         specifier: 5.3.0
         version: 5.3.0
       opui-css:
-        specifier: 6.0.0-rc.3
-        version: 6.0.0-rc.3(svelte@5.57.3)
+        specifier: 6.0.0-rc.5
+        version: 6.0.0-rc.5(svelte@5.57.3)
     devDependencies:
       '@axe-core/playwright':
         specifier: ^4.14.0
@@ -2156,18 +2156,22 @@ packages:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
 
-  opui-css@6.0.0-rc.3:
-    resolution: {integrity: sha512-oJk34Ah/GXpR6d/gKpVKfiPZMCIE9JrX2nvQ+8GIFH6H921M4cV0piNyU+mGut0NcZfqv3zywOcUnWG8X6kQww==}
+  opui-css@6.0.0-rc.5:
+    resolution: {integrity: sha512-KyciZeh+qId1dpNZ7kjIXIkt8OjsvP/YZ9JRGhaeKBslPffpLeJVUyt2IoqLXafCC8LPvtzFOb4cnTohpNCEGw==}
     engines: {node: '>=26.10.0'}
     hasBin: true
     peerDependencies:
+      '@solidjs/web': ^2.0.0
       astro: ^7
       open-props: ^1.7.23
       react: ^19
       react-dom: ^19
+      solid-js: ^2.0.0
       svelte: ^5.57
       vue: ^3.5.2
     peerDependenciesMeta:
+      '@solidjs/web':
+        optional: true
       astro:
         optional: true
       open-props:
@@ -2175,6 +2179,8 @@ packages:
       react:
         optional: true
       react-dom:
+        optional: true
+      solid-js:
         optional: true
       svelte:
         optional: true
@@ -3964,7 +3970,7 @@ snapshots:
 
   obug@3.0.0: {}
 
-  opui-css@6.0.0-rc.3(svelte@5.57.3):
+  opui-css@6.0.0-rc.5(svelte@5.57.3):
     optionalDependencies:
       svelte: 5.57.3
 

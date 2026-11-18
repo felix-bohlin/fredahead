@@ -3,7 +3,7 @@
   sends) and a details drawer (their profile, or a group with them).
 -->
 <script lang="ts">
-  import { Button, Drawer, DrawerContent, DrawerHeader, DrawerTitle, Message, Messages, Textarea, toast } from "opui-css/svelte"
+  import { Button, Drawer, DrawerContent, DrawerHeader, DrawerTitle, Message, MessageList, Textarea, toast } from "opui-css/svelte"
   import type { SubmitFunction } from "$app/forms"
   import { onDestroy, untrack } from "svelte"
   import { enhance } from "$app/forms"
@@ -129,6 +129,7 @@
 <ChatPane
   {newest}
   typing={typingText(data.typing)}
+  direct
   older={data.more ? `?before=${data.messages[0]?.id}` : null}
   info={INFO}
   infoLabel={m.chat_info()}
@@ -147,9 +148,11 @@
   {/snippet}
 
   {#if timeline.length}
-    <!-- Hold (or right-click) a bubble for its sheet; Messages doesn't pass attachments on. -->
+    <!-- Hold (or right-click) a bubble for its sheet; MessageList doesn't pass attachments on. -->
     <div class="fh-message-hold" {@attach hold}>
-    <Messages aria-label={m.thread_title({ name: data.other.displayName })}>
+    <!-- A 1:1 chat: who wrote a bubble is plain from its side, so OPUI's
+         `direct` hides the names (kept for screen readers) and avatars. -->
+    <MessageList direct aria-label={m.thread_title({ name: data.other.displayName })}>
       {#each timeline as entry, i (entry.id)}
         {#if entry.knuff}
           <li class="fh-group-line fh-muted" id="k-{entry.knuff.id}">
@@ -198,7 +201,7 @@
         </Message>
         {/if}
       {/each}
-    </Messages>
+    </MessageList>
     </div>
   {:else}
     <p class="fh-muted fh-chat-empty">{m.thread_empty()}</p>
@@ -211,10 +214,11 @@
       {#if form && "knuffProblem" in form}<p class="fh-muted">{m.knuff_wait()}</p>{/if}
       {#if form && "knuff" in form}<p class="fh-muted">{m.knuff_sent({ name: data.other.displayName })}</p>{/if}
       <form method="post" action="?/send" class="ui-form fh-composer fh-comment-form" onsubmit={typer.sent} use:enhance={keepFocus({ focus: (form) => form.querySelector("textarea") })}>
-        <!-- Send sits inside the field (its end part); the field is named with
-             aria-label so the button stays out of its name (see Composer). -->
+        <!-- Send sits inside the field (its end part); the hidden label names
+             the field alone. -->
         <Textarea
-          aria-label={m.thread_label({ name: data.other.displayName })}
+          label={m.thread_label({ name: data.other.displayName })}
+          hideLabel
           placeholder={m.thread_label({ name: data.other.displayName })}
           name="body"
           maxlength={MESSAGE_MAX}
@@ -240,7 +244,7 @@
 </ChatPane>
 
 <Drawer id={INFO} side="inline-end" class="fh-chat-info" closeOnNavigate oncancel={swallowClickThrough}>
-  <DrawerHeader closeLabel={m.close()}>
+  <DrawerHeader closeButton closeLabel={m.close()}>
     <DrawerTitle>{m.chat_info()}</DrawerTitle>
   </DrawerHeader>
   <DrawerContent>

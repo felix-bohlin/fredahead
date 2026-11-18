@@ -1,9 +1,18 @@
 @layer app {
+  /* viewport-fit=cover draws the page under a phone's status bar, home
+     indicator and notch; OPUI's --ui-safe-area-inset-* say how far. */
   .fh-page {
     min-block-size: 100dvh;
     display: grid;
     place-items: center;
-    padding: var(--ui-space-4, 1rem);
+    padding-block: calc(
+        var(--ui-space-4, 1rem) + var(--ui-safe-area-inset-block-start, 0px)
+      )
+      calc(var(--ui-space-4, 1rem) + var(--ui-safe-area-inset-block-end, 0px));
+    padding-inline: calc(
+        var(--ui-space-4, 1rem) + var(--ui-safe-area-inset-inline-start, 0px)
+      )
+      calc(var(--ui-space-4, 1rem) + var(--ui-safe-area-inset-inline-end, 0px));
   }
 
   .fh-hero {
@@ -53,7 +62,7 @@
     --_bg-color: var(--ui-surface);
     --_border-color: var(--ui-border-color);
     --_border-width: var(--ui-border-width, 2px);
-    --_size: var(--ui-space-5, 1.25rem);
+    --_indicator-size: var(--ui-space-5, 1.25rem);
   }
 
   /* Copy that depends on the device in hand: a phone (a touch screen) or
@@ -182,9 +191,10 @@
     min-block-size: 100dvh;
   }
 
-  /* The sticky header's height, rounded up (it measures about 53px). */
+  /* The sticky header's height, rounded up (it measures about 53px), and
+     the status bar it reaches under. */
   :root {
-    --fh-header-size: 3.5rem;
+    --fh-header-size: calc(3.5rem + var(--ui-safe-area-inset-block-start, 0px));
   }
 
   /* Whatever the browser scrolls into view stops below the sticky header
@@ -200,7 +210,14 @@
     position: sticky;
     inset-block-start: 0;
     z-index: 1;
-    padding: 0.4rem var(--ui-space-3, 0.75rem);
+    padding-block: calc(0.4rem + var(--ui-safe-area-inset-block-start, 0px))
+      0.4rem;
+    padding-inline: calc(
+        var(--ui-space-3, 0.75rem) + var(--ui-safe-area-inset-inline-start, 0px)
+      )
+      calc(
+        var(--ui-space-3, 0.75rem) + var(--ui-safe-area-inset-inline-end, 0px)
+      );
     border-block-end: var(--ui-border-width, 2px) solid var(--ui-border-color);
     background: var(--fh-header);
     color: var(--fh-on-header);
@@ -259,9 +276,12 @@
     }
   }
 
+  /* Clear of the notch when a phone lies on its side. */
   .fh-shell-body {
     display: grid;
     grid-template-columns: 1fr;
+    padding-inline: var(--ui-safe-area-inset-inline-start, 0px)
+      var(--ui-safe-area-inset-inline-end, 0px);
   }
 
   /* Permanent live regions sit empty until there's something to say. */
@@ -545,8 +565,10 @@
     padding: var(--ui-space-3, 0.75rem);
   }
 
-  .fh-composer-card textarea {
-    font-size: 1.05rem;
+  /* A touch bigger than a field: on the field, so the 📷 and 📊 in its end
+     part sit on the text's first line. */
+  .fh-composer-card .ui-textarea {
+    --_font-size: 1.05rem;
   }
 
   /* The timeline composer at rest: one line (your face, the prompt, 📷 and
@@ -1942,6 +1964,13 @@
     html:has(.fh-shell-thread) {
       --fh-header-size: 0px;
     }
+
+    /* The chat's head is the top of the screen, under the status bar. */
+    .fh-shell-thread .fh-chat-head {
+      padding-block-start: calc(
+        var(--ui-space-2, 0.5rem) + var(--ui-safe-area-inset-block-start, 0px)
+      );
+    }
   }
 
   /* The view fills the screen between the header and the tab bar. */
@@ -2200,10 +2229,20 @@
     text-align: center;
   }
 
+  /* The reply box is the bottom of the screen: clear of the home indicator,
+     except above an iPhone's keyboard, which covers it (the chat layout
+     sets data-fh-keyboard). */
   .fh-chat-compose {
     background: var(--ui-surface);
     border-block-start: var(--ui-border-width, 2px) solid var(--ui-border-color);
     padding: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
+    padding-block-end: calc(
+      var(--ui-space-2, 0.5rem) + var(--ui-safe-area-inset-block-end, 0px)
+    );
+
+    html[data-fh-keyboard] & {
+      padding-block-end: var(--ui-space-2, 0.5rem);
+    }
 
     & p {
       margin: 0;
@@ -2436,8 +2475,20 @@
   @media (width < 56rem) {
     /* Only while it's there: an open conversation and the shows have none. */
     :root:has(.fh-tabbar) {
-      --fh-tabbar-size: calc(4rem + env(safe-area-inset-bottom, 0px));
+      --fh-tabbar-size: calc(4rem + var(--ui-safe-area-inset-block-end, 0px));
     }
+  }
+
+  /* Toasts come in above the tab bar. OPUI's Toaster already adds the home
+     indicator's inset, which --fh-tabbar-size counts too. */
+  #fh-toaster {
+    --_inset-block: calc(
+      var(--ui-space-4, 1rem) +
+        max(
+          0px,
+          var(--fh-tabbar-size) - var(--ui-safe-area-inset-block-end, 0px)
+        )
+    );
   }
 
   /* Room under the content so the tab bar never covers the last thing. */
@@ -2459,8 +2510,9 @@
       grid-template-columns: repeat(5, minmax(0, 1fr));
       inset: auto 0 0;
       min-block-size: var(--fh-tabbar-size);
-      padding: 0.3rem env(safe-area-inset-right, 0px)
-        env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      padding-block: 0.3rem var(--ui-safe-area-inset-block-end, 0px);
+      padding-inline: var(--ui-safe-area-inset-inline-start, 0px)
+        var(--ui-safe-area-inset-inline-end, 0px);
       position: fixed;
       z-index: 2;
     }
@@ -2946,7 +2998,11 @@
     gap: var(--ui-space-2, 0.5rem);
     min-block-size: 2rem;
     overflow: hidden;
-    padding-inline-start: var(--ui-space-2, 0.5rem);
+    /* Clear of the notch when a phone lies on its side. */
+    padding-inline: calc(
+        var(--ui-space-2, 0.5rem) + var(--ui-safe-area-inset-inline-start, 0px)
+      )
+      var(--ui-safe-area-inset-inline-end, 0px);
   }
 
   .fh-ticker-label {
@@ -3750,9 +3806,10 @@
 }
 
 @layer app {
-  /* The page-change bar (root layout): pinned to the very top, over the header. */
+  /* The page-change bar (root layout): pinned to the top, over the header,
+     just under a phone's status bar. */
   .fh-nav-progress {
-    inset-block-start: 0;
+    inset-block-start: var(--ui-safe-area-inset-block-start, 0px);
     inset-inline: 0;
     position: fixed;
     z-index: 10;

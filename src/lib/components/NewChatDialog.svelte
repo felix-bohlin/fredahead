@@ -96,7 +96,7 @@
   oncancel={swallowClickThrough}
   {onclose}
 >
-  <DialogHeader closeLabel={m.close()}>
+  <DialogHeader closeButton closeLabel={m.close()}>
     <DialogTitle>{newChat.mode === "group" ? m.group_new_title() : m.messages_new()}</DialogTitle>
   </DialogHeader>
 

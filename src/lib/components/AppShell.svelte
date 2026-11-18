@@ -333,26 +333,27 @@
     >
       <!-- Dark mode as a switch row, like the "Du" sheet's: the menu stays
            open, so you see it flip. Without JavaScript, Spara posts it. -->
-      <ListItem type="switch" label={m.scheme_dark()} borderTop>
+      <ListItem choice="switch" label={m.scheme_dark()} borderTop>
         {#snippet end()}
           <SwitchInput form="fh-scheme" name="scheme" value="dark" checked={showing === "dark"} onchange={switchScheme} />
         {/snippet}
       </ListItem>
-      <!-- Plain items: a ListItem button is always type="button" (its type
-           prop is the control's), and these submit. See docs/opui-log.md. -->
+      <!-- These submit the forms below, so they work without JavaScript. -->
       <noscript>
-        <li><button type="submit" form="fh-scheme"><div class="ui-text"><p>{m.du_save()}</p></div></button></li>
+        <ListItem as="button" type="submit" form="fh-scheme" label={m.du_save()} />
       </noscript>
       {#each ["sv", "en"] as const as locale (locale)}
-        <li>
-          <button type="submit" form="fh-language" name="locale" value={locale} aria-current={getLocale() === locale ? "true" : undefined}>
-            <div class="ui-text"><p>{locale === "sv" ? "Svenska" : "English"}</p></div>
-          </button>
-        </li>
+        <ListItem
+          as="button"
+          type="submit"
+          form="fh-language"
+          name="locale"
+          value={locale}
+          aria-current={getLocale() === locale ? "true" : undefined}
+          label={locale === "sv" ? "Svenska" : "English"}
+        />
       {/each}
-      <li class="ui-border-top">
-        <button type="submit" form="fh-logout"><div class="ui-text"><p>{m.log_out()}</p></div></button>
-      </li>
+      <ListItem as="button" type="submit" form="fh-logout" label={m.log_out()} borderTop />
     </Menu>
     <!-- The menu's switch and submit buttons point at these forms; they work
          without JavaScript. The hidden "light" counts when the switch is off. -->
@@ -438,7 +439,7 @@
   oncancel={swallowClickThrough}
   onclose={() => (shoutsOpen = false)}
 >
-  <DrawerHeader closeLabel={m.close()}>
+  <DrawerHeader closeButton closeLabel={m.close()}>
     <DrawerTitle>📣 {m.shoutbox_title()}</DrawerTitle>
   </DrawerHeader>
   <DrawerContent>
@@ -457,7 +458,7 @@
 <!-- "Du": your account on phones and tablets, from the avatar. Everything the
      wide account Menu has, plus what the sidebar has beyond the tab bar. -->
 <Drawer id="fh-du-sheet" side="block-end" class="fh-du-sheet" oncancel={swallowClickThrough}>
-  <DrawerHeader closeLabel={m.close()}>
+  <DrawerHeader closeButton closeLabel={m.close()}>
     <DrawerTitle>{user.displayName}</DrawerTitle>
   </DrawerHeader>
   <DrawerContent>

@@ -44,6 +44,9 @@
     const follow = () => {
       if (!viewport) return
       root.style.setProperty("--fh-vvh", `${Math.round(viewport.height)}px`)
+      // An iPhone's keyboard covers the home indicator, so the reply box
+      // drops its room for it (app.css). Android shrinks the page instead.
+      root.toggleAttribute("data-fh-keyboard", viewport.height < window.innerHeight - 100)
       // The page itself never needs to scroll here; undo the browser's nudge.
       if (window.scrollY && root.scrollHeight <= viewport.height + window.scrollY + 1) window.scrollTo(0, 0)
     }
@@ -52,6 +55,7 @@
     return () => {
       viewport?.removeEventListener("resize", follow)
       root.style.removeProperty("--fh-vvh")
+      root.removeAttribute("data-fh-keyboard")
       if (meta) meta.content = before
     }
   })

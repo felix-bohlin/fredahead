@@ -289,7 +289,7 @@
 {#if data.isMe}
   <!-- Your mood and status: twelve moods to tap, and a line of text. -->
   <Drawer id="fh-status-sheet" side="block-end" class="fh-status-sheet" oncancel={swallowClickThrough}>
-    <DrawerHeader closeLabel={m.close()}>
+    <DrawerHeader closeButton closeLabel={m.close()}>
       <DrawerTitle>{m.status_edit()}</DrawerTitle>
     </DrawerHeader>
     <DrawerContent>

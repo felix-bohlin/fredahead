@@ -44,7 +44,9 @@
   </ol>
 
   {#if rest.length}
-    <List bordered class="fh-leaderboard" aria-label={m.leaderboard_rest()}>
+    <!-- A ranking is ordered, so an <ol> from the first place below the
+         podium. Each row still writes its place: ranks can tie. -->
+    <List as="ol" start={rest[0].rank} bordered class="fh-leaderboard" aria-label={m.leaderboard_rest()}>
       {#each rest as row (row.username)}
         <ListItem
           href="/u/{row.username}"

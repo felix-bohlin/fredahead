@@ -6,9 +6,10 @@
   renders it only while someone is looking.
 
   Upstream-shaped for Open Props UI: the Lightbox block from a full-height
-  Drawer and the Carousel, with `--_media-fit: contain` (felix-bohlin/ui#459)
-  and swipe to close (felix-bohlin/ui#455), which rc.3 doesn't have yet, so
-  both are done here.
+  Drawer and the Carousel with `--_media-fit: contain` (felix-bohlin/ui#459).
+  OPUI's Drawer swipe (felix-bohlin/ui#455) closes it from the header; a
+  downward swipe on the photo is this script's, since OPUI's swipe only
+  starts on the grab handle or the header.
 -->
 <script lang="ts">
   import { Drawer, DrawerContent, DrawerHeader } from "opui-css/svelte"
@@ -33,12 +34,10 @@
     requestAnimationFrame(() => list.scrollTo({ left: start * list.clientWidth, behavior: "instant" }))
     const closed = () => setTimeout(() => onclose?.(), 350)
     dialog.addEventListener("close", closed, { once: true })
-    // The header swipes too. (rc.3's DrawerHeader drops attachments.)
-    const header = dialog.querySelector<HTMLElement>(":scope > .ui-header")
-    const unswipe = [swipe(list), header ? swipe(header) : undefined]
+    const unswipe = swipe(list)
     return () => {
       dialog?.removeEventListener("close", closed)
-      for (const off of unswipe) off?.()
+      unswipe()
     }
   }
 
@@ -46,8 +45,9 @@
     if (track) index = Math.round(track.scrollLeft / Math.max(1, track.clientWidth))
   }
 
-  // A downward swipe on a photo or the header closes it; sideways stays with
-  // the Carousel, whose touch-action lets the browser pan only sideways.
+  // A downward swipe on a photo closes it (OPUI's Drawer swipe has the
+  // header); sideways stays with the Carousel, whose touch-action lets the
+  // browser pan only sideways.
   function swipe(zone: HTMLElement) {
     const down = (event: PointerEvent) => {
       if (event.pointerType === "mouse" || !event.isPrimary || !dialog) return
@@ -100,8 +100,9 @@
 </script>
 
 <Drawer {id} side="block-end" class="ui-lightbox" aria-label={label}>
-  <DrawerHeader {closeLabel}>
-    <p class="ui-lightbox-count" aria-hidden="true">{index + 1} / {photos.length}</p>
+  <DrawerHeader closeButton {closeLabel}>
+    <!-- A span, not a <p>: a header's <p> is its description, on a row of its own. -->
+    <span class="ui-lightbox-count" aria-hidden="true">{index + 1} / {photos.length}</span>
   </DrawerHeader>
   <DrawerContent>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex: arrow keys scroll it. -->

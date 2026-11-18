@@ -34,7 +34,7 @@
 </script>
 
 <Drawer id={MESSAGE_ACTIONS_ID} side="block-end" class="fh-message-actions" oncancel={swallowClickThrough}>
-  <DrawerHeader closeLabel={m.close()}>
+  <DrawerHeader closeButton closeLabel={m.close()}>
     <DrawerTitle>{picked ? m.message_actions({ time: picked.time }) : ""}</DrawerTitle>
   </DrawerHeader>
   <DrawerContent>

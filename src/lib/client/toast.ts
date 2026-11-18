@@ -8,7 +8,7 @@ import { invalidateAll } from "$app/navigation"
 import { focusFirstInvalid, rememberFocus } from "./focus.ts"
 import { toast } from "opui-css/svelte"
 import { once } from "./once.ts"
-import type { Toaster } from "opui-css/elements/toaster.js"
+import type { ToasterElement } from "opui-css/elements/toaster.js"
 
 let current: HTMLLIElement | null = null
 
@@ -17,7 +17,7 @@ let current: HTMLLIElement | null = null
  * saves can't stack toasts up over the page (OPUI's Toaster has no limit).
  */
 export function confirmToast(message: string) {
-  const toaster = document.querySelector<Toaster>("opui-toaster")
+  const toaster = document.querySelector<ToasterElement>("opui-toaster")
   if (current?.isConnected && toaster) void toaster.dismiss(current)
   current = toast.success(message)
 }

@@ -151,9 +151,10 @@
     })}
   >
     <input type="hidden" name="back" value={back} />
-    <!-- Send inside the field's end part, named with aria-label (see Composer). -->
+    <!-- Send inside the field's end part; the hidden label names the field alone. -->
     <Textarea
-      aria-label={m.comment_label()}
+      label={m.comment_label()}
+      hideLabel
       placeholder={m.comment_label()}
       name="body"
       maxlength={1000}

@@ -128,6 +128,10 @@ test("write a post with photos, edit it, filter the feed and delete it", async (
   await expect(viewer).toHaveCount(0)
   await photoPost.locator(".fh-post-photos a").first().click()
   await expect(viewer.locator(".ui-lightbox-count")).toHaveText("1 / 2")
+  // Measure the photo once the sheet has slid all the way up.
+  await viewer.evaluate((dialog) =>
+    Promise.all(dialog.getAnimations().map((animation) => animation.finished)),
+  )
   const cdp = await page.context().newCDPSession(page)
   // A touch screen, so the touches below become pointer events.
   await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true })

@@ -2,7 +2,6 @@
   import "../app.css"
   import { Progress, Toaster } from "opui-css/svelte"
   import { onMount } from "svelte"
-  import { MediaQuery } from "svelte/reactivity"
   import { navigating } from "$app/state"
   import AppShell from "#lib/components/AppShell.svelte"
   // Catches Android's install prompt as early as it comes (client/install.svelte.ts).
@@ -11,10 +10,6 @@
   import { m } from "#lib/paraglide/messages.js"
 
   let { children, data } = $props()
-
-  // Toasts sit at the bottom, except where the tab bar is (phones and
-  // tablets, see app.css): there they come in at the top.
-  const tabbar = new MediaQuery("width < 56rem", false)
 
   // Going to another page (a link, a feed tab, "Visa äldre"): a thin bar
   // at the top once it takes a moment, so a slow tap doesn't look ignored.
@@ -64,4 +59,5 @@
 {/if}
 
 <!-- One stack for every confirmation toast (see src/lib/client/toast.ts). -->
-<Toaster id="fh-toaster" closeLabel={m.close()} side={tabbar.current && data.user ? "block-start" : "block-end"} />
+<!-- At the bottom, above the tab bar where there is one (app.css). -->
+<Toaster id="fh-toaster" closeLabel={m.close()} />

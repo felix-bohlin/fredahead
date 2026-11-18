@@ -130,7 +130,7 @@
 {#if relation === "friends"}
   <!-- The quiet ones: ending a bästis pair or a friendship, out of the way. -->
   <Drawer id="fh-friend-sheet" side="block-end" class="fh-friend-sheet" oncancel={swallowClickThrough}>
-    <DrawerHeader closeLabel={m.close()}>
+    <DrawerHeader closeButton closeLabel={m.close()}>
       <DrawerTitle>{m.profile_more()}</DrawerTitle>
     </DrawerHeader>
     <DrawerContent>
