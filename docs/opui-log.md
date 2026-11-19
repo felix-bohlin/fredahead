@@ -275,6 +275,52 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
 - Suggestion: take `autocomplete` out of the rest props (`autoComplete` in React, Solid's `omit` list) and write `autocomplete={autocomplete ?? "one-time-code"}`, the `??` rule the component contract test already holds, typed `"off" | "one-time-code"` in all five type files, Vue's `types.vue-props.ts` included. That also fixes Astro's duplicate. The API table gets the row (default `"one-time-code"`; "`off` for a code read off another screen, such as a TV or the computer you're signing in on"), the CHANGELOG line changes from "stays `one-time-code`" to "`off` replaces it", and the contract test gets an `"off"` case. It reopens two `TODO.md` items whose recorded reason was the vue-tsc limit.
 - PR: [ui#464](https://github.com/felix-bohlin/ui/pull/464) (18 Nov), as suggested: `autocomplete` is typed `"off" | "one-time-code"` in every framework (`autoComplete` in React), Astro prints it once, and the narrow union doesn't hit the vue-tsc limit. Once it ships in an rc, Fredahead's "Approve a login" field takes `autocomplete="off"` again.
 
+### Found by the ui reference app
+
+Not from building Fredahead: these came from the reference app in `ui` (`tests/reference`), a small Fredahead-like app written by hand in Astro, SvelteKit, Next, Nuxt and Solid 2 with one shared Playwright suite, on the packed `opui-css` of 19 Nov. Each is also an item in the `ui` `TODO.md`. "Workaround" names what the reference apps do.
+
+#### 🟠 The character count keeps the old count when a framework empties the field
+
+- After a post, the composer's Textarea is empty but its count still says `20/280` in SvelteKit, Nuxt and Solid. `<opui-character-count>` updates on `input`, on its form's `reset` and on `value`/`maxlength` attribute changes (`elements/character-count.js:50-74`), and the frameworks set the `value` property, which fires none of them.
+- Workaround: none in those three; the spec marks it as an expected failure. Astro and Next escape it by emptying the field with `form.reset()` (Next through a React 19 form action with an uncontrolled field).
+- Suggestion: have the element follow the property, for example by wrapping the control's `value` setter on the instance and calling its update, so every framework and plain scripts are covered.
+
+#### 🟠 `closeOnNavigate` keeps a drawer or menu open when only the query changes
+
+- `keepsPage` compares the pathname alone (`elements/close-on-navigate.js:3-10`), so going from `/chat?with=lou` to `/chat` from the nav drawer counts as staying on the page, though the router renders another conversation. The drawer stays open over it in SvelteKit, Next, Nuxt and Solid; the same goes for a notifications menu linking to `/chat?with=holly`.
+- Workaround: none; the spec marks it as an expected failure. Astro escapes it because the ClientRouter swaps in a new drawer.
+- Suggestion: compare `pathname + search`, and keep ignoring hash-only changes.
+
+#### 🟠 `closeOnNavigate` never closes a drawer under Astro's ClientRouter
+
+- Astro's router swaps the page first and only then calls `history.pushState`, so the Navigation API `navigate` event the element listens for (`elements/close-on-navigate.js:24`) fires after the open drawer is detached. The drawer vanishes with the swap instead of running its own close transition, and a drawer with `transition:persist` would stay open.
+- Workaround: none; the spec passes because the swap replaces the element.
+- Suggestion: also close on `astro:before-preparation` when the destination leaves the page, or document how it behaves with the ClientRouter.
+
+#### 🟠 Button, Avatar, ListItem and Menu link items can't render a router link
+
+- `as` takes element names only and `tagAttrs` drops `href` for any other tag (`components/tag.ts:1-4`), and Menu `items` with `href` always render a plain `<a>`. In Next and Nuxt every opui link reloads the page and loses prefetching unless the app works around it. SvelteKit, Astro's ClientRouter and Solid's router intercept plain `<a>` clicks, so they don't notice.
+- Workaround: Next intercepts same-origin clicks at the document and calls `router.push` (`tests/reference/apps/next/lib/client-links.tsx`); Nuxt wraps each one in `<NuxtLink custom>` and routes Menu items through an `onClick` composable (`tests/reference/apps/nuxt/app/composables/useFollowLink.ts`).
+- Suggestion: let `as` take a component in React, Solid and Vue and pass `href` to it, or add one link-component provider that every linked component and Menu item reads.
+
+#### ⚪ React and Vue have no documented way to reach a Dialog's `<dialog>`
+
+- Opening the photo viewer needs `showModal()`. React passes `ref` through `...rest` untyped and undocumented, and the Vue Dialog has no `defineExpose`, so the Nuxt app reads `$el`, typed `any`.
+- Workaround: an untyped `ref` in Next, `$el` in Nuxt.
+- Suggestion: type `ref` as the `<dialog>` in React's Dialog and Drawer, add `defineExpose` to Vue's, and show opening from script on the Dialog page in each framework.
+
+#### ⚪ ToggleGroup and Tabs type their value as plain `string`
+
+- A filter typed `"all" | "photos" | "saved"` can't take `onValueChange`'s value without a cast or guard in React and Solid (`components/ToggleGroup/types.react.ts:8-13`, `types.solid.ts:8-13`).
+- Workaround: a type guard in Next, a cast in Solid.
+- Suggestion: make ToggleGroup and Tabs generic over `T extends string` for `value`, `defaultValue` and `onValueChange`.
+
+#### ⚪ Every Vite 8 build prints dozens of Lightning CSS warnings for the Carousel
+
+- Building any app that imports `css/imports.css` prints 34 to 68 warnings that `::scroll-marker-group`, `::scroll-marker` and `:target-current` aren't recognized (`css/components/carousel.css:316-350`). The rules stay in the output, so it's noise, but it shows on every build whether the app uses a Carousel or not.
+- Workaround: none.
+- Suggestion: report the selectors to Lightning CSS with a repro the `ui` tooling-bugs test holds, and meanwhile document a setting that quiets them.
+
 ### Missing components (planned in [ui#441](https://github.com/felix-bohlin/ui/issues/441))
 
 Built in Fredahead under [`src/lib/opui-next/`](https://github.com/felix-bohlin/fredahead/tree/main/src/lib/opui-next) in the upstream shape (Svelte component and types, CSS in `components.extended` with `--_*` inputs). What we learned from each is in a comment on its plan PR: Reactions [ui#422](https://github.com/felix-bohlin/ui/issues/422), Empty [ui#432](https://github.com/felix-bohlin/ui/issues/432), File upload [ui#433](https://github.com/felix-bohlin/ui/issues/433), Pagination [ui#437](https://github.com/felix-bohlin/ui/issues/437), Skeleton [ui#439](https://github.com/felix-bohlin/ui/issues/439), Popover [ui#445](https://github.com/felix-bohlin/ui/issues/445).
