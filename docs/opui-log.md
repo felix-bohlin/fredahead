@@ -284,42 +284,48 @@ Not from building Fredahead: these came from the reference app in `ui` (`tests/r
 - After a post, the composer's Textarea is empty but its count still says `20/280` in SvelteKit, Nuxt and Solid. `<opui-character-count>` updates on `input`, on its form's `reset` and on `value`/`maxlength` attribute changes (`elements/character-count.js:50-74`), and the frameworks set the `value` property, which fires none of them.
 - Workaround: none in those three; the spec marks it as an expected failure. Astro and Next escape it by emptying the field with `form.reset()` (Next through a React 19 form action with an uncontrolled field).
 - Suggestion: have the element follow the property, for example by wrapping the control's `value` setter on the instance and calling its update, so every framework and plain scripts are covered.
+- Checked (19 Nov, `feat/new-components-and-fixes` at 09d31bd2e, Chromium): holds. On plain `.ui-textarea` markup the count read `20/280` after `textarea.value = ""`, focused or not, and `0/280` after `form.reset()`. A `<textarea>` has no `value` attribute, so the observer's `value` filter only ever covers TextField's `<input>`. The element also misses `setRangeText()`, though no framework uses it.
+- Suggestion: in `connectedCallback`, wrap `value` on the control instance (chain to its own descriptor if any, else the prototype's), call the update, and restore it on disconnect. Tried as a patched copy: `0/280` after `value = ""`, `5/280` after `value = "abcde"`. React's value tracker skips a node that already has its own `value`, so the hydration and model tests must cover an element that upgrades before React hydrates. Until it lands, an app that empties the field can dispatch `input` on it.
 
-#### 🟠 `closeOnNavigate` keeps a drawer or menu open when only the query changes
+#### 🟠 `closeOnNavigate` keeps a drawer open when a link in it only changes the query
 
 - `keepsPage` compares the pathname alone (`elements/close-on-navigate.js:3-10`), so going from `/chat?with=lou` to `/chat` from the nav drawer counts as staying on the page, though the router renders another conversation. The drawer stays open over it in SvelteKit, Next, Nuxt and Solid; the same goes for a notifications menu linking to `/chat?with=holly`.
 - Workaround: none; the spec marks it as an expected failure. Astro escapes it because the ClientRouter swaps in a new drawer.
 - Suggestion: compare `pathname + search`, and keep ignoring hash-only changes.
+- Checked (19 Nov, `feat/new-components-and-fixes` at 09d31bd2e, Chromium): partly. The drawer half holds: a drawer link to `/chat` on `/chat?with=lou` leaves the drawer open, since `keepsPage` compares the pathname. The menu half doesn't: `elements/menu.js` closes a menu on any link item click. Comparing `pathname + search` would reopen the decision in the `ui` `TODO.md` to leave overlays open on a same-path `pushState` (a filter's `?sort=new`, a Load more to `?pages=2`), and the navigate event can't tell those from a router link.
+- Suggestion: do for drawers what `menu.js` does for menus: close a `dialog.ui-drawer[data-close-on-navigate][open]` on a click on an `a[href]:not([data-keep-open])` inside it, reusing Menu's `data-keep-open`. Measured: the `/chat` link closes the drawer, while `replaceState("?sort=new")` and a `data-keep-open` Load more link leave it open.
 
-#### 🟠 `closeOnNavigate` never closes a drawer under Astro's ClientRouter
+#### 🟠 Under Astro's ClientRouter, a drawer link swaps the drawer away instead of closing it
 
 - Astro's router swaps the page first and only then calls `history.pushState`, so the Navigation API `navigate` event the element listens for (`elements/close-on-navigate.js:24`) fires after the open drawer is detached. The drawer vanishes with the swap instead of running its own close transition, and a drawer with `transition:persist` would stay open.
 - Workaround: none; the spec passes because the swap replaces the element.
 - Suggestion: also close on `astro:before-preparation` when the destination leaves the page, or document how it behaves with the ClientRouter.
+- Checked (19 Nov, `feat/new-components-and-fixes` at 09d31bd2e, astro 7.4.12, Chromium): partly. For a link in the drawer it holds: the `push` navigate event fired on the detached drawer (`isConnected: false`, `open: true`) and no `close` ever fired. "Never" is too strong: a `transition:persist` drawer is moved with `moveBefore()`, so it is still connected and closes, and Back and Forward close it too, since the `traverse` event fires before the swap.
+- Suggestion: the click listener in the query entry above fixes this one too: it closes the drawer before the router swaps the page, with its own transition, and works in every framework. Add an `astro:before-preparation` listener only if forms and scripted navigations in an Astro drawer matter. Then the Drawer page's navigation section can name Astro.
 
 #### 🟠 Button, Avatar, ListItem and Menu link items can't render a router link
 
 - `as` takes element names only and `tagAttrs` drops `href` for any other tag (`components/tag.ts:1-4`), and Menu `items` with `href` always render a plain `<a>`. In Next and Nuxt every opui link reloads the page and loses prefetching unless the app works around it. SvelteKit, Astro's ClientRouter and Solid's router intercept plain `<a>` clicks, so they don't notice.
 - Workaround: Next intercepts same-origin clicks at the document and calls `router.push` (`tests/reference/apps/next/lib/client-links.tsx`); Nuxt wraps each one in `<NuxtLink custom>` and routes Menu items through an `onClick` composable (`tests/reference/apps/nuxt/app/composables/useFollowLink.ts`).
 - Suggestion: let `as` take a component in React, Solid and Vue and pass `href` to it, or add one link-component provider that every linked component and Menu item reads.
+- Checked (19 Nov, `feat/new-components-and-fixes` at 09d31bd2e): holds, and is wider: Chip (`as: "a"`, `tagAttrs`) and StepperItem (a plain `<a href>`) have the same gap. Rendered with react-dom, `<Button as={Link} href="/u/1">` calls `Link` with no `href`, and a Next-style Link throws on that. No owner decision stands against an `as` that takes a component.
+- Suggestion: let `as` take the framework's component type in React, Solid and Vue. In `tag.ts`, a component tag with `href` counts as a link and gets `href`, and a disabled one renders today's `<a role="link" aria-disabled="true">`. Give Menu items an `as` key. Tried in a React render: both render as expected. Skip a provider, which adds a name and a context mechanism. Meanwhile an app can write the router's link with the classes (`<Link className="ui-button ui-outlined">`), which renders the same markup.
 
-#### ⚪ React and Vue have no documented way to reach a Dialog's `<dialog>`
+#### ⚪ Vue types a Dialog's element as `any`, and no guide shows how to reach it
 
 - Opening the photo viewer needs `showModal()`. React passes `ref` through `...rest` untyped and undocumented, and the Vue Dialog has no `defineExpose`, so the Nuxt app reads `$el`, typed `any`.
 - Workaround: an untyped `ref` in Next, `$el` in Nuxt.
 - Suggestion: type `ref` as the `<dialog>` in React's Dialog and Drawer, add `defineExpose` to Vue's, and show opening from script on the Dialog page in each framework.
+- Checked (19 Nov, `feat/new-components-and-fixes` at 09d31bd2e): partly. React is wrong: `Props` extends `ComponentProps<"dialog">`, so `ref` is typed `Ref<HTMLDialogElement>` and reaches the `<dialog>`. Vue holds: `$el` is the `<dialog>` at runtime, but the emitted `Dialog.vue.d.ts` leaves it `any`. This is the React and Vue half of "Card (and the other Svelte components) can't hand back their element".
+- Suggestion: add `vueCompilerOptions: { inferComponentDollarEl: true }` to the vue-tsc config the build writes, which types `$el` as `HTMLDialogElement` with no new API (tried with vue-tsc 3.3.14), and write the planned "Reaching the element" guide section. The apps need no element at all: a photo button with `command="show-modal"` and a click handler that sets the photo opens the viewer, the way the docs already teach.
 
-#### ⚪ ToggleGroup and Tabs type their value as plain `string`
+#### ⚪ In React and Solid, ToggleGroup and Tabs type their value as plain `string`
 
 - A filter typed `"all" | "photos" | "saved"` can't take `onValueChange`'s value without a cast or guard in React and Solid (`components/ToggleGroup/types.react.ts:8-13`, `types.solid.ts:8-13`).
 - Workaround: a type guard in Next, a cast in Solid.
 - Suggestion: make ToggleGroup and Tabs generic over `T extends string` for `value`, `defaultValue` and `onValueChange`.
-
-#### ⚪ Every Vite 8 build prints dozens of Lightning CSS warnings for the Carousel
-
-- Building any app that imports `css/imports.css` prints 34 to 68 warnings that `::scroll-marker-group`, `::scroll-marker` and `:target-current` aren't recognized (`css/components/carousel.css:316-350`). The rules stay in the output, so it's noise, but it shows on every build whether the app uses a Carousel or not.
-- Workaround: none.
-- Suggestion: report the selectors to Lightning CSS with a repro the `ui` tooling-bugs test holds, and meanwhile document a setting that quiets them.
+- Checked (19 Nov, `feat/new-components-and-fixes` at 09d31bd2e): partly. Only React and Solid reject `onValueChange={setFilter}` for a union state (TS2322, TS2769); Svelte and Vue accept the binding without checking it, and Astro only takes input. A generic over the existing `multiple` union falls back to `string`.
+- Suggestion: `V extends string = string` with `defaultValue?: NoInfer<V>` works for Tabs, and ToggleGroup needs two generic signatures, single and `multiple: true`. Both need the compilers to emit generic components and an unchecked `as V` inside, which the owner removed elsewhere ("a wrong value then fails the type check, which no cast can do"), so it's the owner's call. Until then, document the type guard on the Toggle and Tabs pages.
 
 ### Missing components (planned in [ui#441](https://github.com/felix-bohlin/ui/issues/441))
 
@@ -436,6 +442,7 @@ Also missing and built on the app side:
 
 Entries that didn't hold when a review of this log checked them against the source (12 Nov). Each was tested again in Fredahead on rc.3, and they were Fredahead's mistakes, not OPUI's.
 
+- ~~⚪ Every Vite 8 build prints dozens of Lightning CSS warnings for the Carousel.~~ Already decided upstream: the `ui` `TODO.md` has it Fixed, with a note in the package README, and Lightning CSS tracks the selectors. Found again by the reference app on 19 Nov. Most warnings come from `::scroll-button()` (50 of 68). A Vite `customLogger` that drops these messages quiets them with byte-identical output.
 - ~~🟠 `engines.node >= 26.10` forces Node 26 on every consumer.~~ It doesn't force anything: with npm and pnpm defaults an older Node gets a warning, and it's an error only under Yarn 1 or `engine-strict`. Fredahead installs, builds and passes all of its tests (402 unit and integration, 54 end to end) on Node 22.23 with rc.3. Node 26 everywhere is a decision in OPUI's own checklist, and Fredahead follows it by choice (`.node-version`, CI), which its README now says.
 - ~~⚪ Textarea `autoFit` also shrinks the field's width.~~ It works as documented: a Textarea always grows in height, and `autoFit` is the width fit ("Lets the width follow the content and allows resizing in both directions"). Fredahead used the wrong prop and then undid it in CSS. Its four Textareas dropped `autoFit` and that CSS, and measure the same as before (a 274px field in a 358px row on a phone, 40px tall growing to 88px over four lines).
 - ~~⚪ ListItem with `href` sends rest props to the `<a>`, so `hidden` leaves an empty row.~~ Not reproduced. In the new-chat dialog's List, `hidden` on a row's link takes its `<li>` from 51px to 0 and the list from 117px to 66px. What's left is an empty `li` in the accessibility tree, so Fredahead keeps filtering in the `{#each}`. Where rest props land for each ListItem shape could still be a line in the docs.
