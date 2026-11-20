@@ -71,9 +71,12 @@ test("write a post with photos, edit it, filter the feed and delete it", async (
   ])
   const publish = page.getByRole("button", { name: "Posta" })
   await expect(publish).toBeEnabled()
-  const rows = page.locator(".ui-file-upload-item")
+  // OPUI's FileUpload rows: a finished one has no Progress and no error.
+  const rows = page.locator(".ui-file-upload .ui-list > li")
   await expect(
-    page.locator(".ui-file-upload-item[data-state=done]"),
+    page.locator(
+      ".ui-file-upload .ui-list > li:not(.ui-error):not(:has(progress))",
+    ),
   ).toHaveCount(2)
 
   // The same photo again is skipped; more than fit are left out, out loud.

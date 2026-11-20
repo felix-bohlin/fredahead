@@ -1,13 +1,15 @@
 <!--
   Lightbox: photos full screen, whole, one at a time. A dark block-end Drawer
   as tall as the screen with a Carousel in it. Swipe sideways between the
-  photos; swipe the header down (or ✕, or Esc) to close. It opens at `start`
+  photos; swipe a photo or the header down (or ✕, or Esc) to close. It opens at `start`
   when it mounts and calls `onclose` once its closing animation is over, so
   an app renders it only while someone is looking.
 
   Upstream-shaped for Open Props UI: the Lightbox block from a full-height
-  Drawer, whose swipe to close it uses, and the Carousel with
-  `--_media-fit: contain`.
+  Drawer, whose swipe to close also starts on the photos through
+  `data-drawer-swipe` (rc.6), and the Carousel with `--_media-fit: contain`.
+  Unlike the block, the count is kept in script, so it also shows where
+  scroll timelines don't.
 -->
 <script lang="ts">
   import { Drawer, DrawerContent, DrawerHeader } from "opui-css/svelte"
@@ -43,7 +45,7 @@
   </DrawerHeader>
   <DrawerContent>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex: arrow keys scroll it. -->
-    <ul class="ui-carousel ui-lightbox-track" aria-label={label} tabindex="0" bind:this={track} {onscroll} {@attach open}>
+    <ul class="ui-carousel ui-lightbox-track" aria-label={label} tabindex="0" data-drawer-swipe="" bind:this={track} {onscroll} {@attach open}>
       {#each photos as photo, i (i)}
         <li>
           <img src={photo.src} srcset={photo.srcset} sizes="100vw" width={photo.width} height={photo.height} alt={photo.alt} />

@@ -22,6 +22,7 @@
           name="code"
           alphanumeric
           grouped
+          autocomplete="off"
           required
           error={form?.problem === "unknown"}
           endText={form?.problem === "unknown" ? m.approve_unknown() : undefined}

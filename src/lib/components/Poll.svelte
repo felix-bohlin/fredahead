@@ -80,7 +80,6 @@
             min="0"
             max="100"
             value={option.percent}
-            style:--_value={option.percent / 100}
             aria-labelledby="{resultsId}-o{option.id}"
             aria-valuetext={m.poll_option_value({ percent: option.percent, count: option.votes })}
           ></meter>

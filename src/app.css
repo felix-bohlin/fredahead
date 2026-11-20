@@ -7,13 +7,10 @@
 /* Fonts members can pick for their profile's headings. */
 @import "./lib/styles/profile-fonts.css";
 /* Components OPUI doesn't have yet, built in its shape for upstream PRs. */
-@import "./lib/opui-next/css/file-upload.css";
-@import "./lib/opui-next/css/menu-horizontal.css";
 @import "./lib/opui-next/css/reactions.css";
 @import "./lib/opui-next/css/empty-state.css";
 @import "./lib/opui-next/css/load-more.css";
 @import "./lib/opui-next/css/skeleton.css";
-@import "./lib/opui-next/css/meter.css";
 @import "./lib/opui-next/css/lightbox.css";
 @import "./lib/opui-next/css/popover.css";
 /* App-level styles live in their own layer after OPUI's utils. */

@@ -229,31 +229,19 @@
 
 {#snippet accountAvatar(narrow: boolean)}
   <!-- One for each width: the wide one opens the Menu, the narrow one the sheet. -->
-  {#if user.avatarKey}
-    <Avatar
-      as="button"
-      size="small"
-      class={narrow ? "fh-narrow-only" : "fh-wide-only"}
-      command={narrow ? "show-modal" : "toggle-popover"}
-      commandfor={narrow ? "fh-du-sheet" : "fh-account-menu"}
-      aria-label={m.account_menu({ name: user.displayName })}
-      src={mediaUrl("avatar", user.avatarKey)}
-      alt=""
-    />
-  {:else}
-    <!-- The name is hidden text, not aria-label: an aria-label that doesn't
-         contain the visible initials fails "label in name" (WCAG 2.5.3). -->
-    <Avatar
-      as="button"
-      size="small"
-      class={narrow ? "fh-narrow-only" : "fh-wide-only"}
-      command={narrow ? "show-modal" : "toggle-popover"}
-      commandfor={narrow ? "fh-du-sheet" : "fh-account-menu"}
-    >
-      <span aria-hidden="true">{initials}</span>
-      <span class="ui-sr-only">{m.account_menu({ name: user.displayName })}</span>
-    </Avatar>
-  {/if}
+  <!-- `label` names the button: the photo's alt, or hidden text after the
+       initials, which screen readers skip ("label in name", WCAG 2.5.3). -->
+  <Avatar
+    as="button"
+    size="small"
+    class={narrow ? "fh-narrow-only" : "fh-wide-only"}
+    command={narrow ? "show-modal" : "toggle-popover"}
+    commandfor={narrow ? "fh-du-sheet" : "fh-account-menu"}
+    label={m.account_menu({ name: user.displayName })}
+    src={user.avatarKey ? mediaUrl("avatar", user.avatarKey) : undefined}
+  >
+    {#if !user.avatarKey}{initials}{/if}
+  </Avatar>
 {/snippet}
 
 <!-- In an open conversation on a phone the chat has the whole screen (its
@@ -466,7 +454,7 @@
       <ListItem href="/u/{user.username}" label={m.nav_profile()} description="@{user.username}">
         {#snippet start()}
           {#if user.avatarKey}
-            <Avatar size="small" src={mediaUrl("avatar", user.avatarKey, "t")} alt="" />
+            <Avatar size="small" src={mediaUrl("avatar", user.avatarKey, "t")} />
           {:else}
             <Avatar size="small" aria-hidden="true">{initials}</Avatar>
           {/if}

@@ -32,8 +32,9 @@
       margin: 0;
     }
 
-    /* One photo per view, whole. Sideways pans scroll it; the header's
-       downward swipe is the Drawer's. */
+    /* One photo per view, whole. Sideways pans scroll it, and a downward
+       swipe closes the Drawer: drawer.css gives a [data-drawer-swipe]
+       element `touch-action: pan-x pinch-zoom`. */
     :where(.ui-lightbox-track) {
       --_block-room: 0px;
       --_inline-room: 0px;
@@ -49,7 +50,6 @@
       margin: 0;
       min-block-size: 0;
       padding: 0;
-      touch-action: pan-x pinch-zoom;
 
       &:focus-visible {
         outline-offset: calc(-1 * var(--ui-focus-ring-width, 2px));

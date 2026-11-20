@@ -106,8 +106,6 @@
 
   async function startEditing(event: MouseEvent) {
     event.preventDefault()
-    // A link in a menu doesn't close it by itself.
-    document.getElementById(menuId)?.hidePopover()
     problem = null
     editing = true
     await tick()
@@ -181,8 +179,6 @@
                   type: "submit" as const,
                   form: `fh-post-delete-${post.id}`,
                   color: "critical" as const,
-                  // A submit button ignores its command="hide-popover": close it here.
-                  onclick: () => document.getElementById(menuId)?.hidePopover(),
                 }]
               : []),
           ]}

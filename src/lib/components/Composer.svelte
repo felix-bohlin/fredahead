@@ -189,7 +189,7 @@
   <div class="fh-composer-row" bind:this={field}>
     <!-- The avatar is decoration: the field is named by the prompt alone. -->
     {#if me.avatarKey}
-      <Avatar size="small" src={mediaUrl("avatar", me.avatarKey, "t")} alt="" aria-hidden="true" />
+      <Avatar size="small" src={mediaUrl("avatar", me.avatarKey, "t")} aria-hidden="true" />
     {:else}
       <Avatar size="small" aria-hidden="true">{initials}</Avatar>
     {/if}

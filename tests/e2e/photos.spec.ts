@@ -63,7 +63,9 @@ test("post photos: resized uploads, /media, the photo page, caption, delete", as
     },
   ])
   await expect(
-    page.locator(".ui-file-upload-item[data-state=done]"),
+    page.locator(
+      ".ui-file-upload .ui-list > li:not(.ui-error):not(:has(progress))",
+    ),
   ).toHaveCount(2)
   await page.getByRole("button", { name: "Posta" }).click()
   const post = page

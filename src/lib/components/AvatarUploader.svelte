@@ -4,8 +4,7 @@
 -->
 <script lang="ts">
   import { invalidateAll } from "$app/navigation"
-  import FileUpload from "#lib/opui-next/components/FileUpload/FileUpload.svelte"
-  import type { FileUploadItem } from "#lib/opui-next/components/FileUpload/types.ts"
+  import { FileUpload, type FileUploadItem } from "opui-css/svelte"
   import { prepareImage, uploadImage } from "#lib/client/images.ts"
   import { confirmToast } from "#lib/client/toast.ts"
   import { m } from "#lib/paraglide/messages.js"
@@ -14,33 +13,51 @@
 
   let item = $state<FileUploadItem | null>(null)
 
-  async function onselect([file]: File[]) {
-    if (!file || item?.state === "uploading") return
+  // Cancels an upload when its row is removed, or a new picture replaces it.
+  let abort: AbortController | undefined
+
+  function clear() {
+    abort?.abort()
+    abort = undefined
     if (item?.preview) URL.revokeObjectURL(item.preview)
-    item = { id: "avatar", name: file.name, state: "queued" }
+    item = null
+  }
+
+  async function select([file]: File[]) {
+    if (!file) return
+    clear()
+    const current = new AbortController()
+    abort = current
+    item = { value: "avatar", label: file.name, state: "queued" }
     let prepared
     try {
       prepared = await prepareImage(file, "avatar")
     } catch {
-      item = { ...item, state: "error", message: m.upload_unreadable() }
+      if (current.signal.aborted) return
+      item = { ...item, state: "error", description: m.upload_unreadable() }
       return
     }
+    if (current.signal.aborted) return
     item = { ...item, state: "uploading", progress: 0, preview: URL.createObjectURL(prepared.thumb) }
     const form = new FormData()
     form.set("kind", "avatar")
     if (forUser) form.set("forUser", String(forUser))
     form.set("full", prepared.full, "full")
     form.set("thumb", prepared.thumb, "thumb")
-    const result = await uploadImage(form, (fraction) => {
-      if (item) item.progress = fraction
-    })
+    const result = await uploadImage(
+      form,
+      (fraction) => {
+        if (item) item.progress = fraction
+      },
+      current.signal,
+    )
+    if (current.signal.aborted) return
     if (!result.ok) {
-      item = { ...item, state: "error", message: result.problem === "type" ? m.upload_unreadable() : result.problem === "daily_limit" ? m.upload_daily_limit() : m.upload_failed() }
+      item = { ...item, state: "error", description: result.problem === "type" ? m.upload_unreadable() : result.problem === "daily_limit" ? m.upload_daily_limit() : m.upload_failed() }
       return
     }
     await invalidateAll()
-    URL.revokeObjectURL(item.preview!)
-    item = null
+    clear()
     confirmToast(m.avatar_saved())
   }
 </script>
@@ -50,7 +67,9 @@
   description={m.avatar_hint()}
   accept="image/*"
   items={item ? [item] : []}
-  progressLabel={m.upload_progress({ name: "{name}" })}
-  status={item?.state === "error" ? (item.message ?? "") : ""}
-  {onselect}
+  progressLabel={m.upload_progress({ name: "{label}" })}
+  removeLabel={m.upload_remove({ name: "{label}" })}
+  status={item?.state === "error" ? (item.description ?? "") : ""}
+  onselect={(event) => select(event.detail.files)}
+  onremove={clear}
 />

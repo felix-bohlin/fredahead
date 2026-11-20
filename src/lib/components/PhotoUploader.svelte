@@ -5,9 +5,7 @@
 -->
 <script lang="ts">
   import { onDestroy } from "svelte"
-  import { toast } from "opui-css/svelte"
-  import FileUpload from "#lib/opui-next/components/FileUpload/FileUpload.svelte"
-  import type { FileUploadItem } from "#lib/opui-next/components/FileUpload/types.ts"
+  import { FileUpload, toast, type FileUploadItem } from "opui-css/svelte"
   import { prepareImage, uploadImage } from "#lib/client/images.ts"
   import { MAX_POST_PHOTOS } from "#lib/domain/feed.ts"
   import { m } from "#lib/paraglide/messages.js"
@@ -71,7 +69,7 @@
       prepared = await prepareImage(entry.file, "photo")
     } catch {
       entry.state = "error"
-      entry.message = m.upload_unreadable()
+      entry.description = m.upload_unreadable()
       return
     }
     // Removed while it was being made smaller: don't upload it.
@@ -90,12 +88,12 @@
     if (removed(entry)) return
     if (!result.ok) {
       entry.state = "error"
-      entry.message = problemText(result.problem)
+      entry.description = problemText(result.problem)
       return
     }
     entry.state = "done"
     entry.photoId = result.data.id
-    entry.message = undefined
+    entry.description = undefined
     syncUploaded()
   }
 
@@ -120,7 +118,7 @@
     }
   }
 
-  function onselect(files: File[]) {
+  function select(files: File[]) {
     finished = ""
     const kept = entries.filter((entry) => entry.state !== "error")
     // The same photo picked twice is added once.
@@ -129,27 +127,27 @@
     )
     const room = Math.max(0, max - kept.length)
     for (const file of fresh.slice(0, room)) {
-      entries.push({ id: `f${++counter}`, name: file.name, state: "queued", file, started: false })
+      entries.push({ value: `f${++counter}`, label: file.name, state: "queued", file, started: false })
     }
     // Say so when some didn't fit, instead of dropping them quietly.
     if (fresh.length > room) toast.warning(m.upload_too_many({ max, count: fresh.length - room }))
     pump()
   }
 
-  function onremove(id: string) {
-    const entry = entries.find((e) => e.id === id)
+  function remove(value: string) {
+    const entry = entries.find((e) => e.value === value)
     if (!entry) return
     // A queued file that hasn't started is simply skipped; one on its way is cancelled.
     entry.started = true
     entry.abort?.abort()
     forget(entry)
-    entries = entries.filter((e) => e.id !== id)
+    entries = entries.filter((e) => e.value !== value)
     syncUploaded()
   }
 
   /** Adds photos from elsewhere (shared from another app), as if picked. */
   export function add(files: File[]) {
-    onselect(files)
+    select(files)
   }
 
   /** Empties the list (after the post was published). */
@@ -168,9 +166,9 @@
   accept="image/*"
   multiple
   items={entries}
-  removeLabel={m.upload_remove({ name: "{name}" })}
+  removeLabel={m.upload_remove({ name: "{label}" })}
   {status}
-  progressLabel={m.upload_progress({ name: "{name}" })}
-  {onselect}
-  {onremove}
+  progressLabel={m.upload_progress({ name: "{label}" })}
+  onselect={(event) => select(event.detail.files)}
+  onremove={(event) => remove(event.detail.value)}
 />

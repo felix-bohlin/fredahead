@@ -34,18 +34,13 @@
 </script>
 
 {#snippet avatar()}
-  <!-- OPUI's Avatar props are unions (div / link / button, and src only with
-       alt), so each combination gets its own branch. -->
-  {#if href && src}
-    <Avatar {href} {size} {src} alt="" aria-label={name} {...hidden} />
-  {:else if href}
-    <!-- Hidden text, not aria-label: the name must contain the visible
-         initials otherwise ("label in name", WCAG 2.5.3). -->
-    <Avatar {href} {size} {...hidden}><span aria-hidden="true">{initials}</span><span class="ui-sr-only">{name}</span></Avatar>
-  {:else if src}
-    <Avatar {size} {src} alt={name} />
+  <!-- `label` is the photo's alt, or visually hidden text after initials
+       that are hidden from screen readers, so a link's name never has to
+       contain the initials ("label in name", WCAG 2.5.3). -->
+  {#if href}
+    <Avatar {href} {size} {src} label={name} {...hidden}>{#if !src}{initials}{/if}</Avatar>
   {:else}
-    <Avatar {size}>{initials}</Avatar>
+    <Avatar {size} {src} label={name}>{#if !src}{initials}{/if}</Avatar>
   {/if}
 {/snippet}
 

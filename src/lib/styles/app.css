@@ -464,8 +464,8 @@
   }
 
   /* The row is the bar (picked on the phase 2 prototype): the option's
-     Meter (opui-next) fills the row under its label, faces and percent.
-     The winner is stronger, the rest softer. */
+     Meter fills the row under its label, faces and percent, as in OPUI's
+     Poll example. The winner is stronger, the rest softer. */
   .fh-poll-row {
     display: grid;
 
@@ -476,12 +476,10 @@
     & > meter.ui-meter {
       /* oklab: oklch would swing the hue on its way to the surface. */
       --_accent: color-mix(in oklab, var(--ui-primary) 22%, var(--ui-surface));
+      --_bg-color: var(--ui-surface);
       --_block-size: 100%;
-      --_border-color: var(--ui-field-border-color);
-      --_radius: var(--ui-radius);
-      --_track-bg-color: var(--ui-surface);
 
-      border-width: calc(var(--ui-border-width, 1px) * 2);
+      outline-width: calc(var(--ui-border-width, 1px) * 2);
     }
 
     /* Positioned, so it paints above the meter's own positioned parts. */
@@ -503,8 +501,8 @@
       & > meter.ui-meter {
         --_block-size: 0.75rem;
 
-        border-width: var(--ui-border-width, 1px);
         grid-row: 2;
+        outline-width: var(--ui-border-width, 1px);
       }
 
       & > .fh-poll-option {

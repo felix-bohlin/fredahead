@@ -75,7 +75,7 @@
   </div>
   <Menu
     id={pickerId}
-    class="ui-horizontal"
+    orientation="horizontal"
     side="block-start"
     aria-label={addLabel}
     items={choices.map((choice) => ({
