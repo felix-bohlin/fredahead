@@ -2,68 +2,63 @@
 
 A one-time password (OTP) field: one input drawn as a box per character, with paste and SMS autofill.
 
-- CSS: `opui-css/css/components/text-field.css` and `opui-css/css/components/one-time-code.css`.
-- Full docs with every example: [HTML](https://open-props-ui.netlify.app/html/components/one-time-code.md), [Astro](https://open-props-ui.netlify.app/astro/components/one-time-code.md), [React](https://open-props-ui.netlify.app/react/components/one-time-code.md), [Svelte](https://open-props-ui.netlify.app/svelte/components/one-time-code.md), [Vue](https://open-props-ui.netlify.app/vue/components/one-time-code.md).
+- CSS: `opui-css/css/components/field.css` and `opui-css/css/components/one-time-code.css`.
+- Full docs with every example: [HTML](https://opui.dev/html/components/one-time-code.md), [Astro](https://opui.dev/astro/components/one-time-code.md), [React](https://opui.dev/react/components/one-time-code.md), [Solid](https://opui.dev/solid/components/one-time-code.md), [Svelte](https://opui.dev/svelte/components/one-time-code.md), [Vue](https://opui.dev/vue/components/one-time-code.md).
 
 ## OneTimeCode
 
 ### Parts
 
-- `label.ui-text-field.ui-one-time-code` (root): Container element.
+- `div.ui-one-time-code` (root): Holds the label, the boxes and the end text, and fits the boxes to its width.
 - `.ui-label` (prop `label`, slot `label`): The label for the field.
-- `.ui-field`: Draws a box per character and a ring on the next one.
-- `<input>` (model): The input element.
+- `.ui-field-container`: Draws a box per character and a ring on the next one.
+- `<input>`: Your input, written directly inside `.ui-field-container` with its `id` set to `for`. Its `maxlength`, from 4 to 8, sets the number of boxes. `autocomplete="one-time-code"` lets the browser fill in a code it received; use `off` for a code read off another screen. Mark it `required`, `disabled` or `aria-invalid="true"` like any input.
 - `.ui-end-text` (prop `endText`, slot `end-text`): Supporting text displayed below the field.
 
 ### Props and modifiers
 
-- `alphanumeric`: `boolean`, `input[autocapitalize="characters"]`. Accepts letters and digits. Letters show uppercase and keep the case they were typed in.
-- `autocapitalize`: `string`. The `autocapitalize` of the `<input>`. With `alphanumeric` it is `characters`.
-- `autocomplete`: `string`, default `"one-time-code"`. The `autocomplete` of the `<input>`. `one-time-code` lets the browser fill in a code it received.
-- `disabled`: `boolean`, `input[disabled]`. Dims the field and blocks input.
-- `error`: `boolean`, `input[aria-invalid="true"]`. Marks the control invalid and shows error styles.
-- `grouped`: `boolean`, `.ui-grouped`. Draws a dash between the two halves of the code.
-- `id`: `string`. The id of the `<input>`.
-- `inputmode`: `string`. The `inputmode` of the `<input>`. Without `alphanumeric` it is `numeric`.
-- `length`: `4 | 5 | 6 | 7 | 8`, `input[maxlength]`, default `6`. The number of characters and boxes, from 4 to 8.
-- `name`: `string`. The name of the `<input>`. Inside a `FieldGroup`, the group's `name` applies.
-- `pattern`: `string`. The `pattern` of the `<input>`. It is `[0-9]{length}`, or `[A-Za-z0-9]{length}` with `alphanumeric`.
-- `required`: `boolean`, `input[required]`. Adds a required mark after the label. The form won't submit while the code is incomplete.
+- `for` (Astro, Solid, Svelte and Vue): `string`. The `id` of your `<input>`. The label points at it, and the end text gets an id that starts with it: `x-end-text` for `for="x"`. Point the input's `aria-describedby` at it.
+- `grouped`: `boolean`, `.ui-grouped`. Draws a dash between the two halves of the code. Use it with an even `maxlength`.
+- `hideLabel`: `boolean`, `.ui-one-time-code > label.ui-sr-only`. Visually hides the label, `.ui-sr-only` instead of `.ui-label`. The input keeps it as its accessible name.
+- `htmlFor` (React): `string`. The `id` of your `<input>`, as `htmlFor` like on the element. The label points at it, and the end text gets an id that starts with it: `x-end-text` for `htmlFor="x"`. Point the input's `aria-describedby` at it.
 - `size`: `"large"` (`.ui-large`), `"medium"` (default), `"small"` (`.ui-small`), `"x-small"` (`.ui-x-small`). The size of the element.
-- `spellcheck`: `boolean`. The `spellcheck` of the `<input>`. With `alphanumeric` it is `false`.
 
-Model: `value` (`string`), the code. Astro and React `value`, Svelte `bind:value`, Vue `v-model`.
+### Slots
+
+- `default`: Your `<input>`, which goes in `.ui-field-container`.
 
 ### Notes
 
 - HTML: Use one `<input>` with `autocomplete="one-time-code"`, `maxlength` and a matching `pattern`, such as `[0-9]{6}`, plus `inputmode="numeric"` for digits.
-- Astro, Svelte and Vue: Attributes that aren't props go to the `<input>`, like `autocomplete` and `placeholder`, and `class` and `style` go to the root `<label>`.
-- React: Attributes that aren't props go to the `<input>`, like `autocomplete` and `placeholder`, and `className` and `style` go to the root `<label>`. Use `value` with `onChange`, or `defaultValue`.
+- Astro, Solid, Svelte and Vue: Write the `<input>` inside, with its `id` set to `for`, `autocomplete="one-time-code"`, a `maxlength` from 4 to 8, which sets the number of boxes, and a matching `pattern`: `inputmode="numeric"` and `[0-9]{6}` for digits, or `autocapitalize="characters"`, `spellcheck="false"` and `[A-Za-z0-9]{6}` for letters and digits. Bind it like any input. Other attributes go to the `.ui-one-time-code` root.
+- React: Write the `<input>` inside, with its `id` set to `htmlFor`, `autoComplete="one-time-code"`, a `maxLength` from 4 to 8, which sets the number of boxes, and a matching `pattern`: `inputMode="numeric"` and `[0-9]{6}` for digits, or `autoCapitalize="characters"`, `spellCheck={false}` and `[A-Za-z0-9]{6}` for letters and digits. Give it `value` with `onChange`, or `defaultValue`. Other attributes go to the `.ui-one-time-code` root.
 
 ## Component properties
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.
 
-### text-field.css
+### field.css
 
-- `--_accent`: Border color of `.ui-field` when its control has focus without `:focus-visible`, such as a clicked file or color input or a Select picked with the pointer. Text-entry fields show the focus ring on click too. Defaults to `--ui-primary`, `--ui-invalid` when invalid.
-- `--_arrow-inset`: Distance of the select arrow from the inline end.
-- `--_chevron-image`: The select arrow, as an image used for a mask.
-- `--_chevron-size`: Width and height of the select arrow.
+- `--_accent`: Border color of `.ui-field-container` on focus without `:focus-visible`: a clicked select, file or color input, not a text field. Defaults to `--ui-primary`, `--ui-invalid` when invalid.
+- `--_arrow-inset`: Distance of the select and `datalist` arrow from the inline end.
+- `--_chevron-image`: Mask image of the select and `datalist` arrow. Defaults to `--ui-icon-expand`.
+- `--_chevron-size`: Size of the select and `datalist` arrow.
 - `--_ease`: Easing of the transitions. Defaults to `--ui-ease`.
-- `--_end-end-radius`: The radius of the end-end corner of `.ui-field`. Defaults to `--_radius`. A `ControlGroup` sets it to `0` where the field joins the next control.
-- `--_end-start-radius`: The radius of the end-start corner of `.ui-field`. Defaults to `--_radius`. A `ControlGroup` sets it to `0` where the field joins another control.
-- `--_field-padding-block`: The preferred block padding of the control. Set by the size classes.
-- `--_field-padding-inline`: The inline padding of the control and affixes. `--ui-field-padding-inline`, or `--ui-space-2` when a theme leaves it unset, and `--ui-field-padding-inline-large` or `--ui-space-3` in `.ui-large`.
-- `--_font-size`: The font size of the control and affixes.
+- `--_end-end-radius`: End-end corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against the next control in a `ControlGroup`.
+- `--_end-start-radius`: End-start corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against another control in a `ControlGroup`.
+- `--_field-padding-block`: Preferred block padding of the control. Set by the size classes.
+- `--_field-padding-inline`: Inline padding of the control and affixes. Defaults to `--ui-field-padding-inline` (else `--ui-space-2`), or `--ui-field-padding-inline-large` (else `--ui-space-3`) in `.ui-large`. An affix with a `.ui-button` uses `--ui-space-1`.
+- `--_file-button-padding`: Preferred space above and below the `::file-selector-button`, outside `.ui-drop-zone`. `--ui-space-2`, `--ui-space-1` in `.ui-small` and `.ui-x-small`.
+- `--_font-size`: Font size of the control, `.ui-start` and `.ui-end`. Set by `.ui-x-small` and `.ui-small`, at least 16px on iPhone and iPad.
+- `--_min-inline-size`: Minimum width of the control beside `.ui-start` and `.ui-end`, which shrink to keep it, capped at the field's width. Defaults to `8ch`, `4ch` with a `StepButton`.
 - `--_motion`: Motion multiplier for the transitions. `0` turns them off.
-- `--_radius`: The corner radius of `.ui-field` and a file input's button. Defaults to `--ui-field-radius`, or `--ui-radius` when the theme doesn't set it.
-- `--_shadow`: The shadow of `.ui-field`. Defaults to `--ui-shadow-field`, or `--ui-shadow-control` when the theme leaves it unset. `none` in a `ControlGroup`.
-- `--_size`: The height of `.ui-field`, a minimum so a textarea can grow, and the width and height of a color field. Defaults to `--ui-field-size`, set by the size classes.
-- `--_start-end-radius`: The radius of the start-end corner of `.ui-field`. Defaults to `--_radius`. A `ControlGroup` sets it to `0` where the field joins another control.
-- `--_start-start-radius`: The radius of the start-start corner of `.ui-field`. Defaults to `--_radius`. A `ControlGroup` sets it to `0` where the field joins the control before it.
+- `--_radius`: Corner radius of `.ui-field-container` and the file button. Defaults to `--ui-field-radius`, else `--ui-radius`.
+- `--_shadow`: Shadow of `.ui-field-container`. Defaults to `--ui-field-shadow`, else `--ui-shadow-control`; `none` in a `ControlGroup`.
+- `--_size`: Minimum height of `.ui-field-container`, and the width and height of a color field. Defaults to `--ui-field-size`, set by the size classes.
+- `--_start-end-radius`: Start-end corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against another control in a `ControlGroup`.
+- `--_start-start-radius`: Start-start corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against the previous control in a `ControlGroup`.
 
-Outputs: `--_affix-button-size`, `--_affix-text-color`, `--_arrow-padding`, `--_bg-color`, `--_border-color`, `--_duration`, `--_field-padding-block-fit`, `--_file-button-inset` and `--_helper-text-color`.
+Outputs: `--_affix-block-size`, `--_affix-button-size`, `--_affix-padding-block`, `--_affix-text-color`, `--_arrow-padding`, `--_bg-color`, `--_border-color`, `--_duration`, `--_field-padding-block-fit`, `--_file-button-inset` and `--_helper-text-color`.
 
 ### one-time-code.css
 
@@ -71,36 +66,39 @@ Outputs: `--_affix-button-size`, `--_affix-text-color`, `--_arrow-padding`, `--_
 - `--_box-feather`: Half the width over which the box edges and corners fade, so the arcs stay smooth. The side edges start twice this far inside the corners, and the radius stays this far under a quarter of the cell, so no corner reaches into the next. Defaults to `0.5px`.
 - `--_box-radius`: Corner radius of the boxes and of the ring: `--ui-field-radius`, else `--ui-radius`, capped `--_box-feather` under a quarter of `--_cell-size`.
 - `--_dash-bg-color`: Color of the dash between the two halves with `.ui-grouped`. Defaults to `--ui-text-subtle`.
-- `--_dash-block-size`: Thickness of the dash. Defaults to `--ui-border-width-thick`.
-- `--_font-size`: Font size of the code. Defaults to `--ui-font-size-large`, `--ui-font-size-body` with `.ui-small` and `--ui-font-size-h4` with `.ui-large`.
+- `--_dash-block-size`: Thickness of the dash. Defaults to `--ui-border-width-large`.
+- `--_font-size`: Font size of the code. Defaults to `--ui-font-size-large`, `--ui-font-size-body` with `.ui-small` and `.ui-x-small`, and `--ui-font-size-h4` with `.ui-large`.
 - `--_max-cell-size`: Widest box: 1.2 times the control size or 1.6 times the font size, rounded to `--ui-space-2`.
 
 Outputs: `--_box-end`, `--_box-start`, `--_cell-size`, `--_dash-image` and `--_length`.
 
 ## Theme tokens
 
-The stylesheets read `--ui-border-width-thick`, `--ui-disabled-opacity`, `--ui-duration`, `--ui-ease`, `--ui-field-bg-color`, `--ui-field-border-color`, `--ui-field-border-width`, `--ui-field-helper-font-size`, `--ui-field-helper-line-height`, `--ui-field-helper-text-color`, `--ui-field-label-font-size`, `--ui-field-label-font-weight`, `--ui-field-label-text-color`, `--ui-field-padding-inline`, `--ui-field-padding-inline-large`, `--ui-field-placeholder-text-color`, `--ui-field-radius`, `--ui-field-required-text-color`, `--ui-field-size`, `--ui-field-size-large`, `--ui-field-size-small`, `--ui-field-size-x-small`, `--ui-focus-border-color`, `--ui-focus-border-width`, `--ui-focus-ring-color`, `--ui-focus-ring-offset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-font-body`, `--ui-font-code`, `--ui-font-size-body`, `--ui-font-size-caption`, `--ui-font-size-control`, `--ui-font-size-h4`, `--ui-font-size-large`, `--ui-font-size-small`, `--ui-icon-size`, `--ui-icon-size-small`, `--ui-invalid`, `--ui-invalid-text`, `--ui-line-height-control`, `--ui-line-height-tight`, `--ui-motion`, `--ui-primary`, `--ui-radius`, `--ui-shadow-control`, `--ui-shadow-field`, `--ui-space-1`, `--ui-space-2`, `--ui-space-3`, `--ui-space-4`, `--ui-space-5`, `--ui-surface`, `--ui-surface-tonal`, `--ui-surface-tonal-hover`, `--ui-text`, `--ui-text-strong` and `--ui-text-subtle`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-border-width-large`, `--ui-disabled-opacity`, `--ui-duration`, `--ui-ease`, `--ui-field-bg-color`, `--ui-field-border-color`, `--ui-field-border-width`, `--ui-field-helper-font-size`, `--ui-field-helper-line-height`, `--ui-field-helper-text-color`, `--ui-field-label-font-size`, `--ui-field-label-font-weight`, `--ui-field-label-text-color`, `--ui-field-padding-inline`, `--ui-field-padding-inline-large`, `--ui-field-placeholder-text-color`, `--ui-field-radius`, `--ui-field-required-text-color`, `--ui-field-shadow`, `--ui-field-size`, `--ui-field-size-large`, `--ui-field-size-small`, `--ui-field-size-x-small`, `--ui-focus-border-color`, `--ui-focus-border-width`, `--ui-focus-ring-color`, `--ui-focus-ring-offset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-font-body`, `--ui-font-code`, `--ui-font-size-body`, `--ui-font-size-caption`, `--ui-font-size-control`, `--ui-font-size-h4`, `--ui-font-size-large`, `--ui-font-size-small`, `--ui-icon-expand`, `--ui-icon-hide`, `--ui-icon-show`, `--ui-icon-size`, `--ui-icon-size-small`, `--ui-invalid`, `--ui-invalid-text`, `--ui-line-height-control`, `--ui-line-height-tight`, `--ui-motion`, `--ui-primary`, `--ui-radius`, `--ui-shadow-control`, `--ui-space-1`, `--ui-space-2`, `--ui-space-3`, `--ui-space-4`, `--ui-surface`, `--ui-surface-tonal`, `--ui-surface-tonal-hover`, `--ui-target-min-size`, `--ui-text`, `--ui-text-strong` and `--ui-text-subtle`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 
 ### Example: Basics
 
 ```html
-<label class="ui-text-field ui-one-time-code">
-  <span class="ui-label">Verification code</span>
-  <span class="ui-field">
+<div class="ui-one-time-code">
+  <label class="ui-label" for="one-time-code-basics-1">Verification code</label>
+  <span class="ui-field-container">
     <input
+      aria-describedby="one-time-code-basics-1-end-text"
       autocomplete="one-time-code"
+      id="one-time-code-basics-1"
       inputmode="numeric"
-      pattern="[0-9]{6}"
-      required
       maxlength="6"
       name="code"
-      type="text"
+      pattern="[0-9]{6}"
+      required
     />
   </span>
-  <span class="ui-end-text">The code expires in 10 minutes.</span>
-</label>
+  <span class="ui-end-text" id="one-time-code-basics-1-end-text"
+    >The code expires in 10 minutes.</span
+  >
+</div>
 ```
 
 ## Astro
@@ -118,18 +116,27 @@ import { OneTimeCode } from "opui-css/astro"
 
 <OneTimeCode
   endText="The code expires in 10 minutes."
+  for="one-time-code-basics-1"
   label="Verification code"
-  name="code"
-  required
-/>
+>
+  <input
+    aria-describedby="one-time-code-basics-1-end-text"
+    autocomplete="one-time-code"
+    id="one-time-code-basics-1"
+    inputmode="numeric"
+    maxlength="6"
+    name="code"
+    pattern="[0-9]{6}"
+    required
+  />
+</OneTimeCode>
 ```
 
 ## React
 
 `import { OneTimeCode } from "opui-css/react"`
 
-- `OneTimeCode` slot props (`ReactNode`): `endText` and `label`.
-- Client components (`"use client"`): `OneTimeCode`.
+- `OneTimeCode` slot props (`ReactNode`): `children`, `endText` and `label`.
 
 ### Example: Basics
 
@@ -140,10 +147,54 @@ export default function Basics() {
   return (
     <OneTimeCode
       endText="The code expires in 10 minutes."
+      htmlFor="one-time-code-basics-1"
       label="Verification code"
-      name="code"
-      required
-    />
+    >
+      <input
+        aria-describedby="one-time-code-basics-1-end-text"
+        autoComplete="one-time-code"
+        id="one-time-code-basics-1"
+        inputMode="numeric"
+        maxLength={6}
+        name="code"
+        pattern="[0-9]{6}"
+        required
+      />
+    </OneTimeCode>
+  )
+}
+```
+
+## Solid
+
+`import { OneTimeCode } from "opui-css/solid"`
+
+- `OneTimeCode` slot props (`JSX.Element`): `children`, `endText` and `label`.
+
+### Example: Basics
+
+```tsx
+/** @jsxImportSource @solidjs/web */
+import { OneTimeCode } from "opui-css/solid"
+
+export default function Basics() {
+  return (
+    <OneTimeCode
+      endText="The code expires in 10 minutes."
+      for="one-time-code-basics-1"
+      label="Verification code"
+    >
+      <input
+        aria-describedby="one-time-code-basics-1-end-text"
+        autocomplete="one-time-code"
+        id="one-time-code-basics-1"
+        inputmode="numeric"
+        maxlength="6"
+        name="code"
+        pattern="[0-9]{6}"
+        required
+      />
+    </OneTimeCode>
   )
 }
 ```
@@ -152,8 +203,7 @@ export default function Basics() {
 
 `import { OneTimeCode } from "opui-css/svelte"`
 
-- `OneTimeCode` slot snippets: `endText` and `label`.
-- Hydration: `bind:value` on `OneTimeCode`. The bound value only updates on the client. The native control still changes and submits with its form. Without hydration: Read the value from the form instead.
+- `OneTimeCode` slot snippets: `children`, `endText` and `label`.
 
 ### Example: Basics
 
@@ -164,10 +214,20 @@ export default function Basics() {
 
 <OneTimeCode
   endText="The code expires in 10 minutes."
+  for="one-time-code-basics-1"
   label="Verification code"
-  name="code"
-  required
-/>
+>
+  <input
+    aria-describedby="one-time-code-basics-1-end-text"
+    autocomplete="one-time-code"
+    id="one-time-code-basics-1"
+    inputmode="numeric"
+    maxlength="6"
+    name="code"
+    pattern={"[0-9]{6}"}
+    required
+  />
+</OneTimeCode>
 ```
 
 ## Vue
@@ -175,7 +235,6 @@ export default function Basics() {
 `import { OneTimeCode } from "opui-css/vue"`
 
 - `OneTimeCode` named slots: `end-text` and `label`. Fill one with `<template #end-text>`.
-- Hydration: `v-model` on `OneTimeCode`. The bound value only updates on the client. The native control still changes and submits with its form. Without hydration: Read the value from the form instead.
 
 ### Example: Basics
 
@@ -187,9 +246,19 @@ import { OneTimeCode } from "opui-css/vue"
 <template>
   <OneTimeCode
     endText="The code expires in 10 minutes."
+    for="one-time-code-basics-1"
     label="Verification code"
-    name="code"
-    required
-  />
+  >
+    <input
+      aria-describedby="one-time-code-basics-1-end-text"
+      autocomplete="one-time-code"
+      id="one-time-code-basics-1"
+      inputmode="numeric"
+      maxlength="6"
+      name="code"
+      pattern="[0-9]{6}"
+      required
+    />
+  </OneTimeCode>
 </template>
 ```

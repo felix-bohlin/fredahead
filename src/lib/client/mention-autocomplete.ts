@@ -1,8 +1,8 @@
 /**
  * @mention autocomplete for any text field: `{@attach mentionAutocomplete()}`
- * on a Textarea or TextField. Typing "@" and a few letters shows matching
- * members under the field. Arrow keys move, Enter or Tab picks, Escape
- * closes. Without JavaScript you just type the username.
+ * on the `<textarea>` or `<input>` in a Field. Typing "@" and a few letters
+ * shows matching members under the field. Arrow keys move, Enter or Tab
+ * picks, Escape closes. Without JavaScript you just type the username.
  *
  * OPUI has no Combobox yet (planned upstream, after the birthday), so this is
  * a small listbox popover in the ARIA 1.2 "list autocomplete" pattern: the

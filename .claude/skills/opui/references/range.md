@@ -1,47 +1,23 @@
 # Range
 
-Range lets users pick a number by sliding a thumb along a track.
+A slider for picking a number by moving a thumb along a track.
 
-- CSS: `opui-css/css/components/range.css`.
-- Full docs with every example: [HTML](https://open-props-ui.netlify.app/html/components/range.md), [Astro](https://open-props-ui.netlify.app/astro/components/range.md), [React](https://open-props-ui.netlify.app/react/components/range.md), [Svelte](https://open-props-ui.netlify.app/svelte/components/range.md), [Vue](https://open-props-ui.netlify.app/vue/components/range.md).
+- CSS: `opui-css/css/components/range.css` and `opui-css/css/components/field.css`.
+- Full docs with every example: [HTML](https://opui.dev/html/components/range.md), [Astro](https://opui.dev/astro/components/range.md), [React](https://opui.dev/react/components/range.md), [Solid](https://opui.dev/solid/components/range.md), [Svelte](https://opui.dev/svelte/components/range.md), [Vue](https://opui.dev/vue/components/range.md).
 
-## Range
+## Range (CSS only)
 
 ### Parts
 
-- `label.ui-range` (root): Container element.
-- `.ui-label` (prop `label`, slot `label`): The label for the range.
-- `<output>` (prop `valueSuffix`, slot `value-text`): Shows the current value, with an optional `valueSuffix`. `opui-css/css/js/range.js` keeps it in step with the thumb, and content in the `value-text` slot replaces it.
-- `.ui-start-text` (prop `startText`, slot `start-text`): Description text displayed above the input.
-- `<input>` (model): The range input.
-- `<datalist>` (prop `items`, prop `list`, slot `datalist`): Tick marks and their labels, under the input.
-- `.ui-end-text` (prop `endText`, slot `end-text`): Supporting text displayed below the input.
-
-### Props and modifiers
-
-- `disabled`: `boolean`, `input[disabled]`. Dims the slider and blocks input.
-- `error`: `boolean`, `input[aria-invalid="true"]`. Marks the control invalid and shows error styles.
-- `hideLabel`: `boolean`, `.ui-range > span.ui-sr-only`. Visually hides the label, `.ui-sr-only` instead of `.ui-label`. The field keeps it as its accessible name.
-- `id`: `string`. The id of the `<input>`. Generated when omitted and the value is shown. The ids the component generates start with it: `x-label`, `x-start-text`, `x-end-text` and `x-list` for `id="x"`.
-- `items`: `RangeItem[]`. Tick marks, rendered as `<option>` elements in a `<datalist>`. Each is a value, or a `{ label, value }` object for a labeled tick. Without `valueSuffix`, the label of the tick at the value is the input's `aria-valuetext`.
-- `list`: `string`. The id of the `<datalist>`. Generated when `items` or the `datalist` slot is used.
-- `max`: `number | string`, default `100`. The largest value of the `<input>`.
-- `min`: `number | string`, default `0`. The smallest value of the `<input>`.
-- `name`: `string`. The name of the `<input>`. Inside a `FieldGroup`, the group's `name` applies.
-- `size`: `"large"` (`.ui-large`), `"medium"` (default), `"small"` (`.ui-small`), `"x-small"` (`.ui-x-small`). The size of the element.
-- `spread`: `boolean`, `.ui-spread`. Pushes the label and start text to one side and the input to the other.
-- `step`: `number | string`, default `1`. The step between values of the `<input>`. Without a `value`, the slider starts at the step nearest the middle.
-- `value`: `number | string`. The current value.
-- `valueSuffix`: `string`. Text after the shown value, such as `%`. Setting it shows the current value in an `<output>`.
-- `variant`: `"filled"` (`.ui-filled`), `"outlined"` (default), `"tonal"` (`.ui-tonal`). The variant to use. The default `outlined` track uses `--ui-track-bg-color`, or the field border color when the theme doesn't set it.
-
-Model: `value` (`number | string`), the current value. Astro and React `value`, Svelte `bind:value`, Vue `v-model`.
+- `.ui-field:has(> .ui-field-container > input[type="range"])` (root): A `.ui-field` with an `<input type="range">`, drawn without the field's box.
+- `<input type="range">`: Your range input. The track fills up to the thumb without a script, and the field's variant (`variant`, `.ui-filled`) and size (`size`, `.ui-x-small`, `.ui-small`, `.ui-large`) set the track and thumb.
+- `<datalist>`: Labels under the input, linked with `list`: each option's `label`, spread evenly. Give it `aria-hidden="true"`, and set the input's `aria-valuetext` to the label at its value.
 
 ### Notes
 
-- HTML: Add a `<datalist aria-hidden="true">` after the input for tick marks.
-- Astro, Svelte and Vue: Attributes that aren't props go to the `<input>`, like `max`, `min` and `step`, and `class` and `style` go to the root `<label>`.
-- React: Attributes that aren't props go to the `<input>`, like `max`, `min` and `step`, and `className` and `style` go to the root `<label>`. Set `defaultValue` for the starting value. `value` makes it controlled, so update it in `onChange`.
+- HTML: Put the `<input type="range">` in `.ui-field-container`, with a `<datalist>` after it for labels. Show the value yourself, and set `aria-valuetext` when the number alone doesn't say it.
+- Astro, Solid, Svelte and Vue: Write an `<input type="range">` in a `Field`, with its `id` set to `for`. Show the value yourself, and set `aria-valuetext` when the number alone doesn't say it.
+- React: Write an `<input type="range">` in a `Field`, with its `id` set to `htmlFor`. Show the value yourself, and set `aria-valuetext` when the number alone doesn't say it.
 
 ## Component properties
 
@@ -49,102 +25,138 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### range.css
 
-- `--_accent`: Color of the thumb, its ring and the track fill. Defaults to `--ui-choice-accent`, then `--ui-control-accent`, then `--ui-primary`, and is set by the invalid state.
-- `--_ease`: Easing of the thumb ring transition and focus ring. Defaults to `--ui-ease`.
-- `--_motion`: Motion multiplier for the thumb highlight and focus ring. `0` turns them off.
-- `--_thumb-border-width`: Width of the page-colored ring between the thumb and the track. Set on the `<input>`.
-- `--_thumb-size`: Width and height of the thumb. Set by the sizes, and larger on touch screens at the default size.
-- `--_track-base-bg-color`: Color of the empty track at rest. `--ui-track-bg-color` when the theme sets it, otherwise the field border, and `--ui-surface` under more contrast; set by `.ui-filled` and `.ui-tonal`.
-- `--_track-block-size`: Height of the track. Set by the sizes.
+- `--_accent`: Color of the thumb, its ripple and the track fill. Defaults to `--ui-choice-accent`, else `--ui-control-accent`, else `--ui-primary`; `--ui-invalid` when invalid.
+- `--_thumb-border-width`: Width of the `--ui-surface` ring around the thumb. Set on the `<input>`.
+- `--_thumb-size`: Diameter of the thumb. Set by the size classes, `30px` on touch screens except in `.ui-large`.
+- `--_track-base-bg-color`: Color of the empty track at rest. Defaults to `--ui-track-bg-color`, else `--ui-field-border-color`; `--ui-surface` with more contrast, `--ui-surface-filled` in `.ui-filled`.
+- `--_track-block-size`: Height of the track. Set by the size classes.
 - `--_track-radius`: Corner radius of the track.
 
-Outputs: `--_duration`, `--_focus-ring-duration`, `--_forced-fill-bg-color`, `--_forced-track-bg-color`, `--_padding`, `--_thumb-bg-color`, `--_thumb-highlight-bg-color`, `--_thumb-highlight-size`, `--_thumb-offset`, `--_track-bg-color`, `--_track-fill-bg-color` and `--_track-fill-fraction`.
+Outputs: `--_focus-ring-duration`, `--_forced-fill-bg-color`, `--_forced-track-bg-color`, `--_padding`, `--_thumb-bg-color`, `--_thumb-duration`, `--_thumb-offset`, `--_thumb-ripple-bg-color`, `--_thumb-ripple-size`, `--_track-bg-color`, `--_track-fill-bg-color` and `--_track-fill-fraction`.
+
+### field.css
+
+- `--_accent`: Border color of `.ui-field-container` on focus without `:focus-visible`: a clicked select, file or color input, not a text field. Defaults to `--ui-primary`, `--ui-invalid` when invalid.
+- `--_arrow-inset`: Distance of the select and `datalist` arrow from the inline end.
+- `--_chevron-image`: Mask image of the select and `datalist` arrow. Defaults to `--ui-icon-expand`.
+- `--_chevron-size`: Size of the select and `datalist` arrow.
+- `--_ease`: Easing of the transitions. Defaults to `--ui-ease`.
+- `--_end-end-radius`: End-end corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against the next control in a `ControlGroup`.
+- `--_end-start-radius`: End-start corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against another control in a `ControlGroup`.
+- `--_field-padding-block`: Preferred block padding of the control. Set by the size classes.
+- `--_field-padding-inline`: Inline padding of the control and affixes. Defaults to `--ui-field-padding-inline` (else `--ui-space-2`), or `--ui-field-padding-inline-large` (else `--ui-space-3`) in `.ui-large`. An affix with a `.ui-button` uses `--ui-space-1`.
+- `--_file-button-padding`: Preferred space above and below the `::file-selector-button`, outside `.ui-drop-zone`. `--ui-space-2`, `--ui-space-1` in `.ui-small` and `.ui-x-small`.
+- `--_font-size`: Font size of the control, `.ui-start` and `.ui-end`. Set by `.ui-x-small` and `.ui-small`, at least 16px on iPhone and iPad.
+- `--_min-inline-size`: Minimum width of the control beside `.ui-start` and `.ui-end`, which shrink to keep it, capped at the field's width. Defaults to `8ch`, `4ch` with a `StepButton`.
+- `--_motion`: Motion multiplier for the transitions. `0` turns them off.
+- `--_radius`: Corner radius of `.ui-field-container` and the file button. Defaults to `--ui-field-radius`, else `--ui-radius`.
+- `--_shadow`: Shadow of `.ui-field-container`. Defaults to `--ui-field-shadow`, else `--ui-shadow-control`; `none` in a `ControlGroup`.
+- `--_size`: Minimum height of `.ui-field-container`, and the width and height of a color field. Defaults to `--ui-field-size`, set by the size classes.
+- `--_start-end-radius`: Start-end corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against another control in a `ControlGroup`.
+- `--_start-start-radius`: Start-start corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against the previous control in a `ControlGroup`.
+
+Outputs: `--_affix-block-size`, `--_affix-button-size`, `--_affix-padding-block`, `--_affix-text-color`, `--_arrow-padding`, `--_bg-color`, `--_border-color`, `--_duration`, `--_field-padding-block-fit`, `--_file-button-inset` and `--_helper-text-color`.
 
 ## Theme tokens
 
-The stylesheets read `--ui-border-width`, `--ui-choice-accent`, `--ui-contrast`, `--ui-control-accent`, `--ui-disabled-opacity`, `--ui-duration`, `--ui-duration-fast`, `--ui-ease`, `--ui-field-border-color`, `--ui-field-helper-font-size`, `--ui-field-helper-line-height`, `--ui-field-helper-text-color`, `--ui-field-label-font-size`, `--ui-field-label-font-weight`, `--ui-field-label-text-color`, `--ui-focus-ring-offset`, `--ui-font-weight-semibold`, `--ui-invalid`, `--ui-invalid-text`, `--ui-motion`, `--ui-primary`, `--ui-radius-round`, `--ui-space-1`, `--ui-space-2`, `--ui-space-4`, `--ui-state-active-alpha-dark`, `--ui-state-active-alpha-light`, `--ui-surface`, `--ui-surface-filled`, `--ui-surface-tonal`, `--ui-text-disabled` and `--ui-track-bg-color`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-border-width`, `--ui-choice-accent`, `--ui-contrast`, `--ui-control-accent`, `--ui-disabled-opacity`, `--ui-duration`, `--ui-duration-fast`, `--ui-ease`, `--ui-field-bg-color`, `--ui-field-border-color`, `--ui-field-border-width`, `--ui-field-helper-font-size`, `--ui-field-helper-line-height`, `--ui-field-helper-text-color`, `--ui-field-label-font-size`, `--ui-field-label-font-weight`, `--ui-field-label-text-color`, `--ui-field-padding-inline`, `--ui-field-padding-inline-large`, `--ui-field-placeholder-text-color`, `--ui-field-radius`, `--ui-field-required-text-color`, `--ui-field-shadow`, `--ui-field-size`, `--ui-field-size-large`, `--ui-field-size-small`, `--ui-field-size-x-small`, `--ui-focus-border-color`, `--ui-focus-border-width`, `--ui-focus-ring-color`, `--ui-focus-ring-offset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-font-body`, `--ui-font-size-caption`, `--ui-font-size-control`, `--ui-font-size-small`, `--ui-icon-expand`, `--ui-icon-hide`, `--ui-icon-show`, `--ui-icon-size`, `--ui-icon-size-small`, `--ui-invalid`, `--ui-invalid-text`, `--ui-line-height-control`, `--ui-line-height-tight`, `--ui-motion`, `--ui-primary`, `--ui-radius`, `--ui-radius-round`, `--ui-shadow-control`, `--ui-space-1`, `--ui-space-2`, `--ui-space-3`, `--ui-space-4`, `--ui-state-active-alpha-dark`, `--ui-state-active-alpha-light`, `--ui-surface`, `--ui-surface-filled`, `--ui-surface-tonal`, `--ui-surface-tonal-hover`, `--ui-target-min-size`, `--ui-text`, `--ui-text-disabled`, `--ui-text-strong`, `--ui-text-subtle` and `--ui-track-bg-color`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 
 ### Example: Basics
 
 ```html
-<label class="ui-range">
-  <span class="ui-label" id="range-basics-1-label">Volume</span>
-  <input aria-labelledby="range-basics-1-label" type="range" />
-</label>
+<div class="ui-field">
+  <label class="ui-label" for="range-basics-1">Volume</label>
+  <span class="ui-field-container">
+    <input id="range-basics-1" type="range" />
+  </span>
+</div>
 ```
 
 ## Astro
 
-`import { Range } from "opui-css/astro"`
-
-- `Range` named slots: `datalist`, `end-text`, `label`, `start-text` and `value-text`. Fill one with `slot="datalist"` on a child.
+`import { Field } from "opui-css/astro"`
 
 ### Example: Basics
 
 ```astro
 ---
-import { Range } from "opui-css/astro"
+import { Field } from "opui-css/astro"
 ---
 
-<Range label="Volume" />
+<Field for="range-basics-1" label="Volume">
+  <input id="range-basics-1" type="range" />
+</Field>
 ```
 
 ## React
 
-`import { Range } from "opui-css/react"`
-
-- `Range` slot props (`ReactNode`): `datalist`, `endText`, `label`, `startText` and `valueText`.
-- Client components (`"use client"`): `Range`.
-- Hydration: `valueSuffix` on `Range`. The value `<output>` follows the thumb through `opui-css/css/js/range.js`, which runs once the component's script loads. The track fill is CSS, so it works. Without hydration: Import `opui-css/css/js/range.js` in the page.
-- Hydration: `valueText` on `Range`. The `valueText` content is yours, so it follows the thumb when your own state changes, which takes hydration. Without hydration: Update the content on `input` yourself, or use `valueSuffix`.
+`import { Field } from "opui-css/react"`
 
 ### Example: Basics
 
 ```tsx
-import { Range } from "opui-css/react"
+import { Field } from "opui-css/react"
 
 export default function Basics() {
-  return <Range label="Volume" />
+  return (
+    <Field htmlFor="range-basics-1" label="Volume">
+      <input id="range-basics-1" type="range" />
+    </Field>
+  )
+}
+```
+
+## Solid
+
+`import { Field } from "opui-css/solid"`
+
+### Example: Basics
+
+```tsx
+/** @jsxImportSource @solidjs/web */
+import { Field } from "opui-css/solid"
+
+export default function Basics() {
+  return (
+    <Field for="range-basics-1" label="Volume">
+      <input id="range-basics-1" type="range" />
+    </Field>
+  )
 }
 ```
 
 ## Svelte
 
-`import { Range } from "opui-css/svelte"`
-
-- `Range` slot snippets: `datalist`, `endText`, `label`, `startText` and `valueText`.
-- Hydration: `bind:value` on `Range`. The bound value only updates on the client. The native control still changes and submits with its form. Without hydration: Read the value from the form instead.
-- Hydration: `valueSuffix` on `Range`. The value `<output>` follows the thumb through `opui-css/css/js/range.js`, which runs once the component's script loads. The track fill is CSS, so it works. Without hydration: Import `opui-css/css/js/range.js` in the page.
-- Hydration: `valueText` on `Range`. The `valueText` content is yours, so it follows the thumb when your own state changes, which takes hydration. Without hydration: Update the content on `input` yourself, or use `valueSuffix`.
+`import { Field } from "opui-css/svelte"`
 
 ### Example: Basics
 
 ```svelte
 <script lang="ts">
-  import { Range } from "opui-css/svelte"
+  import { Field } from "opui-css/svelte"
 </script>
 
-<Range label="Volume" />
+<Field for="range-basics-1" label="Volume">
+  <input id="range-basics-1" type="range" />
+</Field>
 ```
 
 ## Vue
 
-`import { Range } from "opui-css/vue"`
-
-- `Range` named slots: `datalist`, `end-text`, `label`, `start-text` and `value-text`. Fill one with `<template #datalist>`.
-- Hydration: `v-model` on `Range`. The bound value only updates on the client. The native control still changes and submits with its form. Without hydration: Read the value from the form instead.
-- Hydration: `valueSuffix` on `Range`. The value `<output>` follows the thumb through `opui-css/css/js/range.js`, which runs once the component's script loads. The track fill is CSS, so it works. Without hydration: Import `opui-css/css/js/range.js` in the page.
+`import { Field } from "opui-css/vue"`
 
 ### Example: Basics
 
 ```vue
 <script setup lang="ts">
-import { Range } from "opui-css/vue"
+import { Field } from "opui-css/vue"
 </script>
 
 <template>
-  <Range label="Volume" />
+  <Field for="range-basics-1" label="Volume">
+    <input id="range-basics-1" type="range" />
+  </Field>
 </template>
 ```

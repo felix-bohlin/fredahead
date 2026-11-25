@@ -3,7 +3,7 @@
   sends) and a details drawer (their profile, or a group with them).
 -->
 <script lang="ts">
-  import { Button, Drawer, DrawerContent, DrawerHeader, DrawerTitle, Message, MessageList, Textarea, toast } from "opui-css/svelte"
+  import { Button, Drawer, DrawerContent, DrawerHeader, DrawerTitle, Field, Message, MessageList, toast } from "opui-css/svelte"
   import type { SubmitFunction } from "$app/forms"
   import { onDestroy, untrack } from "svelte"
   import { enhance } from "$app/forms"
@@ -23,10 +23,14 @@
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { MESSAGE_MAX } from "#lib/domain/messages.ts"
   import { shortTime } from "#lib/domain/time.ts"
+  import { describedBy } from "#lib/field.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
 
   let { data, form } = $props()
+  const problemText = $derived(
+    form?.problem === "too_long" ? m.thread_problem_too_long() : form?.problem ? m.wall_problem_empty() : undefined,
+  )
 
   const INFO = "fh-chat-info"
   const time = (at: number) => shortTime(at, data.now, getLocale())
@@ -216,26 +220,26 @@
       <form method="post" action="?/send" class="ui-form fh-composer fh-comment-form" onsubmit={typer.sent} use:enhance={keepFocus({ focus: (form) => form.querySelector("textarea") })}>
         <!-- Send sits inside the field (its end part); the hidden label names
              the field alone. -->
-        <Textarea
-          label={m.thread_label({ name: data.other.displayName })}
-          hideLabel
-          placeholder={m.thread_label({ name: data.other.displayName })}
-          name="body"
-          maxlength={MESSAGE_MAX}
-          rows={1}
-          required
-          value={form?.body ?? ""}
-          error={!!form?.problem}
-          endText={form?.problem === "too_long" ? m.thread_problem_too_long() : form?.problem ? m.wall_problem_empty() : undefined}
-          onkeydown={enterSends}
-          oninput={typer.oninput}
-        >
+        <Field for="fh-thread-body" label={m.thread_label({ name: data.other.displayName })} hideLabel endText={problemText}>
+          <textarea
+            id="fh-thread-body"
+            placeholder={m.thread_label({ name: data.other.displayName })}
+            name="body"
+            maxlength={MESSAGE_MAX}
+            rows={1}
+            required
+            value={form?.body ?? ""}
+            aria-invalid={form?.problem ? "true" : undefined}
+            aria-describedby={describedBy("fh-thread-body", { end: true, "end-text": problemText })}
+            onkeydown={enterSends}
+            oninput={typer.oninput}
+          ></textarea>
           {#snippet end()}
-          <Button type="submit" variant="filled" color="primary" round aria-label={m.thread_send()} title={m.thread_send()}>
-            <Icon name="send" />
-          </Button>
-        {/snippet}
-        </Textarea>
+            <Button type="submit" variant="filled" color="primary" round aria-label={m.thread_send()} title={m.thread_send()}>
+              <Icon name="send" />
+            </Button>
+          {/snippet}
+        </Field>
       </form>
     {:else}
       <p class="fh-muted">{m.thread_unavailable({ name: data.other.displayName })}</p>

@@ -15,12 +15,12 @@
     DialogFooter,
     DialogHeader,
     DialogTitle,
+    Field,
     FieldDescription,
     FieldLegend,
     Fieldset,
     List,
     ListItem,
-    TextField,
   } from "opui-css/svelte"
   import { tick } from "svelte"
   import { applyAction, enhance } from "$app/forms"
@@ -31,6 +31,7 @@
   import Icon from "#lib/components/Icon.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { GROUP_MAX_MEMBERS, GROUP_NAME_MAX } from "#lib/domain/groups.ts"
+  import { describedBy } from "#lib/field.ts"
   import { m } from "#lib/paraglide/messages.js"
 
   let {
@@ -38,6 +39,11 @@
   }: {
     people: { id: number; username: string; displayName: string; avatarKey: string | null }[]
   } = $props()
+
+  const uid = $props.id()
+  const searchId = `${uid}-search`
+  const nameId = `${uid}-name`
+  const pickSearchId = `${uid}-pick-search`
 
   const dialog = () => {
     const element = document.getElementById(NEW_CHAT_ID)
@@ -103,14 +109,15 @@
   {#if newChat.mode === "person"}
     <DialogContent>
       <div class="ui-layout-column">
-        <TextField
-          label={m.group_search()}
-          hideLabel
-          placeholder={m.group_search()}
-          type="search"
-          bind:value={filter}
-          autocomplete="off"
-        />
+        <Field for={searchId} label={m.group_search()} hideLabel>
+          <input
+            id={searchId}
+            placeholder={m.group_search()}
+            type="search"
+            bind:value={filter}
+            autocomplete="off"
+          />
+        </Field>
         <Button href="/groups/new" variant="tonal" onclick={(event: MouseEvent) => switchTo("group", event)}>
           <Icon name="people" /><span class="ui-text">{m.group_new_link()}</span>
         </Button>
@@ -134,20 +141,24 @@
              the footer's submit button points here with form=. -->
         <form id="fh-new-group" method="post" action="/groups/new" class="ui-form" use:enhance={create}>
           <p>{m.group_new_lead()}</p>
-          <TextField
-            label={m.group_name()}
-            name="name"
-            maxlength={GROUP_NAME_MAX}
-            required
-            error={problem === "bad_name"}
-            endText={problem === "bad_name" ? m.group_problem_name() : undefined}
-          />
+          <Field for={nameId} label={m.group_name()} endText={problem === "bad_name" ? m.group_problem_name() : undefined}>
+            <input
+              id={nameId}
+              name="name"
+              maxlength={GROUP_NAME_MAX}
+              required
+              aria-invalid={problem === "bad_name" ? "true" : undefined}
+              aria-describedby={describedBy(nameId, { "end-text": problem === "bad_name" })}
+            />
+          </Field>
           <Fieldset aria-describedby="fh-new-group-who">
             <FieldLegend>{m.group_who()}</FieldLegend>
             <FieldDescription id="fh-new-group-who" tabindex={-1} class={whoProblem ? "fh-error" : undefined}>
               {whoProblem ? problems[whoProblem]?.() : m.group_who_hint()}
             </FieldDescription>
-            <TextField label={m.group_search()} type="search" bind:value={filter} autocomplete="off" />
+            <Field for={pickSearchId} label={m.group_search()}>
+              <input id={pickSearchId} type="search" bind:value={filter} autocomplete="off" />
+            </Field>
             <p class="ui-sr-only" role="status">{filter.trim() ? m.group_search_count({ count: shown }) : ""}</p>
             <ul class="fh-pick-list">
               {#each people as person (person.id)}

@@ -4,9 +4,10 @@
   fetches your photos and zips them together with it, in the browser.
 -->
 <script lang="ts">
-  import { Button, Callout, CalloutContent, Card, CardContent, Checkbox, TextField } from "opui-css/svelte"
+  import { Button, Callout, CalloutContent, Card, CardContent, Checkbox, Field } from "opui-css/svelte"
   import { zip, type ZipEntry } from "#lib/client/zip.ts"
   import type { AccountExport } from "#lib/server/services/account.ts"
+  import { describedBy } from "#lib/field.ts"
   import { m } from "#lib/paraglide/messages.js"
 
   let { data, form } = $props()
@@ -89,16 +90,22 @@
       {/if}
       <form method="post" action="?/delete" class="ui-form">
         <Checkbox label={m.account_delete_erase()} name="erase" />
-        <TextField
+        <Field
+          for="fh-delete-confirm"
           label={m.account_delete_confirm({ username: data.username })}
-          name="confirm"
-          autocomplete="off"
-          autocapitalize="none"
-          spellcheck="false"
-          required
-          error={problem === "confirm"}
           endText={problem === "confirm" ? m.account_delete_confirm_wrong() : undefined}
-        />
+        >
+          <input
+            id="fh-delete-confirm"
+            name="confirm"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            required
+            aria-invalid={problem === "confirm" ? "true" : undefined}
+            aria-describedby={describedBy("fh-delete-confirm", { "end-text": problem === "confirm" })}
+          />
+        </Field>
         <Button type="submit" variant="filled" color="critical">{m.account_delete_button()}</Button>
       </form>
     </CardContent>

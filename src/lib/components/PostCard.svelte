@@ -6,7 +6,7 @@
   the post's page and saving comes back to where you were.
 -->
 <script lang="ts">
-  import { Button, Card, CardContent, CardHeader, Menu, Textarea } from "opui-css/svelte"
+  import { Button, Card, CardContent, CardHeader, Field, Menu } from "opui-css/svelte"
   import { tick } from "svelte"
   import { enhance } from "$app/forms"
   import { invalidateAll } from "$app/navigation"
@@ -28,6 +28,7 @@
   import type { ReactionId } from "#lib/domain/reactions.ts"
   import type { CommentItem } from "#lib/server/services/comments.ts"
   import type { PollView } from "#lib/server/services/polls.ts"
+  import { describedBy } from "#lib/field.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
 
@@ -85,6 +86,8 @@
   // Editing in place: the card swaps its words for a form, then back.
   let editing = $state(false)
   let problem = $state<string | null>(null)
+  const uid = $props.id()
+  const editId = `${uid}-edit`
   const card = () => document.getElementById(`s-${post.id}`)
   const problems: Record<string, () => string> = {
     empty: m.post_problem_empty,
@@ -218,21 +221,23 @@
         })}
       >
         <input type="hidden" name="back" value="{here}#s-{post.id}" />
-        <Textarea
-          label={m.post_edit_label()}
-          name="body"
-          maxlength={POST_MAX}
-          value={post.body}
-          error={!!problem}
-          endText={problem ? (problems[problem] ?? m.post_problem_empty)() : undefined}
-          onkeydown={(event: KeyboardEvent) => {
-            if (event.key === "Escape") {
-              event.preventDefault()
-              void stopEditing()
-            }
-          }}
-          {@attach mentionAutocomplete()}
-        />
+        <Field for={editId} label={m.post_edit_label()} endText={problem ? (problems[problem] ?? m.post_problem_empty)() : undefined}>
+          <textarea
+            id={editId}
+            name="body"
+            maxlength={POST_MAX}
+            value={post.body}
+            aria-invalid={problem ? "true" : undefined}
+            aria-describedby={describedBy(editId, { "end-text": problem })}
+            onkeydown={(event: KeyboardEvent) => {
+              if (event.key === "Escape") {
+                event.preventDefault()
+                void stopEditing()
+              }
+            }}
+            {@attach mentionAutocomplete()}
+          ></textarea>
+        </Field>
         <div class="ui-layout-row fh-composer-actions">
           <Button type="button" variant="outlined" onclick={stopEditing}>{m.cancel()}</Button>
           <Button type="submit" variant="filled" color="primary">{m.post_save()}</Button>

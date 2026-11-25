@@ -7,9 +7,9 @@
     CardContent,
     Chip,
     Copy,
+    Field,
     List,
     ListItem,
-    TextField,
   } from "opui-css/svelte"
   import { enhance } from "$app/forms"
   import { keepFocus, withToast } from "#lib/client/toast.ts"
@@ -55,14 +55,18 @@
         {/if}
       {:else}
         <form method="post" action="?/create" class="ui-form fh-composer" use:enhance={keepFocus({ focus: () => document.querySelector<HTMLElement>("#invite-link input") })}>
-          <TextField label={m.invites_note()} name="note" maxlength={60} autocomplete="off" />
+          <Field for="invite-note" label={m.invites_note()}>
+            <input id="invite-note" name="note" maxlength={60} autocomplete="off" />
+          </Field>
           <Button type="submit" variant="filled" color="primary">{m.invites_create()}</Button>
         </form>
       {/if}
       {#if form && "link" in form && form.link}
         <p><strong>{m.invites_new()}</strong> · <span class="fh-muted">{m.invites_new_hint()}</span></p>
         <Copy id="invite-link" copiedLabel={m.copied()} failedLabel={m.copy_failed()}>
-          <TextField hideLabel label={m.invites_new()} readonly value={form.link} />
+          <Field for="invite-link-url" hideLabel label={m.invites_new()}>
+            <input id="invite-link-url" readonly value={form.link} />
+          </Field>
         </Copy>
         <div class="ui-layout-row">
           {#if shareFirst}

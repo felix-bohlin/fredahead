@@ -18,15 +18,24 @@
     <CardContent>
       <form method="post" class="ui-form">
         <OneTimeCode
+          for="approve-code"
           label={m.approve_code()}
-          name="code"
-          alphanumeric
           grouped
-          autocomplete="off"
-          required
-          error={form?.problem === "unknown"}
           endText={form?.problem === "unknown" ? m.approve_unknown() : undefined}
-        />
+        >
+          <input
+            id="approve-code"
+            name="code"
+            maxlength={6}
+            pattern={"[A-Za-z0-9]{6}"}
+            autocapitalize="characters"
+            spellcheck="false"
+            autocomplete="off"
+            required
+            aria-invalid={form?.problem === "unknown" ? "true" : undefined}
+            aria-describedby={form?.problem === "unknown" ? "approve-code-end-text" : undefined}
+          />
+        </OneTimeCode>
         <Button type="submit" variant="filled" color="primary">{m.approve_continue()}</Button>
       </form>
     </CardContent>

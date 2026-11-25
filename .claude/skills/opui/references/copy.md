@@ -3,7 +3,7 @@
 A button that copies text or a field's value to the clipboard.
 
 - CSS: `opui-css/css/components/copy.css`.
-- Full docs with every example: [HTML](https://open-props-ui.netlify.app/html/components/copy.md), [Astro](https://open-props-ui.netlify.app/astro/components/copy.md), [React](https://open-props-ui.netlify.app/react/components/copy.md), [Svelte](https://open-props-ui.netlify.app/svelte/components/copy.md), [Vue](https://open-props-ui.netlify.app/vue/components/copy.md).
+- Full docs with every example: [HTML](https://opui.dev/html/components/copy.md), [Astro](https://opui.dev/astro/components/copy.md), [React](https://opui.dev/react/components/copy.md), [Solid](https://opui.dev/solid/components/copy.md), [Svelte](https://opui.dev/svelte/components/copy.md), [Vue](https://opui.dev/vue/components/copy.md).
 
 ## Copy
 
@@ -23,12 +23,18 @@ A button that copies text or a field's value to the clipboard.
 
 - `default`: The text or the field to copy, and the button if it sits inside.
 
+### Element
+
+- `<opui-copy>`, defined by `opui-css/elements/copy.js`:
+  - `copy(source)`: Copies `text`, shows `copied-label` or `failed-label` next to `source` and announces it, or selects the text when the clipboard is blocked. Returns a promise of whether it copied.
+  - `text`: What a copy writes: the value of the field inside, or else the text without its buttons, popovers, status and `[data-copy-ignore]` elements. Read-only.
+
 ### Notes
 
 - HTML: Wrap the text or the field in `<opui-copy class="ui-copy">` with an id, and end it with `<span class="ui-sr-only" role="status">` for the announcement and `<span class="ui-floating" popover aria-hidden="true">` for the label. Point a button at it with `commandfor` and `command="--copy"`, inside the element or right after it, and import `opui-css/elements/copy.js`. Until it loads, the button is hidden.
 - Astro: The component loads `opui-css/elements/copy.js`. Attributes that aren't props go to the root `<opui-copy>`, and the button works once the element runs.
 - React: The component loads `opui-css/elements/copy.js` once it mounts, unless the page imports it first. Attributes that aren't props go to the root `<opui-copy>`, and the button works once the element runs.
-- Svelte and Vue: The component imports `opui-css/elements/copy.js`, so the element runs as soon as the component's code loads. Attributes that aren't props go to the root `<opui-copy>`, and the button works once the element runs.
+- Solid, Svelte and Vue: The component imports `opui-css/elements/copy.js`, so the element runs as soon as the component's code loads. Attributes that aren't props go to the root `<opui-copy>`, and the button works once the element runs.
 
 ## Component properties
 
@@ -37,11 +43,10 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 ### copy.css
 
 - `--_bg-color`: Background of the label. Defaults to `--ui-surface-elevated`.
-- `--_ease`: Easing of the reveal and the fade. Defaults to `--ui-ease-enter`.
 - `--_motion`: Motion multiplier for the reveal and the fade. `0` turns them off.
 - `--_offset`: The gap between the label and the button.
 
-Outputs: `--_accent`, `--_border-color`, `--_duration`, `--_font-size`, `--_hidden-clip-path`, `--_radius`, `--_shown-clip-path` and `--_text-color`.
+Outputs: `--_accent`, `--_border-color`, `--_duration`, `--_ease`, `--_font-size`, `--_hidden-clip-path`, `--_radius`, `--_shown-clip-path` and `--_text-color`.
 
 ## Theme tokens
 
@@ -53,12 +58,16 @@ The stylesheets read `--ui-border-width`, `--ui-button-accent`, `--ui-button-fon
 
 ```html
 <opui-copy id="copy-basics-1" class="ui-copy">
-  <label class="ui-text-field">
-    <span class="ui-sr-only">Invite link</span>
-    <span class="ui-field">
-      <input readonly value="https://example.com/invite/8f3k2" type="text" />
+  <div class="ui-field">
+    <label class="ui-sr-only" for="copy-basics-2">Invite link</label>
+    <span class="ui-field-container">
+      <input
+        id="copy-basics-2"
+        readonly
+        value="https://example.com/invite/8f3k2"
+      />
     </span>
-  </label>
+  </div>
   <span class="ui-sr-only" role="status"></span>
   <span aria-hidden="true" class="ui-floating" popover></span>
 </opui-copy>
@@ -84,16 +93,17 @@ The stylesheets read `--ui-border-width`, `--ui-button-accent`, `--ui-button-fon
 
 ```astro
 ---
-import { Button, Copy, TextField } from "opui-css/astro"
+import { Button, Copy, Field } from "opui-css/astro"
 ---
 
 <Copy id="copy-basics-1">
-  <TextField
-    hideLabel
-    label="Invite link"
-    readonly
-    value="https://example.com/invite/8f3k2"
-  />
+  <Field for="copy-basics-2" hideLabel label="Invite link">
+    <input
+      id="copy-basics-2"
+      readonly
+      value="https://example.com/invite/8f3k2"
+    />
+  </Field>
 </Copy>
 <Button command="--copy" commandfor="copy-basics-1" variant="outlined"
   >Copy</Button
@@ -109,18 +119,49 @@ import { Button, Copy, TextField } from "opui-css/astro"
 ### Example: Basics
 
 ```tsx
-import { Button, Copy, TextField } from "opui-css/react"
+import { Button, Copy, Field } from "opui-css/react"
 
 export default function Basics() {
   return (
     <>
       <Copy id="copy-basics-1">
-        <TextField
-          hideLabel
-          label="Invite link"
-          readOnly
-          value="https://example.com/invite/8f3k2"
-        />
+        <Field hideLabel htmlFor="copy-basics-2" label="Invite link">
+          <input
+            id="copy-basics-2"
+            readOnly
+            value="https://example.com/invite/8f3k2"
+          />
+        </Field>
+      </Copy>
+      <Button command="--copy" commandfor="copy-basics-1" variant="outlined">
+        Copy
+      </Button>
+    </>
+  )
+}
+```
+
+## Solid
+
+`import { Copy } from "opui-css/solid"`
+
+### Example: Basics
+
+```tsx
+/** @jsxImportSource @solidjs/web */
+import { Button, Copy, Field } from "opui-css/solid"
+
+export default function Basics() {
+  return (
+    <>
+      <Copy id="copy-basics-1">
+        <Field for="copy-basics-2" hideLabel label="Invite link">
+          <input
+            id="copy-basics-2"
+            readonly
+            value="https://example.com/invite/8f3k2"
+          />
+        </Field>
       </Copy>
       <Button command="--copy" commandfor="copy-basics-1" variant="outlined">
         Copy
@@ -138,16 +179,17 @@ export default function Basics() {
 
 ```svelte
 <script lang="ts">
-  import { Button, Copy, TextField } from "opui-css/svelte"
+  import { Button, Copy, Field } from "opui-css/svelte"
 </script>
 
 <Copy id="copy-basics-1">
-  <TextField
-    hideLabel
-    label="Invite link"
-    readonly
-    value="https://example.com/invite/8f3k2"
-  />
+  <Field for="copy-basics-2" hideLabel label="Invite link">
+    <input
+      id="copy-basics-2"
+      readonly
+      value="https://example.com/invite/8f3k2"
+    />
+  </Field>
 </Copy>
 <Button command="--copy" commandfor="copy-basics-1" variant="outlined"
   >Copy</Button
@@ -162,17 +204,18 @@ export default function Basics() {
 
 ```vue
 <script setup lang="ts">
-import { Button, Copy, TextField } from "opui-css/vue"
+import { Button, Copy, Field } from "opui-css/vue"
 </script>
 
 <template>
   <Copy id="copy-basics-1">
-    <TextField
-      hideLabel
-      label="Invite link"
-      readonly
-      value="https://example.com/invite/8f3k2"
-    />
+    <Field for="copy-basics-2" hideLabel label="Invite link">
+      <input
+        id="copy-basics-2"
+        readonly
+        value="https://example.com/invite/8f3k2"
+      />
+    </Field>
   </Copy>
   <Button command="--copy" commandfor="copy-basics-1" variant="outlined"
     >Copy</Button

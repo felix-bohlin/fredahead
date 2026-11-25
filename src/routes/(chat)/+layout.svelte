@@ -6,7 +6,7 @@
   back. Everything here refreshes every few seconds while the tab is visible.
 -->
 <script lang="ts">
-  import { Button, List, ListItem, TextField } from "opui-css/svelte"
+  import { Button, Field, List, ListItem } from "opui-css/svelte"
   import { onMount } from "svelte"
   import { invalidate } from "$app/navigation"
   import { page } from "$app/state"
@@ -97,15 +97,9 @@
 
       {#if data.inbox.length}
         <div class="fh-chat-search">
-          <TextField
-            label={m.chat_search()}
-            hideLabel
-            placeholder={m.chat_search()}
-            type="search"
-            size="small"
-            bind:value={filter}
-            autocomplete="off"
-          />
+          <Field for="fh-chat-search" label={m.chat_search()} hideLabel size="small">
+            <input id="fh-chat-search" placeholder={m.chat_search()} type="search" bind:value={filter} autocomplete="off" />
+          </Field>
         </div>
         <p class="ui-sr-only" role="status">{filter.trim() ? m.group_search_count({ count: shown.length }) : ""}</p>
         <List variant="transparent" class="fh-chat-list">

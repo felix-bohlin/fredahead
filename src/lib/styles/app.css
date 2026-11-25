@@ -565,7 +565,7 @@
 
   /* A touch bigger than a field: on the field, so the 📷 and 📊 in its end
      part sit on the text's first line. */
-  .fh-composer-card .ui-textarea {
+  .fh-composer-card .ui-field {
     --_font-size: 1.05rem;
   }
 
@@ -581,7 +581,7 @@
       margin-block-start: 0.2rem;
     }
 
-    & > .ui-textarea {
+    & > .ui-field {
       flex: 1;
       min-inline-size: 0;
     }
@@ -982,7 +982,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* One line to start with; a Textarea grows in height as you write. */
+  /* One line to start with; a textarea grows in height as you write. */
   .fh-comment-form textarea {
     min-block-size: calc(var(--_field-padding-block-fit, 0.5rem) * 2 + 1lh);
     resize: none;
@@ -2017,7 +2017,7 @@
     padding: 0 var(--ui-space-3, 0.75rem) var(--ui-space-2, 0.5rem);
   }
 
-  .fh-chat-search .ui-text-field {
+  .fh-chat-search .ui-field {
     inline-size: 100%;
   }
 

@@ -75,7 +75,7 @@ test("write a post with photos, edit it, filter the feed and delete it", async (
   const rows = page.locator(".ui-file-upload .ui-list > li")
   await expect(
     page.locator(
-      ".ui-file-upload .ui-list > li:not(.ui-error):not(:has(progress))",
+      ".ui-file-upload .ui-list > li:not(.ui-state-error):not(:has(progress))",
     ),
   ).toHaveCount(2)
 

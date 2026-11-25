@@ -1,6 +1,6 @@
 # OPUI friction log
 
-A running log of friction found while building [Fredahead](https://github.com/felix-bohlin/fredahead), a small SvelteKit 3 app on Cloudflare Workers, on `opui-css@6.0.0-rc.2`, on `6.0.0-rc.3` from 11 Nov, on `6.0.0-rc.5` from 18 Nov, and on `6.0.0-rc.6` since 20 Nov. This file is the log, kept up to date as the build goes on. The open entries are indexed in [felix-bohlin/ui#443](https://github.com/felix-bohlin/ui/issues/443), which `scripts/opui-index.ts` writes from the headings here. Launch moved from 3 Dec 2026 to a date not set yet, possibly Q2 2027. Entries get split into their own issues or PRs when they need discussion or a fix.
+A running log of friction found while building [Fredahead](https://github.com/felix-bohlin/fredahead), a small SvelteKit 3 app on Cloudflare Workers, on `opui-css@6.0.0-rc.2`, on `6.0.0-rc.3` from 11 Nov, on `6.0.0-rc.5` from 18 Nov, on `6.0.0-rc.6` from 20 Nov, and on `6.0.0-rc.7` since 25 Nov. This file is the log, kept up to date as the build goes on. The open entries are indexed in [felix-bohlin/ui#443](https://github.com/felix-bohlin/ui/issues/443), which `scripts/opui-index.ts` writes from the headings here. Launch moved from 3 Dec 2026 to a date not set yet, possibly Q2 2027. Entries get split into their own issues or PRs when they need discussion or a fix.
 
 **Severity:** 🔴 blocker (needed a workaround to ship), 🟠 annoying (cost time), ⚪ nit.
 
@@ -159,6 +159,16 @@ The open entries were checked against the `ui` source ([6d8b9b2](https://github.
   - Delete `message.css:34-36`; the scoped rule covers the bubble.
   - Until the element is defined, stop the unsaved native toggle with `:where(opui-reactions:not(:defined)) { interactivity: inert; }` in `reactions.css` (tried: neither a click nor Space checked the pill; Chromium only, which "feature first" allows), and say in the docs and the skill reference that Reactions needs JavaScript.
   - If a real fallback is wanted: with an `action` prop (passed straight to a `<form class="ui-reactions">`, per the native-names rule), render the pills as `<button class="ui-toggle-button" type="submit" name value aria-pressed>`, plus one rule styling `.ui-toggle-group > .ui-toggle-button[aria-pressed="true"]` like `:has(input:checked)`. Tried: the pressed button computes the checked pill's fill and border, reads as `button "Joy, 1" [pressed]` in `group "Reactions"`, and a click posted `reaction=remove:joy`. The "pills show only what the server saved" rule holds for submit buttons too.
+
+#### 🟠 rc.7's Field leaves each control's `aria-describedby` to the page, and nothing catches a miss
+
+- rc.7 folds TextField, Textarea and Select into `Field`, which wraps a control you write. The Field gives its parts ids from `for` (`x-end-text`, `x-end` and so on), and pointing the control at them is up to the page. Moving Fredahead meant 40 Fields in 24 files, and for each one an `id` that matches `for`, `aria-invalid` in place of `error`, and an `aria-describedby` that has to follow which parts are showing. Most of Fredahead's end texts only show up with an error, so the attribute changes with them, and the reply boxes keep their send button in `end`, which is a part as well.
+- Nothing fails when it's wrong. Leave `aria-describedby` out, or let it drift from the parts (an error text added later, a renamed `for`), and the field still looks right while a screen reader never hears the error. The types require `for` but not the link back to it, so svelte-check passes, and so does axe. `npx opui-css check` catches exactly this, but only in `.html` files.
+- OneTimeCode lost `alphanumeric` and `length` in the same release. The approve page now writes `maxlength`, `pattern`, `autocapitalize` and `spellcheck` itself, where one prop used to do it.
+- Workaround: `describedBy(id, parts)` in [`src/lib/field.ts`](https://github.com/felix-bohlin/fredahead/blob/main/src/lib/field.ts) builds the attribute in OPUI's order from the parts the page says it shows (`describedBy(id, { end: true, "end-text": problem })`), with a unit test. Each field calls it with the same condition as the matching Field prop.
+- Suggestion:
+  - Ship that helper with the package (`fieldDescribedBy(id, parts)`, plain TypeScript, so every framework can use it), and use it in the Field examples so the ids and their order are written in one place.
+  - Warn in development, like `warnMissingId`: once mounted, Field finds the element with the `for` id and compares its `aria-describedby` with the part ids it rendered. That's the check `npx opui-css check` runs on HTML, so framework apps would get it too.
 
 ### Missing components (planned in [ui#441](https://github.com/felix-bohlin/ui/issues/441))
 

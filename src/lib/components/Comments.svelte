@@ -6,7 +6,7 @@
   refreshes in the background; if saving fails, the text goes back in the field.
 -->
 <script lang="ts">
-  import { Button, Textarea } from "opui-css/svelte"
+  import { Button, Field } from "opui-css/svelte"
   import { enhance } from "$app/forms"
   import { page } from "$app/state"
   import { untrack } from "svelte"
@@ -20,6 +20,7 @@
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { withToast } from "#lib/client/toast.ts"
   import type { ReactionId } from "#lib/domain/reactions.ts"
+  import { describedBy } from "#lib/field.ts"
   import { m } from "#lib/paraglide/messages.js"
 
   type Comment = {
@@ -53,6 +54,11 @@
   } = $props()
 
   let problem = $state<string | null>(null)
+  const problemText = $derived(
+    problem === "too_long" ? m.comment_problem_too_long() : problem ? m.comment_problem_empty() : undefined,
+  )
+  const uid = $props.id()
+  const bodyId = `${uid}-body`
 
   // Comments written here that the server data doesn't have yet. Saved ones
   // go once fresh comments arrive; one that fails is taken back out.
@@ -152,23 +158,28 @@
   >
     <input type="hidden" name="back" value={back} />
     <!-- Send inside the field's end part; the hidden label names the field alone. -->
-    <Textarea
+    <Field
+      for={bodyId}
       label={m.comment_label()}
       hideLabel
-      placeholder={m.comment_label()}
-      name="body"
-      maxlength={1000}
-      rows={1}
-      required
-      error={!!problem}
-      endText={problem === "too_long" ? m.comment_problem_too_long() : problem ? m.comment_problem_empty() : undefined}
-      {@attach mentionAutocomplete()}
+      endText={problemText}
     >
+      <textarea
+        id={bodyId}
+        placeholder={m.comment_label()}
+        name="body"
+        maxlength={1000}
+        rows={1}
+        required
+        aria-invalid={problem ? "true" : undefined}
+        aria-describedby={describedBy(bodyId, { end: true, "end-text": problemText })}
+        {@attach mentionAutocomplete()}
+      ></textarea>
       {#snippet end()}
         <Button type="submit" variant="filled" color="primary" round aria-label={m.comment_send()} title={m.comment_send()}>
           <Icon name="send" />
         </Button>
       {/snippet}
-    </Textarea>
+    </Field>
   </form>
 </section>

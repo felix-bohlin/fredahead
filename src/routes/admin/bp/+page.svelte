@@ -7,12 +7,12 @@
     CardContent,
     CardHeader,
     Copy,
+    Field,
     FieldDescription,
     FieldGroup,
     FieldLegend,
     Fieldset,
-    Select,
-    TextField,
+    SelectButton,
   } from "opui-css/svelte"
   import { enhance } from "$app/forms"
   import { once } from "#lib/client/once.ts"
@@ -20,6 +20,7 @@
   import { confirmToast, withToast } from "#lib/client/toast.ts"
   import AvatarUploader from "#lib/components/AvatarUploader.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
+  import { describedBy } from "#lib/field.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
 
@@ -70,18 +71,22 @@
                 confirmToast(result.data?.result === "created" ? m.admin_bp_created() : m.admin_bp_updated())
             })}
         >
-          <TextField label={m.admin_bp_name()} name="displayName" value={data.bp?.displayName ?? ""} maxlength={40} required />
-          <TextField
-            label={m.admin_bp_username()}
-            name="username"
-            value={data.bp?.username ?? ""}
-            maxlength={20}
-            autocapitalize="none"
-            spellcheck="false"
-            required
-            error={!!form?.problem}
-            endText={form?.problem ? problems[form.problem]?.() : m.invite_username_hint()}
-          />
+          <Field for="bp-name" label={m.admin_bp_name()}>
+            <input id="bp-name" name="displayName" value={data.bp?.displayName ?? ""} maxlength={40} required />
+          </Field>
+          <Field for="bp-username" label={m.admin_bp_username()} endText={form?.problem ? problems[form.problem]?.() : m.invite_username_hint()}>
+            <input
+              id="bp-username"
+              name="username"
+              value={data.bp?.username ?? ""}
+              maxlength={20}
+              autocapitalize="none"
+              spellcheck="false"
+              required
+              aria-invalid={form?.problem ? "true" : undefined}
+              aria-describedby={describedBy("bp-username", { "end-text": true })}
+            />
+          </Field>
           <Button type="submit" variant="filled" color="primary">{m.admin_bp_save()}</Button>
         </form>
       {/if}
@@ -108,20 +113,36 @@
             if (result.type === "success") confirmToast(m.admin_reveal_saved())
           })}
       >
-        <TextField
-          label={m.admin_reveal_date()}
-          name="revealDate"
-          type="date"
-          value={data.revealDate ?? ""}
-          error={revealProblem === "bad_date"}
-          endText={revealProblem === "bad_date" ? m.problem_bad_date() : m.admin_reveal_date_hint()}
-        />
+        <Field for="bp-reveal-date" label={m.admin_reveal_date()} endText={revealProblem === "bad_date" ? m.problem_bad_date() : m.admin_reveal_date_hint()}>
+          <input
+            id="bp-reveal-date"
+            name="revealDate"
+            type="date"
+            value={data.revealDate ?? ""}
+            aria-invalid={revealProblem === "bad_date" ? "true" : undefined}
+            aria-describedby={describedBy("bp-reveal-date", { "end-text": true })}
+          />
+        </Field>
         <Fieldset>
           <FieldLegend>{m.admin_reveal_birthday()}</FieldLegend>
           <FieldDescription>{revealProblem === "birthday" ? m.problem_birthday() : m.admin_reveal_birthday_hint()}</FieldDescription>
           <FieldGroup orientation="horizontal">
-            <Select label={m.edit_birthday_day()} name="birthdayDay" items={days} value={String(data.bp.birthdayDay ?? "")} error={revealProblem === "birthday"} />
-            <Select label={m.edit_birthday_month()} name="birthdayMonth" items={months} value={String(data.bp.birthdayMonth ?? "")} error={revealProblem === "birthday"} />
+            <Field for="bp-birthday-day" label={m.edit_birthday_day()}>
+              <select id="bp-birthday-day" name="birthdayDay" aria-invalid={revealProblem === "birthday" ? "true" : undefined}>
+                <SelectButton />
+                {#each days as day (day.value)}
+                  <option value={day.value} selected={day.value === String(data.bp.birthdayDay ?? "")}>{day.label}</option>
+                {/each}
+              </select>
+            </Field>
+            <Field for="bp-birthday-month" label={m.edit_birthday_month()}>
+              <select id="bp-birthday-month" name="birthdayMonth" aria-invalid={revealProblem === "birthday" ? "true" : undefined}>
+                <SelectButton />
+                {#each months as month (month.value)}
+                  <option value={month.value} selected={month.value === String(data.bp.birthdayMonth ?? "")}>{month.label}</option>
+                {/each}
+              </select>
+            </Field>
           </FieldGroup>
         </Fieldset>
         <Button type="submit" variant="filled" color="primary">{m.admin_bp_save()}</Button>
@@ -134,7 +155,9 @@
       {#if claimUrl}
         <p>{m.admin_card_created()}</p>
         <Copy id="bp-claim-link" copiedLabel={m.copied()} failedLabel={m.copy_failed()}>
-          <TextField label={m.admin_card_link()} value={claimUrl} readonly />
+          <Field for="bp-claim-url" label={m.admin_card_link()}>
+            <input id="bp-claim-url" value={claimUrl} readonly />
+          </Field>
         </Copy>
         <Button href="/admin/bp/card#{form && 'claimToken' in form ? form.claimToken : ''}" target="_blank" variant="filled" color="primary">🖨️ {m.admin_card_print()}</Button>
       {:else}

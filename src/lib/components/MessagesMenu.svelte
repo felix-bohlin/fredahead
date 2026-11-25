@@ -6,7 +6,7 @@
   JavaScript the rows are plain links to the thread pages.
 -->
 <script lang="ts">
-  import { Button, List, ListItem, Message, MessageList, Textarea } from "opui-css/svelte"
+  import { Button, Field, List, ListItem, Message, MessageList } from "opui-css/svelte"
   import Popover from "#lib/opui-next/components/Popover/Popover.svelte"
   import PopoverContent from "#lib/opui-next/components/Popover/PopoverContent.svelte"
   import PopoverFooter from "#lib/opui-next/components/Popover/PopoverFooter.svelte"
@@ -23,6 +23,7 @@
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { MESSAGE_MAX, THREAD_POLL_MS } from "#lib/domain/messages.ts"
   import { shortTime } from "#lib/domain/time.ts"
+  import { describedBy } from "#lib/field.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
   import type { Conversation, Peek } from "#lib/server/services/inbox.ts"
@@ -40,6 +41,7 @@
   let draft = $state("")
   let sending = $state(false)
   let sendProblem = $state<string | null>(null)
+  const replyId = $derived(`${id}-reply`)
 
   async function loadList() {
     if (status !== "ready") status = "loading"
@@ -217,25 +219,25 @@
         {#if peek.canSend}
           <form class="ui-form fh-comment-form fh-pm-reply" onsubmit={send}>
             <!-- Send inside the field's end part; the hidden label names the field alone. -->
-            <Textarea
-              label={m.thread_label({ name: peek.title })}
-              hideLabel
-              placeholder={m.thread_label({ name: peek.title })}
-              name="body"
-              maxlength={MESSAGE_MAX}
-              rows={1}
-              required
-              bind:value={draft}
-              error={!!sendProblem}
-              endText={sendProblem ?? undefined}
-              onkeydown={enterSends}
-            >
+            <Field for={replyId} label={m.thread_label({ name: peek.title })} hideLabel endText={sendProblem ?? undefined}>
+              <textarea
+                id={replyId}
+                placeholder={m.thread_label({ name: peek.title })}
+                name="body"
+                maxlength={MESSAGE_MAX}
+                rows={1}
+                required
+                bind:value={draft}
+                aria-invalid={sendProblem ? "true" : undefined}
+                aria-describedby={describedBy(replyId, { end: true, "end-text": sendProblem })}
+                onkeydown={enterSends}
+              ></textarea>
               {#snippet end()}
                 <Button type="submit" variant="filled" color="primary" round disabled={sending} aria-label={m.thread_send()} title={m.thread_send()}>
                   <Icon name="send" />
                 </Button>
               {/snippet}
-            </Textarea>
+            </Field>
           </form>
         {/if}
         <Button href={peek.href} size="small" variant="transparent">{m.messages_peek_full()} →</Button>

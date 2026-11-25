@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Button, Callout, CalloutContent, Card, CardContent, CardHeader, TextField } from "opui-css/svelte"
+  import { Button, Callout, CalloutContent, Card, CardContent, CardHeader, Field } from "opui-css/svelte"
+  import { describedBy } from "#lib/field.ts"
   import { m } from "#lib/paraglide/messages.js"
 
   let { data, form } = $props()
@@ -21,15 +22,21 @@
         <p>{m.admin_link_lead({ name: data.displayName })}</p>
         <form method="post" class="ui-form">
           {#if data.needsPassphrase}
-            <TextField
+            <Field
+              for="fh-passphrase"
               label={m.admin_link_passphrase()}
-              name="passphrase"
-              type="password"
-              autocomplete="current-password"
-              required
-              error={wrong}
               bottom={wrong ? m.admin_link_passphrase_wrong({ left: form?.triesLeft ?? 0 }) : m.admin_link_passphrase_hint()}
-            />
+            >
+              <input
+                id="fh-passphrase"
+                name="passphrase"
+                type="password"
+                autocomplete="current-password"
+                required
+                aria-invalid={wrong ? "true" : undefined}
+                aria-describedby={describedBy("fh-passphrase", { bottom: true })}
+              />
+            </Field>
           {/if}
           <Button type="submit" variant="filled" color="primary">
             {m.admin_link_button({ name: data.displayName })}

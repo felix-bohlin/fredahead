@@ -4,7 +4,7 @@
   it was shown. Without JavaScript it's the same form, opened by ?edit.
 -->
 <script lang="ts">
-  import { Button, FieldDescription, FieldGroup, FieldLegend, Fieldset, Select, Textarea, TextField } from "opui-css/svelte"
+  import { Button, CharacterCount, Field, FieldDescription, FieldGroup, FieldLegend, Fieldset, SelectButton } from "opui-css/svelte"
   import { tick } from "svelte"
   import { enhance } from "$app/forms"
   import { goto, invalidateAll } from "$app/navigation"
@@ -14,6 +14,7 @@
   import { confirmToast } from "#lib/client/toast.ts"
   import AvatarUploader from "#lib/components/AvatarUploader.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
+  import { describedBy } from "#lib/field.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
 
@@ -39,6 +40,15 @@
   // With JavaScript the problem lives here; without, it comes from the server.
   let problem = $state<string | null>(null)
   const shown = $derived(problem ?? failed?.problem ?? null)
+
+  const uid = $props.id()
+  const nameId = `${uid}-name`
+  const presentationId = `${uid}-presentation`
+  const dayId = `${uid}-day`
+  const monthId = `${uid}-month`
+  const birthdayHintId = `${uid}-birthday-hint`
+  const birthdayDay = $derived(String(profile.birthdayDay ?? ""))
+  const birthdayMonth = $derived(String(profile.birthdayMonth ?? ""))
 
   const none = { value: "", label: m.edit_birthday_none() }
   const days = [none, ...Array.from({ length: 31 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))]
@@ -105,32 +115,51 @@
       focusFirstInvalid(formElement)
     })}
   >
-    <TextField
-      label={m.edit_display_name()}
-      name="displayName"
-      value={failed?.displayName ?? profile.displayName}
-      maxlength={40}
-      required
-      error={shown === "name"}
-      endText={shown === "name" ? m.problem_bad_name() : undefined}
-    />
-    <Textarea
-      label={m.edit_presentation()}
-      endText={m.edit_presentation_hint()}
-      name="presentation"
-      value={failed?.presentation ?? profile.presentation ?? ""}
-      maxlength={1000}
-      characterCount
-      characterCountLabel={m.characters_left({ count: "{count}" })}
-      error={shown === "presentation"}
-      {@attach mentionAutocomplete()}
-    />
+    <Field for={nameId} label={m.edit_display_name()} endText={shown === "name" ? m.problem_bad_name() : undefined}>
+      <input
+        id={nameId}
+        name="displayName"
+        value={failed?.displayName ?? profile.displayName}
+        maxlength={40}
+        required
+        aria-invalid={shown === "name" ? "true" : undefined}
+        aria-describedby={describedBy(nameId, { "end-text": shown === "name" })}
+      />
+    </Field>
+    <Field for={presentationId} label={m.edit_presentation()}>
+      <textarea
+        id={presentationId}
+        name="presentation"
+        value={failed?.presentation ?? profile.presentation ?? ""}
+        maxlength={1000}
+        aria-invalid={shown === "presentation" ? "true" : undefined}
+        aria-describedby={describedBy(presentationId, { "end-text": true })}
+        {@attach mentionAutocomplete()}
+      ></textarea>
+      {#snippet endText()}
+        {m.edit_presentation_hint()}<CharacterCount label={m.characters_left({ count: "{count}" })} />
+      {/snippet}
+    </Field>
     <Fieldset>
       <FieldLegend>{m.edit_birthday()}</FieldLegend>
-      <FieldDescription id="birthday-hint">{shown === "birthday" ? m.problem_birthday() : m.edit_birthday_hint()}</FieldDescription>
+      <FieldDescription id={birthdayHintId}>{shown === "birthday" ? m.problem_birthday() : m.edit_birthday_hint()}</FieldDescription>
       <FieldGroup orientation="horizontal">
-        <Select label={m.edit_birthday_day()} name="birthdayDay" items={days} value={String(profile.birthdayDay ?? "")} error={shown === "birthday"} aria-describedby="birthday-hint" />
-        <Select label={m.edit_birthday_month()} name="birthdayMonth" items={months} value={String(profile.birthdayMonth ?? "")} error={shown === "birthday"} aria-describedby="birthday-hint" />
+        <Field for={dayId} label={m.edit_birthday_day()}>
+          <select id={dayId} name="birthdayDay" aria-invalid={shown === "birthday" ? "true" : undefined} aria-describedby={birthdayHintId}>
+            <SelectButton />
+            {#each days as day (day.value)}
+              <option value={day.value} selected={day.value === birthdayDay}>{day.label}</option>
+            {/each}
+          </select>
+        </Field>
+        <Field for={monthId} label={m.edit_birthday_month()}>
+          <select id={monthId} name="birthdayMonth" aria-invalid={shown === "birthday" ? "true" : undefined} aria-describedby={birthdayHintId}>
+            <SelectButton />
+            {#each months as month (month.value)}
+              <option value={month.value} selected={month.value === birthdayMonth}>{month.label}</option>
+            {/each}
+          </select>
+        </Field>
       </FieldGroup>
     </Fieldset>
     <div class="ui-layout-row fh-composer-actions">

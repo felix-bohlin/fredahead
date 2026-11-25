@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import { moodEmoji, parseMood } from "#lib/domain/moods.ts"
-  import { Button, Chip, List, ListItem, TextField } from "opui-css/svelte"
+  import { Button, Chip, Field, List, ListItem } from "opui-css/svelte"
   import { page } from "$app/state"
   import Icon from "#lib/components/Icon.svelte"
   import UserAvatar from "#lib/components/UserAvatar.svelte"
@@ -51,15 +51,9 @@
 
   <!-- Live as you type; without JavaScript, Enter sends ?q=. -->
   <form method="get" role="search" onsubmit={(event) => event.preventDefault()}>
-    <TextField
-      label={m.members_search()}
-      hideLabel
-      placeholder={m.members_search()}
-      type="search"
-      name="q"
-      autocomplete="off"
-      bind:value={query}
-    />
+    <Field for="members-search" label={m.members_search()} hideLabel>
+      <input id="members-search" placeholder={m.members_search()} type="search" name="q" autocomplete="off" bind:value={query} />
+    </Field>
   </form>
   <p class="ui-sr-only" role="status">{needle ? m.group_search_count({ count: shown.length }) : ""}</p>
 

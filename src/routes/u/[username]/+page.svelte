@@ -11,9 +11,9 @@
     DrawerContent,
     DrawerHeader,
     DrawerTitle,
+    CharacterCount,
+    Field,
     Progress,
-    Textarea,
-    TextField,
     ToggleButton,
     ToggleGroup,
   } from "opui-css/svelte"
@@ -32,12 +32,16 @@
   import { MOOD_IDS, MOODS, parseMood } from "#lib/domain/moods.ts"
   import { possessive } from "#lib/domain/names.ts"
   import { themeScope } from "#lib/domain/profile-theme.ts"
+  import { describedBy } from "#lib/field.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
 
   let { data, form } = $props()
 
   const p = $derived(data.profile)
+  const wallLabel = $derived(
+    data.isMe ? m.wall_write_own() : m.wall_write_label({ owner: possessive(p.displayName, getLocale()) }),
+  )
   const mood = $derived(parseMood(p.statusMood))
   const placeholder = $derived(p.status === "placeholder")
   const since = $derived(
@@ -247,21 +251,23 @@
     {#if data.canWrite}
       <!-- One line until you write in it (like the timeline composer). -->
       <form id="fh-wall-write" method="post" action="?/wallPost" class="ui-form fh-composer fh-composer-card fh-fold" use:enhance={withToast(m.wall_posted)}>
-        <Textarea
-          label={data.isMe ? m.wall_write_own() : m.wall_write_label({ owner: possessive(p.displayName, getLocale()) })}
-          hideLabel
-          placeholder={data.isMe ? m.wall_write_own() : m.wall_write_label({ owner: possessive(p.displayName, getLocale()) })}
-          rows={1}
-          name="body"
-          maxlength={2000}
-          characterCount
-          characterCountLabel={m.characters_left({ count: "{count}" })}
-          required
-          value={form?.body ?? ""}
-          error={!!form?.problem}
-          endText={form?.problem ? problems[form.problem]?.() : undefined}
-          {@attach mentionAutocomplete()}
-        />
+        <Field for="wall-body" label={wallLabel} hideLabel>
+          <textarea
+            id="wall-body"
+            placeholder={wallLabel}
+            rows={1}
+            name="body"
+            maxlength={2000}
+            required
+            value={form?.body ?? ""}
+            aria-invalid={form?.problem ? "true" : undefined}
+            aria-describedby={describedBy("wall-body", { "end-text": true })}
+            {@attach mentionAutocomplete()}
+          ></textarea>
+          {#snippet endText()}
+            {form?.problem ? problems[form.problem]?.() : ""}<CharacterCount label={m.characters_left({ count: "{count}" })} />
+          {/snippet}
+        </Field>
         <Button type="submit" variant="filled" color="primary" class="fh-fold-hide">{m.wall_post()}</Button>
       </form>
     {/if}
@@ -312,15 +318,17 @@
             {/each}
           </ToggleGroup>
         </fieldset>
-        <TextField
-          label={m.status_label()}
-          name="status"
-          maxlength={80}
-          placeholder={m.status_placeholder()}
-          value={form && "status" in form ? form.status : (p.statusText ?? "")}
-          error={form?.problem === "status"}
-          endText={form?.problem === "status" ? m.status_too_long() : undefined}
-        />
+        <Field for="status-text" label={m.status_label()} endText={form?.problem === "status" ? m.status_too_long() : undefined}>
+          <input
+            id="status-text"
+            name="status"
+            maxlength={80}
+            placeholder={m.status_placeholder()}
+            value={form && "status" in form ? form.status : (p.statusText ?? "")}
+            aria-invalid={form?.problem === "status" ? "true" : undefined}
+            aria-describedby={describedBy("status-text", { "end-text": form?.problem === "status" })}
+          />
+        </Field>
         <Button type="submit" variant="filled" color="primary">{m.status_save()}</Button>
       </form>
     </DrawerContent>

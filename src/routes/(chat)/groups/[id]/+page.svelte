@@ -11,12 +11,11 @@
     DrawerContent,
     DrawerHeader,
     DrawerTitle,
+    Field,
     FieldLegend,
     Fieldset,
     Message,
     MessageList,
-    Textarea,
-    TextField,
   } from "opui-css/svelte"
   import { onDestroy, untrack } from "svelte"
   import { enhance } from "$app/forms"
@@ -38,6 +37,7 @@
   import { GROUP_NAME_MAX, roomLeft } from "#lib/domain/groups.ts"
   import { MESSAGE_MAX } from "#lib/domain/messages.ts"
   import { shortTime } from "#lib/domain/time.ts"
+  import { describedBy } from "#lib/field.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
 
@@ -117,6 +117,9 @@
   const texts = $derived(data.messages.filter((message) => message.kind === "text"))
   const sendProblem = $derived(form && "body" in form ? form.problem : null)
   const settingsProblem = $derived(form && "problem" in form && !("body" in form) ? form.problem : null)
+  const sendProblemText = $derived(
+    sendProblem === "too_long" ? m.thread_problem_too_long() : sendProblem ? m.wall_problem_empty() : undefined,
+  )
 
   // A settings form that failed without JavaScript comes back as a new page:
   // open the drawer again, so the problem is where it was.
@@ -225,27 +228,27 @@
     <p class="ui-sr-only" role="status">{announced}</p>
     <form method="post" action="?/send" class="ui-form fh-composer fh-comment-form" onsubmit={typer.sent} use:enhance={keepFocus({ focus: (form) => form.querySelector("textarea") })}>
       <!-- Send sits inside the field (its end part); the hidden label names the field alone. -->
-      <Textarea
-        label={m.group_write({ name: data.group.name })}
-        hideLabel
-        placeholder={m.group_write({ name: data.group.name })}
-        name="body"
-        maxlength={MESSAGE_MAX}
-        rows={1}
-        required
-        value={sendProblem ? (form?.body ?? "") : ""}
-        error={!!sendProblem}
-        endText={sendProblem === "too_long" ? m.thread_problem_too_long() : sendProblem ? m.wall_problem_empty() : undefined}
-        onkeydown={enterSends}
-        oninput={typer.oninput}
-        {@attach mentionAutocomplete()}
-      >
+      <Field for="fh-group-body" label={m.group_write({ name: data.group.name })} hideLabel endText={sendProblemText}>
+        <textarea
+          id="fh-group-body"
+          placeholder={m.group_write({ name: data.group.name })}
+          name="body"
+          maxlength={MESSAGE_MAX}
+          rows={1}
+          required
+          value={sendProblem ? (form?.body ?? "") : ""}
+          aria-invalid={sendProblem ? "true" : undefined}
+          aria-describedby={describedBy("fh-group-body", { end: true, "end-text": sendProblemText })}
+          onkeydown={enterSends}
+          oninput={typer.oninput}
+          {@attach mentionAutocomplete()}
+        ></textarea>
         {#snippet end()}
           <Button type="submit" variant="filled" color="primary" round aria-label={m.thread_send()} title={m.thread_send()}>
             <Icon name="send" />
           </Button>
         {/snippet}
-      </Textarea>
+      </Field>
     </form>
   {/snippet}
 </ChatPane>
@@ -269,15 +272,17 @@
       </section>
 
       <form method="post" action="?/rename" class="ui-form" use:enhance={withToast(m.group_renamed, { reset: false })}>
-        <TextField
-          label={m.group_name()}
-          name="name"
-          maxlength={GROUP_NAME_MAX}
-          required
-          value={data.group.name}
-          error={settingsProblem === "bad_name"}
-          endText={settingsProblem === "bad_name" ? m.group_problem_name() : undefined}
-        />
+        <Field for="fh-group-name" label={m.group_name()} endText={settingsProblem === "bad_name" ? m.group_problem_name() : undefined}>
+          <input
+            id="fh-group-name"
+            name="name"
+            maxlength={GROUP_NAME_MAX}
+            required
+            value={data.group.name}
+            aria-invalid={settingsProblem === "bad_name" ? "true" : undefined}
+            aria-describedby={describedBy("fh-group-name", { "end-text": settingsProblem === "bad_name" })}
+          />
+        </Field>
         <Button type="submit" variant="outlined">{m.group_rename()}</Button>
       </form>
 

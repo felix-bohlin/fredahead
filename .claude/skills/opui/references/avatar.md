@@ -1,32 +1,35 @@
 # Avatar
 
-Avatars show a person or entity as an image, initials or icon.
+An image, initials or icon that stands for a person or an entity.
 
 - CSS: `opui-css/css/components/avatar.css`.
-- Full docs with every example: [HTML](https://open-props-ui.netlify.app/html/components/avatar.md), [Astro](https://open-props-ui.netlify.app/astro/components/avatar.md), [React](https://open-props-ui.netlify.app/react/components/avatar.md), [Svelte](https://open-props-ui.netlify.app/svelte/components/avatar.md), [Vue](https://open-props-ui.netlify.app/vue/components/avatar.md).
+- Full docs with every example: [HTML](https://opui.dev/html/components/avatar.md), [Astro](https://opui.dev/astro/components/avatar.md), [React](https://opui.dev/react/components/avatar.md), [Solid](https://opui.dev/solid/components/avatar.md), [Svelte](https://opui.dev/svelte/components/avatar.md), [Vue](https://opui.dev/vue/components/avatar.md).
 
 ## Avatar
 
 ### Parts
 
 - `.ui-avatar` (root): Container element.
-- `<img>` (prop `alt`, prop `src`): The avatar image.
+- `<img>` (prop `label`, prop `src`): The avatar image. Its `alt` is `label`.
 
 ### Props and modifiers
 
-- `alt`: `string`. Alternative text for the image. Required with `src`. Use an empty string when the name is shown next to it.
-- `as`: `"a" | "button" | "div"`, default `"div"`. The element to render. Defaults to `"a"` with `href`.
+- `aria-label`: `string`. The accessible name of a link or button avatar, instead of `label`. The Astro, React, Solid and Svelte types require one of `label`, `aria-label` and `aria-labelledby` on a link or button. In Vue it passes through as an attribute.
+- `aria-labelledby`: `string`. The id of the element that names a link or button avatar, instead of `label`.
+- `as` (Astro and Svelte): `"a" | "button" | "div"`, default `"div"`. The element to render. Defaults to `"a"` with `href`.
+- `as` (React, Solid and Vue): `"a" | "button" | "div" | ComponentType<any>`, default `"div"`. The element to render, or the link component of your router with `href`, such as Next's `Link`, Solid Router's `A` or Nuxt's `NuxtLink`, which gets the `href`. Defaults to `"a"` with `href`. With `disabled`, it renders a plain `<a>` with `role="link"` and `aria-disabled="true"` instead.
 - `disabled`: `boolean`. Disables a button avatar. A link avatar drops its `href` and gets `role="link"` and `aria-disabled="true"` instead.
 - `href`: `string`. The link to use. Renders an `<a>`.
+- `label`: `string`. The name of the person or thing: the `alt` of the image, or visually hidden text next to the letters or icon. Leave it out when the name is shown next to the avatar, which then is decorative. A link or button avatar needs it.
 - `shape`: `"circle"` (default), `"rounded"` (`.ui-rounded`), `"squared"` (`.ui-squared`), `"squircle"` (`.ui-squircle`). The shape of the avatar.
 - `size`: `"large"` (`.ui-large`), `"medium"` (default), `"small"` (`.ui-small`), `"x-small"` (`.ui-x-small`). The size of the element.
-- `src`: `string`. The image source. Replaces the content.
+- `src`: `string`. The image source. Replaces the content. Without it, the avatar shows its content, so a missing photo falls back to the letters.
 - State (HTML): `button` (`button[disabled]`), `link` (`a[aria-disabled="true"]`). Disables a button avatar. A link avatar, which can't take `disabled`, drops its `href` and takes `role="link"` and `aria-disabled="true"` instead.
 - `variant`: `"filled"` (default), `"outlined"` (`.ui-outlined`), `"tonal"` (`.ui-tonal`). The variant to use. `filled` is the primary color, `outlined` the border color with no fill and `tonal` the primary tint.
 
 ### Slots
 
-- `default`: Letters or an icon, when there's no image.
+- `default`: Letters or an icon, when there's no image. They are hidden from assistive technology: `label` names the avatar.
 
 ## AvatarGroup
 
@@ -36,8 +39,9 @@ Avatars show a person or entity as an image, initials or icon.
 
 ### Props and modifiers
 
-- `aria-label`: `string`, `[aria-label]`. The accessible name of the group. The Astro, React and Svelte types require it, or `aria-labelledby`. In Vue it passes through as an attribute.
+- `aria-label`: `string`, `[aria-label]`. The accessible name of the group. The Astro, React, Solid and Svelte types require it, or `aria-labelledby`. In Vue it passes through as an attribute.
 - `aria-labelledby`: `string`. The id of the element that names the group, instead of `aria-label`.
+- `role`: `string`, default `"group"`. The `role` of the root. A passed role replaces `group`.
 
 ### Slots
 
@@ -67,7 +71,7 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ## Theme tokens
 
-The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-border-width-thick`, `--ui-control-size`, `--ui-control-size-large`, `--ui-control-size-small`, `--ui-control-size-x-small`, `--ui-disabled-opacity`, `--ui-font-size-caption`, `--ui-font-size-large`, `--ui-font-size-small`, `--ui-icon-size`, `--ui-icon-size-large`, `--ui-icon-size-small`, `--ui-on-primary`, `--ui-on-primary-tonal`, `--ui-palette-on-tint`, `--ui-palette-tint`, `--ui-primary`, `--ui-primary-tonal`, `--ui-radius-round`, `--ui-radius-small`, `--ui-space-2`, `--ui-surface` and `--ui-text-strong`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-border-width-large`, `--ui-control-size`, `--ui-control-size-large`, `--ui-control-size-small`, `--ui-control-size-x-small`, `--ui-disabled-opacity`, `--ui-font-size-caption`, `--ui-font-size-large`, `--ui-font-size-small`, `--ui-icon-size`, `--ui-icon-size-large`, `--ui-icon-size-small`, `--ui-on-primary`, `--ui-on-primary-tonal`, `--ui-palette-on-tint`, `--ui-palette-tint`, `--ui-primary`, `--ui-primary-tonal`, `--ui-radius-round`, `--ui-radius-small`, `--ui-space-2`, `--ui-surface` and `--ui-text-strong`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 
@@ -75,24 +79,15 @@ The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-border-widt
 
 ```html
 <div class="ui-avatar">
-  <img
-    src="https://images.unsplash.com/photo-1614530606961-c4ce986825c1?w=96&h=96&fit=crop&auto=format"
-    alt="Maya Lind"
-  />
+  <img src="/photos/lou-headstock.png" alt="Lou Headstock" />
 </div>
 
 <div class="ui-avatar">
-  <img
-    src="https://images.unsplash.com/photo-1672714413950-c9f7c5a45fa1?w=96&h=96&fit=crop&auto=format"
-    alt="Omar Haddad"
-  />
+  <img src="/photos/holly-humbucker.png" alt="Holly Humbucker" />
 </div>
 
 <div class="ui-avatar">
-  <img
-    src="https://plus.unsplash.com/premium_photo-1675674458649-0c667500f3cc?w=96&h=96&fit=crop&auto=format"
-    alt="Priya Nair"
-  />
+  <img src="/photos/percy-groove.png" alt="Percy Groove" />
 </div>
 ```
 
@@ -107,20 +102,11 @@ The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-border-widt
 import { Avatar } from "opui-css/astro"
 ---
 
-<Avatar
-  alt="Maya Lind"
-  src="https://images.unsplash.com/photo-1614530606961-c4ce986825c1?w=96&h=96&fit=crop&auto=format"
-/>
+<Avatar label="Lou Headstock" src="/photos/lou-headstock.png" />
 
-<Avatar
-  alt="Omar Haddad"
-  src="https://images.unsplash.com/photo-1672714413950-c9f7c5a45fa1?w=96&h=96&fit=crop&auto=format"
-/>
+<Avatar label="Holly Humbucker" src="/photos/holly-humbucker.png" />
 
-<Avatar
-  alt="Priya Nair"
-  src="https://plus.unsplash.com/premium_photo-1675674458649-0c667500f3cc?w=96&h=96&fit=crop&auto=format"
-/>
+<Avatar label="Percy Groove" src="/photos/percy-groove.png" />
 ```
 
 ## React
@@ -135,20 +121,34 @@ import { Avatar } from "opui-css/react"
 export default function Image() {
   return (
     <>
-      <Avatar
-        alt="Maya Lind"
-        src="https://images.unsplash.com/photo-1614530606961-c4ce986825c1?w=96&h=96&fit=crop&auto=format"
-      />
+      <Avatar label="Lou Headstock" src="/photos/lou-headstock.png" />
 
-      <Avatar
-        alt="Omar Haddad"
-        src="https://images.unsplash.com/photo-1672714413950-c9f7c5a45fa1?w=96&h=96&fit=crop&auto=format"
-      />
+      <Avatar label="Holly Humbucker" src="/photos/holly-humbucker.png" />
 
-      <Avatar
-        alt="Priya Nair"
-        src="https://plus.unsplash.com/premium_photo-1675674458649-0c667500f3cc?w=96&h=96&fit=crop&auto=format"
-      />
+      <Avatar label="Percy Groove" src="/photos/percy-groove.png" />
+    </>
+  )
+}
+```
+
+## Solid
+
+`import { Avatar, AvatarGroup } from "opui-css/solid"`
+
+### Example: Image
+
+```tsx
+/** @jsxImportSource @solidjs/web */
+import { Avatar } from "opui-css/solid"
+
+export default function Image() {
+  return (
+    <>
+      <Avatar label="Lou Headstock" src="/photos/lou-headstock.png" />
+
+      <Avatar label="Holly Humbucker" src="/photos/holly-humbucker.png" />
+
+      <Avatar label="Percy Groove" src="/photos/percy-groove.png" />
     </>
   )
 }
@@ -165,20 +165,11 @@ export default function Image() {
   import { Avatar } from "opui-css/svelte"
 </script>
 
-<Avatar
-  alt="Maya Lind"
-  src="https://images.unsplash.com/photo-1614530606961-c4ce986825c1?w=96&h=96&fit=crop&auto=format"
-/>
+<Avatar label="Lou Headstock" src="/photos/lou-headstock.png" />
 
-<Avatar
-  alt="Omar Haddad"
-  src="https://images.unsplash.com/photo-1672714413950-c9f7c5a45fa1?w=96&h=96&fit=crop&auto=format"
-/>
+<Avatar label="Holly Humbucker" src="/photos/holly-humbucker.png" />
 
-<Avatar
-  alt="Priya Nair"
-  src="https://plus.unsplash.com/premium_photo-1675674458649-0c667500f3cc?w=96&h=96&fit=crop&auto=format"
-/>
+<Avatar label="Percy Groove" src="/photos/percy-groove.png" />
 ```
 
 ## Vue
@@ -193,19 +184,10 @@ import { Avatar } from "opui-css/vue"
 </script>
 
 <template>
-  <Avatar
-    alt="Maya Lind"
-    src="https://images.unsplash.com/photo-1614530606961-c4ce986825c1?w=96&h=96&fit=crop&auto=format"
-  />
+  <Avatar label="Lou Headstock" src="/photos/lou-headstock.png" />
 
-  <Avatar
-    alt="Omar Haddad"
-    src="https://images.unsplash.com/photo-1672714413950-c9f7c5a45fa1?w=96&h=96&fit=crop&auto=format"
-  />
+  <Avatar label="Holly Humbucker" src="/photos/holly-humbucker.png" />
 
-  <Avatar
-    alt="Priya Nair"
-    src="https://plus.unsplash.com/premium_photo-1675674458649-0c667500f3cc?w=96&h=96&fit=crop&auto=format"
-  />
+  <Avatar label="Percy Groove" src="/photos/percy-groove.png" />
 </template>
 ```

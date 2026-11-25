@@ -18,9 +18,8 @@
     DialogFooter,
     DialogHeader,
     DialogTitle,
-    Select,
-    Textarea,
-    TextField,
+    Field,
+    SelectButton,
   } from "opui-css/svelte"
   import { onMount, tick, untrack } from "svelte"
   import { afterNavigate, replaceState } from "$app/navigation"
@@ -35,6 +34,7 @@
   import { POST_MAX } from "#lib/domain/feed.ts"
   import { mediaUrl } from "#lib/domain/images.ts"
   import { POLL_MAX_OPTIONS, POLL_OPTION_MAX } from "#lib/domain/polls.ts"
+  import { describedBy } from "#lib/field.ts"
   import { m } from "#lib/paraglide/messages.js"
 
   let {
@@ -55,6 +55,8 @@
   const uid = `fh-composer-${id}`
   const pollId = `${uid}-poll`
   const photosId = `${uid}-photos`
+  const bodyId = `${uid}-body`
+  const endsId = `${uid}-ends`
 
   // The poll's fields, from the last failed submit (so nothing typed is lost),
   // and blank again after a post is published.
@@ -198,18 +200,18 @@
          field alone: it's a <label for>, so the buttons stay out of the name.
          Photos need JavaScript (resized and uploaded in the browser); without
          it a <noscript> style in the root layout hides that button. -->
-    <Textarea
-      name="body"
-      maxlength={POST_MAX}
-      rows={1}
-      value={form?.body ?? sharedText}
-      label={m.composer_label({ name })}
-      hideLabel
-      placeholder={m.composer_label({ name })}
-      error={!!problem && !optionProblem}
-      endText={problem}
-      {@attach mentionAutocomplete()}
-    >
+    <Field for={bodyId} label={m.composer_label({ name })} hideLabel endText={problem}>
+      <textarea
+        id={bodyId}
+        name="body"
+        maxlength={POST_MAX}
+        rows={1}
+        value={form?.body ?? sharedText}
+        placeholder={m.composer_label({ name })}
+        aria-invalid={problem && !optionProblem ? "true" : undefined}
+        aria-describedby={describedBy(bodyId, { end: true, "end-text": problem })}
+        {@attach mentionAutocomplete()}
+      ></textarea>
       {#snippet end()}
         <Button type="button" variant="transparent" round class="fh-compose-photos" aria-label={m.composer_photos()} title={m.composer_photos()} onclick={addPhotos}>
           <Icon name="camera" />
@@ -218,7 +220,7 @@
           <Icon name="poll" />
         </Button>
       {/snippet}
-    </Textarea>
+    </Field>
   </div>
   {#if filled > 0}
     <Button type="button" size="x-small" variant="tonal" class="fh-poll-chip" command="show-modal" commandfor={pollId}>
@@ -236,15 +238,18 @@
       {/if}
       <p class="fh-muted">{m.poll_make_hint({ max: POLL_MAX_OPTIONS })}</p>
       {#each options, i (i)}
-        <TextField
-          label={m.poll_option_label({ n: i + 1 })}
-          name="option"
-          maxlength={POLL_OPTION_MAX}
-          autocomplete="off"
-          bind:value={options[i]}
-        />
+        <Field for="{uid}-option-{i}" label={m.poll_option_label({ n: i + 1 })}>
+          <input id="{uid}-option-{i}" name="option" maxlength={POLL_OPTION_MAX} autocomplete="off" bind:value={options[i]} />
+        </Field>
       {/each}
-      <Select label={m.poll_ends_label()} name="ends" items={durations} bind:value={ends} />
+      <Field for={endsId} label={m.poll_ends_label()}>
+        <select id={endsId} name="ends" bind:value={ends}>
+          <SelectButton />
+          {#each durations as duration (duration.value)}
+            <option value={duration.value}>{duration.label}</option>
+          {/each}
+        </select>
+      </Field>
     </DialogContent>
     <DialogFooter>
       {#if hydrated && filled > 0}

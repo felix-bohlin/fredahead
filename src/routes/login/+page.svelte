@@ -1,7 +1,7 @@
 <script lang="ts">
   import { page } from "$app/state"
   import { onMount } from "svelte"
-  import { Button, Callout, CalloutContent, Card, CardActions, CardContent, CardHeader, TextField } from "opui-css/svelte"
+  import { Button, Callout, CalloutContent, Card, CardActions, CardContent, CardHeader, Field } from "opui-css/svelte"
   import {
     browserSupportsWebAuthn,
     browserSupportsWebAuthnAutofill,
@@ -74,13 +74,9 @@
         <Callout severity="warning"><CalloutContent><p>{m.login_no_webauthn()}</p></CalloutContent></Callout>
       {/if}
       <form class="ui-form fh-tight-form" onsubmit={(e) => { e.preventDefault(); void run(false) }}>
-        <TextField
-          label={m.login_username()}
-          name="username"
-          autocomplete="username webauthn"
-          autocapitalize="none"
-          spellcheck="false"
-        />
+        <Field for="fh-login-username" label={m.login_username()}>
+          <input id="fh-login-username" name="username" autocomplete="username webauthn" autocapitalize="none" spellcheck="false" />
+        </Field>
         <Button type="submit" variant="filled" color="primary" disabled={unsupported} aria-disabled={busy || undefined} aria-busy={busy}>
           {busy ? m.login_working() : m.login_button()}
         </Button>

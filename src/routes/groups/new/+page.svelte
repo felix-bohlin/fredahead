@@ -4,8 +4,9 @@
 -->
 <script lang="ts">
   import PersonPick from "#lib/components/PersonPick.svelte"
-  import { Button, FieldDescription, FieldLegend, Fieldset, TextField } from "opui-css/svelte"
+  import { Button, Field, FieldDescription, FieldLegend, Fieldset } from "opui-css/svelte"
   import { GROUP_MAX_MEMBERS, GROUP_NAME_MAX } from "#lib/domain/groups.ts"
+  import { describedBy } from "#lib/field.ts"
   import { m } from "#lib/paraglide/messages.js"
 
   let { data, form } = $props()
@@ -33,22 +34,26 @@
   <p>{m.group_new_lead()}</p>
 
   <form method="post" class="ui-form">
-    <TextField
-      label={m.group_name()}
-      name="name"
-      maxlength={GROUP_NAME_MAX}
-      required
-      value={form?.name ?? ""}
-      error={form?.problem === "bad_name"}
-      endText={form?.problem === "bad_name" ? m.group_problem_name() : undefined}
-    />
+    <Field for="group-name" label={m.group_name()} endText={form?.problem === "bad_name" ? m.group_problem_name() : undefined}>
+      <input
+        id="group-name"
+        name="name"
+        maxlength={GROUP_NAME_MAX}
+        required
+        value={form?.name ?? ""}
+        aria-invalid={form?.problem === "bad_name" ? "true" : undefined}
+        aria-describedby={describedBy("group-name", { "end-text": form?.problem === "bad_name" })}
+      />
+    </Field>
     <Fieldset aria-describedby="group-who-hint">
       <FieldLegend>{m.group_who()}</FieldLegend>
       <!-- After a failed submit (a full page load), focus lands here and reads the problem. -->
       <FieldDescription id="group-who-hint" tabindex={whoProblem ? -1 : undefined} autofocus={whoProblem || undefined}>
         {whoProblem ? problems[form!.problem!]?.() : m.group_who_hint()}
       </FieldDescription>
-      <TextField label={m.group_search()} type="search" bind:value={filter} autocomplete="off" />
+      <Field for="group-search" label={m.group_search()}>
+        <input id="group-search" type="search" bind:value={filter} autocomplete="off" />
+      </Field>
       <p class="ui-sr-only" role="status">{filter.trim() ? m.group_search_count({ count: shown }) : ""}</p>
       <ul class="fh-pick-list">
         {#each data.people as person (person.id)}

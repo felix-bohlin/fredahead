@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, Card, CardContent, CardHeader, Copy, Select, TextField } from "opui-css/svelte"
+  import { Button, Card, CardContent, CardHeader, Copy, Field, SelectButton } from "opui-css/svelte"
   import { enhance } from "$app/forms"
   import { keepFocus } from "#lib/client/toast.ts"
   import { m } from "#lib/paraglide/messages.js"
@@ -24,14 +24,23 @@
     <CardHeader><p>{m.admin_links_lead()}</p></CardHeader>
     <CardContent>
       <form method="post" class="ui-form" use:enhance={keepFocus({ focus: () => document.querySelector<HTMLElement>("#admin-link input") })}>
-        <Select label={m.admin_links_member()} name="userId" {items} required />
+        <Field for="admin-links-member" label={m.admin_links_member()}>
+          <select id="admin-links-member" name="userId" required>
+            <SelectButton />
+            {#each items as item (item.value)}
+              <option value={item.value}>{item.label}</option>
+            {/each}
+          </select>
+        </Field>
         <Button type="submit" variant="filled" color="primary">{m.admin_links_create()}</Button>
       </form>
 
       {#if form?.link}
         <p>{m.admin_links_created({ name: form.name })}</p>
         <Copy id="admin-link" copiedLabel={m.copied()} failedLabel={m.copy_failed()}>
-          <TextField hideLabel label={m.admin_links_created({ name: form.name })} readonly value={form.link} />
+          <Field for="admin-link-url" hideLabel label={m.admin_links_created({ name: form.name })}>
+            <input id="admin-link-url" readonly value={form.link} />
+          </Field>
         </Copy>
         <Button command="--copy" commandfor="admin-link" variant="outlined">{m.copy()}</Button>
       {/if}

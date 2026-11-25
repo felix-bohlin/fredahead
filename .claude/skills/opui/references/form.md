@@ -1,9 +1,9 @@
 # Form
 
-Spacing and grouping for form fields.
+Classes that space and group form fields, with fieldsets and field groups.
 
 - CSS: `opui-css/css/components/form.css`.
-- Full docs with every example: [HTML](https://open-props-ui.netlify.app/html/components/form.md), [Astro](https://open-props-ui.netlify.app/astro/components/form.md), [React](https://open-props-ui.netlify.app/react/components/form.md), [Svelte](https://open-props-ui.netlify.app/svelte/components/form.md), [Vue](https://open-props-ui.netlify.app/vue/components/form.md).
+- Full docs with every example: [HTML](https://opui.dev/html/components/form.md), [Astro](https://opui.dev/astro/components/form.md), [React](https://opui.dev/react/components/form.md), [Solid](https://opui.dev/solid/components/form.md), [Svelte](https://opui.dev/svelte/components/form.md), [Vue](https://opui.dev/vue/components/form.md).
 
 ## Form
 
@@ -71,7 +71,7 @@ Spacing and grouping for form fields.
 
 ### Props and modifiers
 
-- `name`: `string`. Sets `name` on the OPUI fields inside that don't set their own.
+- `name`: `string`. Sets `name` on the OPUI fields inside that don't set their own. A text field's input is your own, so name it there.
 - `orientation`: `"auto"` (default), `"horizontal"` (`.ui-horizontal`), `"vertical"` (`.ui-vertical`). The orientation of the fields. With `auto`, fields stack and a group with only buttons lines up in a row.
 
 ### Slots
@@ -100,22 +100,24 @@ The stylesheets read `--ui-disabled-opacity`, `--ui-field-helper-font-size`, `--
 
 ```html
 <form class="ui-form">
-  <fieldset class="ui-fieldset">
+  <fieldset class="ui-fieldset" aria-describedby="form-basics-1-description">
     <legend>Contact</legend>
-    <p class="ui-description">How can we reach you?</p>
+    <p class="ui-description" id="form-basics-1-description">
+      How can we reach you?
+    </p>
     <div class="ui-field-group">
-      <label class="ui-text-field">
-        <span class="ui-label">Name</span>
-        <span class="ui-field">
-          <input autocomplete="name" type="text" />
+      <div class="ui-field">
+        <label class="ui-label" for="form-basics-2">Name</label>
+        <span class="ui-field-container">
+          <input autocomplete="name" id="form-basics-2" />
         </span>
-      </label>
-      <label class="ui-text-field">
-        <span class="ui-label">Email</span>
-        <span class="ui-field">
-          <input autocomplete="email" type="email" />
+      </div>
+      <div class="ui-field">
+        <label class="ui-label" for="form-basics-3">Email</label>
+        <span class="ui-field-container">
+          <input autocomplete="email" id="form-basics-3" type="email" />
         </span>
-      </label>
+      </div>
     </div>
   </fieldset>
   <div class="ui-field-group">
@@ -134,22 +136,28 @@ The stylesheets read `--ui-disabled-opacity`, `--ui-field-helper-font-size`, `--
 ---
 import {
   Button,
+  Field,
   FieldDescription,
   FieldGroup,
   FieldLegend,
   Fieldset,
   Form,
-  TextField,
 } from "opui-css/astro"
 ---
 
 <Form>
-  <Fieldset>
+  <Fieldset aria-describedby="form-basics-1-description">
     <FieldLegend>Contact</FieldLegend>
-    <FieldDescription>How can we reach you?</FieldDescription>
+    <FieldDescription id="form-basics-1-description"
+      >How can we reach you?</FieldDescription
+    >
     <FieldGroup>
-      <TextField autocomplete="name" label="Name" />
-      <TextField autocomplete="email" label="Email" type="email" />
+      <Field for="form-basics-2" label="Name">
+        <input autocomplete="name" id="form-basics-2" />
+      </Field>
+      <Field for="form-basics-3" label="Email">
+        <input autocomplete="email" id="form-basics-3" type="email" />
+      </Field>
     </FieldGroup>
   </Fieldset>
   <FieldGroup>
@@ -169,23 +177,74 @@ import {
 ```tsx
 import {
   Button,
+  Field,
   FieldDescription,
   FieldGroup,
   FieldLegend,
   Fieldset,
   Form,
-  TextField,
 } from "opui-css/react"
 
 export default function Basics() {
   return (
     <Form>
-      <Fieldset>
+      <Fieldset aria-describedby="form-basics-1-description">
         <FieldLegend>Contact</FieldLegend>
-        <FieldDescription>How can we reach you?</FieldDescription>
+        <FieldDescription id="form-basics-1-description">
+          How can we reach you?
+        </FieldDescription>
         <FieldGroup>
-          <TextField autoComplete="name" label="Name" />
-          <TextField autoComplete="email" label="Email" type="email" />
+          <Field htmlFor="form-basics-2" label="Name">
+            <input autoComplete="name" id="form-basics-2" />
+          </Field>
+          <Field htmlFor="form-basics-3" label="Email">
+            <input autoComplete="email" id="form-basics-3" type="email" />
+          </Field>
+        </FieldGroup>
+      </Fieldset>
+      <FieldGroup>
+        <Button type="submit" variant="filled">
+          Send
+        </Button>
+      </FieldGroup>
+    </Form>
+  )
+}
+```
+
+## Solid
+
+`import { FieldDescription, FieldGroup, FieldLegend, Fieldset, Form } from "opui-css/solid"`
+
+### Example: Basics
+
+```tsx
+/** @jsxImportSource @solidjs/web */
+import {
+  Button,
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLegend,
+  Fieldset,
+  Form,
+} from "opui-css/solid"
+
+export default function Basics() {
+  return (
+    <Form>
+      <Fieldset aria-describedby="form-basics-1-description">
+        <FieldLegend>Contact</FieldLegend>
+        <FieldDescription id="form-basics-1-description">
+          How can we reach you?
+        </FieldDescription>
+        <FieldGroup>
+          <Field for="form-basics-2" label="Name">
+            <input autocomplete="name" id="form-basics-2" />
+          </Field>
+          <Field for="form-basics-3" label="Email">
+            <input autocomplete="email" id="form-basics-3" type="email" />
+          </Field>
         </FieldGroup>
       </Fieldset>
       <FieldGroup>
@@ -208,22 +267,28 @@ export default function Basics() {
 <script lang="ts">
   import {
     Button,
+    Field,
     FieldDescription,
     FieldGroup,
     FieldLegend,
     Fieldset,
     Form,
-    TextField,
   } from "opui-css/svelte"
 </script>
 
 <Form>
-  <Fieldset>
+  <Fieldset aria-describedby="form-basics-1-description">
     <FieldLegend>Contact</FieldLegend>
-    <FieldDescription>How can we reach you?</FieldDescription>
+    <FieldDescription id="form-basics-1-description"
+      >How can we reach you?</FieldDescription
+    >
     <FieldGroup>
-      <TextField autocomplete="name" label="Name" />
-      <TextField autocomplete="email" label="Email" type="email" />
+      <Field for="form-basics-2" label="Name">
+        <input autocomplete="name" id="form-basics-2" />
+      </Field>
+      <Field for="form-basics-3" label="Email">
+        <input autocomplete="email" id="form-basics-3" type="email" />
+      </Field>
     </FieldGroup>
   </Fieldset>
   <FieldGroup>
@@ -242,23 +307,29 @@ export default function Basics() {
 <script setup lang="ts">
 import {
   Button,
+  Field,
   FieldDescription,
   FieldGroup,
   FieldLegend,
   Fieldset,
   Form,
-  TextField,
 } from "opui-css/vue"
 </script>
 
 <template>
   <Form>
-    <Fieldset>
+    <Fieldset aria-describedby="form-basics-1-description">
       <FieldLegend>Contact</FieldLegend>
-      <FieldDescription>How can we reach you?</FieldDescription>
+      <FieldDescription id="form-basics-1-description"
+        >How can we reach you?</FieldDescription
+      >
       <FieldGroup>
-        <TextField autocomplete="name" label="Name" />
-        <TextField autocomplete="email" label="Email" type="email" />
+        <Field for="form-basics-2" label="Name">
+          <input autocomplete="name" id="form-basics-2" />
+        </Field>
+        <Field for="form-basics-3" label="Email">
+          <input autocomplete="email" id="form-basics-3" type="email" />
+        </Field>
       </FieldGroup>
     </Fieldset>
     <FieldGroup>

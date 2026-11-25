@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, Textarea } from "opui-css/svelte"
+  import { Button, Field } from "opui-css/svelte"
   import { enhance } from "$app/forms"
   import { withToast } from "#lib/client/toast.ts"
   import Comments from "#lib/components/Comments.svelte"
@@ -9,6 +9,7 @@
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { mediaUrl } from "#lib/domain/images.ts"
   import { formatDate } from "#lib/format.ts"
+  import { describedBy } from "#lib/field.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
 
@@ -66,14 +67,16 @@
 
   {#if data.canEdit}
     <form method="post" action="?/caption" class="ui-form fh-composer" use:enhance={withToast(m.photo_caption_saved, { reset: false })}>
-      <Textarea
-        label={m.photo_caption()}
-        name="caption"
-        maxlength={500}
-        value={form?.caption ?? photo.caption ?? ""}
-        error={form?.problem === "too_long"}
-        endText={form?.problem === "too_long" ? m.photo_caption_too_long() : undefined}
-      />
+      <Field for="photo-caption" label={m.photo_caption()} endText={form?.problem === "too_long" ? m.photo_caption_too_long() : undefined}>
+        <textarea
+          id="photo-caption"
+          name="caption"
+          maxlength={500}
+          value={form?.caption ?? photo.caption ?? ""}
+          aria-invalid={form?.problem === "too_long" ? "true" : undefined}
+          aria-describedby={describedBy("photo-caption", { "end-text": form?.problem === "too_long" })}
+        ></textarea>
+      </Field>
       <Button type="submit" variant="outlined">{m.photo_caption_save()}</Button>
     </form>
   {/if}

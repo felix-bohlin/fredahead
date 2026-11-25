@@ -45,7 +45,7 @@
 
   /** Uploaded ids in the order they're listed (not the order they finished). */
   function syncUploaded() {
-    uploaded = entries.flatMap((entry) => (entry.state === "done" && entry.photoId ? [entry.photoId] : []))
+    uploaded = entries.flatMap((entry) => (entry.state === "complete" && entry.photoId ? [entry.photoId] : []))
   }
 
   const removed = (entry: Entry) => !entries.includes(entry)
@@ -91,7 +91,7 @@
       entry.description = problemText(result.problem)
       return
     }
-    entry.state = "done"
+    entry.state = "complete"
     entry.photoId = result.data.id
     entry.description = undefined
     syncUploaded()
@@ -111,7 +111,7 @@
         running--
         pump()
         if (running === 0 && entries.every((entry) => entry.started)) {
-          const done = entries.filter((entry) => entry.state === "done").length
+          const done = entries.filter((entry) => entry.state === "complete").length
           if (done) finished = m.upload_done_count({ count: done })
         }
       })

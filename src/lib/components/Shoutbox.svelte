@@ -6,7 +6,7 @@
   the visible one, so shout ids stay unique on the page.
 -->
 <script lang="ts">
-  import { Button, TextField } from "opui-css/svelte"
+  import { Button, Field } from "opui-css/svelte"
   import { onMount, tick, untrack } from "svelte"
   import { enhance, type SubmitFunction } from "$app/forms"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
@@ -17,6 +17,7 @@
   import UserAvatar from "#lib/components/UserAvatar.svelte"
   import { SHOUT_MAX, type ShoutView } from "#lib/domain/shouts.ts"
   import { shortTime } from "#lib/domain/time.ts"
+  import { describedBy } from "#lib/field.ts"
   import { m } from "#lib/paraglide/messages.js"
   import { getLocale } from "#lib/paraglide/runtime.js"
 
@@ -39,6 +40,9 @@
      */
     live?: boolean
   } = $props()
+
+  const uid = $props.id()
+  const bodyId = `${uid}-body`
 
   // Load (unless the server sent the list) and keep fresh while mounted.
   onMount(() => shoutbox.show(initial))
@@ -159,19 +163,20 @@
   <p class="ui-sr-only" role="status">{said}</p>
 
   <form method="post" action="/shouts?/shout" class="fh-shout-form" use:enhance={send}>
-    <TextField
-      label={m.shoutbox_label()}
-      hideLabel
-      placeholder={m.shoutbox_placeholder()}
-      name="body"
-      maxlength={SHOUT_MAX}
-      autocomplete="off"
-      required
-      value={form?.body ?? ""}
-      error={Boolean(problemText)}
-      endText={problemText}
-      {@attach mentionAutocomplete()}
-    />
+    <Field for={bodyId} label={m.shoutbox_label()} hideLabel endText={problemText}>
+      <input
+        id={bodyId}
+        placeholder={m.shoutbox_placeholder()}
+        name="body"
+        maxlength={SHOUT_MAX}
+        autocomplete="off"
+        required
+        value={form?.body ?? ""}
+        aria-invalid={problemText ? "true" : undefined}
+        aria-describedby={describedBy(bodyId, { "end-text": problemText })}
+        {@attach mentionAutocomplete()}
+      />
+    </Field>
     <Button type="submit" variant="filled" color="primary">{m.shoutbox_send()}</Button>
   </form>
 </div>

@@ -1,6 +1,6 @@
 # Getting started
 
-Every framework needs the CSS. The HTML section covers the CDN file, the npm imports and the files to copy. The Astro, React, Svelte and Vue sections add their install, CSS import and component import steps.
+Every framework needs the CSS. The HTML section covers the CDN file, the npm imports and the files to copy. The Astro, React, Solid, Svelte and Vue sections add their install, CSS import and component import steps.
 
 ## HTML
 
@@ -36,7 +36,7 @@ A class on a native element. Options are classes too.
 
 Load the `theme.css` the Theme builder exports after opui-css.
 
-[Theme builder](https://open-props-ui.netlify.app/theme-builder.md)
+[Theme builder](https://opui.dev/theme-builder.md)
 
 ### What's in the CSS
 
@@ -71,7 +71,7 @@ Everything or only the parts you use, through your bundler.
 
 One file with everything, in the right cascade layers.
 
-Use `dist/opui.no-compat.css` without the [browser fallbacks](https://open-props-ui.netlify.app/html/guide/browser-support.md#compat), or `dist/opui.baseline-<year>.css` for one Baseline year. Pin an exact version, like `@6.0.0`, for full control.
+Use `dist/opui.no-compat.css` without the [browser fallbacks](https://opui.dev/html/guide/browser-support.md#compat), or `dist/opui.baseline-<year>.css` for one Baseline year. Pin an exact version, like `@6.0.0`, for full control.
 
 ### Install manually
 
@@ -106,8 +106,7 @@ opui
 │  │  ├─ accordion.css
 │  │  └─ ...
 │  ├─ js
-│  │  ├─ checkbox.js
-│  │  └─ range.js
+│  │  └─ checkbox.js
 │  ├─ compat.css
 │  ├─ components.css
 │  ├─ imports.css
@@ -121,7 +120,7 @@ opui
 │  ├─ opui.css
 │  └─ opui.no-compat.css
 ├─ elements
-│  ├─ number-field.js
+│  ├─ step-button.js
 │  └─ ...
 ├─ themes
 │  ├─ bootstrap.css
@@ -132,7 +131,7 @@ opui
 └─ tokens.json
 ```
 
-`dist/op.css` and `open-props.css` are Open Props, optional, for your own CSS. `themes/` holds the [example themes](https://open-props-ui.netlify.app/html/guide/customizing.md#example-themes) and `tokens.json` the [design tokens](https://open-props-ui.netlify.app/html/guide/theme-tokens.md#tokens-json).
+`dist/op.css` and `open-props.css` are Open Props, optional, for your own CSS. `themes/` holds the [example themes](https://opui.dev/html/guide/customizing.md#example-themes) and `tokens.json` the [design tokens](https://opui.dev/html/guide/theme-tokens.md#tokens-json).
 
 ### Install via NPM
 
@@ -192,15 +191,18 @@ A few features need a script in plain HTML:
 
 | Feature | What it does | Import |
 | --- | --- | --- |
-| [Character count](https://open-props-ui.netlify.app/html/components/text-field.md#character-count) | Counts the characters left, in Text field and Textarea | `opui-css/elements/character-count.js` |
-| [Copy](https://open-props-ui.netlify.app/html/components/copy.md) | Copies text or a field's value | `opui-css/elements/copy.js` |
-| [Indeterminate checkbox](https://open-props-ui.netlify.app/html/components/checkbox.md#indeterminate) | Sets `indeterminate` from `data-indeterminate` | `opui-css/css/js/checkbox.js` |
-| [Number field](https://open-props-ui.netlify.app/html/components/number-field.md) | Steps the value with its buttons | `opui-css/elements/number-field.js` |
-| [Password toggle](https://open-props-ui.netlify.app/html/components/text-field.md#password-toggle) | Shows and hides the password | `opui-css/elements/text-field.js` |
-| [Range value](https://open-props-ui.netlify.app/html/components/range.md#value) | Writes the value to the `output`, with `data-live` | `opui-css/css/js/range.js` |
-| [Select all](https://open-props-ui.netlify.app/html/components/checkbox.md#select-all) | Checks or clears a group of checkboxes from one | `opui-css/elements/select-all.js` |
-| [Sortable table](https://open-props-ui.netlify.app/html/components/table.md#sorting) | Sorts the rows by a column | `opui-css/elements/sortable-table.js` |
-| [Toast](https://open-props-ui.netlify.app/html/components/toast.md) | Shows toasts and dismisses them | `opui-css/elements/toaster.js` |
+| [Character count](https://opui.dev/html/components/field.md#character-count) | Counts the characters left, in a Field | `opui-css/elements/character-count.js` |
+| [Close on navigate](https://opui.dev/html/components/drawer.md#navigation) | Closes open menus and `[data-close-on-navigate]` drawers when the page navigates | `opui-css/elements/close-on-navigate.js` |
+| [Copy](https://opui.dev/html/components/copy.md) | Copies text or a field's value | `opui-css/elements/copy.js` |
+| [Dismissible callout](https://opui.dev/html/components/callout.md#dismissible) | Hides a callout with its close button | `opui-css/elements/callout.js` |
+| [File upload](https://opui.dev/html/components/file-upload.md) | Fires `select` for picked and dropped files and `remove` for a file's remove button | `opui-css/elements/file-upload.js` |
+| [Indeterminate checkbox](https://opui.dev/html/components/checkbox.md#indeterminate) | Sets `indeterminate` from `data-indeterminate` | `opui-css/css/js/checkbox.js` |
+| [Step button](https://opui.dev/html/components/number-field.md) | Steps a number input's value with its button | `opui-css/elements/step-button.js` |
+| [Password toggle](https://opui.dev/html/components/text-field.md#password-toggle) | Shows and hides the password | `opui-css/elements/password-toggle.js` |
+| [Reactions](https://opui.dev/html/components/message.md#saving-reactions) | Asks your server before a reaction changes | `opui-css/elements/reactions.js` |
+| [Select all](https://opui.dev/html/components/checkbox.md#select-all) | Checks or clears a group of checkboxes from one | `opui-css/elements/select-all.js` |
+| [Sortable table](https://opui.dev/html/components/table.md#sorting) | Sorts the rows by a column | `opui-css/elements/sortable-table.js` |
+| [Toast](https://opui.dev/html/components/toast.md) | Shows toasts and dismisses them | `opui-css/elements/toaster.js` |
 
 Without a bundler, add this import map to the `head`:
 
@@ -212,23 +214,23 @@ Without a bundler, add this import map to the `head`:
 
 ### Next steps
 
-#### [AI assistants](https://open-props-ui.netlify.app/html/llms.txt)
+#### [AI assistants](https://opui.dev/html/llms.txt)
 
 `npx opui-css skill` copies the agent skill into your project, and every page has a Markdown version.
 
-#### [Blocks](https://open-props-ui.netlify.app/blocks.md)
+#### [Blocks](https://opui.dev/blocks.md)
 
-36 pages and sections built from the components.
+37 pages and sections built from the components.
 
-#### [Components](https://open-props-ui.netlify.app/html/components.md)
+#### [Components](https://opui.dev/html/components.md)
 
-41 components, each with HTML examples and its API.
+44 components, each with HTML examples and its API.
 
-#### [Concepts](https://open-props-ui.netlify.app/html/guide/concepts.md)
+#### [Concepts](https://opui.dev/html/guide/concepts.md)
 
 Cascade layers, token tiers, props and classes, and what needs JavaScript.
 
-#### [Theme builder](https://open-props-ui.netlify.app/theme-builder.md)
+#### [Theme builder](https://opui.dev/theme-builder.md)
 
 Colors, density, corners and fonts, exported as one CSS file.
 
@@ -298,9 +300,15 @@ import "../styles/global.css"
 ---
 ```
 
+### TypeScript
+
+`astro check` runs on TypeScript 6, not on 7. Keep `moduleResolution` set to `"bundler"`, as Astro's `tsconfig.json` presets do: with `"nodenext"`, the component props aren't checked.
+
 ### How to use
 
 Named slots take rich content, like `end-text`.
+
+A [Field](https://opui.dev/astro/components/field.md) wraps your own control. Give the control an `id`, set `for` on the field to it, and name it like any input. For a hint, set the control's `aria-describedby` to `<id>-end-text`.
 
 ### Server runtime
 
@@ -308,7 +316,7 @@ Runs on Node, Deno and Bun. On Cloudflare, enable `nodejs_compat`.
 
 #### Ids
 
-Components a trigger points at need an `id`. For stable generated ids, define `Astro.locals.$id`:
+Components a trigger points at need an `id`. A field takes your control's `id` through `for` and generates none. For stable generated ids, define `Astro.locals.$id`:
 
 ```ts
 import { defineMiddleware } from "astro:middleware"
@@ -328,17 +336,17 @@ Add `/// <reference types="opui-css/env.d.ts" />` to `env.d.ts` for the types.
 
 ### Next steps
 
-#### [AI assistants](https://open-props-ui.netlify.app/astro/llms.txt)
+#### [AI assistants](https://opui.dev/astro/llms.txt)
 
-#### [Blocks](https://open-props-ui.netlify.app/blocks.md)
+#### [Blocks](https://opui.dev/blocks.md)
 
-#### [Components](https://open-props-ui.netlify.app/astro/components.md)
+#### [Components](https://opui.dev/astro/components.md)
 
-41 components, each with Astro examples and its API.
+44 components, each with Astro examples and its API.
 
-#### [Concepts](https://open-props-ui.netlify.app/astro/guide/concepts.md)
+#### [Concepts](https://opui.dev/astro/guide/concepts.md)
 
-#### [Theme builder](https://open-props-ui.netlify.app/theme-builder.md)
+#### [Theme builder](https://opui.dev/theme-builder.md)
 
 ## React
 
@@ -392,103 +400,343 @@ Same code as in the HTML section.
 import "./styles/main.css"
 ```
 
+### Builds
+
+Vite 8, which SvelteKit and Nuxt build with, and Next 16 rewrite `light-dark()` for older browsers by default. The colors still follow the OS, and `.ui-light` or `.ui-dark` on `html` still works, but on a part of the page it stops switching after a build. Target browsers that have `light-dark()`:
+
+```js
+experimental: {
+  lightningCssFeatures: {
+    exclude: ["light-dark"]
+  }
+}
+```
+
+```js
+// vite.config, or under `vite` in nuxt.config
+build: {
+  cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5"]
+}
+```
+
+Vite also prints warnings like `'scroll-button' is not recognized as a valid pseudo-element` for the Carousel, even without one on the page. They're harmless: the rules stay in the output.
+
+### TypeScript
+
+The types work with TypeScript 6 and 7, with `moduleResolution` set to `"bundler"` or `"nodenext"`.
+
 ### How to use
 
 Slots are props: `children`, and camelCased names like `endText`.
+
+A [Field](https://opui.dev/react/components/field.md) wraps your own control. Give the control an `id`, set `htmlFor` on the field to it, and bind it like any input. For a hint, set the control's `aria-describedby` to `<id>-end-text`.
+
+### Reaching the element
+
+Every component hands `ref` to its root element, typed for it: a `Dialog` ref is an `HTMLDialogElement`. Most of the time you need none: a `Button` with `command="show-modal"` and `commandfor` opens a dialog by its `id`, and its click handler can set your state at the same time. When a script opens it, such as after a check, reach the element:
+
+```tsx
+import { useRef } from "react"
+import { Button, Dialog, DialogContent } from "opui-css/react"
+
+export function Confirm() {
+  const dialog = useRef<HTMLDialogElement>(null)
+
+  return (
+    <>
+      <Button onClick={() => dialog.current?.showModal()}>Delete</Button>
+      <Dialog aria-label="Delete the file?" id="confirm" ref={dialog}>
+        <DialogContent>The file goes to the bin for 30 days.</DialogContent>
+      </Dialog>
+    </>
+  )
+}
+```
 
 ### Server rendering
 
 Every component renders full HTML on the server. Components with state or effects are marked `"use client"`, the rest are Server Components. The props in the last column need hydration.
 
-- **66** of 69 need no hydration
-- **3** hydrate for `indeterminate`, `valueSuffix`, `valueText`
-- **39** are Server Components
+A choice the user makes before the page hydrates stays on screen. The form controls pass `value`, `checked`, their defaults and `onChange` to the native input, and `Rating`, `Tabs` and `ToggleGroup` render their inputs like native radios, so they work like plain React inputs: React doesn't call `onChange` or `onValueChange` for that choice, and a controlled value misses it. A form that reads its values on submit gets it.
+
+- **70** of 72 need no hydration
+- **2** hydrate for `indeterminate`
+- **44** are Server Components
 
 | Component | Client | Server | Server Component | Needs hydration |
 | --- | --- | --- | --- | --- |
-| [`Accordion`](https://open-props-ui.netlify.app/react/components/accordion.md) | Yes | Yes | Yes | - |
-| [`AccordionActions`](https://open-props-ui.netlify.app/react/components/accordion.md) | Yes | Yes | Yes | - |
-| [`AccordionSummary`](https://open-props-ui.netlify.app/react/components/accordion.md) | Yes | Yes | Yes | - |
-| [`Anchor`](https://open-props-ui.netlify.app/react/components/anchor.md) | Yes | Yes | No | - |
-| [`Avatar`](https://open-props-ui.netlify.app/react/components/avatar.md) | Yes | Yes | Yes | - |
-| [`AvatarGroup`](https://open-props-ui.netlify.app/react/components/avatar.md) | Yes | Yes | Yes | - |
-| [`Badge`](https://open-props-ui.netlify.app/react/components/badge.md) | Yes | Yes | Yes | - |
-| [`Button`](https://open-props-ui.netlify.app/react/components/button.md) | Yes | Yes | Yes | - |
-| [`Callout`](https://open-props-ui.netlify.app/react/components/callout.md) | Yes | Yes | No | - |
-| [`Card`](https://open-props-ui.netlify.app/react/components/card.md) | Yes | Yes | Yes | - |
-| [`CardActions`](https://open-props-ui.netlify.app/react/components/card.md) | Yes | Yes | Yes | - |
-| [`CardHeader`](https://open-props-ui.netlify.app/react/components/card.md) | Yes | Yes | Yes | - |
-| [`Carousel`](https://open-props-ui.netlify.app/react/components/carousel.md) | Yes | Yes | Yes | - |
-| [`Checkbox`](https://open-props-ui.netlify.app/react/components/checkbox.md) | Yes | No | Yes | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component loads the module once it hydrates, so the box looks unchecked until then. Import `opui-css/css/js/checkbox.js` in the page. |
-| [`CheckboxInput`](https://open-props-ui.netlify.app/react/components/checkbox.md) | Yes | No | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component loads the module once it hydrates, so the box looks unchecked until then. Import `opui-css/css/js/checkbox.js` in the page. |
-| [`Chip`](https://open-props-ui.netlify.app/react/components/chip.md) | Yes | Yes | Yes | - |
-| [`ControlGroup`](https://open-props-ui.netlify.app/react/components/control-group.md) | Yes | Yes | No | - |
-| [`Copy`](https://open-props-ui.netlify.app/react/components/copy.md) | Yes | Yes | No | - |
-| [`DescriptionList`](https://open-props-ui.netlify.app/react/components/description-list.md) | Yes | Yes | Yes | - |
-| [`DescriptionListItem`](https://open-props-ui.netlify.app/react/components/description-list.md) | Yes | Yes | Yes | - |
-| [`Dialog`](https://open-props-ui.netlify.app/react/components/dialog.md) | Yes | Yes | No | - |
-| [`DialogFooter`](https://open-props-ui.netlify.app/react/components/dialog.md) | Yes | Yes | Yes | - |
-| [`DialogHeader`](https://open-props-ui.netlify.app/react/components/dialog.md) | Yes | Yes | No | - |
-| [`Divider`](https://open-props-ui.netlify.app/react/components/divider.md) | Yes | Yes | Yes | - |
-| [`Drawer`](https://open-props-ui.netlify.app/react/components/drawer.md) | Yes | Yes | No | - |
-| [`DrawerFooter`](https://open-props-ui.netlify.app/react/components/drawer.md) | Yes | Yes | Yes | - |
-| [`DrawerHeader`](https://open-props-ui.netlify.app/react/components/drawer.md) | Yes | Yes | No | - |
-| [`FieldDescription`](https://open-props-ui.netlify.app/react/components/form.md) | Yes | Yes | Yes | - |
-| [`FieldGroup`](https://open-props-ui.netlify.app/react/components/form.md) | Yes | Yes | No | - |
-| [`FieldLegend`](https://open-props-ui.netlify.app/react/components/form.md) | Yes | Yes | No | - |
-| [`Fieldset`](https://open-props-ui.netlify.app/react/components/form.md) | Yes | Yes | No | - |
-| [`Form`](https://open-props-ui.netlify.app/react/components/form.md) | Yes | Yes | Yes | - |
-| [`List`](https://open-props-ui.netlify.app/react/components/list.md) | Yes | Yes | Yes | - |
-| [`ListItem`](https://open-props-ui.netlify.app/react/components/list.md) | Yes | Yes | Yes | - |
-| [`Menu`](https://open-props-ui.netlify.app/react/components/menu.md) | Yes | Yes | No | - |
-| [`Message`](https://open-props-ui.netlify.app/react/components/message.md) | Yes | Yes | Yes | - |
-| [`Messages`](https://open-props-ui.netlify.app/react/components/message.md) | Yes | Yes | Yes | - |
-| [`NumberField`](https://open-props-ui.netlify.app/react/components/number-field.md) | Yes | Yes | No | - |
-| [`OneTimeCode`](https://open-props-ui.netlify.app/react/components/one-time-code.md) | Yes | Yes | No | - |
-| [`Progress`](https://open-props-ui.netlify.app/react/components/progress.md) | Yes | Yes | Yes | - |
-| [`Radio`](https://open-props-ui.netlify.app/react/components/radio.md) | Yes | Yes | Yes | - |
-| [`RadioInput`](https://open-props-ui.netlify.app/react/components/radio.md) | Yes | Yes | No | - |
-| [`Range`](https://open-props-ui.netlify.app/react/components/range.md) | Yes | No | No | `valueSuffix` **Needs hydration** The value `<output>` follows the thumb through `opui-css/css/js/range.js`, which runs once the component's script loads. The track fill is CSS, so it works. Import `opui-css/css/js/range.js` in the page. , `valueText` **Needs hydration** The `valueText` content is yours, so it follows the thumb when your own state changes, which takes hydration. Update the content on `input` yourself, or use `valueSuffix`. |
-| [`Rating`](https://open-props-ui.netlify.app/react/components/rating.md) | Yes | Yes | No | - |
-| [`Select`](https://open-props-ui.netlify.app/react/components/select.md) | Yes | Yes | No | - |
-| [`SelectAll`](https://open-props-ui.netlify.app/react/components/checkbox.md) | Yes | Yes | No | - |
-| [`SortableTable`](https://open-props-ui.netlify.app/react/components/table.md) | Yes | Yes | No | - |
-| [`Stat`](https://open-props-ui.netlify.app/react/components/stat.md) | Yes | Yes | Yes | - |
-| [`Stepper`](https://open-props-ui.netlify.app/react/components/stepper.md) | Yes | Yes | Yes | - |
-| [`StepperItem`](https://open-props-ui.netlify.app/react/components/stepper.md) | Yes | Yes | Yes | - |
-| [`Switch`](https://open-props-ui.netlify.app/react/components/switch.md) | Yes | Yes | Yes | - |
-| [`SwitchInput`](https://open-props-ui.netlify.app/react/components/switch.md) | Yes | Yes | No | - |
-| [`Table`](https://open-props-ui.netlify.app/react/components/table.md) | Yes | Yes | Yes | - |
-| [`TableCell`](https://open-props-ui.netlify.app/react/components/table.md) | Yes | Yes | Yes | - |
-| [`TableColumn`](https://open-props-ui.netlify.app/react/components/table.md) | Yes | Yes | Yes | - |
-| [`TableColumnGroup`](https://open-props-ui.netlify.app/react/components/table.md) | Yes | Yes | Yes | - |
-| [`TableHeaderCell`](https://open-props-ui.netlify.app/react/components/table.md) | Yes | Yes | Yes | - |
-| [`Tabs`](https://open-props-ui.netlify.app/react/components/tabs.md) | Yes | Yes | No | - |
-| [`TabsItem`](https://open-props-ui.netlify.app/react/components/tabs.md) | Yes | Yes | No | - |
-| [`TabsLabel`](https://open-props-ui.netlify.app/react/components/tabs.md) | Yes | Yes | No | - |
-| [`TabsPanel`](https://open-props-ui.netlify.app/react/components/tabs.md) | Yes | Yes | Yes | - |
-| [`Textarea`](https://open-props-ui.netlify.app/react/components/textarea.md) | Yes | Yes | No | - |
-| [`TextField`](https://open-props-ui.netlify.app/react/components/text-field.md) | Yes | Yes | No | - |
-| [`Timeline`](https://open-props-ui.netlify.app/react/components/timeline.md) | Yes | Yes | Yes | - |
-| [`TimelineItem`](https://open-props-ui.netlify.app/react/components/timeline.md) | Yes | Yes | Yes | - |
-| [`Toaster`](https://open-props-ui.netlify.app/react/components/toast.md) | Yes | Yes | No | - |
-| [`ToggleButton`](https://open-props-ui.netlify.app/react/components/toggle.md) | Yes | Yes | No | - |
-| [`ToggleGroup`](https://open-props-ui.netlify.app/react/components/toggle.md) | Yes | Yes | No | - |
-| [`Tooltip`](https://open-props-ui.netlify.app/react/components/tooltip.md) | Yes | Yes | Yes | - |
+| [`Accordion`](https://opui.dev/react/components/accordion.md) | Yes | Yes | Yes | - |
+| [`AccordionActions`](https://opui.dev/react/components/accordion.md) | Yes | Yes | Yes | - |
+| [`AccordionSummary`](https://opui.dev/react/components/accordion.md) | Yes | Yes | Yes | - |
+| [`Anchor`](https://opui.dev/react/components/anchor.md) | Yes | Yes | No | - |
+| [`Avatar`](https://opui.dev/react/components/avatar.md) | Yes | Yes | Yes | - |
+| [`AvatarGroup`](https://opui.dev/react/components/avatar.md) | Yes | Yes | Yes | - |
+| [`Badge`](https://opui.dev/react/components/badge.md) | Yes | Yes | Yes | - |
+| [`Button`](https://opui.dev/react/components/button.md) | Yes | Yes | Yes | - |
+| [`Callout`](https://opui.dev/react/components/callout.md) | Yes | Yes | No | - |
+| [`Card`](https://opui.dev/react/components/card.md) | Yes | Yes | Yes | - |
+| [`CardActions`](https://opui.dev/react/components/card.md) | Yes | Yes | Yes | - |
+| [`CardHeader`](https://opui.dev/react/components/card.md) | Yes | Yes | Yes | - |
+| [`Carousel`](https://opui.dev/react/components/carousel.md) | Yes | Yes | Yes | - |
+| [`CharacterCount`](https://opui.dev/react/components/field.md) | Yes | Yes | No | - |
+| [`Checkbox`](https://opui.dev/react/components/checkbox.md) | Yes | No | Yes | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component loads the module once it hydrates, so the box looks unchecked until then. Import `opui-css/css/js/checkbox.js` in the page. |
+| [`CheckboxInput`](https://opui.dev/react/components/checkbox.md) | Yes | No | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component loads the module once it hydrates, so the box looks unchecked until then. Import `opui-css/css/js/checkbox.js` in the page. |
+| [`Chip`](https://opui.dev/react/components/chip.md) | Yes | Yes | Yes | - |
+| [`ControlGroup`](https://opui.dev/react/components/control-group.md) | Yes | Yes | Yes | - |
+| [`Copy`](https://opui.dev/react/components/copy.md) | Yes | Yes | No | - |
+| [`DescriptionList`](https://opui.dev/react/components/description-list.md) | Yes | Yes | Yes | - |
+| [`DescriptionListItem`](https://opui.dev/react/components/description-list.md) | Yes | Yes | Yes | - |
+| [`Dialog`](https://opui.dev/react/components/dialog.md) | Yes | Yes | No | - |
+| [`DialogFooter`](https://opui.dev/react/components/dialog.md) | Yes | Yes | Yes | - |
+| [`DialogHeader`](https://opui.dev/react/components/dialog.md) | Yes | Yes | No | - |
+| [`Divider`](https://opui.dev/react/components/divider.md) | Yes | Yes | Yes | - |
+| [`Drawer`](https://opui.dev/react/components/drawer.md) | Yes | Yes | No | - |
+| [`DrawerFooter`](https://opui.dev/react/components/drawer.md) | Yes | Yes | Yes | - |
+| [`DrawerHeader`](https://opui.dev/react/components/drawer.md) | Yes | Yes | No | - |
+| [`Field`](https://opui.dev/react/components/field.md) | Yes | Yes | Yes | - |
+| [`FieldDescription`](https://opui.dev/react/components/form.md) | Yes | Yes | Yes | - |
+| [`FieldGroup`](https://opui.dev/react/components/form.md) | Yes | Yes | No | - |
+| [`FieldLegend`](https://opui.dev/react/components/form.md) | Yes | Yes | No | - |
+| [`Fieldset`](https://opui.dev/react/components/form.md) | Yes | Yes | No | - |
+| [`FileUpload`](https://opui.dev/react/components/file-upload.md) | Yes | Yes | No | - |
+| [`Form`](https://opui.dev/react/components/form.md) | Yes | Yes | Yes | - |
+| [`List`](https://opui.dev/react/components/list.md) | Yes | Yes | Yes | - |
+| [`ListItem`](https://opui.dev/react/components/list.md) | Yes | Yes | Yes | - |
+| [`Menu`](https://opui.dev/react/components/menu.md) | Yes | Yes | No | - |
+| [`Message`](https://opui.dev/react/components/message.md) | Yes | Yes | Yes | - |
+| [`MessageList`](https://opui.dev/react/components/message.md) | Yes | Yes | Yes | - |
+| [`Meter`](https://opui.dev/react/components/meter.md) | Yes | Yes | Yes | - |
+| [`OneTimeCode`](https://opui.dev/react/components/one-time-code.md) | Yes | Yes | Yes | - |
+| [`PasswordToggle`](https://opui.dev/react/components/text-field.md) | Yes | Yes | No | - |
+| [`Progress`](https://opui.dev/react/components/progress.md) | Yes | Yes | Yes | - |
+| [`Radio`](https://opui.dev/react/components/radio.md) | Yes | Yes | Yes | - |
+| [`RadioInput`](https://opui.dev/react/components/radio.md) | Yes | Yes | No | - |
+| [`Rating`](https://opui.dev/react/components/rating.md) | Yes | Yes | No | - |
+| [`Reactions`](https://opui.dev/react/components/message.md) | Yes | Yes | No | - |
+| [`SelectAll`](https://opui.dev/react/components/checkbox.md) | Yes | Yes | No | - |
+| [`SelectButton`](https://opui.dev/react/components/select.md) | Yes | Yes | Yes | - |
+| [`SortableTable`](https://opui.dev/react/components/table.md) | Yes | Yes | No | - |
+| [`Stat`](https://opui.dev/react/components/stat.md) | Yes | Yes | Yes | - |
+| [`StepButton`](https://opui.dev/react/components/number-field.md) | Yes | Yes | No | - |
+| [`Stepper`](https://opui.dev/react/components/stepper.md) | Yes | Yes | Yes | - |
+| [`StepperItem`](https://opui.dev/react/components/stepper.md) | Yes | Yes | Yes | - |
+| [`Switch`](https://opui.dev/react/components/switch.md) | Yes | Yes | Yes | - |
+| [`SwitchInput`](https://opui.dev/react/components/switch.md) | Yes | Yes | No | - |
+| [`Table`](https://opui.dev/react/components/table.md) | Yes | Yes | Yes | - |
+| [`TableCell`](https://opui.dev/react/components/table.md) | Yes | Yes | Yes | - |
+| [`TableColumn`](https://opui.dev/react/components/table.md) | Yes | Yes | Yes | - |
+| [`TableColumnGroup`](https://opui.dev/react/components/table.md) | Yes | Yes | Yes | - |
+| [`TableHeaderCell`](https://opui.dev/react/components/table.md) | Yes | Yes | Yes | - |
+| [`Tabs`](https://opui.dev/react/components/tabs.md) | Yes | Yes | No | - |
+| [`TabsItem`](https://opui.dev/react/components/tabs.md) | Yes | Yes | No | - |
+| [`TabsLabel`](https://opui.dev/react/components/tabs.md) | Yes | Yes | No | - |
+| [`TabsPanel`](https://opui.dev/react/components/tabs.md) | Yes | Yes | Yes | - |
+| [`Timeline`](https://opui.dev/react/components/timeline.md) | Yes | Yes | Yes | - |
+| [`TimelineItem`](https://opui.dev/react/components/timeline.md) | Yes | Yes | Yes | - |
+| [`Toaster`](https://opui.dev/react/components/toast.md) | Yes | Yes | No | - |
+| [`ToggleButton`](https://opui.dev/react/components/toggle.md) | Yes | Yes | No | - |
+| [`ToggleGroup`](https://opui.dev/react/components/toggle.md) | Yes | Yes | No | - |
+| [`Tooltip`](https://opui.dev/react/components/tooltip.md) | Yes | Yes | Yes | - |
 
 ### Next steps
 
-#### [AI assistants](https://open-props-ui.netlify.app/react/llms.txt)
+#### [AI assistants](https://opui.dev/react/llms.txt)
 
-#### [Blocks](https://open-props-ui.netlify.app/blocks.md)
+#### [Blocks](https://opui.dev/blocks.md)
 
-#### [Components](https://open-props-ui.netlify.app/react/components.md)
+#### [Components](https://opui.dev/react/components.md)
 
-41 components, each with React examples and its API.
+44 components, each with React examples and its API.
 
-#### [Concepts](https://open-props-ui.netlify.app/react/guide/concepts.md)
+#### [Concepts](https://opui.dev/react/guide/concepts.md)
 
-#### [Theme builder](https://open-props-ui.netlify.app/theme-builder.md)
+#### [Theme builder](https://opui.dev/theme-builder.md)
+
+## Solid
+
+OPUI ships first-class Solid 2 components. Install the package, import what you need, and you're set.
+
+### Quick start
+
+#### Install and import the CSS
+
+```sh
+pnpm add opui-css solid-js@2 @solidjs/web@2
+```
+
+```sh
+npm install opui-css solid-js@2 @solidjs/web@2
+```
+
+```sh
+yarn add opui-css solid-js@2 @solidjs/web@2
+```
+
+```sh
+bun add opui-css solid-js@2 @solidjs/web@2
+```
+
+#### Use a component
+
+```tsx
+import { Button } from "opui-css/solid"
+
+export default function App() {
+  return <Button color="primary" variant="filled">Save</Button>
+}
+```
+
+#### Make it yours
+
+### What's in the CSS
+
+### Import only what you use
+
+### Builds
+
+The components ship as `.jsx` files with their types, which `@solidjs/vite-plugin` compiles with your Solid through the package's `solid` export condition, for server rendering too.
+
+### TypeScript
+
+The types work with TypeScript 6 and 7, with `moduleResolution` set to `"bundler"` and `jsxImportSource` set to `"@solidjs/web"`.
+
+### How to use
+
+A [Field](https://opui.dev/solid/components/field.md) wraps your own control. Give the control an `id`, set `for` on the field to it, and bind it like any input. For a hint, set the control's `aria-describedby` to `<id>-end-text`.
+
+### Reaching the element
+
+```tsx
+import { Button, Dialog, DialogContent } from "opui-css/solid"
+
+export function Confirm() {
+  let dialog: HTMLDialogElement | undefined
+
+  return (
+    <>
+      <Button onClick={() => dialog?.showModal()}>Delete</Button>
+      <Dialog
+        aria-label="Delete the file?"
+        id="confirm"
+        ref={(element) => (dialog = element)}
+      >
+        <DialogContent>The file goes to the bin for 30 days.</DialogContent>
+      </Dialog>
+    </>
+  )
+}
+```
+
+### Server rendering
+
+Every component renders full HTML on the server and hydrates. Solid 2 renders on the server with the `start` and `ssr` options of `@solidjs/vite-plugin`, which need no setting for the package:
+
+```ts
+import solid from "@solidjs/vite-plugin"
+import { defineConfig } from "vite"
+
+export default defineConfig({
+  plugins: [solid({ ssr: true, start: true })],
+})
+```
+
+A page with more than one root gives each its own `renderId` in `renderToString` and `hydrate`, so the ids the components generate differ between the roots. Roots hydrated in the same task each claim their server markup. A root hydrated in a later task renders again over its markup, so load the code of every root first and call `hydrate` for all of them in one loop.
+
+The props in the last column need hydration.
+
+A choice the user makes before the page hydrates stays on screen, as on a plain Solid input: Solid doesn't call `onChange` or `onValueChange` for it, and a controlled value misses it. A form that reads its values on submit gets it.
+
+- **70** of 72 need no hydration
+- **2** hydrate for `indeterminate`
+
+| Component | Client | Server | Needs hydration |
+| --- | --- | --- | --- |
+| [`Accordion`](https://opui.dev/solid/components/accordion.md) | Yes | Yes | - |
+| [`AccordionActions`](https://opui.dev/solid/components/accordion.md) | Yes | Yes | - |
+| [`AccordionSummary`](https://opui.dev/solid/components/accordion.md) | Yes | Yes | - |
+| [`Anchor`](https://opui.dev/solid/components/anchor.md) | Yes | Yes | - |
+| [`Avatar`](https://opui.dev/solid/components/avatar.md) | Yes | Yes | - |
+| [`AvatarGroup`](https://opui.dev/solid/components/avatar.md) | Yes | Yes | - |
+| [`Badge`](https://opui.dev/solid/components/badge.md) | Yes | Yes | - |
+| [`Button`](https://opui.dev/solid/components/button.md) | Yes | Yes | - |
+| [`Callout`](https://opui.dev/solid/components/callout.md) | Yes | Yes | - |
+| [`Card`](https://opui.dev/solid/components/card.md) | Yes | Yes | - |
+| [`CardActions`](https://opui.dev/solid/components/card.md) | Yes | Yes | - |
+| [`CardHeader`](https://opui.dev/solid/components/card.md) | Yes | Yes | - |
+| [`Carousel`](https://opui.dev/solid/components/carousel.md) | Yes | Yes | - |
+| [`CharacterCount`](https://opui.dev/solid/components/field.md) | Yes | Yes | - |
+| [`Checkbox`](https://opui.dev/solid/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. |
+| [`CheckboxInput`](https://opui.dev/solid/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. |
+| [`Chip`](https://opui.dev/solid/components/chip.md) | Yes | Yes | - |
+| [`ControlGroup`](https://opui.dev/solid/components/control-group.md) | Yes | Yes | - |
+| [`Copy`](https://opui.dev/solid/components/copy.md) | Yes | Yes | - |
+| [`DescriptionList`](https://opui.dev/solid/components/description-list.md) | Yes | Yes | - |
+| [`DescriptionListItem`](https://opui.dev/solid/components/description-list.md) | Yes | Yes | - |
+| [`Dialog`](https://opui.dev/solid/components/dialog.md) | Yes | Yes | - |
+| [`DialogFooter`](https://opui.dev/solid/components/dialog.md) | Yes | Yes | - |
+| [`DialogHeader`](https://opui.dev/solid/components/dialog.md) | Yes | Yes | - |
+| [`Divider`](https://opui.dev/solid/components/divider.md) | Yes | Yes | - |
+| [`Drawer`](https://opui.dev/solid/components/drawer.md) | Yes | Yes | - |
+| [`DrawerFooter`](https://opui.dev/solid/components/drawer.md) | Yes | Yes | - |
+| [`DrawerHeader`](https://opui.dev/solid/components/drawer.md) | Yes | Yes | - |
+| [`Field`](https://opui.dev/solid/components/field.md) | Yes | Yes | - |
+| [`FieldDescription`](https://opui.dev/solid/components/form.md) | Yes | Yes | - |
+| [`FieldGroup`](https://opui.dev/solid/components/form.md) | Yes | Yes | - |
+| [`FieldLegend`](https://opui.dev/solid/components/form.md) | Yes | Yes | - |
+| [`Fieldset`](https://opui.dev/solid/components/form.md) | Yes | Yes | - |
+| [`FileUpload`](https://opui.dev/solid/components/file-upload.md) | Yes | Yes | - |
+| [`Form`](https://opui.dev/solid/components/form.md) | Yes | Yes | - |
+| [`List`](https://opui.dev/solid/components/list.md) | Yes | Yes | - |
+| [`ListItem`](https://opui.dev/solid/components/list.md) | Yes | Yes | - |
+| [`Menu`](https://opui.dev/solid/components/menu.md) | Yes | Yes | - |
+| [`Message`](https://opui.dev/solid/components/message.md) | Yes | Yes | - |
+| [`MessageList`](https://opui.dev/solid/components/message.md) | Yes | Yes | - |
+| [`Meter`](https://opui.dev/solid/components/meter.md) | Yes | Yes | - |
+| [`OneTimeCode`](https://opui.dev/solid/components/one-time-code.md) | Yes | Yes | - |
+| [`PasswordToggle`](https://opui.dev/solid/components/text-field.md) | Yes | Yes | - |
+| [`Progress`](https://opui.dev/solid/components/progress.md) | Yes | Yes | - |
+| [`Radio`](https://opui.dev/solid/components/radio.md) | Yes | Yes | - |
+| [`RadioInput`](https://opui.dev/solid/components/radio.md) | Yes | Yes | - |
+| [`Rating`](https://opui.dev/solid/components/rating.md) | Yes | Yes | - |
+| [`Reactions`](https://opui.dev/solid/components/message.md) | Yes | Yes | - |
+| [`SelectAll`](https://opui.dev/solid/components/checkbox.md) | Yes | Yes | - |
+| [`SelectButton`](https://opui.dev/solid/components/select.md) | Yes | Yes | - |
+| [`SortableTable`](https://opui.dev/solid/components/table.md) | Yes | Yes | - |
+| [`Stat`](https://opui.dev/solid/components/stat.md) | Yes | Yes | - |
+| [`StepButton`](https://opui.dev/solid/components/number-field.md) | Yes | Yes | - |
+| [`Stepper`](https://opui.dev/solid/components/stepper.md) | Yes | Yes | - |
+| [`StepperItem`](https://opui.dev/solid/components/stepper.md) | Yes | Yes | - |
+| [`Switch`](https://opui.dev/solid/components/switch.md) | Yes | Yes | - |
+| [`SwitchInput`](https://opui.dev/solid/components/switch.md) | Yes | Yes | - |
+| [`Table`](https://opui.dev/solid/components/table.md) | Yes | Yes | - |
+| [`TableCell`](https://opui.dev/solid/components/table.md) | Yes | Yes | - |
+| [`TableColumn`](https://opui.dev/solid/components/table.md) | Yes | Yes | - |
+| [`TableColumnGroup`](https://opui.dev/solid/components/table.md) | Yes | Yes | - |
+| [`TableHeaderCell`](https://opui.dev/solid/components/table.md) | Yes | Yes | - |
+| [`Tabs`](https://opui.dev/solid/components/tabs.md) | Yes | Yes | - |
+| [`TabsItem`](https://opui.dev/solid/components/tabs.md) | Yes | Yes | - |
+| [`TabsLabel`](https://opui.dev/solid/components/tabs.md) | Yes | Yes | - |
+| [`TabsPanel`](https://opui.dev/solid/components/tabs.md) | Yes | Yes | - |
+| [`Timeline`](https://opui.dev/solid/components/timeline.md) | Yes | Yes | - |
+| [`TimelineItem`](https://opui.dev/solid/components/timeline.md) | Yes | Yes | - |
+| [`Toaster`](https://opui.dev/solid/components/toast.md) | Yes | Yes | - |
+| [`ToggleButton`](https://opui.dev/solid/components/toggle.md) | Yes | Yes | - |
+| [`ToggleGroup`](https://opui.dev/solid/components/toggle.md) | Yes | Yes | - |
+| [`Tooltip`](https://opui.dev/solid/components/tooltip.md) | Yes | Yes | - |
+
+### Next steps
+
+#### [AI assistants](https://opui.dev/solid/llms.txt)
+
+#### [Blocks](https://opui.dev/blocks.md)
+
+#### [Components](https://opui.dev/solid/components.md)
+
+44 components, each with Solid examples and its API.
+
+#### [Concepts](https://opui.dev/solid/guide/concepts.md)
+
+#### [Theme builder](https://opui.dev/theme-builder.md)
 
 ## Svelte
 
@@ -554,125 +802,161 @@ Same code as in the HTML section.
 {@render children()}
 ```
 
+### Builds
+
+### TypeScript
+
+The types resolve with `moduleResolution` set to `"bundler"` or `"nodenext"`. `svelte-check` 4.7 runs on TypeScript 6. For TypeScript 7, install it next to TypeScript 6 and run `svelte-check --tsgo`:
+
+```sh
+npm install -D typescript@6 @typescript/native@npm:typescript@7
+```
+
+The types need `skipLibCheck: true` in `tsconfig.json`, as the Svelte and SvelteKit templates set it. Without it, `svelte-check` reports a union type that is too complex to represent.
+
 ### How to use
 
-Slots are snippets: `children`, and camelCased names like `endText`. Form controls bind their value:
+Slots are snippets: `children`, and camelCased names like `endText`.
+
+A [Field](https://opui.dev/svelte/components/field.md) wraps your own control. Give the control an `id`, set `for` on the field to it, and bind it like any input. For a hint, set the control's `aria-describedby` to `<id>-end-text`.
+
+These components bind their own value:
 
 | Binding | Components |
 | --- | --- |
-| `bind:checked` | - [Checkbox](https://open-props-ui.netlify.app/svelte/components/checkbox.md)
-- [CheckboxInput](https://open-props-ui.netlify.app/svelte/components/checkbox.md)
-- [Switch](https://open-props-ui.netlify.app/svelte/components/switch.md)
-- [SwitchInput](https://open-props-ui.netlify.app/svelte/components/switch.md)
-- [ToggleButton](https://open-props-ui.netlify.app/svelte/components/toggle.md)                                                                                                                                                                                                                                                                                                                  |
-| `bind:group` | * [Checkbox](https://open-props-ui.netlify.app/svelte/components/checkbox.md)
-* [CheckboxInput](https://open-props-ui.netlify.app/svelte/components/checkbox.md)
-* [Radio](https://open-props-ui.netlify.app/svelte/components/radio.md)
-* [RadioInput](https://open-props-ui.netlify.app/svelte/components/radio.md)
-* [Switch](https://open-props-ui.netlify.app/svelte/components/switch.md)
-* [SwitchInput](https://open-props-ui.netlify.app/svelte/components/switch.md)                                                                                                                                                                                                                                             |
-| `bind:value` | - [NumberField](https://open-props-ui.netlify.app/svelte/components/number-field.md)
-- [OneTimeCode](https://open-props-ui.netlify.app/svelte/components/one-time-code.md)
-- [Range](https://open-props-ui.netlify.app/svelte/components/range.md)
-- [Rating](https://open-props-ui.netlify.app/svelte/components/rating.md)
-- [Select](https://open-props-ui.netlify.app/svelte/components/select.md)
-- [Tabs](https://open-props-ui.netlify.app/svelte/components/tabs.md)
-- [Textarea](https://open-props-ui.netlify.app/svelte/components/textarea.md)
-- [TextField](https://open-props-ui.netlify.app/svelte/components/text-field.md)
-- [ToggleGroup](https://open-props-ui.netlify.app/svelte/components/toggle.md) |
+| `bind:checked` | - [Checkbox](https://opui.dev/svelte/components/checkbox.md)
+- [CheckboxInput](https://opui.dev/svelte/components/checkbox.md)
+- [Switch](https://opui.dev/svelte/components/switch.md)
+- [SwitchInput](https://opui.dev/svelte/components/switch.md)
+- [ToggleButton](https://opui.dev/svelte/components/toggle.md)                                                     |
+| `bind:group` | * [Checkbox](https://opui.dev/svelte/components/checkbox.md)
+* [CheckboxInput](https://opui.dev/svelte/components/checkbox.md)
+* [Radio](https://opui.dev/svelte/components/radio.md)
+* [RadioInput](https://opui.dev/svelte/components/radio.md)
+* [Switch](https://opui.dev/svelte/components/switch.md)
+* [SwitchInput](https://opui.dev/svelte/components/switch.md) |
+| `bind:value` | - [Rating](https://opui.dev/svelte/components/rating.md)
+- [Tabs](https://opui.dev/svelte/components/tabs.md)
+- [ToggleGroup](https://opui.dev/svelte/components/toggle.md)                                                                                                                                                                                              |
+
+### Reaching the element
+
+Every component spreads its other props on its root element, attachments too, so `{@attach}` on a component reaches the element, typed for it: a `Dialog` attachment gets the `HTMLDialogElement`. Most of the time you need none: a `Button` with `command="show-modal"` and `commandfor` opens a dialog by its `id`, and its click handler can set your state at the same time. When a script opens it, such as after a check, reach the element:
+
+```svelte
+<script lang="ts">
+  import { Button, Dialog, DialogContent } from "opui-css/svelte"
+
+  let dialog: HTMLDialogElement | undefined
+</script>
+
+<Button onclick={() => dialog?.showModal()}>Delete</Button>
+<Dialog
+  aria-label="Delete the file?"
+  id="confirm"
+  {@attach (element) => {
+    dialog = element
+  }}
+>
+  <DialogContent>The file goes to the bin for 30 days.</DialogContent>
+</Dialog>
+```
 
 ### Server rendering
 
 Every component renders full HTML on the server. The props in the last column need hydration.
 
-- **53** of 69 need no hydration
-- **16** hydrate for `bind:checked`, `bind:group`, `bind:value`, `indeterminate`, `valueSuffix`, `valueText`
+- **62** of 72 need no hydration
+- **10** hydrate for `bind:checked`, `bind:group`, `bind:value`, `indeterminate`
 
 | Component | Client | Server | Needs hydration |
 | --- | --- | --- | --- |
-| [`Accordion`](https://open-props-ui.netlify.app/svelte/components/accordion.md) | Yes | Yes | - |
-| [`AccordionActions`](https://open-props-ui.netlify.app/svelte/components/accordion.md) | Yes | Yes | - |
-| [`AccordionSummary`](https://open-props-ui.netlify.app/svelte/components/accordion.md) | Yes | Yes | - |
-| [`Anchor`](https://open-props-ui.netlify.app/svelte/components/anchor.md) | Yes | Yes | - |
-| [`Avatar`](https://open-props-ui.netlify.app/svelte/components/avatar.md) | Yes | Yes | - |
-| [`AvatarGroup`](https://open-props-ui.netlify.app/svelte/components/avatar.md) | Yes | Yes | - |
-| [`Badge`](https://open-props-ui.netlify.app/svelte/components/badge.md) | Yes | Yes | - |
-| [`Button`](https://open-props-ui.netlify.app/svelte/components/button.md) | Yes | Yes | - |
-| [`Callout`](https://open-props-ui.netlify.app/svelte/components/callout.md) | Yes | Yes | - |
-| [`Card`](https://open-props-ui.netlify.app/svelte/components/card.md) | Yes | Yes | - |
-| [`CardActions`](https://open-props-ui.netlify.app/svelte/components/card.md) | Yes | Yes | - |
-| [`CardHeader`](https://open-props-ui.netlify.app/svelte/components/card.md) | Yes | Yes | - |
-| [`Carousel`](https://open-props-ui.netlify.app/svelte/components/carousel.md) | Yes | Yes | - |
-| [`Checkbox`](https://open-props-ui.netlify.app/svelte/components/checkbox.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. |
-| [`CheckboxInput`](https://open-props-ui.netlify.app/svelte/components/checkbox.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. |
-| [`Chip`](https://open-props-ui.netlify.app/svelte/components/chip.md) | Yes | Yes | - |
-| [`ControlGroup`](https://open-props-ui.netlify.app/svelte/components/control-group.md) | Yes | Yes | - |
-| [`Copy`](https://open-props-ui.netlify.app/svelte/components/copy.md) | Yes | Yes | - |
-| [`DescriptionList`](https://open-props-ui.netlify.app/svelte/components/description-list.md) | Yes | Yes | - |
-| [`DescriptionListItem`](https://open-props-ui.netlify.app/svelte/components/description-list.md) | Yes | Yes | - |
-| [`Dialog`](https://open-props-ui.netlify.app/svelte/components/dialog.md) | Yes | Yes | - |
-| [`DialogFooter`](https://open-props-ui.netlify.app/svelte/components/dialog.md) | Yes | Yes | - |
-| [`DialogHeader`](https://open-props-ui.netlify.app/svelte/components/dialog.md) | Yes | Yes | - |
-| [`Divider`](https://open-props-ui.netlify.app/svelte/components/divider.md) | Yes | Yes | - |
-| [`Drawer`](https://open-props-ui.netlify.app/svelte/components/drawer.md) | Yes | Yes | - |
-| [`DrawerFooter`](https://open-props-ui.netlify.app/svelte/components/drawer.md) | Yes | Yes | - |
-| [`DrawerHeader`](https://open-props-ui.netlify.app/svelte/components/drawer.md) | Yes | Yes | - |
-| [`FieldDescription`](https://open-props-ui.netlify.app/svelte/components/form.md) | Yes | Yes | - |
-| [`FieldGroup`](https://open-props-ui.netlify.app/svelte/components/form.md) | Yes | Yes | - |
-| [`FieldLegend`](https://open-props-ui.netlify.app/svelte/components/form.md) | Yes | Yes | - |
-| [`Fieldset`](https://open-props-ui.netlify.app/svelte/components/form.md) | Yes | Yes | - |
-| [`Form`](https://open-props-ui.netlify.app/svelte/components/form.md) | Yes | Yes | - |
-| [`List`](https://open-props-ui.netlify.app/svelte/components/list.md) | Yes | Yes | - |
-| [`ListItem`](https://open-props-ui.netlify.app/svelte/components/list.md) | Yes | Yes | - |
-| [`Menu`](https://open-props-ui.netlify.app/svelte/components/menu.md) | Yes | Yes | - |
-| [`Message`](https://open-props-ui.netlify.app/svelte/components/message.md) | Yes | Yes | - |
-| [`Messages`](https://open-props-ui.netlify.app/svelte/components/message.md) | Yes | Yes | - |
-| [`NumberField`](https://open-props-ui.netlify.app/svelte/components/number-field.md) | Yes | No | `bind:value` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`OneTimeCode`](https://open-props-ui.netlify.app/svelte/components/one-time-code.md) | Yes | No | `bind:value` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`Progress`](https://open-props-ui.netlify.app/svelte/components/progress.md) | Yes | Yes | - |
-| [`Radio`](https://open-props-ui.netlify.app/svelte/components/radio.md) | Yes | No | `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`RadioInput`](https://open-props-ui.netlify.app/svelte/components/radio.md) | Yes | No | `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`Range`](https://open-props-ui.netlify.app/svelte/components/range.md) | Yes | No | `bind:value` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `valueSuffix` **Needs hydration** The value `<output>` follows the thumb through `opui-css/css/js/range.js`, which runs once the component's script loads. The track fill is CSS, so it works. Import `opui-css/css/js/range.js` in the page. , `valueText` **Needs hydration** The `valueText` content is yours, so it follows the thumb when your own state changes, which takes hydration. Update the content on `input` yourself, or use `valueSuffix`. |
-| [`Rating`](https://open-props-ui.netlify.app/svelte/components/rating.md) | Yes | No | `bind:value` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`Select`](https://open-props-ui.netlify.app/svelte/components/select.md) | Yes | No | `bind:value` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`SelectAll`](https://open-props-ui.netlify.app/svelte/components/checkbox.md) | Yes | Yes | - |
-| [`SortableTable`](https://open-props-ui.netlify.app/svelte/components/table.md) | Yes | Yes | - |
-| [`Stat`](https://open-props-ui.netlify.app/svelte/components/stat.md) | Yes | Yes | - |
-| [`Stepper`](https://open-props-ui.netlify.app/svelte/components/stepper.md) | Yes | Yes | - |
-| [`StepperItem`](https://open-props-ui.netlify.app/svelte/components/stepper.md) | Yes | Yes | - |
-| [`Switch`](https://open-props-ui.netlify.app/svelte/components/switch.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`SwitchInput`](https://open-props-ui.netlify.app/svelte/components/switch.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`Table`](https://open-props-ui.netlify.app/svelte/components/table.md) | Yes | Yes | - |
-| [`TableCell`](https://open-props-ui.netlify.app/svelte/components/table.md) | Yes | Yes | - |
-| [`TableColumn`](https://open-props-ui.netlify.app/svelte/components/table.md) | Yes | Yes | - |
-| [`TableColumnGroup`](https://open-props-ui.netlify.app/svelte/components/table.md) | Yes | Yes | - |
-| [`TableHeaderCell`](https://open-props-ui.netlify.app/svelte/components/table.md) | Yes | Yes | - |
-| [`Tabs`](https://open-props-ui.netlify.app/svelte/components/tabs.md) | Yes | No | `bind:value` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`TabsItem`](https://open-props-ui.netlify.app/svelte/components/tabs.md) | Yes | Yes | - |
-| [`TabsLabel`](https://open-props-ui.netlify.app/svelte/components/tabs.md) | Yes | Yes | - |
-| [`TabsPanel`](https://open-props-ui.netlify.app/svelte/components/tabs.md) | Yes | Yes | - |
-| [`Textarea`](https://open-props-ui.netlify.app/svelte/components/textarea.md) | Yes | No | `bind:value` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`TextField`](https://open-props-ui.netlify.app/svelte/components/text-field.md) | Yes | No | `bind:value` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`Timeline`](https://open-props-ui.netlify.app/svelte/components/timeline.md) | Yes | Yes | - |
-| [`TimelineItem`](https://open-props-ui.netlify.app/svelte/components/timeline.md) | Yes | Yes | - |
-| [`Toaster`](https://open-props-ui.netlify.app/svelte/components/toast.md) | Yes | Yes | - |
-| [`ToggleButton`](https://open-props-ui.netlify.app/svelte/components/toggle.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`ToggleGroup`](https://open-props-ui.netlify.app/svelte/components/toggle.md) | Yes | No | `bind:value` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`Tooltip`](https://open-props-ui.netlify.app/svelte/components/tooltip.md) | Yes | Yes | - |
+| [`Accordion`](https://opui.dev/svelte/components/accordion.md) | Yes | Yes | - |
+| [`AccordionActions`](https://opui.dev/svelte/components/accordion.md) | Yes | Yes | - |
+| [`AccordionSummary`](https://opui.dev/svelte/components/accordion.md) | Yes | Yes | - |
+| [`Anchor`](https://opui.dev/svelte/components/anchor.md) | Yes | Yes | - |
+| [`Avatar`](https://opui.dev/svelte/components/avatar.md) | Yes | Yes | - |
+| [`AvatarGroup`](https://opui.dev/svelte/components/avatar.md) | Yes | Yes | - |
+| [`Badge`](https://opui.dev/svelte/components/badge.md) | Yes | Yes | - |
+| [`Button`](https://opui.dev/svelte/components/button.md) | Yes | Yes | - |
+| [`Callout`](https://opui.dev/svelte/components/callout.md) | Yes | Yes | - |
+| [`Card`](https://opui.dev/svelte/components/card.md) | Yes | Yes | - |
+| [`CardActions`](https://opui.dev/svelte/components/card.md) | Yes | Yes | - |
+| [`CardHeader`](https://opui.dev/svelte/components/card.md) | Yes | Yes | - |
+| [`Carousel`](https://opui.dev/svelte/components/carousel.md) | Yes | Yes | - |
+| [`CharacterCount`](https://opui.dev/svelte/components/field.md) | Yes | Yes | - |
+| [`Checkbox`](https://opui.dev/svelte/components/checkbox.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. |
+| [`CheckboxInput`](https://opui.dev/svelte/components/checkbox.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. |
+| [`Chip`](https://opui.dev/svelte/components/chip.md) | Yes | Yes | - |
+| [`ControlGroup`](https://opui.dev/svelte/components/control-group.md) | Yes | Yes | - |
+| [`Copy`](https://opui.dev/svelte/components/copy.md) | Yes | Yes | - |
+| [`DescriptionList`](https://opui.dev/svelte/components/description-list.md) | Yes | Yes | - |
+| [`DescriptionListItem`](https://opui.dev/svelte/components/description-list.md) | Yes | Yes | - |
+| [`Dialog`](https://opui.dev/svelte/components/dialog.md) | Yes | Yes | - |
+| [`DialogFooter`](https://opui.dev/svelte/components/dialog.md) | Yes | Yes | - |
+| [`DialogHeader`](https://opui.dev/svelte/components/dialog.md) | Yes | Yes | - |
+| [`Divider`](https://opui.dev/svelte/components/divider.md) | Yes | Yes | - |
+| [`Drawer`](https://opui.dev/svelte/components/drawer.md) | Yes | Yes | - |
+| [`DrawerFooter`](https://opui.dev/svelte/components/drawer.md) | Yes | Yes | - |
+| [`DrawerHeader`](https://opui.dev/svelte/components/drawer.md) | Yes | Yes | - |
+| [`Field`](https://opui.dev/svelte/components/field.md) | Yes | Yes | - |
+| [`FieldDescription`](https://opui.dev/svelte/components/form.md) | Yes | Yes | - |
+| [`FieldGroup`](https://opui.dev/svelte/components/form.md) | Yes | Yes | - |
+| [`FieldLegend`](https://opui.dev/svelte/components/form.md) | Yes | Yes | - |
+| [`Fieldset`](https://opui.dev/svelte/components/form.md) | Yes | Yes | - |
+| [`FileUpload`](https://opui.dev/svelte/components/file-upload.md) | Yes | Yes | - |
+| [`Form`](https://opui.dev/svelte/components/form.md) | Yes | Yes | - |
+| [`List`](https://opui.dev/svelte/components/list.md) | Yes | Yes | - |
+| [`ListItem`](https://opui.dev/svelte/components/list.md) | Yes | Yes | - |
+| [`Menu`](https://opui.dev/svelte/components/menu.md) | Yes | Yes | - |
+| [`Message`](https://opui.dev/svelte/components/message.md) | Yes | Yes | - |
+| [`MessageList`](https://opui.dev/svelte/components/message.md) | Yes | Yes | - |
+| [`Meter`](https://opui.dev/svelte/components/meter.md) | Yes | Yes | - |
+| [`OneTimeCode`](https://opui.dev/svelte/components/one-time-code.md) | Yes | Yes | - |
+| [`PasswordToggle`](https://opui.dev/svelte/components/text-field.md) | Yes | Yes | - |
+| [`Progress`](https://opui.dev/svelte/components/progress.md) | Yes | Yes | - |
+| [`Radio`](https://opui.dev/svelte/components/radio.md) | Yes | No | `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`RadioInput`](https://opui.dev/svelte/components/radio.md) | Yes | No | `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`Rating`](https://opui.dev/svelte/components/rating.md) | Yes | No | `bind:value` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`Reactions`](https://opui.dev/svelte/components/message.md) | Yes | Yes | - |
+| [`SelectAll`](https://opui.dev/svelte/components/checkbox.md) | Yes | Yes | - |
+| [`SelectButton`](https://opui.dev/svelte/components/select.md) | Yes | Yes | - |
+| [`SortableTable`](https://opui.dev/svelte/components/table.md) | Yes | Yes | - |
+| [`Stat`](https://opui.dev/svelte/components/stat.md) | Yes | Yes | - |
+| [`StepButton`](https://opui.dev/svelte/components/number-field.md) | Yes | Yes | - |
+| [`Stepper`](https://opui.dev/svelte/components/stepper.md) | Yes | Yes | - |
+| [`StepperItem`](https://opui.dev/svelte/components/stepper.md) | Yes | Yes | - |
+| [`Switch`](https://opui.dev/svelte/components/switch.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`SwitchInput`](https://opui.dev/svelte/components/switch.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`Table`](https://opui.dev/svelte/components/table.md) | Yes | Yes | - |
+| [`TableCell`](https://opui.dev/svelte/components/table.md) | Yes | Yes | - |
+| [`TableColumn`](https://opui.dev/svelte/components/table.md) | Yes | Yes | - |
+| [`TableColumnGroup`](https://opui.dev/svelte/components/table.md) | Yes | Yes | - |
+| [`TableHeaderCell`](https://opui.dev/svelte/components/table.md) | Yes | Yes | - |
+| [`Tabs`](https://opui.dev/svelte/components/tabs.md) | Yes | No | `bind:value` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`TabsItem`](https://opui.dev/svelte/components/tabs.md) | Yes | Yes | - |
+| [`TabsLabel`](https://opui.dev/svelte/components/tabs.md) | Yes | Yes | - |
+| [`TabsPanel`](https://opui.dev/svelte/components/tabs.md) | Yes | Yes | - |
+| [`Timeline`](https://opui.dev/svelte/components/timeline.md) | Yes | Yes | - |
+| [`TimelineItem`](https://opui.dev/svelte/components/timeline.md) | Yes | Yes | - |
+| [`Toaster`](https://opui.dev/svelte/components/toast.md) | Yes | Yes | - |
+| [`ToggleButton`](https://opui.dev/svelte/components/toggle.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`ToggleGroup`](https://opui.dev/svelte/components/toggle.md) | Yes | No | `bind:value` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`Tooltip`](https://opui.dev/svelte/components/tooltip.md) | Yes | Yes | - |
 
 ### Next steps
 
-#### [AI assistants](https://open-props-ui.netlify.app/svelte/llms.txt)
+#### [AI assistants](https://opui.dev/svelte/llms.txt)
 
-#### [Blocks](https://open-props-ui.netlify.app/blocks.md)
+#### [Blocks](https://opui.dev/blocks.md)
 
-#### [Components](https://open-props-ui.netlify.app/svelte/components.md)
+#### [Components](https://opui.dev/svelte/components.md)
 
-41 components, each with Svelte examples and its API.
+44 components, each with Svelte examples and its API.
 
-#### [Concepts](https://open-props-ui.netlify.app/svelte/guide/concepts.md)
+#### [Concepts](https://opui.dev/svelte/guide/concepts.md)
 
-#### [Theme builder](https://open-props-ui.netlify.app/theme-builder.md)
+#### [Theme builder](https://opui.dev/theme-builder.md)
 
 ## Vue
 
@@ -734,95 +1018,126 @@ In Nuxt, add the file to `css` in `nuxt.config.ts` instead.
 import "./styles/main.css"
 ```
 
+### Builds
+
+### TypeScript
+
+Vue needs the TypeScript version `vue-tsc` supports, since it checks the `.vue` files: vue-tsc 3.3 runs on TypeScript 6, not on 7. The types resolve with `moduleResolution` set to `"bundler"` or `"nodenext"`.
+
 ### How to use
+
+A [Field](https://opui.dev/vue/components/field.md) wraps your own control. Give the control an `id`, set `for` on the field to it, and bind it with `v-model` like any input. For a hint, set the control's `aria-describedby` to `<id>-end-text`.
+
+### Reaching the element
+
+A template ref on a component is the component, and its `$el` is the root element, typed for it: a `Dialog`'s `$el` is an `HTMLDialogElement`. Most of the time you need none: a `Button` with `command="show-modal"` and `commandfor` opens a dialog by its `id`, and its click handler can set your state at the same time. When a script opens it, such as after a check, reach the element:
+
+```vue
+<script setup lang="ts">
+import { useTemplateRef } from "vue"
+import { Button, Dialog, DialogContent } from "opui-css/vue"
+
+const dialog = useTemplateRef("dialog")
+</script>
+
+<template>
+  <Button @click="dialog?.$el.showModal()">Delete</Button>
+  <Dialog ref="dialog" aria-label="Delete the file?" id="confirm">
+    <DialogContent>The file goes to the bin for 30 days.</DialogContent>
+  </Dialog>
+</template>
+```
 
 ### Server rendering
 
-- **53** of 69 need no hydration
-- **16** hydrate for `indeterminate`, `v-model`, `valueSuffix`
+- **62** of 72 need no hydration
+- **10** hydrate for `indeterminate`, `v-model`
 
 | Component | Client | Server | Needs hydration |
 | --- | --- | --- | --- |
-| [`Accordion`](https://open-props-ui.netlify.app/vue/components/accordion.md) | Yes | Yes | - |
-| [`AccordionActions`](https://open-props-ui.netlify.app/vue/components/accordion.md) | Yes | Yes | - |
-| [`AccordionSummary`](https://open-props-ui.netlify.app/vue/components/accordion.md) | Yes | Yes | - |
-| [`Anchor`](https://open-props-ui.netlify.app/vue/components/anchor.md) | Yes | Yes | - |
-| [`Avatar`](https://open-props-ui.netlify.app/vue/components/avatar.md) | Yes | Yes | - |
-| [`AvatarGroup`](https://open-props-ui.netlify.app/vue/components/avatar.md) | Yes | Yes | - |
-| [`Badge`](https://open-props-ui.netlify.app/vue/components/badge.md) | Yes | Yes | - |
-| [`Button`](https://open-props-ui.netlify.app/vue/components/button.md) | Yes | Yes | - |
-| [`Callout`](https://open-props-ui.netlify.app/vue/components/callout.md) | Yes | Yes | - |
-| [`Card`](https://open-props-ui.netlify.app/vue/components/card.md) | Yes | Yes | - |
-| [`CardActions`](https://open-props-ui.netlify.app/vue/components/card.md) | Yes | Yes | - |
-| [`CardHeader`](https://open-props-ui.netlify.app/vue/components/card.md) | Yes | Yes | - |
-| [`Carousel`](https://open-props-ui.netlify.app/vue/components/carousel.md) | Yes | Yes | - |
-| [`Checkbox`](https://open-props-ui.netlify.app/vue/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. , `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`CheckboxInput`](https://open-props-ui.netlify.app/vue/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. , `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`Chip`](https://open-props-ui.netlify.app/vue/components/chip.md) | Yes | Yes | - |
-| [`ControlGroup`](https://open-props-ui.netlify.app/vue/components/control-group.md) | Yes | Yes | - |
-| [`Copy`](https://open-props-ui.netlify.app/vue/components/copy.md) | Yes | Yes | - |
-| [`DescriptionList`](https://open-props-ui.netlify.app/vue/components/description-list.md) | Yes | Yes | - |
-| [`DescriptionListItem`](https://open-props-ui.netlify.app/vue/components/description-list.md) | Yes | Yes | - |
-| [`Dialog`](https://open-props-ui.netlify.app/vue/components/dialog.md) | Yes | Yes | - |
-| [`DialogFooter`](https://open-props-ui.netlify.app/vue/components/dialog.md) | Yes | Yes | - |
-| [`DialogHeader`](https://open-props-ui.netlify.app/vue/components/dialog.md) | Yes | Yes | - |
-| [`Divider`](https://open-props-ui.netlify.app/vue/components/divider.md) | Yes | Yes | - |
-| [`Drawer`](https://open-props-ui.netlify.app/vue/components/drawer.md) | Yes | Yes | - |
-| [`DrawerFooter`](https://open-props-ui.netlify.app/vue/components/drawer.md) | Yes | Yes | - |
-| [`DrawerHeader`](https://open-props-ui.netlify.app/vue/components/drawer.md) | Yes | Yes | - |
-| [`FieldDescription`](https://open-props-ui.netlify.app/vue/components/form.md) | Yes | Yes | - |
-| [`FieldGroup`](https://open-props-ui.netlify.app/vue/components/form.md) | Yes | Yes | - |
-| [`FieldLegend`](https://open-props-ui.netlify.app/vue/components/form.md) | Yes | Yes | - |
-| [`Fieldset`](https://open-props-ui.netlify.app/vue/components/form.md) | Yes | Yes | - |
-| [`Form`](https://open-props-ui.netlify.app/vue/components/form.md) | Yes | Yes | - |
-| [`List`](https://open-props-ui.netlify.app/vue/components/list.md) | Yes | Yes | - |
-| [`ListItem`](https://open-props-ui.netlify.app/vue/components/list.md) | Yes | Yes | - |
-| [`Menu`](https://open-props-ui.netlify.app/vue/components/menu.md) | Yes | Yes | - |
-| [`Message`](https://open-props-ui.netlify.app/vue/components/message.md) | Yes | Yes | - |
-| [`Messages`](https://open-props-ui.netlify.app/vue/components/message.md) | Yes | Yes | - |
-| [`NumberField`](https://open-props-ui.netlify.app/vue/components/number-field.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`OneTimeCode`](https://open-props-ui.netlify.app/vue/components/one-time-code.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`Progress`](https://open-props-ui.netlify.app/vue/components/progress.md) | Yes | Yes | - |
-| [`Radio`](https://open-props-ui.netlify.app/vue/components/radio.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`RadioInput`](https://open-props-ui.netlify.app/vue/components/radio.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`Range`](https://open-props-ui.netlify.app/vue/components/range.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `valueSuffix` **Needs hydration** The value `<output>` follows the thumb through `opui-css/css/js/range.js`, which runs once the component's script loads. The track fill is CSS, so it works. Import `opui-css/css/js/range.js` in the page. |
-| [`Rating`](https://open-props-ui.netlify.app/vue/components/rating.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`Select`](https://open-props-ui.netlify.app/vue/components/select.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`SelectAll`](https://open-props-ui.netlify.app/vue/components/checkbox.md) | Yes | Yes | - |
-| [`SortableTable`](https://open-props-ui.netlify.app/vue/components/table.md) | Yes | Yes | - |
-| [`Stat`](https://open-props-ui.netlify.app/vue/components/stat.md) | Yes | Yes | - |
-| [`Stepper`](https://open-props-ui.netlify.app/vue/components/stepper.md) | Yes | Yes | - |
-| [`StepperItem`](https://open-props-ui.netlify.app/vue/components/stepper.md) | Yes | Yes | - |
-| [`Switch`](https://open-props-ui.netlify.app/vue/components/switch.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`SwitchInput`](https://open-props-ui.netlify.app/vue/components/switch.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`Table`](https://open-props-ui.netlify.app/vue/components/table.md) | Yes | Yes | - |
-| [`TableCell`](https://open-props-ui.netlify.app/vue/components/table.md) | Yes | Yes | - |
-| [`TableColumn`](https://open-props-ui.netlify.app/vue/components/table.md) | Yes | Yes | - |
-| [`TableColumnGroup`](https://open-props-ui.netlify.app/vue/components/table.md) | Yes | Yes | - |
-| [`TableHeaderCell`](https://open-props-ui.netlify.app/vue/components/table.md) | Yes | Yes | - |
-| [`Tabs`](https://open-props-ui.netlify.app/vue/components/tabs.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`TabsItem`](https://open-props-ui.netlify.app/vue/components/tabs.md) | Yes | Yes | - |
-| [`TabsLabel`](https://open-props-ui.netlify.app/vue/components/tabs.md) | Yes | Yes | - |
-| [`TabsPanel`](https://open-props-ui.netlify.app/vue/components/tabs.md) | Yes | Yes | - |
-| [`Textarea`](https://open-props-ui.netlify.app/vue/components/textarea.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`TextField`](https://open-props-ui.netlify.app/vue/components/text-field.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`Timeline`](https://open-props-ui.netlify.app/vue/components/timeline.md) | Yes | Yes | - |
-| [`TimelineItem`](https://open-props-ui.netlify.app/vue/components/timeline.md) | Yes | Yes | - |
-| [`Toaster`](https://open-props-ui.netlify.app/vue/components/toast.md) | Yes | Yes | - |
-| [`ToggleButton`](https://open-props-ui.netlify.app/vue/components/toggle.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`ToggleGroup`](https://open-props-ui.netlify.app/vue/components/toggle.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`Tooltip`](https://open-props-ui.netlify.app/vue/components/tooltip.md) | Yes | Yes | - |
+| [`Accordion`](https://opui.dev/vue/components/accordion.md) | Yes | Yes | - |
+| [`AccordionActions`](https://opui.dev/vue/components/accordion.md) | Yes | Yes | - |
+| [`AccordionSummary`](https://opui.dev/vue/components/accordion.md) | Yes | Yes | - |
+| [`Anchor`](https://opui.dev/vue/components/anchor.md) | Yes | Yes | - |
+| [`Avatar`](https://opui.dev/vue/components/avatar.md) | Yes | Yes | - |
+| [`AvatarGroup`](https://opui.dev/vue/components/avatar.md) | Yes | Yes | - |
+| [`Badge`](https://opui.dev/vue/components/badge.md) | Yes | Yes | - |
+| [`Button`](https://opui.dev/vue/components/button.md) | Yes | Yes | - |
+| [`Callout`](https://opui.dev/vue/components/callout.md) | Yes | Yes | - |
+| [`Card`](https://opui.dev/vue/components/card.md) | Yes | Yes | - |
+| [`CardActions`](https://opui.dev/vue/components/card.md) | Yes | Yes | - |
+| [`CardHeader`](https://opui.dev/vue/components/card.md) | Yes | Yes | - |
+| [`Carousel`](https://opui.dev/vue/components/carousel.md) | Yes | Yes | - |
+| [`CharacterCount`](https://opui.dev/vue/components/field.md) | Yes | Yes | - |
+| [`Checkbox`](https://opui.dev/vue/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. , `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`CheckboxInput`](https://opui.dev/vue/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. , `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`Chip`](https://opui.dev/vue/components/chip.md) | Yes | Yes | - |
+| [`ControlGroup`](https://opui.dev/vue/components/control-group.md) | Yes | Yes | - |
+| [`Copy`](https://opui.dev/vue/components/copy.md) | Yes | Yes | - |
+| [`DescriptionList`](https://opui.dev/vue/components/description-list.md) | Yes | Yes | - |
+| [`DescriptionListItem`](https://opui.dev/vue/components/description-list.md) | Yes | Yes | - |
+| [`Dialog`](https://opui.dev/vue/components/dialog.md) | Yes | Yes | - |
+| [`DialogFooter`](https://opui.dev/vue/components/dialog.md) | Yes | Yes | - |
+| [`DialogHeader`](https://opui.dev/vue/components/dialog.md) | Yes | Yes | - |
+| [`Divider`](https://opui.dev/vue/components/divider.md) | Yes | Yes | - |
+| [`Drawer`](https://opui.dev/vue/components/drawer.md) | Yes | Yes | - |
+| [`DrawerFooter`](https://opui.dev/vue/components/drawer.md) | Yes | Yes | - |
+| [`DrawerHeader`](https://opui.dev/vue/components/drawer.md) | Yes | Yes | - |
+| [`Field`](https://opui.dev/vue/components/field.md) | Yes | Yes | - |
+| [`FieldDescription`](https://opui.dev/vue/components/form.md) | Yes | Yes | - |
+| [`FieldGroup`](https://opui.dev/vue/components/form.md) | Yes | Yes | - |
+| [`FieldLegend`](https://opui.dev/vue/components/form.md) | Yes | Yes | - |
+| [`Fieldset`](https://opui.dev/vue/components/form.md) | Yes | Yes | - |
+| [`FileUpload`](https://opui.dev/vue/components/file-upload.md) | Yes | Yes | - |
+| [`Form`](https://opui.dev/vue/components/form.md) | Yes | Yes | - |
+| [`List`](https://opui.dev/vue/components/list.md) | Yes | Yes | - |
+| [`ListItem`](https://opui.dev/vue/components/list.md) | Yes | Yes | - |
+| [`Menu`](https://opui.dev/vue/components/menu.md) | Yes | Yes | - |
+| [`Message`](https://opui.dev/vue/components/message.md) | Yes | Yes | - |
+| [`MessageList`](https://opui.dev/vue/components/message.md) | Yes | Yes | - |
+| [`Meter`](https://opui.dev/vue/components/meter.md) | Yes | Yes | - |
+| [`OneTimeCode`](https://opui.dev/vue/components/one-time-code.md) | Yes | Yes | - |
+| [`PasswordToggle`](https://opui.dev/vue/components/text-field.md) | Yes | Yes | - |
+| [`Progress`](https://opui.dev/vue/components/progress.md) | Yes | Yes | - |
+| [`Radio`](https://opui.dev/vue/components/radio.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`RadioInput`](https://opui.dev/vue/components/radio.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`Rating`](https://opui.dev/vue/components/rating.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`Reactions`](https://opui.dev/vue/components/message.md) | Yes | Yes | - |
+| [`SelectAll`](https://opui.dev/vue/components/checkbox.md) | Yes | Yes | - |
+| [`SelectButton`](https://opui.dev/vue/components/select.md) | Yes | Yes | - |
+| [`SortableTable`](https://opui.dev/vue/components/table.md) | Yes | Yes | - |
+| [`Stat`](https://opui.dev/vue/components/stat.md) | Yes | Yes | - |
+| [`StepButton`](https://opui.dev/vue/components/number-field.md) | Yes | Yes | - |
+| [`Stepper`](https://opui.dev/vue/components/stepper.md) | Yes | Yes | - |
+| [`StepperItem`](https://opui.dev/vue/components/stepper.md) | Yes | Yes | - |
+| [`Switch`](https://opui.dev/vue/components/switch.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`SwitchInput`](https://opui.dev/vue/components/switch.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`Table`](https://opui.dev/vue/components/table.md) | Yes | Yes | - |
+| [`TableCell`](https://opui.dev/vue/components/table.md) | Yes | Yes | - |
+| [`TableColumn`](https://opui.dev/vue/components/table.md) | Yes | Yes | - |
+| [`TableColumnGroup`](https://opui.dev/vue/components/table.md) | Yes | Yes | - |
+| [`TableHeaderCell`](https://opui.dev/vue/components/table.md) | Yes | Yes | - |
+| [`Tabs`](https://opui.dev/vue/components/tabs.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`TabsItem`](https://opui.dev/vue/components/tabs.md) | Yes | Yes | - |
+| [`TabsLabel`](https://opui.dev/vue/components/tabs.md) | Yes | Yes | - |
+| [`TabsPanel`](https://opui.dev/vue/components/tabs.md) | Yes | Yes | - |
+| [`Timeline`](https://opui.dev/vue/components/timeline.md) | Yes | Yes | - |
+| [`TimelineItem`](https://opui.dev/vue/components/timeline.md) | Yes | Yes | - |
+| [`Toaster`](https://opui.dev/vue/components/toast.md) | Yes | Yes | - |
+| [`ToggleButton`](https://opui.dev/vue/components/toggle.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`ToggleGroup`](https://opui.dev/vue/components/toggle.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`Tooltip`](https://opui.dev/vue/components/tooltip.md) | Yes | Yes | - |
 
 ### Next steps
 
-#### [AI assistants](https://open-props-ui.netlify.app/vue/llms.txt)
+#### [AI assistants](https://opui.dev/vue/llms.txt)
 
-#### [Blocks](https://open-props-ui.netlify.app/blocks.md)
+#### [Blocks](https://opui.dev/blocks.md)
 
-#### [Components](https://open-props-ui.netlify.app/vue/components.md)
+#### [Components](https://opui.dev/vue/components.md)
 
-41 components, each with Vue examples and its API.
+44 components, each with Vue examples and its API.
 
-#### [Concepts](https://open-props-ui.netlify.app/vue/guide/concepts.md)
+#### [Concepts](https://opui.dev/vue/guide/concepts.md)
 
-#### [Theme builder](https://open-props-ui.netlify.app/theme-builder.md)
+#### [Theme builder](https://opui.dev/theme-builder.md)

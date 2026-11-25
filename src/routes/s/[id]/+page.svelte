@@ -1,10 +1,11 @@
 <script lang="ts">
-  import { Button, Textarea } from "opui-css/svelte"
+  import { Button, Field } from "opui-css/svelte"
   import { enhance } from "$app/forms"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
   import PostCard from "#lib/components/PostCard.svelte"
   import { withToast } from "#lib/client/toast.ts"
   import { POST_MAX } from "#lib/domain/feed.ts"
+  import { describedBy } from "#lib/field.ts"
   import { m } from "#lib/paraglide/messages.js"
 
   let { data, form } = $props()
@@ -28,15 +29,17 @@
   {#if data.editing}
     <form method="post" action="?/edit" class="ui-form fh-composer" use:enhance={withToast(m.post_saved, { reset: false })}>
       <input type="hidden" name="back" value={data.back} />
-      <Textarea
-        label={m.post_edit_label()}
-        name="body"
-        maxlength={POST_MAX}
-        value={form?.body ?? post.body}
-        error={!!problem}
-        endText={problem}
-        {@attach mentionAutocomplete()}
-      />
+      <Field for="fh-post-body" label={m.post_edit_label()} endText={problem}>
+        <textarea
+          id="fh-post-body"
+          name="body"
+          maxlength={POST_MAX}
+          value={form?.body ?? post.body}
+          aria-invalid={problem ? "true" : undefined}
+          aria-describedby={describedBy("fh-post-body", { "end-text": problem })}
+          {@attach mentionAutocomplete()}
+        ></textarea>
+      </Field>
       <div class="ui-layout-row fh-composer-actions">
         <Button href={data.back} variant="outlined">{m.cancel()}</Button>
         <Button type="submit" variant="filled" color="primary">{m.post_save()}</Button>

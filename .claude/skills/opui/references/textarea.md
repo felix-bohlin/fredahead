@@ -1,177 +1,154 @@
 # Textarea
 
-An input for multi-line text data. Basic textareas with labels, supporting text, and validation states.
+A multi-line text input in a Field that grows with its text, with a character count.
 
-- CSS: `opui-css/css/components/text-field.css` and `opui-css/css/components/textarea.css`.
-- Full docs with every example: [HTML](https://open-props-ui.netlify.app/html/components/textarea.md), [Astro](https://open-props-ui.netlify.app/astro/components/textarea.md), [React](https://open-props-ui.netlify.app/react/components/textarea.md), [Svelte](https://open-props-ui.netlify.app/svelte/components/textarea.md), [Vue](https://open-props-ui.netlify.app/vue/components/textarea.md).
+- CSS: `opui-css/css/components/field.css` and `opui-css/css/components/textarea.css`.
+- Full docs with every example: [HTML](https://opui.dev/html/components/textarea.md), [Astro](https://opui.dev/astro/components/textarea.md), [React](https://opui.dev/react/components/textarea.md), [Solid](https://opui.dev/solid/components/textarea.md), [Svelte](https://opui.dev/svelte/components/textarea.md), [Vue](https://opui.dev/vue/components/textarea.md).
 
-## Textarea
+## Textarea (CSS only)
 
 ### Parts
 
-- `label.ui-textarea` (root): Container element.
-- `.ui-label` (prop `label`, slot `label`): The label for the field.
-- `.ui-start-text` (prop `startText`, slot `start-text`): Start text displayed above the field.
-- `.ui-field`: The boxed textarea area.
-- `.ui-field > .ui-top` (slot `top`): Content above the textarea, inside the border, with a divider.
-- `.ui-field > .ui-start` (slot `start`): Content at the inline-start of the field, inside the border.
-- `<textarea>` (model): The textarea element.
-- `.ui-field > .ui-end` (slot `end`): Content at the inline-end of the field, inside the border.
-- `.ui-field > .ui-bottom` (slot `bottom`): Content below the textarea, inside the border, with a divider.
-- `.ui-end-text` (prop `endText`, slot `end-text`): Supporting text displayed below the field.
-- `<opui-character-count>` (prop `characterCount`, prop `characterCountLabel`): The character count, `aria-hidden` so it stays out of the field's name. Near the limit, a live region outside the label announces the characters left.
-
-### Props and modifiers
-
-- `autoFit`: `boolean`, `.ui-auto-fit`. Lets the width follow the content and allows resizing in both directions.
-- `characterCount`: `boolean`. Shows the characters typed out of `maxlength` in the end text, and announces how many are left once 10% or 10 are left, whichever is more. The component loads `opui-css/elements/character-count.js`, which keeps the count.
-- `characterCountLabel`: `string`, default `"Characters left: {count}"`. The announcement near the limit, with `{count}` for the characters left. Pass it translated.
-- `disabled`: `boolean`, `textarea[aria-disabled="true"]`, `textarea[disabled]`. Dims the field and blocks input. `aria-disabled="true"` looks the same, but keeps the field focusable, its text editable and its value in the form.
-- `error`: `boolean`, `textarea[aria-invalid="true"]`. Marks the control invalid and shows error styles.
-- `hideLabel`: `boolean`, `.ui-textarea > span.ui-sr-only`. Visually hides the label, `.ui-sr-only` instead of `.ui-label`. The field keeps it as its accessible name.
-- `id`: `string`. The id of the `<textarea>`.
-- `name`: `string`. The name of the `<textarea>`. Inside a `FieldGroup`, the group's `name` applies.
-- `required`: `boolean`, `textarea[required]`. Adds a required mark after the label. The form won't submit while the field is empty.
-- `size`: `"large"` (`.ui-large`), `"medium"` (default), `"small"` (`.ui-small`), `"x-small"` (`.ui-x-small`). The size of the element.
-- `spread`: `boolean`, `.ui-spread`. Pushes the label and start text to one side and the textarea to the other.
-- `variant`: `"filled"` (`.ui-filled`), `"outlined"` (default). The variant to use.
-
-### Slots
-
-- `default`: Extra content inside the root.
-
-Model: `value` (`string`), the textarea value. Astro and React `value`, Svelte `bind:value`, Vue `v-model`.
+- `.ui-field:has(> .ui-field-container > textarea)` (root): A `.ui-field` with a `<textarea>`.
+- `<textarea>`: Your textarea, `rows` lines tall (3 by default), growing to `--_max-block-size` (20 lines). It resizes taller, and wider with `autoFit` (`.ui-auto-fit`).
 
 ### Notes
 
-- Astro, Svelte and Vue: Attributes that aren't props go to the `<textarea>`, like `maxlength` and `placeholder`, and `class` and `style` go to the root `<label>`.
-- React: Attributes that aren't props go to the `<textarea>`, like `maxlength` and `placeholder`, and `className` and `style` go to the root `<label>`. Use `value` with `onChange`, or `defaultValue`.
+- HTML: Put the `<textarea>` in `.ui-field-container`.
+- Astro, Solid, Svelte and Vue: Write a `<textarea>` in a `Field`, with its `id` set to `for`.
+- React: Write a `<textarea>` in a `Field`, with its `id` set to `htmlFor`.
 
 ## Component properties
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.
 
-### text-field.css
+### field.css
 
-- `--_accent`: Border color of `.ui-field` when its control has focus without `:focus-visible`, such as a clicked file or color input or a Select picked with the pointer. Text-entry fields show the focus ring on click too. Defaults to `--ui-primary`, `--ui-invalid` when invalid.
-- `--_arrow-inset`: Distance of the select arrow from the inline end.
-- `--_chevron-image`: The select arrow, as an image used for a mask.
-- `--_chevron-size`: Width and height of the select arrow.
+- `--_accent`: Border color of `.ui-field-container` on focus without `:focus-visible`: a clicked select, file or color input, not a text field. Defaults to `--ui-primary`, `--ui-invalid` when invalid.
+- `--_arrow-inset`: Distance of the select and `datalist` arrow from the inline end.
+- `--_chevron-image`: Mask image of the select and `datalist` arrow. Defaults to `--ui-icon-expand`.
+- `--_chevron-size`: Size of the select and `datalist` arrow.
 - `--_ease`: Easing of the transitions. Defaults to `--ui-ease`.
-- `--_end-end-radius`: The radius of the end-end corner of `.ui-field`. Defaults to `--_radius`. A `ControlGroup` sets it to `0` where the field joins the next control.
-- `--_end-start-radius`: The radius of the end-start corner of `.ui-field`. Defaults to `--_radius`. A `ControlGroup` sets it to `0` where the field joins another control.
-- `--_field-padding-block`: The preferred block padding of the control. Set by the size classes.
-- `--_field-padding-inline`: The inline padding of the control and affixes. `--ui-field-padding-inline`, or `--ui-space-2` when a theme leaves it unset, and `--ui-field-padding-inline-large` or `--ui-space-3` in `.ui-large`.
-- `--_font-size`: The font size of the control and affixes.
+- `--_end-end-radius`: End-end corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against the next control in a `ControlGroup`.
+- `--_end-start-radius`: End-start corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against another control in a `ControlGroup`.
+- `--_field-padding-block`: Preferred block padding of the control. Set by the size classes.
+- `--_field-padding-inline`: Inline padding of the control and affixes. Defaults to `--ui-field-padding-inline` (else `--ui-space-2`), or `--ui-field-padding-inline-large` (else `--ui-space-3`) in `.ui-large`. An affix with a `.ui-button` uses `--ui-space-1`.
+- `--_file-button-padding`: Preferred space above and below the `::file-selector-button`, outside `.ui-drop-zone`. `--ui-space-2`, `--ui-space-1` in `.ui-small` and `.ui-x-small`.
+- `--_font-size`: Font size of the control, `.ui-start` and `.ui-end`. Set by `.ui-x-small` and `.ui-small`, at least 16px on iPhone and iPad.
+- `--_min-inline-size`: Minimum width of the control beside `.ui-start` and `.ui-end`, which shrink to keep it, capped at the field's width. Defaults to `8ch`, `4ch` with a `StepButton`.
 - `--_motion`: Motion multiplier for the transitions. `0` turns them off.
-- `--_radius`: The corner radius of `.ui-field` and a file input's button. Defaults to `--ui-field-radius`, or `--ui-radius` when the theme doesn't set it.
-- `--_shadow`: The shadow of `.ui-field`. Defaults to `--ui-shadow-field`, or `--ui-shadow-control` when the theme leaves it unset. `none` in a `ControlGroup`.
-- `--_size`: The height of `.ui-field`, a minimum so a textarea can grow, and the width and height of a color field. Defaults to `--ui-field-size`, set by the size classes.
-- `--_start-end-radius`: The radius of the start-end corner of `.ui-field`. Defaults to `--_radius`. A `ControlGroup` sets it to `0` where the field joins another control.
-- `--_start-start-radius`: The radius of the start-start corner of `.ui-field`. Defaults to `--_radius`. A `ControlGroup` sets it to `0` where the field joins the control before it.
+- `--_radius`: Corner radius of `.ui-field-container` and the file button. Defaults to `--ui-field-radius`, else `--ui-radius`.
+- `--_shadow`: Shadow of `.ui-field-container`. Defaults to `--ui-field-shadow`, else `--ui-shadow-control`; `none` in a `ControlGroup`.
+- `--_size`: Minimum height of `.ui-field-container`, and the width and height of a color field. Defaults to `--ui-field-size`, set by the size classes.
+- `--_start-end-radius`: Start-end corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against another control in a `ControlGroup`.
+- `--_start-start-radius`: Start-start corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against the previous control in a `ControlGroup`.
 
-Outputs: `--_affix-button-size`, `--_affix-text-color`, `--_arrow-padding`, `--_bg-color`, `--_border-color`, `--_duration`, `--_field-padding-block-fit`, `--_file-button-inset` and `--_helper-text-color`.
+Outputs: `--_affix-block-size`, `--_affix-button-size`, `--_affix-padding-block`, `--_affix-text-color`, `--_arrow-padding`, `--_bg-color`, `--_border-color`, `--_duration`, `--_field-padding-block-fit`, `--_file-button-inset` and `--_helper-text-color`.
 
 ### textarea.css
 
-- `--_max-block-size`: Maximum height the `textarea` grows to with its content.
+- `--_max-block-size`: Maximum height of the `textarea`. Defaults to `20lh`.
 
 ## Theme tokens
 
-The stylesheets read `--ui-disabled-opacity`, `--ui-duration`, `--ui-ease`, `--ui-field-bg-color`, `--ui-field-border-color`, `--ui-field-border-width`, `--ui-field-helper-font-size`, `--ui-field-helper-line-height`, `--ui-field-helper-text-color`, `--ui-field-label-font-size`, `--ui-field-label-font-weight`, `--ui-field-label-text-color`, `--ui-field-padding-inline`, `--ui-field-padding-inline-large`, `--ui-field-placeholder-text-color`, `--ui-field-radius`, `--ui-field-required-text-color`, `--ui-field-size`, `--ui-field-size-large`, `--ui-field-size-small`, `--ui-field-size-x-small`, `--ui-focus-border-color`, `--ui-focus-border-width`, `--ui-focus-ring-color`, `--ui-focus-ring-offset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-font-body`, `--ui-font-size-caption`, `--ui-font-size-control`, `--ui-font-size-small`, `--ui-icon-size`, `--ui-icon-size-small`, `--ui-invalid`, `--ui-invalid-text`, `--ui-line-height-control`, `--ui-line-height-tight`, `--ui-motion`, `--ui-primary`, `--ui-radius`, `--ui-shadow-control`, `--ui-shadow-field`, `--ui-space-1`, `--ui-space-2`, `--ui-space-3`, `--ui-space-4`, `--ui-space-5`, `--ui-surface`, `--ui-surface-tonal`, `--ui-surface-tonal-hover`, `--ui-text`, `--ui-text-strong` and `--ui-text-subtle`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-disabled-opacity`, `--ui-duration`, `--ui-ease`, `--ui-field-bg-color`, `--ui-field-border-color`, `--ui-field-border-width`, `--ui-field-helper-font-size`, `--ui-field-helper-line-height`, `--ui-field-helper-text-color`, `--ui-field-label-font-size`, `--ui-field-label-font-weight`, `--ui-field-label-text-color`, `--ui-field-padding-inline`, `--ui-field-padding-inline-large`, `--ui-field-placeholder-text-color`, `--ui-field-radius`, `--ui-field-required-text-color`, `--ui-field-shadow`, `--ui-field-size`, `--ui-field-size-large`, `--ui-field-size-small`, `--ui-field-size-x-small`, `--ui-focus-border-color`, `--ui-focus-border-width`, `--ui-focus-ring-color`, `--ui-focus-ring-offset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-font-body`, `--ui-font-size-caption`, `--ui-font-size-control`, `--ui-font-size-small`, `--ui-icon-expand`, `--ui-icon-hide`, `--ui-icon-show`, `--ui-icon-size`, `--ui-icon-size-small`, `--ui-invalid`, `--ui-invalid-text`, `--ui-line-height-control`, `--ui-line-height-tight`, `--ui-motion`, `--ui-primary`, `--ui-radius`, `--ui-shadow-control`, `--ui-space-1`, `--ui-space-2`, `--ui-space-3`, `--ui-space-4`, `--ui-surface`, `--ui-surface-tonal`, `--ui-surface-tonal-hover`, `--ui-target-min-size`, `--ui-text`, `--ui-text-strong` and `--ui-text-subtle`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 
-### Example: Variants
+### Example: Basics
 
 ```html
-<label class="ui-textarea">
-  <span class="ui-label">Outlined</span>
-  <span class="ui-field">
-    <textarea placeholder="Placeholder"></textarea>
+<div class="ui-field">
+  <label class="ui-label" for="textarea-basics-1">Message</label>
+  <span class="ui-field-container">
+    <textarea id="textarea-basics-1" name="message"></textarea>
   </span>
-</label>
-<label class="ui-textarea ui-filled">
-  <span class="ui-label">Filled</span>
-  <span class="ui-field">
-    <textarea placeholder="Placeholder"></textarea>
-  </span>
-</label>
+</div>
 ```
 
 ## Astro
 
-`import { Textarea } from "opui-css/astro"`
+`import { CharacterCount, Field } from "opui-css/astro"`
 
-- `Textarea` named slots: `bottom`, `end`, `end-text`, `label`, `start`, `start-text` and `top`. Fill one with `slot="bottom"` on a child.
-
-### Example: Variants
+### Example: Basics
 
 ```astro
 ---
-import { Textarea } from "opui-css/astro"
+import { Field } from "opui-css/astro"
 ---
 
-<Textarea label="Outlined" placeholder="Placeholder" />
-<Textarea label="Filled" placeholder="Placeholder" variant="filled" />
+<Field for="textarea-basics-1" label="Message">
+  <textarea id="textarea-basics-1" name="message"></textarea>
+</Field>
 ```
 
 ## React
 
-`import { Textarea } from "opui-css/react"`
+`import { CharacterCount, Field } from "opui-css/react"`
 
-- `Textarea` slot props (`ReactNode`): `bottom`, `children`, `end`, `endText`, `label`, `start`, `startText` and `top`.
-- Client components (`"use client"`): `Textarea`.
-
-### Example: Variants
+### Example: Basics
 
 ```tsx
-import { Textarea } from "opui-css/react"
+import { Field } from "opui-css/react"
 
-export default function Variants() {
+export default function Basics() {
   return (
-    <>
-      <Textarea label="Outlined" placeholder="Placeholder" />
-      <Textarea label="Filled" placeholder="Placeholder" variant="filled" />
-    </>
+    <Field htmlFor="textarea-basics-1" label="Message">
+      <textarea id="textarea-basics-1" name="message"></textarea>
+    </Field>
+  )
+}
+```
+
+## Solid
+
+`import { CharacterCount, Field } from "opui-css/solid"`
+
+### Example: Basics
+
+```tsx
+/** @jsxImportSource @solidjs/web */
+import { Field } from "opui-css/solid"
+
+export default function Basics() {
+  return (
+    <Field for="textarea-basics-1" label="Message">
+      <textarea id="textarea-basics-1" name="message"></textarea>
+    </Field>
   )
 }
 ```
 
 ## Svelte
 
-`import { Textarea } from "opui-css/svelte"`
+`import { CharacterCount, Field } from "opui-css/svelte"`
 
-- `Textarea` slot snippets: `bottom`, `children`, `end`, `endText`, `label`, `start`, `startText` and `top`.
-- Hydration: `bind:value` on `Textarea`. The bound value only updates on the client. The native control still changes and submits with its form. Without hydration: Read the value from the form instead.
-
-### Example: Variants
+### Example: Basics
 
 ```svelte
 <script lang="ts">
-  import { Textarea } from "opui-css/svelte"
+  import { Field } from "opui-css/svelte"
 </script>
 
-<Textarea label="Outlined" placeholder="Placeholder" />
-<Textarea label="Filled" placeholder="Placeholder" variant="filled" />
+<Field for="textarea-basics-1" label="Message">
+  <textarea id="textarea-basics-1" name="message"></textarea>
+</Field>
 ```
 
 ## Vue
 
-`import { Textarea } from "opui-css/vue"`
+`import { CharacterCount, Field } from "opui-css/vue"`
 
-- `Textarea` named slots: `bottom`, `end`, `end-text`, `label`, `start`, `start-text` and `top`. Fill one with `<template #bottom>`.
-- Hydration: `v-model` on `Textarea`. The bound value only updates on the client. The native control still changes and submits with its form. Without hydration: Read the value from the form instead.
-
-### Example: Variants
+### Example: Basics
 
 ```vue
 <script setup lang="ts">
-import { Textarea } from "opui-css/vue"
+import { Field } from "opui-css/vue"
 </script>
 
 <template>
-  <Textarea label="Outlined" placeholder="Placeholder" />
-  <Textarea label="Filled" placeholder="Placeholder" variant="filled" />
+  <Field for="textarea-basics-1" label="Message">
+    <textarea id="textarea-basics-1" name="message"></textarea>
+  </Field>
 </template>
 ```

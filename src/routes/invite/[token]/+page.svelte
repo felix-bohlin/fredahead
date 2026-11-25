@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { Button, Callout, CalloutContent, Card, CardContent, CardHeader, TextField } from "opui-css/svelte"
+  import { Button, Callout, CalloutContent, Card, CardContent, CardHeader, Field } from "opui-css/svelte"
   import { untrack } from "svelte"
   import { page } from "$app/state"
   import { signUpWithPasskey } from "#lib/client/passkeys.ts"
   import { suggestUsername } from "#lib/domain/usernames.ts"
+  import { describedBy } from "#lib/field.ts"
   import { m } from "#lib/paraglide/messages.js"
 
   let { data } = $props()
@@ -63,29 +64,33 @@
       <CardContent>
         <Callout severity="info"><CalloutContent><p>{m.invite_secret()}</p></CalloutContent></Callout>
         <form class="ui-form" onsubmit={submit}>
-          <TextField
-            label={m.invite_name()}
-            endText={m.invite_name_hint()}
-            name="displayName"
-            autocomplete="name"
-            maxlength={40}
-            required
-            bind:value={displayName}
-          />
+          <Field for="invite-name" label={m.invite_name()} endText={m.invite_name_hint()}>
+            <input
+              id="invite-name"
+              name="displayName"
+              autocomplete="name"
+              maxlength={40}
+              required
+              aria-describedby={describedBy("invite-name", { "end-text": true })}
+              bind:value={displayName}
+            />
+          </Field>
           <!-- The hint becomes the address it makes, as you type. -->
-          <TextField
-            label={m.invite_username()}
-            endText={username.trim() ? `${page.url.host}/u/${username.trim()}` : m.invite_username_hint()}
-            name="username"
-            autocomplete="username"
-            autocapitalize="none"
-            spellcheck="false"
-            pattern={"[a-z][a-z0-9_]{2,19}"}
-            maxlength={20}
-            required
-            error={problem === m.problem_username_taken() || problem === m.problem_bad_username()}
-            bind:value={username}
-          />
+          <Field for="invite-username" label={m.invite_username()} endText={username.trim() ? `${page.url.host}/u/${username.trim()}` : m.invite_username_hint()}>
+            <input
+              id="invite-username"
+              name="username"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              pattern={"[a-z][a-z0-9_]{2,19}"}
+              maxlength={20}
+              required
+              aria-invalid={problem === m.problem_username_taken() || problem === m.problem_bad_username() ? "true" : undefined}
+              aria-describedby={describedBy("invite-username", { "end-text": true })}
+              bind:value={username}
+            />
+          </Field>
           <!-- One line about passkeys keeps the button in view on a phone; the rest is a tap away. -->
           <div class="fh-muted fh-invite-passkey">
             <p>{m.invite_passkey_short()}</p>
