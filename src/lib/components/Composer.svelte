@@ -209,7 +209,7 @@
         value={form?.body ?? sharedText}
         placeholder={m.composer_label({ name })}
         aria-invalid={problem && !optionProblem ? "true" : undefined}
-        aria-describedby={describedBy(bodyId, { end: true, "end-text": problem })}
+        aria-describedby={describedBy(bodyId, { "end-text": problem })}
         {@attach mentionAutocomplete()}
       ></textarea>
       {#snippet end()}

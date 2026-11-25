@@ -172,7 +172,7 @@
         rows={1}
         required
         aria-invalid={problem ? "true" : undefined}
-        aria-describedby={describedBy(bodyId, { end: true, "end-text": problemText })}
+        aria-describedby={describedBy(bodyId, { "end-text": problemText })}
         {@attach mentionAutocomplete()}
       ></textarea>
       {#snippet end()}

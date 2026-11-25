@@ -229,7 +229,7 @@
                 required
                 bind:value={draft}
                 aria-invalid={sendProblem ? "true" : undefined}
-                aria-describedby={describedBy(replyId, { end: true, "end-text": sendProblem })}
+                aria-describedby={describedBy(replyId, { "end-text": sendProblem })}
                 onkeydown={enterSends}
               ></textarea>
               {#snippet end()}

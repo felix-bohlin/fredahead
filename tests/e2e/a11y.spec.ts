@@ -1,5 +1,7 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, type Page, test } from "@playwright/test"
+// OPUI's own field check (`npx opui-css check`), not in the package's exports yet.
+import { checkHtml } from "../../node_modules/opui-css/bin/check.mjs"
 import { adminLink, visit } from "./helpers.ts"
 
 /** Serious and critical axe violations on the page, as readable lines. */
@@ -10,6 +12,17 @@ async function violations(page: Page) {
   return results.violations
     .filter((v) => v.impact === "serious" || v.impact === "critical")
     .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)
+}
+
+/**
+ * Fields whose label, part ids or `aria-describedby` don't follow the
+ * control's `id`, by OPUI's rules: axe passes a control that has lost its
+ * hint or error, so this catches what the Field move made easy to miss.
+ */
+async function fieldProblems(page: Page) {
+  return checkHtml(await page.content()).problems.map(
+    (problem) => `opui-css check: ${problem.message}`,
+  )
 }
 
 test("a skip link leads past the header to the page", async ({ page }) => {
@@ -72,9 +85,21 @@ for (const scheme of ["light", "dark"] as const) {
       "/settings/security",
     ]) {
       await page.goto(path)
-      const problems = await violations(page)
+      const problems = [
+        ...(await violations(page)),
+        ...(await fieldProblems(page)),
+      ]
       if (problems.length) found[path] = problems
     }
+    // A field showing its error, after a failed submit.
+    await page.goto("/settings/account")
+    await page.locator('input[name="confirm"]').fill("fel")
+    await page.locator('form[action="?/delete"] button[type="submit"]').click()
+    await expect(
+      page.locator('input[name="confirm"][aria-invalid="true"]'),
+    ).toBeVisible()
+    const errorProblems = await fieldProblems(page)
+    if (errorProblems.length) found["a field with an error"] = errorProblems
     // The shoutbox drawer with the @mention suggestions open.
     await page.goto("/members")
     await page.locator("html[data-hydrated]").waitFor({ state: "attached" })

@@ -1,9 +1,12 @@
 /**
  * The `aria-describedby` of the control in an OPUI `Field`. The Field gives
  * each part it renders an id from its `for` (`x-end-text` for `for="x"`), and
- * the page points the control at the parts it shows, in this order. Pass a
- * part with a truthy value when the field renders it; with none, there's
- * nothing to point at and the attribute is left out.
+ * the page points the control at the parts with something to read, in this
+ * order. Pass a part with a truthy value when it has text to read: a part
+ * that only holds buttons (a send button in `end`) or aria-hidden content (a
+ * CharacterCount alone in the end text) stays out. Keep the condition the
+ * same as the one that shows the text, like an error end text. With no part
+ * to read, the attribute is left out.
  */
 const PARTS = [
   "start-text",

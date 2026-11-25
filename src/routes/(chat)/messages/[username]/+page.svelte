@@ -230,7 +230,7 @@
             required
             value={form?.body ?? ""}
             aria-invalid={form?.problem ? "true" : undefined}
-            aria-describedby={describedBy("fh-thread-body", { end: true, "end-text": problemText })}
+            aria-describedby={describedBy("fh-thread-body", { "end-text": problemText })}
             onkeydown={enterSends}
             oninput={typer.oninput}
           ></textarea>

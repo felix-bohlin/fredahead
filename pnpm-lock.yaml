@@ -31,7 +31,7 @@ importers:
         version: 5.3.0
       opui-css:
         specifier: 6.0.0-rc.7
-        version: 6.0.0-rc.7(svelte@5.57.3)
+        version: 6.0.0-rc.7(parse5@8.1.0)(svelte@5.57.3)
     devDependencies:
       '@axe-core/playwright':
         specifier: ^4.14.0
@@ -69,6 +69,9 @@ importers:
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261110.1)(kysely@0.28.19)
+      parse5:
+        specifier: 8.1.0
+        version: 8.1.0
       svelte:
         specifier: 5.57.3
         version: 5.57.3
@@ -1949,6 +1952,10 @@ packages:
       sqlite3:
         optional: true
 
+  entities@9.0.0:
+    resolution: {integrity: sha512-oJFNDJg3kTPwAD1cNn2+WmUq4wFoo09npc3Ydf1D7ED4smRiWrsKnaLxykrTWgyGEcusc87P5dxlAleol9kpkg==}
+    engines: {node: '>=20.19.0'}
+
   error-stack-parser-es@1.0.5:
     resolution: {integrity: sha512-5qucVt2XcuGMcEGgWI7i+yZpmpByQ8J1lHhcL7PwqCwu9FPP3VUXzT4ltHe5i2z9dePwEHcDVOAfSnHsOlCXRA==}
 
@@ -2226,6 +2233,9 @@ packages:
         optional: true
       vite-plus:
         optional: true
+
+  parse5@8.1.0:
+    resolution: {integrity: sha512-sq3qBFpee5jeocbFbO48VHlGr8sT7mbXS0vxlKN6sottBtJzrOG3998sr0llSZcQAGgfpdmEYAIZE0P9z0dE8w==}
 
   path-to-regexp@6.3.0:
     resolution: {integrity: sha512-Yhpw4T9C6hPpgPeA28us07OJeqZ5EzQTkbfwuhsUg0c237RomFoETJgmp2sa3F/41gfLE6G5cqcYwznmeEeOlQ==}
@@ -3759,6 +3769,8 @@ snapshots:
       '@cloudflare/workers-types': 5.20261110.1
       kysely: 0.28.19
 
+  entities@9.0.0: {}
+
   error-stack-parser-es@1.0.5: {}
 
   es-module-lexer@2.3.2: {}
@@ -3973,8 +3985,9 @@ snapshots:
 
   obug@3.0.0: {}
 
-  opui-css@6.0.0-rc.7(svelte@5.57.3):
+  opui-css@6.0.0-rc.7(parse5@8.1.0)(svelte@5.57.3):
     optionalDependencies:
+      parse5: 8.1.0
       svelte: 5.57.3
 
   oxc-minify@0.136.0:
@@ -4058,6 +4071,10 @@ snapshots:
       '@oxlint/binding-win32-x64-msvc': 1.91.0
       oxlint-tsgolint: 7.0.2005
       vite-plus: 1.5.1(@vitest/ui@5.1.0(vitest@5.1.0))(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.63.0)(svelte@5.57.3)(tsx@4.23.15)(typescript@6.0.3)
+
+  parse5@8.1.0:
+    dependencies:
+      entities: 9.0.0
 
   path-to-regexp@6.3.0: {}
 

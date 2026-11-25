@@ -261,7 +261,7 @@
             required
             value={form?.body ?? ""}
             aria-invalid={form?.problem ? "true" : undefined}
-            aria-describedby={describedBy("wall-body", { "end-text": true })}
+            aria-describedby={describedBy("wall-body", { "end-text": form?.problem })}
             {@attach mentionAutocomplete()}
           ></textarea>
           {#snippet endText()}

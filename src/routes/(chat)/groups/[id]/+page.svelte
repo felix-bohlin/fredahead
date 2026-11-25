@@ -238,7 +238,7 @@
           required
           value={sendProblem ? (form?.body ?? "") : ""}
           aria-invalid={sendProblem ? "true" : undefined}
-          aria-describedby={describedBy("fh-group-body", { end: true, "end-text": sendProblemText })}
+          aria-describedby={describedBy("fh-group-body", { "end-text": sendProblemText })}
           onkeydown={enterSends}
           oninput={typer.oninput}
           {@attach mentionAutocomplete()}
