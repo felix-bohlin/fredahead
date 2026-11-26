@@ -4,6 +4,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  # By hand from the Actions tab, e.g. when a run never started; a green run
+  # on main deploys like a push.
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
