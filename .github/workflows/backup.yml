@@ -38,11 +38,17 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
+      # wrangler prints a link that downloads the whole export for an hour,
+      # and this repository's logs are public: its output stays out of them,
+      # links taken out even when it fails.
       - name: Export production D1
         run: |
           day=$(date -u +%F)
           echo "DAY=$day" >> "$GITHUB_ENV"
-          pnpm exec wrangler d1 export fredahead-eu --remote --output "fredahead-$day.sql"
+          if ! pnpm exec wrangler d1 export fredahead-eu --remote --output "fredahead-$day.sql" > "$RUNNER_TEMP/export.log" 2>&1; then
+            sed -E 's#https?://[^[:space:]]+#<link removed>#g' "$RUNNER_TEMP/export.log"
+            exit 1
+          fi
           ls -l "fredahead-$day.sql"
 
       - name: Store it in R2

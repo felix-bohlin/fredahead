@@ -25,12 +25,13 @@ defaults:
 
 jobs:
   deploy:
-    # Only CI runs for pushes to this repository: a pull request from a fork
-    # can have a branch named main too.
+    # Only CI runs for pushes to this repository, or started by hand on main:
+    # a pull request from a fork can have a branch named main too.
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push' &&
+      (github.event.workflow_run.event == 'push' ||
+      github.event.workflow_run.event == 'workflow_dispatch') &&
       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     environment:
