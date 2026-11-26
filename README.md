@@ -15,7 +15,7 @@ as a birthday present. Also a real-world stress test of
 ## Requirements
 
 - Node 26.10+, see `.node-version`. It's our choice to match OPUI's `engines`, not a hard need: on an older Node pnpm only warns, and the build and the tests pass on Node 22.
-- pnpm 10.
+- pnpm 12 (`packageManager` in `package.json`). Its settings, including which dependencies may run build scripts, are in `pnpm-workspace.yaml`.
 
 ## Commands
 

@@ -1,3 +1,16 @@
 allowBuilds:
-  esbuild: set this to true or false
-  workerd: set this to true or false
+  esbuild: true
+  workerd: true
+
+# opui-css ships its agent skill; .claude/skills/opui is a tracked copy,
+# updated with each opui-css upgrade, so pnpm doesn't link a second one.
+permissions:
+  opui-css:
+    skills: false
+
+overrides:
+  vite: npm:@voidzero-dev/vite-plus-core@1.5.1
+
+peerDependencyRules:
+  allowedVersions:
+    vite: "*"
