@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte"
   import { Button, Field } from "opui-css/svelte"
   import { enhance } from "$app/forms"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
@@ -16,6 +17,9 @@
     too_long: m.post_problem_too_long,
   }
   const problem = $derived(form?.problem ? problems[form.problem]?.() : undefined)
+  // Bound so the server renders it and text typed before hydration stays;
+  // defaultValue is where a form reset goes back to.
+  let bodyText = $state(untrack(() => form?.body ?? post.body))
 </script>
 
 <svelte:head>
@@ -34,6 +38,7 @@
           id="fh-post-body"
           name="body"
           maxlength={POST_MAX}
+          bind:value={bodyText}
           defaultValue={form?.body ?? post.body}
           aria-invalid={problem ? "true" : undefined}
           aria-describedby={describedBy("fh-post-body", { "end-text": problem })}

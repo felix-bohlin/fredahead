@@ -124,6 +124,9 @@
     const id = Number(bubble.closest(".ui-message")?.id.slice(2))
     if (id) void pick(id, released)
   })
+  // Bound so the server renders it and text typed before hydration stays;
+  // defaultValue is where a form reset goes back to.
+  let bodyText = $state(untrack(() => form?.body ?? ""))
 </script>
 
 <svelte:head>
@@ -228,6 +231,7 @@
             maxlength={MESSAGE_MAX}
             rows={1}
             required
+            bind:value={bodyText}
             defaultValue={form?.body ?? ""}
             aria-invalid={form?.problem ? "true" : undefined}
             aria-describedby={describedBy("fh-thread-body", { "end-text": problemText })}

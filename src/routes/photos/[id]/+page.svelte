@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte"
   import { Button, Field } from "opui-css/svelte"
   import { enhance } from "$app/forms"
   import { withToast } from "#lib/client/toast.ts"
@@ -26,6 +27,9 @@
       : `${m.photo_alt({ name: photo.uploaderName })}, ${formatDate(photo.createdAt, getLocale())}`,
   )
 
+  // Bound so the server renders it and text typed before hydration stays;
+  // defaultValue is where a form reset goes back to.
+  let captionText = $state(untrack(() => form?.caption ?? photo.caption ?? ""))
 </script>
 
 <svelte:head>
@@ -72,6 +76,7 @@
           id="photo-caption"
           name="caption"
           maxlength={500}
+          bind:value={captionText}
           defaultValue={form?.caption ?? photo.caption ?? ""}
           aria-invalid={form?.problem === "too_long" ? "true" : undefined}
           aria-describedby={describedBy("photo-caption", { "end-text": form?.problem === "too_long" })}

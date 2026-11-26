@@ -36,7 +36,7 @@ const postWith = (page: Page, text: string) =>
 test("text typed before the page hydrates stays in the composer", async ({
   browser,
 }) => {
-  const { page } = await loginAs(browser, "feed_early", "Elsa Tidig")
+  const { context, page } = await loginAs(browser, "feed_early", "Elsa Tidig")
   // Hold the app's JavaScript back until the text is in, like a slow phone.
   let release = () => {}
   const held = new Promise<void>((resolve) => (release = resolve))
@@ -52,7 +52,23 @@ test("text typed before the page hydrates stays in the composer", async ({
   release()
   await page.locator("html[data-hydrated]").waitFor({ state: "attached" })
   await expect(field).toHaveValue("Skrivet innan sidan vaknat")
-  await expect(page.getByRole("button", { name: "Posta" })).toBeVisible()
+  await page.getByRole("button", { name: "Posta" }).click()
+  const post = postWith(page, "Skrivet innan sidan vaknat")
+  await expect(post).toBeVisible()
+
+  // A field's starting text is in the server's HTML too: the edit page
+  // without JavaScript.
+  const id = (await post.getAttribute("id"))!.slice("s-".length)
+  const nojs = await browser.newContext({
+    locale: "sv-SE",
+    javaScriptEnabled: false,
+    storageState: await context.storageState(),
+  })
+  const plain = await nojs.newPage()
+  await plain.goto(`/s/${id}?edit`)
+  await expect(plain.getByLabel("Redigera inlägget")).toHaveValue(
+    "Skrivet innan sidan vaknat",
+  )
 })
 
 test("write a post with photos, edit it, filter the feed and delete it", async ({

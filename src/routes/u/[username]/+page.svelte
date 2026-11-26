@@ -113,6 +113,9 @@
       headers: { "x-sveltekit-action": "true" },
     })
   })
+  // Bound so the server renders it and text typed before hydration stays;
+  // defaultValue is where a form reset goes back to.
+  let wallText = $state(untrack(() => form?.body ?? ""))
 </script>
 
 <svelte:head>
@@ -259,6 +262,7 @@
             name="body"
             maxlength={2000}
             required
+            bind:value={wallText}
             defaultValue={form?.body ?? ""}
             aria-invalid={form?.problem ? "true" : undefined}
             aria-describedby={describedBy("wall-body", { "end-text": form?.problem })}

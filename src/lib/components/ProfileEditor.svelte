@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import { Button, CharacterCount, Field, FieldDescription, FieldGroup, FieldLegend, Fieldset, SelectButton } from "opui-css/svelte"
-  import { tick } from "svelte"
+  import { tick, untrack } from "svelte"
   import { enhance } from "$app/forms"
   import { goto, invalidateAll } from "$app/navigation"
   import { mentionAutocomplete } from "#lib/client/mention-autocomplete.ts"
@@ -71,6 +71,9 @@
     else if (saved) await invalidateAll()
     onclose()
   }
+  // Bound so the server renders it and text typed before hydration stays;
+  // defaultValue is where a form reset goes back to.
+  let presentationText = $state(untrack(() => failed?.presentation ?? profile.presentation ?? ""))
 </script>
 
 <div class="ui-layout-column fh-profile-editor">
@@ -130,6 +133,7 @@
       <textarea
         id={presentationId}
         name="presentation"
+        bind:value={presentationText}
         defaultValue={failed?.presentation ?? profile.presentation ?? ""}
         maxlength={1000}
         aria-invalid={shown === "presentation" ? "true" : undefined}

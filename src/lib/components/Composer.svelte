@@ -165,6 +165,9 @@
     ends = "none"
     pollDialog()?.close()
   }
+  // Bound so the server renders it and text typed before hydration stays;
+  // defaultValue is where a form reset goes back to.
+  let bodyText = $state(untrack(() => form?.body ?? sharedText))
 </script>
 
 <form
@@ -206,6 +209,7 @@
         name="body"
         maxlength={POST_MAX}
         rows={1}
+        bind:value={bodyText}
         defaultValue={form?.body ?? sharedText}
         placeholder={m.composer_label({ name })}
         aria-invalid={problem && !optionProblem ? "true" : undefined}
