@@ -34,7 +34,7 @@
           id="fh-post-body"
           name="body"
           maxlength={POST_MAX}
-          value={form?.body ?? post.body}
+          defaultValue={form?.body ?? post.body}
           aria-invalid={problem ? "true" : undefined}
           aria-describedby={describedBy("fh-post-body", { "end-text": problem })}
           {@attach mentionAutocomplete()}

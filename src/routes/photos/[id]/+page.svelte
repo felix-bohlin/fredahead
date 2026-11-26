@@ -72,7 +72,7 @@
           id="photo-caption"
           name="caption"
           maxlength={500}
-          value={form?.caption ?? photo.caption ?? ""}
+          defaultValue={form?.caption ?? photo.caption ?? ""}
           aria-invalid={form?.problem === "too_long" ? "true" : undefined}
           aria-describedby={describedBy("photo-caption", { "end-text": form?.problem === "too_long" })}
         ></textarea>

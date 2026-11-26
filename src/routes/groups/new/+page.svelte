@@ -40,7 +40,7 @@
         name="name"
         maxlength={GROUP_NAME_MAX}
         required
-        value={form?.name ?? ""}
+        defaultValue={form?.name ?? ""}
         aria-invalid={form?.problem === "bad_name" ? "true" : undefined}
         aria-describedby={describedBy("group-name", { "end-text": form?.problem === "bad_name" })}
       />

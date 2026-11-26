@@ -206,7 +206,7 @@
         name="body"
         maxlength={POST_MAX}
         rows={1}
-        value={form?.body ?? sharedText}
+        defaultValue={form?.body ?? sharedText}
         placeholder={m.composer_label({ name })}
         aria-invalid={problem && !optionProblem ? "true" : undefined}
         aria-describedby={describedBy(bodyId, { "end-text": problem })}

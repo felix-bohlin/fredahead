@@ -171,7 +171,7 @@
         maxlength={SHOUT_MAX}
         autocomplete="off"
         required
-        value={form?.body ?? ""}
+        defaultValue={form?.body ?? ""}
         aria-invalid={problemText ? "true" : undefined}
         aria-describedby={describedBy(bodyId, { "end-text": problemText })}
         {@attach mentionAutocomplete()}

@@ -33,6 +33,28 @@ const feed = (page: Page) => page.getByRole("region", { name: "Flödet" })
 const postWith = (page: Page, text: string) =>
   feed(page).locator('article[id^="s-"]').filter({ hasText: text })
 
+test("text typed before the page hydrates stays in the composer", async ({
+  browser,
+}) => {
+  const { page } = await loginAs(browser, "feed_early", "Elsa Tidig")
+  // Hold the app's JavaScript back until the text is in, like a slow phone.
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route("**/_app/immutable/**", async (route) => {
+    await held
+    await route.continue()
+  })
+  // Module scripts hold back DOMContentLoaded, so wait for the field instead.
+  await page.goto("/", { waitUntil: "commit" })
+  const field = page.getByLabel("Vad händer, Elsa?")
+  await field.fill("Skrivet innan sidan vaknat")
+  await expect(page.locator("html[data-hydrated]")).toHaveCount(0)
+  release()
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" })
+  await expect(field).toHaveValue("Skrivet innan sidan vaknat")
+  await expect(page.getByRole("button", { name: "Posta" })).toBeVisible()
+})
+
 test("write a post with photos, edit it, filter the feed and delete it", async ({
   browser,
 }) => {

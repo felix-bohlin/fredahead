@@ -226,7 +226,7 @@
             id={editId}
             name="body"
             maxlength={POST_MAX}
-            value={post.body}
+            defaultValue={post.body}
             aria-invalid={problem ? "true" : undefined}
             aria-describedby={describedBy(editId, { "end-text": problem })}
             onkeydown={(event: KeyboardEvent) => {

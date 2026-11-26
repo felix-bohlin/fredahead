@@ -228,7 +228,7 @@
             maxlength={MESSAGE_MAX}
             rows={1}
             required
-            value={form?.body ?? ""}
+            defaultValue={form?.body ?? ""}
             aria-invalid={form?.problem ? "true" : undefined}
             aria-describedby={describedBy("fh-thread-body", { "end-text": problemText })}
             onkeydown={enterSends}

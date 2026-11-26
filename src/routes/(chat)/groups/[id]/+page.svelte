@@ -236,7 +236,7 @@
           maxlength={MESSAGE_MAX}
           rows={1}
           required
-          value={sendProblem ? (form?.body ?? "") : ""}
+          defaultValue={sendProblem ? (form?.body ?? "") : ""}
           aria-invalid={sendProblem ? "true" : undefined}
           aria-describedby={describedBy("fh-group-body", { "end-text": sendProblemText })}
           onkeydown={enterSends}
@@ -278,7 +278,7 @@
             name="name"
             maxlength={GROUP_NAME_MAX}
             required
-            value={data.group.name}
+            defaultValue={data.group.name}
             aria-invalid={settingsProblem === "bad_name" ? "true" : undefined}
             aria-describedby={describedBy("fh-group-name", { "end-text": settingsProblem === "bad_name" })}
           />

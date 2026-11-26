@@ -72,13 +72,13 @@
             })}
         >
           <Field for="bp-name" label={m.admin_bp_name()}>
-            <input id="bp-name" name="displayName" value={data.bp?.displayName ?? ""} maxlength={40} required />
+            <input id="bp-name" name="displayName" defaultValue={data.bp?.displayName ?? ""} maxlength={40} required />
           </Field>
           <Field for="bp-username" label={m.admin_bp_username()} endText={form?.problem ? problems[form.problem]?.() : m.invite_username_hint()}>
             <input
               id="bp-username"
               name="username"
-              value={data.bp?.username ?? ""}
+              defaultValue={data.bp?.username ?? ""}
               maxlength={20}
               autocapitalize="none"
               spellcheck="false"
@@ -118,7 +118,7 @@
             id="bp-reveal-date"
             name="revealDate"
             type="date"
-            value={data.revealDate ?? ""}
+            defaultValue={data.revealDate ?? ""}
             aria-invalid={revealProblem === "bad_date" ? "true" : undefined}
             aria-describedby={describedBy("bp-reveal-date", { "end-text": true })}
           />

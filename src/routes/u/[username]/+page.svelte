@@ -259,7 +259,7 @@
             name="body"
             maxlength={2000}
             required
-            value={form?.body ?? ""}
+            defaultValue={form?.body ?? ""}
             aria-invalid={form?.problem ? "true" : undefined}
             aria-describedby={describedBy("wall-body", { "end-text": form?.problem })}
             {@attach mentionAutocomplete()}
@@ -324,7 +324,7 @@
             name="status"
             maxlength={80}
             placeholder={m.status_placeholder()}
-            value={form && "status" in form ? form.status : (p.statusText ?? "")}
+            defaultValue={form && "status" in form ? form.status : (p.statusText ?? "")}
             aria-invalid={form?.problem === "status" ? "true" : undefined}
             aria-describedby={describedBy("status-text", { "end-text": form?.problem === "status" })}
           />

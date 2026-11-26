@@ -119,7 +119,7 @@
       <input
         id={nameId}
         name="displayName"
-        value={failed?.displayName ?? profile.displayName}
+        defaultValue={failed?.displayName ?? profile.displayName}
         maxlength={40}
         required
         aria-invalid={shown === "name" ? "true" : undefined}
@@ -130,7 +130,7 @@
       <textarea
         id={presentationId}
         name="presentation"
-        value={failed?.presentation ?? profile.presentation ?? ""}
+        defaultValue={failed?.presentation ?? profile.presentation ?? ""}
         maxlength={1000}
         aria-invalid={shown === "presentation" ? "true" : undefined}
         aria-describedby={describedBy(presentationId, { "end-text": true })}
