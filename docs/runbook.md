@@ -118,6 +118,13 @@ Never move media to a public R2 domain (it would bypass the Worker's request cap
 
 - **The old media bucket.** Media moved from `fredahead-media` (North America) to `fredahead-media-eu` (Western Europe) on 12 Nov 2026; the copy finished on 13 Nov and the code that read the old bucket is gone. If `fredahead-media` is still listed under R2, empty and delete it (R2 → the bucket → Settings → Delete bucket).
 
+## If a database export leaks
+
+Sessions, invites, login links and the card are stored as hashes, but two keys in `app_settings` are not:
+
+- `cookie_key` signs the passkey sign-up and claim cookies: with it and the export's hashes, someone could join through an unused invite or claim the birthday account. Rotate it with a migration that deletes the row (as `drizzle/0015_rotate_cookie_key.sql` did): the deploy runs it and restarts the Workers, which keep the key in memory.
+- `vapid_key` lets someone send members content-less pushes: rotate it as under Notifications if that happens.
+
 ## Members leaving
 
 - Anyone can download their data and delete their account at `/settings/account` (account menu → Ditt konto).
@@ -130,7 +137,7 @@ Never move media to a public R2 domain (it would bypass the Worker's request cap
 
 - Members turn them on per device at `/settings/notifications`. iPhones need Fredahead added to the home screen first.
 - A push says only how much is new ("2 nya notiser"), never what.
-- The VAPID key lives in `app_settings` (`vapid_key`). To rotate it, delete the row and empty `push_subscriptions`; everyone then turns notifications on again.
+- The VAPID key lives in `app_settings` (`vapid_key`). To rotate it, delete the row and empty `push_subscriptions`, then run Deploy by hand (running Workers keep the key in memory); everyone then turns notifications on again.
 
   ```bash
   pnpm exec wrangler d1 execute fredahead-eu --remote --command "DELETE FROM app_settings WHERE key = 'vapid_key'; DELETE FROM push_subscriptions"
