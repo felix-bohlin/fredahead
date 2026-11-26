@@ -1,4 +1,5 @@
-import { type Browser, expect, type Page, test } from "@playwright/test"
+import { type Browser, expect, type Page } from "@playwright/test"
+import { test } from "./fixtures.ts"
 import { adminLink, toast, visit } from "./helpers.ts"
 
 async function loginAs(browser: Browser, username: string, name: string) {

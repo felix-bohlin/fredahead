@@ -3,7 +3,8 @@
  * "iphone" (iPhone 15, WebKit, which isn't installed in every dev sandbox).
  * Uses the `page` fixture so the device emulation applies.
  */
-import { expect, type Page, test, type TestInfo } from "@playwright/test"
+import { expect, type Page, type TestInfo } from "@playwright/test"
+import { test } from "./fixtures.ts"
 import { adminLink, toast, visit } from "./helpers.ts"
 
 const PAGES = [

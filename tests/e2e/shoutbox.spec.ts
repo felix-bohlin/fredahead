@@ -4,8 +4,8 @@ import {
   expect,
   type Locator,
   type Page,
-  test,
 } from "@playwright/test"
+import { test } from "./fixtures.ts"
 import { adminLink, visit } from "./helpers.ts"
 
 test.describe.configure({ mode: "serial" })

@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright"
-import { expect, type Page, test } from "@playwright/test"
+import { expect, type Page } from "@playwright/test"
+import { test } from "./fixtures.ts"
 // OPUI's own field check (`npx opui-css check`), not in the package's exports yet.
 import { checkHtml } from "../../node_modules/opui-css/bin/check.mjs"
 import { adminLink, visit } from "./helpers.ts"

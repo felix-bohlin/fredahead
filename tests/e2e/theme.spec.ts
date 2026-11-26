@@ -1,4 +1,5 @@
-import { expect, type Locator, test } from "@playwright/test"
+import { expect, type Locator } from "@playwright/test"
+import { test } from "./fixtures.ts"
 import { adminLink, toast, visit } from "./helpers.ts"
 
 /** Relative luminance (0 black – 1 white) of an element's background, via a canvas. */

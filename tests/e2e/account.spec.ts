@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises"
-import { type Browser, expect, test } from "@playwright/test"
+import { type Browser, expect } from "@playwright/test"
+import { test } from "./fixtures.ts"
 import { adminLink, visit } from "./helpers.ts"
 
 async function loginAs(browser: Browser, username: string, name: string) {
