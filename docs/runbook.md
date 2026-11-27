@@ -13,7 +13,7 @@ Short answers for running the site. Commands use the repo's wrangler
   4. migrate D1
   5. deploy the app Worker and the cron Worker
   6. smoke test
-- Every PR gets a preview at `pr-<n>.fredahead.party`, with its own D1 and R2. The preview job comments the link on the PR.
+- Every PR gets a preview at `pr-<n>` on the custom domain, with its own D1 and R2. The preview job says on the PR when it's up, without the link (PRs are public).
 
 ## Logging in as admin
 
@@ -58,7 +58,7 @@ pnpm exec wrangler d1 execute fredahead-eu --remote --command "SELECT sum(photo_
 Set up once in the Cloudflare dashboard (no code):
 
 1. **R2 usage alert:** Manage account → Notifications → Add → "Usage Based Billing", product R2, storage over 8 GB, so you hear about it before any charge.
-2. **Rate-limit rule** (one is free): fredahead.party → Security → WAF → Rate limiting rules. Match URI path starts with `/api/`, 100 requests per 10 seconds per IP, action Block for 10 seconds. It stops a runaway script before it uses up the Worker's daily requests.
+2. **Rate-limit rule** (one is free): the site's domain → Security → WAF → Rate limiting rules. Match URI path starts with `/api/`, 100 requests per 10 seconds per IP, action Block for 10 seconds. It stops a runaway script before it uses up the Worker's daily requests.
 
 Never move media to a public R2 domain (it would bypass the Worker's request cap and make photos public), and set billing alerts before ever turning on Workers Paid.
 

@@ -14,7 +14,7 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
 - **10 Nov — Vite+ adopted** (user asked "does it make sense to use vite plus?"). Probe: Vite+ 1.5.1 (MIT) bundles Vite 8.3.7 + Vitest 5.1 + Oxlint + Oxfmt; `vp build` / `vp dev` / `vp test` / `vp check` all pass with SvelteKit 3.2, adapter-cloudflare 8, Paraglide 3 and wrangler. `vite` is aliased to `@voidzero-dev/vite-plus-core` (peer warnings silenced). Oxfmt uses the same settings as felix-bohlin/ui (`semi: false`, width 80), so upstream ports need no reformatting.
 - **10 Nov — SvelteKit 3 removed `$lib`**: imports use `#lib/...` subpath imports with explicit extensions.
 - **10 Nov — adapter-cloudflare 8 no longer passes `platform`**: bindings and vars come from `import { env } from "cloudflare:workers"` (typed via `Cloudflare.Env` in `src/app.d.ts`). Anything in this plan that says `platform.env` means that `env`. Found because the dev-route guard silently never fired.
-- **10 Nov — domain is fredahead.party** (not fredahead.se), registered on Cloudflare and attached to the `fredahead` Worker. Previews are Worker Previews at `https://pr-<n>.fredahead.party` (also on `pr-<n>-fredahead.felix-bohlin.workers.dev`) with their own D1/R2 (`previews` block in `wrangler.jsonc`); the separate `staging` env is gone. `fredahead.felix-bohlin.workers.dev` redirects to the custom domain so passkeys only see one RP ID in production. Local dev uses wrangler env `dev`.
+- **10 Nov — the custom domain is bought** and attached to the `fredahead` Worker. Previews are Worker Previews at `pr-<n>` on that domain (and on workers.dev) with their own D1/R2 (`previews` block in `wrangler.jsonc`); the separate `staging` env is gone. The production workers.dev URL redirects to the custom domain so passkeys only see one RP ID in production. Local dev uses wrangler env `dev`.
 - **10 Nov — opui-css 6.0.0-rc.2 published to `next`**; installed from npm (byte-identical to the vendored tarball, which is removed).
 - **10 Nov — friction log moved to [felix-bohlin/ui#443](https://github.com/felix-bohlin/ui/issues/443)** (user's request). The issue body is the log and gets updated as the build goes; `docs/opui-friction.md` is gone.
 - **12 Nov — friction log moved back to a file, [`docs/opui-log.md`](opui-log.md)** (user's request). The issue body had reached GitHub's 65,536 character limit, and every edit rewrote it whole. ui#443 stays as the library's index of the open entries, written by `scripts/opui-index.ts`, and each new entry is vetted with the `opui-vet` agent (see `AGENTS.md`).
@@ -46,7 +46,7 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
   - BP placeholder: `/admin/bp` creates or renames the one `is_birthday_person` user (status `placeholder`, no credentials, can't log in). Its profile has a crown badge and a "hasn't arrived yet, the wall is open" note.
   - Seeding banner + meter on every page while the BP is a placeholder: wall greetings and members, cached per isolate for 30 s (cleared when the BP is saved). It vanishes when the BP claims the account.
   - Relative times ("nu", "5 min sedan", "igår 14:03") are rendered on the server with the request's `now` and ticked on the client every 30 s, with the full date in `<time title>`.
-- **10 Nov — the birthday person is Fredrik Berg Anker** (user). Created in production via `/admin/bp` (username `fredrik`) before the seed release; test data keeps a made-up name.
+- **10 Nov — the birthday person's name is in** (user). Created in production via `/admin/bp` before the seed release; the repo and test data only use a made-up name.
 - **Day 6 notes:**
   - Images are resized in the browser (`src/lib/client/images.ts`): photos 2048 px + 480 px thumbnail, avatars a centered 512 px square + 128 px. The canvas encodes **WebP, or JPEG where it can't** (Safari has no canvas WebP encoder), so no WASM encoder is shipped; the plan's `@jsquash/webp` fallback is dropped. Re-encoding strips EXIF (GPS). Transparent images go on white.
   - `POST /api/media` (one image per request, XHR for progress) sniffs the real type and pixel size from the header bytes (`domain/images.ts`, WebP VP8/VP8L/VP8X and JPEG SOF), checks sizes and limits, writes both files to R2, then records the photo in one batch with an album guard. If the batch fails, the R2 objects are deleted.
@@ -156,7 +156,7 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
 - **Day 18 notes (the reveal and birthdays):**
   - **The card:**
     - `/admin/bp` → "Skapa kortet" makes a one-time claim link (`users.claim_token_hash`); a new card cancels the old one.
-    - `/admin/bp/card#<token>` is a printable A6 card ("Grattis, Fredrik!", QR code, "Skanna koden med mobilkameran"). The token travels in the URL fragment, so it never reaches the server or its logs, and the QR is drawn in the browser (uqr).
+    - `/admin/bp/card#<token>` is a printable A6 card ("Grattis, <förnamn>!", QR code, "Skanna koden med mobilkameran"). The token travels in the URL fragment, so it never reaches the server or its logs, and the QR is drawn in the browser (uqr).
     - Print styles hide everything but the card.
   - **The claim:**
     - `/claim/<token>` (public, GET without side effects) greets the birthday person, and "Kom in!" runs a passkey registration with purpose "claim" on their existing account (its WebAuthn handle).
@@ -167,7 +167,7 @@ A small, invite-only, nostalgic social network built as a birthday present. At m
     - Stockholm days; 29 Feb birthdays move to the 28th in other years (`domain/birthdays.ts`).
     - The nightly cron (03:17 UTC) posts "🎂 Anna fyller år idag! Skriv på väggen" once a year.
     - The home page shows a banner per birthday (a different one for yourself), and the profile shows a crown and "Fyller år idag!".
-    - On 3 Dec a site-wide banner says "Idag fyller Fredrik år! Grattis!".
+    - On 3 Dec a site-wide banner says "Idag fyller <förnamn> år! Grattis!".
   - **Rehearsals:** outside production, `/dev/now?at=2026-12-03T09:00+01:00` sets a cookie that moves this browser's clock for the banners and crowns (`?reset` clears it). Production always uses the real time.
 - **10 Nov — launch pushed, "as much time as we need"** (user). Decisions:
   - The reveal is on **launch day** (user's choice over "his next birthday"): a short secret for friends, so less risk of a leak.
@@ -489,7 +489,7 @@ Each is an entry in [`docs/opui-log.md`](opui-log.md). Fix or build it upstream 
 ### Stack and ops
 
 - **SvelteKit (Svelte 5)** + `@sveltejs/adapter-cloudflare`, on **Cloudflare Workers + D1 + R2**.
-- Domain **fredahead.party** (bought at a .se registrar, nameservers moved to Cloudflare).
+- A custom domain (bought at a .se registrar, nameservers moved to Cloudflare).
 - **`opui-css@6.0.0-rc.2` pinned exactly.** The user publishes rc.2 to `next` first.
   - OPUI only, no other UI/CSS library. Gaps are built from Open Props tokens in the OPUI style.
   - **Friction log** in [`docs/opui-log.md`](opui-log.md), kept up to date and indexed in [felix-bohlin/ui#443](https://github.com/felix-bohlin/ui/issues/443).
@@ -529,11 +529,11 @@ Each is an entry in [`docs/opui-log.md`](opui-log.md). Fix or build it upstream 
 ## Prerequisites the user must do
 
 1. Tag and publish `opui-css@6.0.0-rc.2` to `next`.
-2. Buy `fredahead.party` and point it at Cloudflare.
+2. Buy the domain and point it at Cloudflare.
 3. Create a Cloudflare account and an API token, and add GitHub secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`).
 4. Add push access to `felix-bohlin/ui` to the session when the Reactions port starts.
 5. Fill in the points config.
-6. ~~Give the BP's name~~ (Fredrik Berg Anker, 10 Nov) and a profile picture (upload it on `/admin/bp`).
+6. ~~Give the BP's name~~ (given 10 Nov) and a profile picture (upload it on `/admin/bp`).
 7. Art-direct the theme draft.
 
 ## Architecture
@@ -608,7 +608,7 @@ D1 has no interactive transactions. Every write is: read, compute effects, then 
   - Invite or claim registration ends in one batch: assert token → user + credential + invite used + session + `joined` activity + inviter notification.
   - Login: `autocomplete="username webauthn"` conditional UI, plus a button. Fallback links go to `/link` and to "ask admin for a link".
   - Sessions: a 365-day cookie, extended only when fewer than 335 days remain.
-  - **rpID = fredahead.party from the very first real passkey, so nobody is invited before prod runs on the domain.**
+  - **rpID = the custom domain from the very first real passkey, so nobody is invited before prod runs on the domain.**
 - **Phone approves computer:**
   - The computer creates a link (6-char code from an unambiguous alphabet, 5-minute TTL), keeps the poll secret in a cookie, shows the code and a QR, and polls every 2.5 s.
   - The logged-in phone opens `/approve/[code]`, sees device, city and time, and approves.
@@ -669,7 +669,7 @@ D1 has no interactive transactions. Every write is: read, compute effects, then 
 | 15 Nov     | Photos: resize worker, `/api/media`, `/media`, personal + shared albums; real iPhone WebP test                                                                                                                                                                                                                               |
 | 16 Nov     | Timeline: composer, activities, Tabs, cursor, post detail, `/s/[id]`, edit/delete, text tokenizer                                                                                                                                                                                                                            |
 | 17 Nov     | Comments + Reactions prototype on posts, wall posts, photos and comments (JS + no-JS e2e)                                                                                                                                                                                                                                    |
-| 18 Nov     | Notifications + pulse + badges; **first prod deploy on fredahead.party**; PR preview pipeline. **Upstream port starts.**                                                                                                                                                                                                     |
+| 18 Nov     | Notifications + pulse + badges; **first prod deploy on the custom domain**; PR preview pipeline. **Upstream port starts.**                                                                                                                                                                                                   |
 | 19 Nov     | Gap components, PWA manifest, noindex/robots, error pages, axe pass, full Seed e2e; cron Worker; pure best-friend + points modules early if ahead                                                                                                                                                                            |
 | **20 Nov** | **Seed code freeze.** Real-device pass; create BP placeholder in prod                                                                                                                                                                                                                                                        |
 | 21 Nov     | Buffer; restore drill on the preview database; user bootstraps the admin in prod                                                                                                                                                                                                                                             |
@@ -820,7 +820,7 @@ D1 has no interactive transactions. Every write is: read, compute effects, then 
 ### Stack and ops
 
 - **SvelteKit (Svelte 5)** + `@sveltejs/adapter-cloudflare`, on **Cloudflare Workers + D1 + R2**.
-- Domain **fredahead.party** (bought at a .se registrar, nameservers moved to Cloudflare).
+- A custom domain (bought at a .se registrar, nameservers moved to Cloudflare).
 - **`opui-css@6.0.0-rc.2` pinned exactly.** The user publishes rc.2 to `next` first.
   - OPUI only, no other UI/CSS library. Gaps are built from Open Props tokens in the OPUI style.
   - **Friction log** in [`docs/opui-log.md`](opui-log.md), kept up to date and indexed in [felix-bohlin/ui#443](https://github.com/felix-bohlin/ui/issues/443).
@@ -860,11 +860,11 @@ D1 has no interactive transactions. Every write is: read, compute effects, then 
 ## Prerequisites the user must do
 
 1. Tag and publish `opui-css@6.0.0-rc.2` to `next`.
-2. Buy `fredahead.party` and point it at Cloudflare.
+2. Buy the domain and point it at Cloudflare.
 3. Create a Cloudflare account and an API token, and add GitHub secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`).
 4. Add push access to `felix-bohlin/ui` to the session when the Reactions port starts.
 5. Fill in the points config.
-6. ~~Give the BP's name~~ (Fredrik Berg Anker, 10 Nov) and a profile picture (upload it on `/admin/bp`).
+6. ~~Give the BP's name~~ (given 10 Nov) and a profile picture (upload it on `/admin/bp`).
 7. Art-direct the theme draft.
 
 ## Architecture
@@ -939,7 +939,7 @@ D1 has no interactive transactions. Every write is: read, compute effects, then 
   - Invite or claim registration ends in one batch: assert token → user + credential + invite used + session + `joined` activity + inviter notification.
   - Login: `autocomplete="username webauthn"` conditional UI, plus a button. Fallback links go to `/link` and to "ask admin for a link".
   - Sessions: a 365-day cookie, extended only when fewer than 335 days remain.
-  - **rpID = fredahead.party from the very first real passkey, so nobody is invited before prod runs on the domain.**
+  - **rpID = the custom domain from the very first real passkey, so nobody is invited before prod runs on the domain.**
 - **Phone approves computer:**
   - The computer creates a link (6-char code from an unambiguous alphabet, 5-minute TTL), keeps the poll secret in a cookie, shows the code and a QR, and polls every 2.5 s.
   - The logged-in phone opens `/approve/[code]`, sees device, city and time, and approves.
@@ -1000,7 +1000,7 @@ D1 has no interactive transactions. Every write is: read, compute effects, then 
 | 15 Nov     | Photos: resize worker, `/api/media`, `/media`, personal + shared albums; real iPhone WebP test                                                                                                                                                                                                                               |
 | 16 Nov     | Timeline: composer, activities, Tabs, cursor, post detail, `/s/[id]`, edit/delete, text tokenizer                                                                                                                                                                                                                            |
 | 17 Nov     | Comments + Reactions prototype on posts, wall posts, photos and comments (JS + no-JS e2e)                                                                                                                                                                                                                                    |
-| 18 Nov     | Notifications + pulse + badges; **first prod deploy on fredahead.party**; PR preview pipeline. **Upstream port starts.**                                                                                                                                                                                                     |
+| 18 Nov     | Notifications + pulse + badges; **first prod deploy on the custom domain**; PR preview pipeline. **Upstream port starts.**                                                                                                                                                                                                   |
 | 19 Nov     | Gap components, PWA manifest, noindex/robots, error pages, axe pass, full Seed e2e; cron Worker; pure best-friend + points modules early if ahead                                                                                                                                                                            |
 | **20 Nov** | **Seed code freeze.** Real-device pass; create BP placeholder in prod                                                                                                                                                                                                                                                        |
 | 21 Nov     | Buffer; restore drill on the preview database; user bootstraps the admin in prod                                                                                                                                                                                                                                             |

@@ -62,17 +62,17 @@ describe("@mentions", () => {
   it("notify active members named in a post, once each, never the author", async () => {
     const anna = await person("anna")
     const bo = await person("bo_e")
-    const fredrik = await person("fredrik", { status: "placeholder" })
+    const viktor = await person("viktor", { status: "placeholder" })
     const gone = await person("gone", { status: "deleted" })
     const post = await createPost(env.db, {
       author: anna,
-      body: "@bo_e och @BO_E, kolla! @anna @fredrik @gone @nobody",
+      body: "@bo_e och @BO_E, kolla! @anna @viktor @gone @nobody",
       photoIds: [],
       now: tick(),
     })
     if (!post.ok) throw new Error(post.problem)
     expect(await mentioned(`mention:${post.postId}`)).toEqual([bo.id])
-    expect(await kindsFor(fredrik.id)).toEqual([])
+    expect(await kindsFor(viktor.id)).toEqual([])
     expect(await kindsFor(gone.id)).toEqual([])
 
     // Editing tells only the newly mentioned.

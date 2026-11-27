@@ -58,15 +58,15 @@ describe("the claim (reveal day)", () => {
     const bo = await makeUser(env.db, { username: "rv_bo" })
     expect(
       await saveBirthdayPerson(env.db, {
-        displayName: "Fredrik Berg Anker",
-        username: "fredrik",
+        displayName: "Viktor Holm Andrén",
+        username: "viktor",
         now: revealMorning - 30 * 86_400_000,
       }),
     ).toBe("created")
     const [bp] = await env.db
       .select()
       .from(users)
-      .where(eq(users.username, "fredrik"))
+      .where(eq(users.username, "viktor"))
     await makePost(env.db, anna, { wallOwnerId: bp.id })
     await makePost(env.db, bo, { wallOwnerId: bp.id })
     expect(await seedingProgress(env.db, revealMorning, 0)).not.toBeNull()
@@ -77,8 +77,8 @@ describe("the claim (reveal day)", () => {
     if (!first.ok || !second.ok) throw new Error("no claim link")
     expect(await claimInfo(env.db, first.token)).toBeNull()
     expect(await claimInfo(env.db, second.token)).toMatchObject({
-      displayName: "Fredrik Berg Anker",
-      username: "fredrik",
+      displayName: "Viktor Holm Andrén",
+      username: "viktor",
     })
 
     const claimHash = await sha256Hex(second.token)
@@ -198,8 +198,8 @@ describe("birthdays", () => {
     await saveRevealDate(env.db, "2026-12-03")
     // Their birthday isn't known: a belated present.
     expect((await celebrations(env.db, revealMorning)).revealDay).toEqual({
-      username: "fredrik",
-      displayName: "Fredrik Berg Anker",
+      username: "viktor",
+      displayName: "Viktor Holm Andrén",
       birthday: false,
     })
     expect(
@@ -210,7 +210,7 @@ describe("birthdays", () => {
     await env.db
       .update(users)
       .set({ birthdayDay: 3, birthdayMonth: 12 })
-      .where(eq(users.username, "fredrik"))
+      .where(eq(users.username, "viktor"))
     expect(
       (await celebrations(env.db, revealMorning)).revealDay?.birthday,
     ).toBe(true)

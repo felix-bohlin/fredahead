@@ -8,7 +8,7 @@ export function possessive(name: string, locale: "sv" | "en"): string {
   return /s$/i.test(trimmed) ? `${trimmed}'` : `${trimmed}'s`
 }
 
-/** The first word of a display name ("Fredrik Berg Anker" → "Fredrik"). */
+/** The first word of a display name ("Viktor Holm Andrén" → "Viktor"). */
 export function firstName(name: string): string {
   return name.trim().split(/\s+/)[0] ?? ""
 }

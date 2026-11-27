@@ -1,6 +1,6 @@
 name: Preview
 
-# One Worker Preview per pull request: https://pr-<number>.fredahead.party
+# One Worker Preview per pull request, at pr-<number> on the custom domain.
 # Previews use their own D1 database and R2 bucket (see "previews" in
 # wrangler.jsonc), never production data.
 on:
@@ -99,14 +99,13 @@ jobs:
           done
           exit 1
 
-      - name: Comment preview URL
+      # PRs are public, so the comment leaves the URL out.
+      - name: Comment that the preview is up
         uses: actions/github-script@v9
-        env:
-          URL: ${{ steps.deploy.outputs.url }}
         with:
           script: |
             const marker = "<!-- fredahead-preview -->"
-            const body = `${marker}\nPreview: ${process.env.URL}\n\nCommit ${context.sha.slice(0, 7)}. Uses the preview database, not production.`
+            const body = `${marker}\nPreview \`${process.env.PREVIEW_NAME}\` is up for commit ${context.sha.slice(0, 7)}. Uses the preview database, not production.`
             const { owner, repo } = context.repo
             const issue_number = context.payload.pull_request.number
             const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number })

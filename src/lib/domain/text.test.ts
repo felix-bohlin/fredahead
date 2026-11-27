@@ -116,14 +116,14 @@ describe("suggestMentions", () => {
     { username: "anna", displayName: "Anna Andersson" },
     { username: "bo", displayName: "Bo Ek" },
     { username: "ase", displayName: "Åse Öberg" },
-    { username: "fredrik", displayName: "Fredrik Berg Anker" },
+    { username: "viktor", displayName: "Viktor Holm Andrén" },
     { username: "xanna", displayName: "Xavier Nilsson" },
   ]
   const names = (query: string, limit?: number) =>
     suggestMentions(people, query, limit).map((p) => p.username)
 
   it("puts usernames first, then name words, then the rest", () => {
-    expect(names("an")).toEqual(["anna", "fredrik", "xanna"])
+    expect(names("an")).toEqual(["anna", "viktor", "xanna"])
   })
 
   it("ignores accents and case", () => {
@@ -132,7 +132,7 @@ describe("suggestMentions", () => {
   })
 
   it("offers everyone (in Swedish order, Å last) for a bare @, up to the limit", () => {
-    expect(names("", 3)).toEqual(["anna", "bo", "fredrik"])
+    expect(names("", 3)).toEqual(["anna", "bo", "viktor"])
     expect(names("").at(-1)).toBe("ase")
   })
 

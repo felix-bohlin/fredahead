@@ -4,7 +4,7 @@ Every text in `messages/sv.json` and `messages/en.json` is written in this
 voice (rewritten 11 Nov 2026 at the owner's request). New copy follows it too.
 
 Fredahead is a small, invite-only social network (about 50 friends), made as a
-birthday present for Fredrik Berg Anker. It is a fond, playful remake of
+birthday present for a friend. It is a fond, playful remake of
 early-2000s Swedish youth communities (Playahead, Lunarstorm, Snyggast) crossed
 with a Facebook-style feed. Features: profiles with a wall ("Väggen"), a shared
 feed, photos in posts, comments, emoji reactions, friends and one "bästis"
