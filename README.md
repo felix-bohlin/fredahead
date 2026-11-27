@@ -38,14 +38,14 @@ as a birthday present. Also a real-world stress test of
 
 | Where       | URL                                            | Data                                                                         |
 | ----------- | ---------------------------------------------- | ---------------------------------------------------------------------------- |
-| Production  | https://fredahead.party                        | D1 `fredahead-eu` (Western Europe), R2 `fredahead-media-eu` (Western Europe) |
+| Production  | The custom domain in `wrangler.jsonc`          | D1 `fredahead-eu` (Western Europe), R2 `fredahead-media-eu` (Western Europe) |
 | PR previews | `https://pr-<n>.fredahead.party`               | D1 `fredahead-preview`, R2 `fredahead-media-preview`                         |
 | Local       | `pnpm dev` (`:5173`), `pnpm preview` (`:8787`) | Local D1/R2 in `.wrangler/` (wrangler env `dev`)                             |
 
 - Pushes to `main` deploy production (`.github/workflows/deploy.yml`) once CI
   passes on them. Pull requests get a Worker Preview (`preview.yml`) and a
   comment with its URL.
-- `fredahead.felix-bohlin.workers.dev` redirects to https://fredahead.party.
+- `fredahead.felix-bohlin.workers.dev` redirects to the custom domain.
 - Both workflows need the GitHub secrets `CLOUDFLARE_API_TOKEN` (Workers, R2
   and D1 edit) and `CLOUDFLARE_ACCOUNT_ID`. D1 and R2 are created by name on
   the first run; D1 ids are looked up and pinned in CI, never committed.

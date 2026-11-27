@@ -36,7 +36,6 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
-      url: https://fredahead.party
     steps:
       # The commit CI tested, not whatever main points at by now.
       - uses: actions/checkout@v7
