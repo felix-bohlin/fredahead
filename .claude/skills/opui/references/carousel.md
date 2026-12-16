@@ -3,7 +3,7 @@
 A scrolling list with snap points, buttons and markers.
 
 - CSS: `opui-css/css/components/carousel.css`.
-- Full docs with every example: [HTML](https://opui.dev/html/components/carousel.md), [Astro](https://opui.dev/astro/components/carousel.md), [React](https://opui.dev/react/components/carousel.md), [Solid](https://opui.dev/solid/components/carousel.md), [Svelte](https://opui.dev/svelte/components/carousel.md), [Vue](https://opui.dev/vue/components/carousel.md).
+- Full docs with every example: [HTML](https://opui.dev/html/components/carousel.md), [Astro](https://opui.dev/astro/components/carousel.md), [Nunjucks](https://opui.dev/nunjucks/components/carousel.md), [React](https://opui.dev/react/components/carousel.md), [Solid](https://opui.dev/solid/components/carousel.md), [Svelte](https://opui.dev/svelte/components/carousel.md), [Vue](https://opui.dev/vue/components/carousel.md).
 
 ## Carousel
 
@@ -18,11 +18,12 @@ A scrolling list with snap points, buttons and markers.
 ### Props and modifiers
 
 - `align`: `"center"` (`.ui-align-center`), `"start"` (default). Where items snap.
-- `aria-label`: `string`, `[aria-label]`. The accessible name of the carousel. The Astro, React, Solid and Svelte types require it, or `aria-labelledby`. In Vue it passes through as an attribute.
+- `aria-label` (HTML, Nunjucks and Vue): `string`, `[aria-label]`. The accessible name of the carousel. Give it one, or `aria-labelledby`.
+- `aria-label` (Astro, React, Solid and Svelte): `string`. The accessible name of the carousel. The types require it, or `aria-labelledby`.
 - `aria-labelledby`: `string`. The id of the element that names the carousel, instead of `aria-label`.
 - `aspectRatio`: `number | string`, `--_media-aspect-ratio`, default `"16 / 9"`. Aspect ratio that images, videos and iframes are cropped to.
 - `buttons`: `"inside"` (default), `"none"` (`.ui-buttons-none`), `"outside"` (`.ui-buttons-outside`). Previous and next buttons. `outside` places them beside the items, and `none` leaves them out.
-- `itemsPerView`: `number`, `--_items-per-view`, default `1`. Number of visible items.
+- `itemsPerView`: `number`, `--_items-per-view`, default `1`. Number of visible items. For a number per width, leave it out and set `--_items-per-view` in a media or container query.
 - `markerLabel`: `string`, `--_marker-label`, default `"Slide {number}"`. Accessible name of each marker, with `{number}` where the item number goes. The Astro, React, Solid and Svelte types take it only with `markers`.
 - `markers`: `boolean`, `.ui-markers`. One marker per item, after the list.
 - `nextLabel`: `string`, `--_button-next-label`, default `"Next"`. Accessible name of the next button.
@@ -36,49 +37,69 @@ A scrolling list with snap points, buttons and markers.
 ### Notes
 
 - HTML: The root is a `<ul>` with an `aria-label`. CSS adds the buttons, and `.ui-markers` the markers. Smooth scrolling follows `--ui-motion`: `.ui-motion-off` on the carousel or a parent turns it off.
-- Astro, React, Solid, Svelte and Vue: Smooth scrolling follows `--ui-motion`: `.ui-motion-off` on the carousel or a parent turns it off.
+- Astro, Nunjucks, Solid, Svelte and Vue: Smooth scrolling follows `--ui-motion`: `.ui-motion-off` on the carousel or a parent turns it off.
+- React: Smooth scrolling follows `--ui-motion`: `.ui-motion-off` on the carousel or a parent turns it off. Unsetting the last of `aspectRatio`, `itemsPerView` and the labels after a render leaves an empty `style` attribute on the root, which React never removes. Nothing on screen changes.
 
-## Component properties
+## Accessibility
+
+### Work in progress
+
+The buttons and markers are CSS-generated, and browsers still differ in how they're announced. Test with your users' screen readers.
+
+- Name the carousel with `aria-label` or `aria-labelledby`.
+- Keep `role="list"` for Safari.
+
+### Keyboard support
+
+Chromium's keys. Other browsers may differ.
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moves focus to the current marker, then the previous and next buttons, then the scroll box. A disabled button is skipped, and the scroll box only takes focus when its items hold nothing focusable. |
+| `Enter`, `Space` | On the previous or next button, scrolls about one view, to an item boundary (one item less than the view when several are visible). The button that reaches the start or end gets disabled, and focus moves to the page. |
+| `Up Arrow`, `Down Arrow`, `Left Arrow`, `Right Arrow` | On a marker, moves to the previous or next marker and scrolls to its item, wrapping around at the ends. In the scroll box, scrolls to the previous or next item along the carousel's axis. Left and Right follow the reading direction. |
+
+## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.
 
 ### carousel.css
 
-- `--_block-size`: The height of `.ui-vertical`.
-- `--_button-bg-color`: Background of the scroll buttons. Defaults to `--ui-surface-inverse`. The icon is drawn in its inverse, so keep it very dark or very light.
-- `--_button-disabled-opacity`: Opacity of disabled scroll buttons. `0` hides them, `.ui-persistent-buttons` sets `1`.
-- `--_button-image`: Icon of the scroll buttons, pointing forward. Defaults to `--ui-icon-next`. Draw it in black, as icon sets do: the button shows it in the inverse of `--_button-bg-color`. The previous button mirrors it.
-- `--_button-image-size`: The icon size in the scroll buttons.
-- `--_button-inset`: Space between the scroll buttons and the carousel edge.
-- `--_button-next-label`: Accessible name of the next button, a CSS string. `nextLabel` sets it.
-- `--_button-previous-label`: Accessible name of the previous button, a CSS string. `previousLabel` sets it.
-- `--_button-shadow`: Shadow of the scroll buttons. Defaults to `--ui-shadow-overlay`.
-- `--_button-size`: Size of the scroll buttons. Defaults to `--ui-button-size-small`.
-- `--_ease`: Easing of the transitions. Defaults to `--ui-ease`.
-- `--_gap`: Space between items.
-- `--_items-per-view`: Number of items per view.
-- `--_marker-bg-color`: Fill of the other markers. Defaults to `transparent`.
-- `--_marker-border-color`: Ring of the other markers. Defaults to `--ui-text`, which keeps its contrast against the page in every theme.
-- `--_marker-gap`: Space between markers.
-- `--_marker-group-offset`: Distance from the items to the markers in either orientation: the `margin-block-start` of `::scroll-marker-group`, and in `.ui-vertical` the room at the inline end of the items and the group's `inset-inline-start`.
-- `--_marker-label`: Accessible name of each marker, CSS strings with `counter(ui-carousel-item)` where the item number goes. `markerLabel` sets it.
-- `--_marker-selected-bg-color`: Fill and ring of the current marker. Defaults to `--ui-selected-strong`.
-- `--_marker-selected-padding`: Inset of the current marker's dot, smaller than the `--ui-space-2` of the other markers, so the current dot is larger. Defaults to `--ui-space-1`.
-- `--_marker-size`: Size of the markers: `--ui-space-5`, and at least `--ui-target-min-size`, so they stay pointer targets in a theme with a smaller spacing scale. The dot sits inside, inset by `--ui-space-2`.
-- `--_media-aspect-ratio`: Aspect ratio of `img`, `video` and `iframe` in items.
-- `--_media-fit`: How `img`, `video` and `iframe` in items fill their aspect ratio: `cover` crops them, `contain` shows them whole, like photos of mixed orientation in a viewer.
-- `--_media-radius`: Corner radius of `img`, `video` and `iframe` in items. Defaults to `--ui-radius`.
-- `--_motion`: Motion multiplier for the button and marker transitions. `0` turns them off.
-- `--_padding-block`: Block padding of `.ui-vertical`, showing the neighboring items. Set by `.ui-peek`.
-- `--_padding-inline`: The inline padding, showing the neighboring items. Set by `.ui-peek`.
-- `--_shadow-room`: Room around the items for their box shadows, so the scroll container doesn't clip them: padding that a negative margin cancels, so the layout stays the same. On the scroll axis it is capped by `--_block-room` and `--_inline-room`. Defaults to `--ui-space-3`.
-- `--_snap-align`: Snap alignment of items. `.ui-align-center` sets `center`.
+- `--_block-size`: The height of `.ui-vertical`. Default: `24rem`.
+- `--_button-bg-color`: Background of the scroll buttons. The icon is drawn in its inverse, so keep it very dark or very light. Default: `--ui-surface-inverse`.
+- `--_button-disabled-opacity`: Opacity of disabled scroll buttons. `0` hides them, `.ui-persistent-buttons` sets `1`. Default: `0`.
+- `--_button-image`: Icon of the scroll buttons, pointing forward. Draw it in black, as icon sets do: the button shows it in the inverse of `--_button-bg-color`. The previous button mirrors it. Default: `--ui-icon-next`.
+- `--_button-image-size`: The icon size in the scroll buttons. Default: `--ui-carousel-button-icon-size`, then `60%`.
+- `--_button-inset`: Space between the scroll buttons and the carousel edge. Default: `--ui-space-2`.
+- `--_button-next-label`: Accessible name of the next button, a CSS string. `nextLabel` sets it. Default: `"Next"`.
+- `--_button-previous-label`: Accessible name of the previous button, a CSS string. `previousLabel` sets it. Default: `"Previous"`.
+- `--_button-shadow`: Shadow of the scroll buttons. Default: `--ui-shadow-overlay`.
+- `--_button-size`: Size of the scroll buttons. Default: `--ui-carousel-button-size`, then `--ui-button-size-small`.
+- `--_ease`: Easing of the transitions. Default: `--ui-ease`.
+- `--_gap`: Space between items. Default: `--ui-space-4`.
+- `--_items-per-view`: Number of items per view. Set it in a media or container query to change it with the width. Default: `1`.
+- `--_marker-bg-color`: Fill of the other markers. Default: `transparent`.
+- `--_marker-border-color`: Ring of the other markers. Default: `--ui-text`.
+- `--_marker-gap`: Space between markers. Default: `0px`.
+- `--_marker-group-offset`: Distance from the items to the markers in either orientation: the `margin-block-start` of `::scroll-marker-group`, and in `.ui-vertical` the room at the inline end of the items and the group's `inset-inline-start`. Default: `--ui-space-4`.
+- `--_marker-label`: Accessible name of each marker, CSS strings with `counter(ui-carousel-item)` where the item number goes. `markerLabel` sets it. Default: `"Slide " counter(ui-carousel-item)`.
+- `--_marker-selected-bg-color`: Fill and ring of the current marker. Default: `--ui-selected-strong`.
+- `--_marker-selected-padding`: Inset of the current marker's dot, smaller than the `--ui-space-2` of the other markers, so the current dot is larger. Default: `--ui-space-1`.
+- `--_marker-size`: Size of the markers, at least `--ui-target-min-size`, so they stay pointer targets in a theme with a smaller spacing scale. The dot sits inside, inset by `--ui-space-2`. Default: `max(var(--ui-target-min-size), var(--ui-space-6))`.
+- `--_media-aspect-ratio`: Aspect ratio of `img`, `video` and `iframe` in items. Default: `16 / 9`.
+- `--_media-fit`: How `img`, `video` and `iframe` in items fill their aspect ratio: `cover` crops them, `contain` shows them whole, like photos of mixed orientation in a viewer. Default: `cover`.
+- `--_media-radius`: Corner radius of `img`, `video` and `iframe` in items. Default: `--ui-carousel-media-radius`, then `--ui-radius`.
+- `--_motion`: Motion multiplier for the button and marker transitions. `0` turns them off. Default: `--ui-motion`.
+- `--_padding-block`: Block padding of `.ui-vertical`, showing the neighboring items. Set by `.ui-peek`. Default: `0px`.
+- `--_padding-inline`: The inline padding, showing the neighboring items. Set by `.ui-peek`. Default: `0px`.
+- `--_shadow-room`: Room around the items for their box shadows, so the scroll container doesn't clip them: padding that a negative margin cancels, so the layout stays the same. On the scroll axis it is capped by `--_block-room` and `--_inline-room`. Default: `--ui-space-4`.
+- `--_snap-align`: Snap alignment of items. `.ui-align-center` sets `center`. Default: `start`.
 
 Outputs: `--_block-room`, `--_button-border-color`, `--_button-disabled-border-color`, `--_button-end-flip`, `--_button-flip`, `--_button-scale`, `--_button-start-flip`, `--_duration`, `--_inline-room`, `--_item-size` and `--_scale-duration`.
 
 ## Theme tokens
 
-The stylesheets read `--ui-border-width`, `--ui-button-size-small`, `--ui-control-border-color-filled`, `--ui-duration`, `--ui-duration-fast`, `--ui-ease`, `--ui-focus-ring-color`, `--ui-focus-ring-offset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-icon-next`, `--ui-motion`, `--ui-radius`, `--ui-radius-round`, `--ui-selected-strong`, `--ui-shadow-overlay`, `--ui-space-1`, `--ui-space-2`, `--ui-space-3`, `--ui-space-5`, `--ui-space-8`, `--ui-surface-inverse`, `--ui-target-min-size` and `--ui-text`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-border-width`, `--ui-button-size-small`, `--ui-carousel-button-icon-size`, `--ui-carousel-button-radius`, `--ui-carousel-button-size`, `--ui-carousel-media-radius`, `--ui-control-border-color-filled`, `--ui-duration`, `--ui-duration-fast`, `--ui-ease`, `--ui-focus-ring-color`, `--ui-focus-ring-offset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-icon-next`, `--ui-motion`, `--ui-radius`, `--ui-radius-round`, `--ui-selected-strong`, `--ui-shadow-overlay`, `--ui-space-1`, `--ui-space-12`, `--ui-space-2`, `--ui-space-4`, `--ui-space-6`, `--ui-surface-inverse`, `--ui-target-min-size` and `--ui-text`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 
@@ -168,6 +189,41 @@ const places = [
     </Card>
   </li>)}
 </Carousel>
+```
+
+## Nunjucks
+
+`{% from "opui/index.njk" import Carousel %}`
+
+### Example: Basics
+
+```njk
+{% from "opui/index.njk" import Card, CardHeader, Carousel %}
+{% set places = [
+  { description: "Temples, gardens and quiet lanes.", title: "Kyoto" },
+  { description: "Ceviche by the Pacific.", title: "Lima" },
+  { description: "Tiles, trams and custard tarts.", title: "Lisbon" },
+  { description: "Fjords, saunas and modern architecture.", title: "Oslo" },
+  { description: "Medina markets and Mediterranean light.", title: "Tunis" }
+] %}
+
+{% call Carousel({
+  "aria-label": "Destinations",
+  buttons: "outside",
+  markers: true
+}) %}
+  {% for place in places -%}
+    <li>
+      {% call Card({ variant: "tonal" }) %}
+        {% call CardHeader() %}
+          <p>Destination</p>
+          <h3>{{ place.title }}</h3>
+          <p>{{ place.description }}</p>
+        {% endcall %}
+      {% endcall %}
+    </li>
+  {%- endfor %}
+{% endcall %}
 ```
 
 ## React

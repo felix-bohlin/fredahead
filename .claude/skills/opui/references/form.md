@@ -3,13 +3,13 @@
 Classes that space and group form fields, with fieldsets and field groups.
 
 - CSS: `opui-css/css/components/form.css`.
-- Full docs with every example: [HTML](https://opui.dev/html/components/form.md), [Astro](https://opui.dev/astro/components/form.md), [React](https://opui.dev/react/components/form.md), [Solid](https://opui.dev/solid/components/form.md), [Svelte](https://opui.dev/svelte/components/form.md), [Vue](https://opui.dev/vue/components/form.md).
+- Full docs with every example: [HTML](https://opui.dev/html/components/form.md), [Astro](https://opui.dev/astro/components/form.md), [Nunjucks](https://opui.dev/nunjucks/components/form.md), [React](https://opui.dev/react/components/form.md), [Solid](https://opui.dev/solid/components/form.md), [Svelte](https://opui.dev/svelte/components/form.md), [Vue](https://opui.dev/vue/components/form.md).
 
 ## Form
 
 ### Parts
 
-- `.ui-form` (root): Container element. Spaces its fieldsets and fields.
+- `.ui-form` (root): Container element. Spaces its fieldsets and field groups.
 
 ### Props and modifiers
 
@@ -17,7 +17,12 @@ Classes that space and group form fields, with fieldsets and field groups.
 
 ### Slots
 
-- `default`: The fieldsets and fields.
+- `default`: The fieldsets and field groups.
+
+### Notes
+
+- HTML: Put the fields in a `.ui-field-group`, which stacks them `--ui-field-group-gap` apart, or a `.ui-fieldset`. The form spaces those groups `--ui-space-12` apart, and fields straight in it just as far.
+- Astro, Nunjucks, React, Solid, Svelte and Vue: Put the fields in a `FieldGroup`, which stacks them `--ui-field-group-gap` apart, or a `Fieldset`. The form spaces those groups `--ui-space-12` apart, and fields straight in it just as far.
 
 ## Fieldset
 
@@ -71,7 +76,6 @@ Classes that space and group form fields, with fieldsets and field groups.
 
 ### Props and modifiers
 
-- `name`: `string`. Sets `name` on the OPUI fields inside that don't set their own. A text field's input is your own, so name it there.
 - `orientation`: `"auto"` (default), `"horizontal"` (`.ui-horizontal`), `"vertical"` (`.ui-vertical`). The orientation of the fields. With `auto`, fields stack and a group with only buttons lines up in a row.
 
 ### Slots
@@ -80,19 +84,25 @@ Classes that space and group form fields, with fieldsets and field groups.
 
 ### Notes
 
-- HTML: To label the group, wrap it in a `.ui-fieldset` with a `<legend>`.
+- HTML: To label the group, wrap it in a `.ui-fieldset` with a `<legend>`. In a horizontal group, a button lines up with the bottom of the fields, which is a field's end text when it has one.
+- Astro, Nunjucks, React, Solid, Svelte and Vue: In a horizontal group, a button lines up with the bottom of the fields, which is a field's end text when it has one.
 
-## Component properties
+## Accessibility
+
+- A fieldset is a group named by its legend.
+- Point `aria-describedby` on the fieldset at the description.
+
+## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.
 
 ### form.css
 
-- `--_field-min-inline-size`: Width a field in a horizontal `.ui-field-group` wraps at. Fields grow from it to share the row.
+- `--_field-min-inline-size`: Width a field in a horizontal `.ui-field-group` wraps at. Fields grow from it to share the row. Default: `11rem`.
 
 ## Theme tokens
 
-The stylesheets read `--ui-disabled-opacity`, `--ui-field-helper-font-size`, `--ui-field-helper-line-height`, `--ui-field-helper-text-color`, `--ui-field-label-font-weight`, `--ui-field-label-text-color`, `--ui-field-required-text-color`, `--ui-font-size-small`, `--ui-invalid-text`, `--ui-line-height-control`, `--ui-space-1`, `--ui-space-2`, `--ui-space-3`, `--ui-space-4`, `--ui-space-5`, `--ui-space-8` and `--ui-text`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-field-group-gap`, `--ui-field-helper-font-size`, `--ui-field-helper-invalid-font-weight`, `--ui-field-helper-line-height`, `--ui-field-helper-text-color`, `--ui-field-label-font-weight`, `--ui-field-label-line-height`, `--ui-field-label-text-color`, `--ui-field-required-text-color`, `--ui-fieldset-legend-gap`, `--ui-font-size-body`, `--ui-font-size-small`, `--ui-invalid-text`, `--ui-line-height-compact`, `--ui-space-1`, `--ui-space-12`, `--ui-space-2`, `--ui-space-4`, `--ui-space-5`, `--ui-space-6`, `--ui-state-disabled-opacity` and `--ui-text`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 
@@ -166,11 +176,47 @@ import {
 </Form>
 ```
 
+## Nunjucks
+
+`{% from "opui/index.njk" import FieldDescription, FieldGroup, FieldLegend, Fieldset, Form %}`
+
+### Example: Basics
+
+```njk
+{% from "opui/index.njk" import
+  Button,
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLegend,
+  Fieldset,
+  Form
+%}
+
+{% call Form() %}
+  {% call Fieldset({ "aria-describedby": "form-basics-1-description" }) %}
+    {% call FieldLegend() %}Contact{% endcall %}
+    {% call FieldDescription({ id: "form-basics-1-description" }) %}How can we reach you?{% endcall %}
+    {% call FieldGroup() %}
+      {% call Field({ for: "form-basics-2", label: "Name" }) %}
+        <input autocomplete="name" id="form-basics-2" />
+      {% endcall %}
+      {% call Field({ for: "form-basics-3", label: "Email" }) %}
+        <input autocomplete="email" id="form-basics-3" type="email" />
+      {% endcall %}
+    {% endcall %}
+  {% endcall %}
+  {% call FieldGroup() %}
+    {% call Button({ type: "submit", variant: "filled" }) %}Send{% endcall %}
+  {% endcall %}
+{% endcall %}
+```
+
 ## React
 
 `import { FieldDescription, FieldGroup, FieldLegend, Fieldset, Form } from "opui-css/react"`
 
-- Client components (`"use client"`): `Fieldset`, `FieldLegend` and `FieldGroup`.
+- Client components (`"use client"`): `Fieldset` and `FieldLegend`.
 
 ### Example: Basics
 

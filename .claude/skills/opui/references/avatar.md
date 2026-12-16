@@ -3,7 +3,7 @@
 An image, initials or icon that stands for a person or an entity.
 
 - CSS: `opui-css/css/components/avatar.css`.
-- Full docs with every example: [HTML](https://opui.dev/html/components/avatar.md), [Astro](https://opui.dev/astro/components/avatar.md), [React](https://opui.dev/react/components/avatar.md), [Solid](https://opui.dev/solid/components/avatar.md), [Svelte](https://opui.dev/svelte/components/avatar.md), [Vue](https://opui.dev/vue/components/avatar.md).
+- Full docs with every example: [HTML](https://opui.dev/html/components/avatar.md), [Astro](https://opui.dev/astro/components/avatar.md), [Nunjucks](https://opui.dev/nunjucks/components/avatar.md), [React](https://opui.dev/react/components/avatar.md), [Solid](https://opui.dev/solid/components/avatar.md), [Svelte](https://opui.dev/svelte/components/avatar.md), [Vue](https://opui.dev/vue/components/avatar.md).
 
 ## Avatar
 
@@ -14,10 +14,12 @@ An image, initials or icon that stands for a person or an entity.
 
 ### Props and modifiers
 
-- `aria-label`: `string`. The accessible name of a link or button avatar, instead of `label`. The Astro, React, Solid and Svelte types require one of `label`, `aria-label` and `aria-labelledby` on a link or button. In Vue it passes through as an attribute.
+- `aria-label`: `string`. The accessible name of a link or button avatar, instead of `label`. A link or button needs one of `label`, `aria-label` and `aria-labelledby`.
 - `aria-labelledby`: `string`. The id of the element that names a link or button avatar, instead of `label`.
-- `as` (Astro and Svelte): `"a" | "button" | "div"`, default `"div"`. The element to render. Defaults to `"a"` with `href`.
-- `as` (React, Solid and Vue): `"a" | "button" | "div" | ComponentType<any>`, default `"div"`. The element to render, or the link component of your router with `href`, such as Next's `Link`, Solid Router's `A` or Nuxt's `NuxtLink`, which gets the `href`. Defaults to `"a"` with `href`. With `disabled`, it renders a plain `<a>` with `role="link"` and `aria-disabled="true"` instead.
+- `as` (Astro, Nunjucks and Svelte): `"a" | "button" | "div"`, default `"div"`. The element to render. Defaults to `"a"` with `href`.
+- `as` (React): `"a" | "button" | "div" | ComponentType<any>`, default `"div"`. The element to render, or the link component of your router with `href`, such as Next's `Link`, which gets the `href`. Its own props, like `prefetch` and `scroll` of Next's `Link`, are typed. Defaults to `"a"` with `href`. With `disabled`, it renders a plain `<a>` with `role="link"` and `aria-disabled="true"` instead.
+- `as` (Solid): `"a" | "button" | "div" | Component<any>`, default `"div"`. The element to render, or the link component of your router with `href`, such as Solid Router's `A`, which gets the `href`. Its own props, like `activeClass` and `end` of Solid Router's `A`, are typed. Defaults to `"a"` with `href`. With `disabled`, it renders a plain `<a>` with `role="link"` and `aria-disabled="true"` instead.
+- `as` (Vue): `"a" | "button" | "div" | Component`, default `"div"`. The element to render, or the link component of your router with `href`, such as Nuxt's `NuxtLink`, which gets the `href`. Defaults to `"a"` with `href`. With `disabled`, it renders a plain `<a>` with `role="link"` and `aria-disabled="true"` instead.
 - `disabled`: `boolean`. Disables a button avatar. A link avatar drops its `href` and gets `role="link"` and `aria-disabled="true"` instead.
 - `href`: `string`. The link to use. Renders an `<a>`.
 - `label`: `string`. The name of the person or thing: the `alt` of the image, or visually hidden text next to the letters or icon. Leave it out when the name is shown next to the avatar, which then is decorative. A link or button avatar needs it.
@@ -29,7 +31,7 @@ An image, initials or icon that stands for a person or an entity.
 
 ### Slots
 
-- `default`: Letters or an icon, when there's no image. They are hidden from assistive technology: `label` names the avatar.
+- `default`: Letters or an icon, when there's no image. They are hidden from assistive technology: `label` names the avatar. In Chromium, letters too wide for the avatar shrink to fit.
 
 ## AvatarGroup
 
@@ -39,7 +41,8 @@ An image, initials or icon that stands for a person or an entity.
 
 ### Props and modifiers
 
-- `aria-label`: `string`, `[aria-label]`. The accessible name of the group. The Astro, React, Solid and Svelte types require it, or `aria-labelledby`. In Vue it passes through as an attribute.
+- `aria-label` (HTML, Nunjucks and Vue): `string`, `[aria-label]`. The accessible name of the group. Give it one, or `aria-labelledby`.
+- `aria-label` (Astro, React, Solid and Svelte): `string`. The accessible name of the group. The types require it, or `aria-labelledby`.
 - `aria-labelledby`: `string`. The id of the element that names the group, instead of `aria-label`.
 - `role`: `string`, default `"group"`. The `role` of the root. A passed role replaces `group`.
 
@@ -51,27 +54,35 @@ An image, initials or icon that stands for a person or an entity.
 
 - HTML: The root needs `role="group"` and an `aria-label`.
 
-## Component properties
+## Accessibility
+
+- HTML: Give an image the name as `alt`. Hide initials and icons with `aria-hidden="true"` and put the name after them in a `.ui-sr-only` element.
+- Astro, Nunjucks, React, Solid, Svelte and Vue: `label` is the avatar's name: the `alt` of an image, or visually hidden text after initials or an icon, which are hidden from assistive technology.
+- HTML: Next to the visible name, leave the name out and give an image `alt=""`: the avatar is decorative.
+- Astro, Nunjucks, React, Solid, Svelte and Vue: Next to the visible name, leave `label` out: the avatar is decorative.
+- A link or button avatar needs a name. Initials stand in for a photo, so the name is the person's, not the letters.
+
+## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.
 
 ### avatar.css
 
-- `--_bg-color`: The background. Defaults to `--ui-primary`. An avatar with an `img` is always transparent.
-- `--_font-size`: The font size of initials. Set by the size classes.
-- `--_icon-size`: The maximum width of an `svg`. Set by `.ui-x-small` and `.ui-small`.
-- `--_margin`: How much avatars in a `.ui-avatar-group` overlap. Set on the group.
-- `--_outline-color`: The ring around each avatar in a `.ui-avatar-group`. Defaults to `--ui-surface`. Set on the group.
-- `--_outline-width`: Width of the ring around each avatar in a `.ui-avatar-group`. Set on the group.
-- `--_outlined-border-color`: The border of `.ui-outlined`. Defaults to `--ui-border-color`.
-- `--_size`: The width and height. Defaults to `--ui-control-size`, set by the size classes.
-- `--_text-color`: The text and icon color. Defaults to `--ui-on-primary`.
-- `--_tonal-bg-color`: The background of `.ui-tonal`. Defaults to `--ui-primary-tonal`, or the palette tint.
-- `--_tonal-text-color`: The text and icon color of `.ui-tonal`. Defaults to `--ui-on-primary-tonal`, or the palette text on the tint.
+- `--_bg-color`: The background. An avatar with an `img` is always transparent. Default: `--ui-avatar-bg-color`, then `--ui-primary`.
+- `--_font-size`: The font size of initials. Set by the size classes. Default: `--ui-avatar-font-size`, then `--ui-font-size-body`.
+- `--_icon-size`: The maximum width of an `svg`. Set by `.ui-x-small` and `.ui-small`. Default: `--ui-icon-size-large`.
+- `--_margin`: How much avatars in a `.ui-avatar-group` overlap. Set on the group. Default: `--ui-space-2`.
+- `--_outline-color`: The ring around each avatar in a `.ui-avatar-group`. Set on the group. Default: `--ui-avatar-border-color`, then `--ui-surface`.
+- `--_outline-width`: Width of the ring around each avatar in a `.ui-avatar-group`. Set on the group. Default: `--ui-border-width-large`.
+- `--_outlined-border-color`: The border of `.ui-outlined`. Default: `--ui-border-color`.
+- `--_size`: The width and height. Set by the size classes, which read `--ui-avatar-size-small` and `--ui-avatar-size-large` first. Default: `--ui-avatar-size`, then `--ui-control-size`.
+- `--_text-color`: The text and icon color. Default: `--ui-avatar-text-color`, then `--ui-on-primary`.
+- `--_tonal-bg-color`: The background of `.ui-tonal`. Default: `--ui-primary-tonal`, then `--ui-palette-tonal`.
+- `--_tonal-text-color`: The text and icon color of `.ui-tonal`. Default: `--ui-on-primary-tonal`, then `--ui-palette-on-tonal`.
 
 ## Theme tokens
 
-The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-border-width-large`, `--ui-control-size`, `--ui-control-size-large`, `--ui-control-size-small`, `--ui-control-size-x-small`, `--ui-disabled-opacity`, `--ui-font-size-caption`, `--ui-font-size-large`, `--ui-font-size-small`, `--ui-icon-size`, `--ui-icon-size-large`, `--ui-icon-size-small`, `--ui-on-primary`, `--ui-on-primary-tonal`, `--ui-palette-on-tint`, `--ui-palette-tint`, `--ui-primary`, `--ui-primary-tonal`, `--ui-radius-round`, `--ui-radius-small`, `--ui-space-2`, `--ui-surface` and `--ui-text-strong`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-avatar-bg-color`, `--ui-avatar-border-color`, `--ui-avatar-font-size`, `--ui-avatar-font-size-large`, `--ui-avatar-font-size-small`, `--ui-avatar-font-size-x-small`, `--ui-avatar-size`, `--ui-avatar-size-large`, `--ui-avatar-size-small`, `--ui-avatar-size-x-small`, `--ui-avatar-text-color`, `--ui-border-color`, `--ui-border-width`, `--ui-border-width-large`, `--ui-control-size`, `--ui-control-size-large`, `--ui-control-size-small`, `--ui-control-size-x-small`, `--ui-font-size-body`, `--ui-font-size-caption`, `--ui-font-size-large`, `--ui-font-size-small`, `--ui-icon-size`, `--ui-icon-size-large`, `--ui-icon-size-small`, `--ui-on-primary`, `--ui-on-primary-tonal`, `--ui-palette-on-tonal`, `--ui-palette-tonal`, `--ui-primary`, `--ui-primary-tonal`, `--ui-radius-round`, `--ui-radius-small`, `--ui-space-2`, `--ui-state-disabled-opacity`, `--ui-surface` and `--ui-text-strong`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 
@@ -79,15 +90,15 @@ The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-border-widt
 
 ```html
 <div class="ui-avatar">
-  <img src="/photos/lou-headstock.png" alt="Lou Headstock" />
+  <img src="/photos/kinga-headstock.png" alt="Kinga Headstock" />
 </div>
 
 <div class="ui-avatar">
-  <img src="/photos/holly-humbucker.png" alt="Holly Humbucker" />
+  <img src="/photos/scott-humbucker.png" alt="Scott Humbucker" />
 </div>
 
 <div class="ui-avatar">
-  <img src="/photos/percy-groove.png" alt="Percy Groove" />
+  <img src="/photos/adam-groove.png" alt="Adam Groove" />
 </div>
 ```
 
@@ -102,11 +113,27 @@ The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-border-widt
 import { Avatar } from "opui-css/astro"
 ---
 
-<Avatar label="Lou Headstock" src="/photos/lou-headstock.png" />
+<Avatar label="Kinga Headstock" src="/photos/kinga-headstock.png" />
 
-<Avatar label="Holly Humbucker" src="/photos/holly-humbucker.png" />
+<Avatar label="Scott Humbucker" src="/photos/scott-humbucker.png" />
 
-<Avatar label="Percy Groove" src="/photos/percy-groove.png" />
+<Avatar label="Adam Groove" src="/photos/adam-groove.png" />
+```
+
+## Nunjucks
+
+`{% from "opui/index.njk" import Avatar, AvatarGroup %}`
+
+### Example: Image
+
+```njk
+{% from "opui/index.njk" import Avatar %}
+
+{{ Avatar({ label: "Kinga Headstock", src: "/photos/kinga-headstock.png" }) }}
+
+{{ Avatar({ label: "Scott Humbucker", src: "/photos/scott-humbucker.png" }) }}
+
+{{ Avatar({ label: "Adam Groove", src: "/photos/adam-groove.png" }) }}
 ```
 
 ## React
@@ -121,11 +148,11 @@ import { Avatar } from "opui-css/react"
 export default function Image() {
   return (
     <>
-      <Avatar label="Lou Headstock" src="/photos/lou-headstock.png" />
+      <Avatar label="Kinga Headstock" src="/photos/kinga-headstock.png" />
 
-      <Avatar label="Holly Humbucker" src="/photos/holly-humbucker.png" />
+      <Avatar label="Scott Humbucker" src="/photos/scott-humbucker.png" />
 
-      <Avatar label="Percy Groove" src="/photos/percy-groove.png" />
+      <Avatar label="Adam Groove" src="/photos/adam-groove.png" />
     </>
   )
 }
@@ -144,11 +171,11 @@ import { Avatar } from "opui-css/solid"
 export default function Image() {
   return (
     <>
-      <Avatar label="Lou Headstock" src="/photos/lou-headstock.png" />
+      <Avatar label="Kinga Headstock" src="/photos/kinga-headstock.png" />
 
-      <Avatar label="Holly Humbucker" src="/photos/holly-humbucker.png" />
+      <Avatar label="Scott Humbucker" src="/photos/scott-humbucker.png" />
 
-      <Avatar label="Percy Groove" src="/photos/percy-groove.png" />
+      <Avatar label="Adam Groove" src="/photos/adam-groove.png" />
     </>
   )
 }
@@ -165,11 +192,11 @@ export default function Image() {
   import { Avatar } from "opui-css/svelte"
 </script>
 
-<Avatar label="Lou Headstock" src="/photos/lou-headstock.png" />
+<Avatar label="Kinga Headstock" src="/photos/kinga-headstock.png" />
 
-<Avatar label="Holly Humbucker" src="/photos/holly-humbucker.png" />
+<Avatar label="Scott Humbucker" src="/photos/scott-humbucker.png" />
 
-<Avatar label="Percy Groove" src="/photos/percy-groove.png" />
+<Avatar label="Adam Groove" src="/photos/adam-groove.png" />
 ```
 
 ## Vue
@@ -184,10 +211,10 @@ import { Avatar } from "opui-css/vue"
 </script>
 
 <template>
-  <Avatar label="Lou Headstock" src="/photos/lou-headstock.png" />
+  <Avatar label="Kinga Headstock" src="/photos/kinga-headstock.png" />
 
-  <Avatar label="Holly Humbucker" src="/photos/holly-humbucker.png" />
+  <Avatar label="Scott Humbucker" src="/photos/scott-humbucker.png" />
 
-  <Avatar label="Percy Groove" src="/photos/percy-groove.png" />
+  <Avatar label="Adam Groove" src="/photos/adam-groove.png" />
 </template>
 ```

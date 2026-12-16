@@ -3,7 +3,7 @@
 A list of steps that shows where someone is in a flow, like a checkout.
 
 - CSS: `opui-css/css/components/stepper.css`.
-- Full docs with every example: [HTML](https://opui.dev/html/components/stepper.md), [Astro](https://opui.dev/astro/components/stepper.md), [React](https://opui.dev/react/components/stepper.md), [Solid](https://opui.dev/solid/components/stepper.md), [Svelte](https://opui.dev/svelte/components/stepper.md), [Vue](https://opui.dev/vue/components/stepper.md).
+- Full docs with every example: [HTML](https://opui.dev/html/components/stepper.md), [Astro](https://opui.dev/astro/components/stepper.md), [Nunjucks](https://opui.dev/nunjucks/components/stepper.md), [React](https://opui.dev/react/components/stepper.md), [Solid](https://opui.dev/solid/components/stepper.md), [Svelte](https://opui.dev/svelte/components/stepper.md), [Vue](https://opui.dev/vue/components/stepper.md).
 
 ## Stepper
 
@@ -19,7 +19,7 @@ A list of steps that shows where someone is in a flow, like a checkout.
 - `completeLabel`: `string`, default `", completed"`. Screen reader text after the label of a complete step in `items`.
 - `current`: `number`. The index of the current step in `items`, from 0. The steps before it are complete.
 - `errorLabel`: `string`, default `", error"`. Screen reader text after the label of a step with an error in `items`.
-- `items`: `StepperItemProps[]`. The steps, as `{ completeLabel, current, description, errorLabel, href, label, state }` objects. A step's own `state` wins over the `complete` the stepper and `current` give it.
+- `items`: `StepperItemProps[]`. The steps, as `{ as, completeLabel, current, description, errorLabel, href, label, state }` objects. A step's own `state` wins over the `complete` the stepper and `current` give it.
 - `orientation`: `"auto"` (default), `"horizontal"` (`.ui-horizontal`), `"vertical"` (`.ui-vertical`). The orientation of the element. `auto` stacks the steps below `32rem`.
 - `size`: `"medium"` (default), `"small"` (`.ui-small`). The size of the element.
 
@@ -42,6 +42,9 @@ A list of steps that shows where someone is in a flow, like a checkout.
 
 ### Props and modifiers
 
+- `as` (React): `ComponentType<any>`. The link component of your router for the link of a step with `href`, such as Next's `Link`, which gets the `href`. Its own props, like `prefetch` and `scroll` of Next's `Link`, are typed. Without it the link is an `<a>`.
+- `as` (Solid): `Component<any>`. The link component of your router for the link of a step with `href`, such as Solid Router's `A`, which gets the `href`. Its own props, like `activeClass` and `end` of Solid Router's `A`, are typed. Without it the link is an `<a>`.
+- `as` (Vue): `Component`. The link component of your router for the link of a step with `href`, such as Nuxt's `NuxtLink`, which gets the `href`. Without it the link is an `<a>`.
 - `completeLabel`: `string`, default `", completed"`. Screen reader text after the label of a complete step.
 - `current`: `boolean`, `[aria-current="step"]`. Marks the current step. The steps before it show as complete, with or without `.ui-state-complete`.
 - `description`: `string`. A short line under the label.
@@ -54,30 +57,35 @@ A list of steps that shows where someone is in a flow, like a checkout.
 
 - HTML: Write the screen reader state yourself: `<span class="ui-sr-only">, completed</span>` after the label of a complete step, `, error` after one with an error.
 
-## Component properties
+## Accessibility
+
+- Name the list with `aria-label`.
+- Hide a custom check with `aria-hidden="true"`.
+
+## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.
 
 ### stepper.css
 
-- `--_accent`: Fill of a complete marker, border of the current one and color of the line after a complete step. Defaults to `--ui-selected-strong`.
-- `--_description-text-color`: Color of the description. Defaults to `--ui-text-subtle`.
-- `--_ease`: Easing of the marker and line transitions. Defaults to `--ui-ease`.
-- `--_gap`: Space between the steps and between a marker and its label.
-- `--_icon-size`: Size of the check, the exclamation mark and a `.ui-icon-complete`. 60% of `--_marker-size`.
-- `--_line-border-width`: Width of the line to the next step. Defaults to `--ui-border-width-large`.
-- `--_marker-border-width`: Width of the marker border. Defaults to `--ui-border-width-large`.
-- `--_marker-complete-image`: The check cut out of a complete marker, as an image used as a mask. Defaults to `--ui-icon-check`.
-- `--_marker-error-image`: The exclamation mark cut out of the marker of a step with an error, as an image used as a mask.
-- `--_marker-size`: Size of the marker. Defaults to `--ui-space-6`, `--ui-space-5` with `.ui-small`.
-- `--_motion`: Motion multiplier for the marker and line transitions.
-- `--_on-accent`: Color of a `.ui-icon-complete` on the `--_accent` fill. Defaults to `--ui-on-selected-strong`.
+- `--_accent`: Fill of a complete marker, border of the current one and color of the line after a complete step. Default: `--ui-selected-strong`.
+- `--_description-text-color`: Color of the description. Default: `--ui-text-subtle`.
+- `--_ease`: Easing of the marker and line transitions. Default: `--ui-ease`.
+- `--_gap`: Space between the steps and between a marker and its label. Default: `--ui-space-2`.
+- `--_icon-size`: Size of the check, the exclamation mark and a `.ui-icon-complete`. Default: `calc(var(--_marker-size) * 0.6)`.
+- `--_line-border-width`: Width of the line to the next step. Default: `--ui-border-width-large`.
+- `--_marker-border-width`: Width of the marker border. Default: `--ui-border-width-large`.
+- `--_marker-complete-image`: The check cut out of a complete marker, as an image used as a mask. Default: `--ui-icon-check`.
+- `--_marker-error-image`: The exclamation mark cut out of the marker of a step with an error, as an image used as a mask. Default: `--ui-icon-invalid`.
+- `--_marker-size`: Size of the marker. `--ui-space-6` with `.ui-small`. Default: `--ui-space-7`.
+- `--_motion`: Motion multiplier for the marker and line transitions. Default: `--ui-motion`.
+- `--_on-accent`: Color of a `.ui-icon-complete` on the `--_accent` fill. Default: `--ui-on-selected-strong`.
 
 Outputs: `--_duration`, `--_label-text-color`, `--_line-border-color`, `--_marker-bg-color`, `--_marker-border-color`, `--_marker-image`, `--_marker-text-color` and `--_orientation`.
 
 ## Theme tokens
 
-The stylesheets read `--ui-border-color`, `--ui-border-width-large`, `--ui-duration`, `--ui-ease`, `--ui-field-border-color`, `--ui-font-size-caption`, `--ui-font-size-small`, `--ui-font-weight-normal`, `--ui-font-weight-semibold`, `--ui-icon-check`, `--ui-icon-invalid`, `--ui-invalid`, `--ui-invalid-text`, `--ui-line-height`, `--ui-motion`, `--ui-on-selected-strong`, `--ui-radius-round`, `--ui-selected-strong`, `--ui-space-1`, `--ui-space-2`, `--ui-space-4`, `--ui-space-5`, `--ui-space-6`, `--ui-text`, `--ui-text-subtle` and `--ui-underline-offset`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-border-color`, `--ui-border-width-large`, `--ui-duration`, `--ui-ease`, `--ui-field-border-color`, `--ui-font-size-caption`, `--ui-font-size-small`, `--ui-font-weight-body`, `--ui-font-weight-label`, `--ui-icon-check`, `--ui-icon-invalid`, `--ui-invalid`, `--ui-invalid-text`, `--ui-line-height-compact`, `--ui-motion`, `--ui-on-selected-strong`, `--ui-radius-round`, `--ui-selected-strong`, `--ui-space-1`, `--ui-space-2`, `--ui-space-5`, `--ui-space-6`, `--ui-space-7`, `--ui-stepper-border-color`, `--ui-stepper-current-bg-color`, `--ui-text`, `--ui-text-subtle` and `--ui-underline-offset`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 
@@ -117,6 +125,26 @@ const items = [
 ---
 
 <Stepper aria-label="Checkout steps" current={2} items={items} />
+```
+
+## Nunjucks
+
+`{% from "opui/index.njk" import Stepper, StepperItem %}`
+
+- `StepperItem` named slots: `slots.description`, `slots.iconComplete` and `slots.label`. Pass a string, or markup captured with `{% set %}`.
+
+### Example: Basics
+
+```njk
+{% from "opui/index.njk" import Stepper %}
+{% set items = [
+  { href: "#", label: "Cart" },
+  { href: "#", label: "Shipping" },
+  { href: "#", label: "Payment" },
+  { href: "#", label: "Review" }
+] %}
+
+{{ Stepper({ "aria-label": "Checkout steps", current: 2, items: items }) }}
 ```
 
 ## React

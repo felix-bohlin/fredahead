@@ -6,13 +6,17 @@
     display: grid;
     place-items: center;
     padding-block: calc(
-        var(--ui-space-4, 1rem) + var(--ui-safe-area-inset-block-start, 0px)
+        var(--ui-space-5, 1.25rem) + var(--ui-safe-area-inset-block-start, 0px)
       )
-      calc(var(--ui-space-4, 1rem) + var(--ui-safe-area-inset-block-end, 0px));
+      calc(
+        var(--ui-space-5, 1.25rem) + var(--ui-safe-area-inset-block-end, 0px)
+      );
     padding-inline: calc(
-        var(--ui-space-4, 1rem) + var(--ui-safe-area-inset-inline-start, 0px)
+        var(--ui-space-5, 1.25rem) + var(--ui-safe-area-inset-inline-start, 0px)
       )
-      calc(var(--ui-space-4, 1rem) + var(--ui-safe-area-inset-inline-end, 0px));
+      calc(
+        var(--ui-space-5, 1.25rem) + var(--ui-safe-area-inset-inline-end, 0px)
+      );
   }
 
   .fh-hero {
@@ -20,7 +24,7 @@
   }
 
   .fh-logo {
-    font-family: var(--ui-font-heading);
+    font-family: var(--ui-font-family-heading);
     font-size: var(--ui-font-size-800, 2.5rem);
     letter-spacing: -0.02em;
     margin: 0;
@@ -29,7 +33,7 @@
   .fh-main {
     inline-size: min(100% - 2rem, 48rem);
     margin-inline: auto;
-    padding-block: var(--ui-space-6, 2rem);
+    padding-block: var(--ui-space-7, 1.75rem);
   }
 
   .fh-main-wide {
@@ -62,7 +66,7 @@
     --_bg-color: var(--ui-surface);
     --_border-color: var(--ui-border-color);
     --_border-width: var(--ui-border-width, 2px);
-    --_indicator-size: var(--ui-space-5, 1.25rem);
+    --_indicator-size: var(--ui-space-6, 1.5rem);
   }
 
   /* Copy that depends on the device in hand: a phone (a touch screen) or
@@ -87,7 +91,7 @@
      friend button on its way: no second press. */
   form[data-sending] button[aria-disabled="true"],
   .fh-hovercard button[aria-disabled="true"] {
-    opacity: var(--ui-disabled-opacity, 0.5);
+    opacity: var(--ui-state-disabled-opacity, 0.5);
   }
 
   .fh-error {
@@ -98,7 +102,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--ui-space-4, 1rem);
+    gap: var(--ui-space-5, 1.25rem);
   }
 
   .fh-qr {
@@ -117,7 +121,7 @@
 
   .fh-code {
     display: block;
-    font-family: var(--ui-font-code, ui-monospace, monospace);
+    font-family: var(--ui-font-family-code, ui-monospace, monospace);
     font-size: var(--ui-font-size-700, 2rem);
     font-weight: 700;
     letter-spacing: 0.1em;
@@ -180,7 +184,7 @@
   h1,
   h2,
   h3 {
-    font-family: var(--ui-font-heading);
+    font-family: var(--ui-font-family-heading);
     font-weight: 600;
   }
 
@@ -213,11 +217,9 @@
     padding-block: calc(0.4rem + var(--ui-safe-area-inset-block-start, 0px))
       0.4rem;
     padding-inline: calc(
-        var(--ui-space-3, 0.75rem) + var(--ui-safe-area-inset-inline-start, 0px)
+        var(--ui-space-4, 1rem) + var(--ui-safe-area-inset-inline-start, 0px)
       )
-      calc(
-        var(--ui-space-3, 0.75rem) + var(--ui-safe-area-inset-inline-end, 0px)
-      );
+      calc(var(--ui-space-4, 1rem) + var(--ui-safe-area-inset-inline-end, 0px));
     border-block-end: var(--ui-border-width, 2px) solid var(--ui-border-color);
     background: var(--fh-header);
     color: var(--fh-on-header);
@@ -250,7 +252,7 @@
 
   .fh-brand {
     margin-inline-end: auto;
-    font-family: var(--ui-font-heading);
+    font-family: var(--ui-font-family-heading);
     font-weight: 700;
     font-size: 1.6rem;
     /* Ink on the pink bar, with a white sticker edge. */
@@ -289,24 +291,8 @@
     display: contents;
   }
 
-  /* Hidden until focused: the first Tab on every page. */
-  .fh-skip {
-    background: var(--ui-surface);
-    border: var(--ui-border-width) solid var(--ui-border-color);
-    border-radius: var(--ui-radius);
-    inset-block-start: var(--ui-space-2, 0.5rem);
-    inset-inline-start: var(--ui-space-2, 0.5rem);
-    padding: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
-    position: absolute;
-    translate: 0 -200%;
-    z-index: 10;
-
-    &:focus-visible {
-      translate: none;
-    }
-  }
-
-  /* The skip link's target: focusable, but a whole page needs no ring. */
+  /* The skip link's target: focusable, but a whole page needs no ring
+     (OPUI's normalize.css only spares a main[tabindex="-1"]). */
   #fh-content:focus {
     outline: none;
   }
@@ -325,7 +311,7 @@
       position: sticky;
       inset-block-start: var(--fh-header-size);
       align-self: start;
-      padding: var(--ui-space-3, 0.75rem);
+      padding: var(--ui-space-4, 1rem);
     }
   }
 
@@ -335,7 +321,7 @@
 
   .fh-shell-main > .fh-page {
     min-block-size: auto;
-    padding-block: var(--ui-space-6, 2rem);
+    padding-block: var(--ui-space-7, 1.75rem);
   }
 
   /* ─── Seeding banner (until the birthday person claims their account) ─── */
@@ -344,7 +330,7 @@
     display: grid;
     gap: 0.15rem;
     font-size: var(--ui-font-size-small, 0.875rem);
-    margin: var(--ui-space-3, 0.75rem) var(--ui-space-4, 1rem) 0;
+    margin: var(--ui-space-4, 1rem) var(--ui-space-5, 1.25rem) 0;
     padding: 0.55rem 0.9rem;
     border: var(--ui-border-width, 2px) solid var(--ui-border-color);
     border-radius: var(--ui-radius);
@@ -365,12 +351,12 @@
   .fh-seeding-meter {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--ui-space-2, 0.5rem) var(--ui-space-4, 1rem);
+    gap: var(--ui-space-2, 0.5rem) var(--ui-space-5, 1.25rem);
   }
 
   /* One field and a submit: OPUI's .ui-form gap (space-8) is sized for long forms. */
   .fh-composer {
-    gap: var(--ui-space-3, 0.75rem);
+    gap: var(--ui-space-4, 1rem);
   }
 
   .fh-composer > :is(button, .ui-button)[type="submit"] {
@@ -386,8 +372,8 @@
      Options sit further apart than an option's own label and bar. */
   .fh-poll {
     display: grid;
-    gap: var(--ui-space-3, 0.75rem);
-    margin-block: var(--ui-space-3, 0.75rem);
+    gap: var(--ui-space-4, 1rem);
+    margin-block: var(--ui-space-4, 1rem);
   }
 
   .fh-poll p {
@@ -406,7 +392,7 @@
     display: flex;
     flex-wrap: wrap;
     font-size: var(--ui-font-size-small, 0.875rem);
-    gap: var(--ui-space-1, 0.25rem) var(--ui-space-3, 0.75rem);
+    gap: var(--ui-space-1, 0.25rem) var(--ui-space-4, 1rem);
   }
 
   .fh-poll-footer {
@@ -415,7 +401,7 @@
 
   .fh-poll-results {
     display: grid;
-    gap: var(--ui-space-3, 0.75rem);
+    gap: var(--ui-space-4, 1rem);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -449,9 +435,9 @@
   }
 
   .fh-poll-mine {
-    background: var(--ui-primary-tonal, var(--ui-palette-tint));
+    background: var(--ui-primary-tonal, var(--ui-palette-tonal));
     border-radius: var(--ui-radius-round, 999px);
-    color: var(--ui-on-primary-tonal, var(--ui-palette-on-tint));
+    color: var(--ui-on-primary-tonal, var(--ui-palette-on-tonal));
     font-size: var(--ui-font-size-caption, 0.75rem);
     font-weight: 600;
     margin-inline-start: var(--ui-space-1, 0.25rem);
@@ -485,7 +471,7 @@
     /* Positioned, so it paints above the meter's own positioned parts. */
     & > .fh-poll-option {
       min-block-size: 2.75rem;
-      padding: var(--ui-space-1, 0.25rem) var(--ui-space-3, 0.75rem);
+      padding: var(--ui-space-1, 0.25rem) var(--ui-space-4, 1rem);
       position: relative;
     }
 
@@ -532,7 +518,7 @@
     display: flex;
     flex-wrap: wrap;
     font-size: var(--ui-font-size-small, 0.875rem);
-    gap: var(--ui-space-1, 0.25rem) var(--ui-space-3, 0.75rem);
+    gap: var(--ui-space-1, 0.25rem) var(--ui-space-4, 1rem);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -560,7 +546,7 @@
     border-radius: calc(var(--ui-radius) + 2px);
     box-shadow: var(--ui-shadow-surface);
     gap: var(--ui-space-2, 0.5rem);
-    padding: var(--ui-space-3, 0.75rem);
+    padding: var(--ui-space-4, 1rem);
   }
 
   /* A touch bigger than a field: on the field, so the 📷 and 📊 in its end
@@ -651,7 +637,7 @@
 
   /* Feed */
   .fh-home > main {
-    gap: var(--ui-space-3, 0.75rem);
+    gap: var(--ui-space-4, 1rem);
   }
 
   .fh-home > main > h1 {
@@ -692,7 +678,7 @@
   }
 
   .fh-post-wall {
-    font-family: var(--ui-font-body, inherit);
+    font-family: var(--ui-font-family-body, inherit);
     font-weight: normal;
   }
 
@@ -880,11 +866,11 @@
   }
 
   .fh-reactor-group + .fh-reactor-group {
-    margin-block-start: var(--ui-space-3, 0.75rem);
+    margin-block-start: var(--ui-space-4, 1rem);
   }
 
   .fh-reactor-heading {
-    font-family: var(--ui-font-body);
+    font-family: var(--ui-font-family-body);
     font-size: var(--ui-font-size-small, 0.875rem);
     font-weight: 700;
     margin: 0;
@@ -894,13 +880,13 @@
   .fh-comments {
     border-block-start: 1px solid var(--fh-hairline);
     display: grid;
-    gap: var(--ui-space-3, 0.75rem);
-    padding-block-start: var(--ui-space-3, 0.75rem);
+    gap: var(--ui-space-4, 1rem);
+    padding-block-start: var(--ui-space-4, 1rem);
   }
 
   .fh-comment-list {
     display: grid;
-    gap: var(--ui-space-3, 0.75rem);
+    gap: var(--ui-space-4, 1rem);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -990,9 +976,9 @@
 
   /* Unread counts */
   .fh-count {
-    background: var(--ui-critical);
+    background: var(--ui-critical-fill);
     border-radius: var(--ui-radius-round, 999px);
-    color: var(--ui-on-critical, #fff);
+    color: var(--ui-on-fill);
     font-size: var(--ui-font-size-caption, 0.75rem);
     font-weight: 700;
     line-height: 1;
@@ -1038,8 +1024,8 @@
   .fh-notification {
     align-items: center;
     display: flex;
-    gap: var(--ui-space-3, 0.75rem);
-    padding: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
+    gap: var(--ui-space-4, 1rem);
+    padding: var(--ui-space-2, 0.5rem) var(--ui-space-4, 1rem);
   }
 
   .fh-notification[data-unread] {
@@ -1082,10 +1068,7 @@
 
   /* The bell's popover: wide enough for a sentence, never wider than the screen. */
   .fh-notif-menu {
-    --_min-inline-size: min(
-      24rem,
-      calc(100vi - 2 * var(--ui-space-3, 0.75rem))
-    );
+    --_min-inline-size: min(24rem, calc(100vi - 2 * var(--ui-space-4, 1rem)));
     --_max-block-size: min(32rem, 70dvb);
 
     max-inline-size: var(--_min-inline-size);
@@ -1146,11 +1129,11 @@
     /* Wide enough for "Till väggen", "Adda som vän" and 💬 on one row. */
     inline-size: min(20rem, calc(100vi - 1rem));
     margin: 0;
-    padding: var(--ui-space-3, 0.75rem);
+    padding: var(--ui-space-4, 1rem);
     color: var(--ui-text);
-    background-color: var(--ui-surface-elevated);
+    background-color: var(--ui-surface-raised);
     border: var(--ui-border-width, 1px) solid
-      var(--ui-border-color-raised, var(--ui-border-color-on-raised));
+      var(--ui-border-color-raised, var(--ui-border-color));
     border-radius: var(--ui-radius);
     box-shadow: var(--ui-shadow-overlay);
     font-size: var(--ui-font-size-small);
@@ -1216,7 +1199,7 @@
     display: flex;
     align-items: center;
     gap: var(--ui-space-2, 0.5rem);
-    padding: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
+    padding: var(--ui-space-2, 0.5rem) var(--ui-space-4, 1rem);
     background: var(--ui-surface-tonal);
     border-radius: var(--ui-radius);
 
@@ -1280,7 +1263,7 @@
 
   .fh-error-code {
     color: var(--ui-primary);
-    font-family: var(--ui-font-heading);
+    font-family: var(--ui-font-family-heading);
     font-size: var(--ui-font-size-800, 3rem);
     font-weight: 700;
     line-height: 1;
@@ -1329,7 +1312,7 @@
 
     & legend {
       font-size: var(--ui-font-size-small, 0.875rem);
-      font-weight: var(--ui-font-weight-bold, 700);
+      font-weight: var(--ui-font-weight-heading, 700);
       margin-block-end: var(--ui-space-2, 0.5rem);
       padding: 0;
     }
@@ -1340,9 +1323,9 @@
   .fh-profile-actions {
     border-block-start: var(--ui-border-width, 2px) dashed
       var(--ui-border-color);
-    gap: var(--ui-space-3, 0.75rem);
+    gap: var(--ui-space-4, 1rem);
     margin-block-start: var(--ui-space-2, 0.5rem);
-    padding-block-start: var(--ui-space-4, 1rem);
+    padding-block-start: var(--ui-space-5, 1.25rem);
 
     & p {
       margin: 0;
@@ -1407,7 +1390,7 @@
     border-radius: var(--ui-radius);
     display: grid;
     gap: var(--ui-space-2, 0.5rem);
-    padding: var(--ui-space-3, 0.75rem);
+    padding: var(--ui-space-4, 1rem);
   }
 
   /* "Ni är polare 🤝": where the two of you stand. */
@@ -1443,7 +1426,7 @@
     background: var(--ui-surface);
     border-block-start: 1px solid var(--fh-hairline);
     inset-block-end: var(--fh-tabbar-size);
-    padding-block: var(--ui-space-3, 0.75rem);
+    padding-block: var(--ui-space-4, 1rem);
     position: sticky;
     z-index: 1;
   }
@@ -1469,9 +1452,9 @@
 
   /* A small aside in a heading ("Vänner · 3"): body text, not heading type. */
   .fh-heading-note {
-    font-family: var(--ui-font-body);
+    font-family: var(--ui-font-family-body);
     font-size: var(--ui-font-size-body, 1rem);
-    font-weight: var(--ui-font-weight-normal, 400);
+    font-weight: var(--ui-font-weight-body, 400);
     white-space: nowrap;
   }
 
@@ -1479,8 +1462,8 @@
   .fh-profile-theme {
     border-radius: var(--ui-radius);
     color: var(--ui-text);
-    margin-block: var(--ui-space-4, 1rem);
-    padding: var(--ui-space-6, 2rem) var(--ui-space-4, 1rem);
+    margin-block: var(--ui-space-5, 1.25rem);
+    padding: var(--ui-space-7, 1.75rem) var(--ui-space-5, 1.25rem);
   }
 
   /* On a phone the themed profile fills the screen's width: a box inside the
@@ -1490,7 +1473,7 @@
       border-radius: 0;
       inline-size: 100%;
       margin-block: 0;
-      padding: var(--ui-space-4, 1rem) var(--ui-space-3, 0.75rem);
+      padding: var(--ui-space-5, 1.25rem) var(--ui-space-4, 1rem);
     }
   }
 
@@ -1556,7 +1539,7 @@
     @media (width >= 40rem) {
       & .fh-profile-head {
         flex-direction: row;
-        gap: var(--ui-space-4, 1rem);
+        gap: var(--ui-space-5, 1.25rem);
       }
 
       & .ui-avatar.ui-large {
@@ -1637,7 +1620,7 @@
     .fh-profile {
       align-items: start;
       display: grid;
-      gap: var(--ui-space-4, 1rem);
+      gap: var(--ui-space-5, 1.25rem);
       grid-template-columns: 17rem minmax(0, 1fr);
       grid-template-rows: auto auto auto 1fr;
     }
@@ -1720,12 +1703,12 @@
     align-items: center;
     border: var(--ui-border-width, 2px) solid var(--ui-border-color);
     box-shadow: var(--ui-shadow-surface);
-    column-gap: var(--ui-space-3, 0.75rem);
+    column-gap: var(--ui-space-4, 1rem);
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     inset-block-start: calc(var(--fh-header-size) + var(--ui-space-2, 0.5rem));
     margin-block: 0;
-    padding: var(--ui-space-3, 0.75rem);
+    padding: var(--ui-space-4, 1rem);
     position: sticky;
     row-gap: var(--ui-space-1, 0.25rem);
     z-index: 2;
@@ -1872,14 +1855,14 @@
     box-shadow: var(--ui-shadow-control);
     color: #fff;
     display: grid;
-    gap: var(--ui-space-4, 1rem);
-    padding: var(--ui-space-4, 1rem);
+    gap: var(--ui-space-5, 1.25rem);
+    padding: var(--ui-space-5, 1.25rem);
   }
 
   .fh-meme-row {
     align-items: center;
     display: grid;
-    gap: var(--ui-space-3, 0.75rem);
+    gap: var(--ui-space-4, 1rem);
     grid-template-columns: auto 1fr;
   }
 
@@ -2004,7 +1987,7 @@
     display: flex;
     gap: var(--ui-space-2, 0.5rem);
     justify-content: space-between;
-    padding: var(--ui-space-3, 0.75rem) var(--ui-space-3, 0.75rem)
+    padding: var(--ui-space-4, 1rem) var(--ui-space-4, 1rem)
       var(--ui-space-2, 0.5rem);
   }
 
@@ -2014,7 +1997,7 @@
   }
 
   .fh-chat-search {
-    padding: 0 var(--ui-space-3, 0.75rem) var(--ui-space-2, 0.5rem);
+    padding: 0 var(--ui-space-4, 1rem) var(--ui-space-2, 0.5rem);
   }
 
   .fh-chat-search .ui-field {
@@ -2079,7 +2062,7 @@
     font-weight: 700;
     gap: var(--ui-space-2, 0.5rem);
     list-style: none;
-    margin-block: var(--ui-space-3, 0.75rem);
+    margin-block: var(--ui-space-4, 1rem);
 
     &::before,
     &::after {
@@ -2127,7 +2110,7 @@
 
   .fh-chat-note {
     margin: 0;
-    padding: var(--ui-space-3, 0.75rem);
+    padding: var(--ui-space-4, 1rem);
   }
 
   .fh-chat-pane {
@@ -2140,7 +2123,7 @@
   .fh-chat-welcome {
     display: grid;
     flex: 1;
-    padding: var(--ui-space-6, 2rem) var(--ui-space-4, 1rem);
+    padding: var(--ui-space-7, 1.75rem) var(--ui-space-5, 1.25rem);
     place-items: center;
   }
 
@@ -2157,7 +2140,7 @@
     border-block-end: var(--ui-border-width, 2px) solid var(--ui-border-color);
     display: flex;
     gap: var(--ui-space-2, 0.5rem);
-    padding: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
+    padding: var(--ui-space-2, 0.5rem) var(--ui-space-4, 1rem);
 
     /* The details button sits at the far end. */
     & > .ui-button:last-child {
@@ -2194,8 +2177,8 @@
     min-block-size: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: var(--ui-space-3, 0.75rem) var(--ui-space-4, 1rem);
-    scroll-padding-block: var(--ui-space-4, 1rem);
+    padding: var(--ui-space-4, 1rem) var(--ui-space-5, 1.25rem);
+    scroll-padding-block: var(--ui-space-5, 1.25rem);
   }
 
   /*
@@ -2219,11 +2202,11 @@
   .fh-chat-older {
     display: flex;
     justify-content: center;
-    margin-block-end: var(--ui-space-3, 0.75rem);
+    margin-block-end: var(--ui-space-4, 1rem);
   }
 
   .fh-chat-empty {
-    margin-block: var(--ui-space-6, 2rem);
+    margin-block: var(--ui-space-7, 1.75rem);
     text-align: center;
   }
 
@@ -2233,7 +2216,7 @@
   .fh-chat-compose {
     background: var(--ui-surface);
     border-block-start: var(--ui-border-width, 2px) solid var(--ui-border-color);
-    padding: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
+    padding: var(--ui-space-2, 0.5rem) var(--ui-space-4, 1rem);
     padding-block-end: calc(
       var(--ui-space-2, 0.5rem) + var(--ui-safe-area-inset-block-end, 0px)
     );
@@ -2352,7 +2335,7 @@
   .fh-facts {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--ui-space-1, 0.25rem) var(--ui-space-4, 1rem);
+    gap: var(--ui-space-1, 0.25rem) var(--ui-space-5, 1.25rem);
   }
 
   .fh-post-author {
@@ -2481,7 +2464,7 @@
      indicator's inset, which --fh-tabbar-size counts too. */
   #fh-toaster {
     --_inset-block: calc(
-      var(--ui-space-4, 1rem) +
+      var(--ui-space-5, 1.25rem) +
         max(
           0px,
           var(--fh-tabbar-size) - var(--ui-safe-area-inset-block-end, 0px)
@@ -2491,7 +2474,7 @@
 
   /* Room under the content so the tab bar never covers the last thing. */
   .fh-shell-main {
-    padding-block-end: calc(var(--fh-tabbar-size) + var(--ui-space-6, 2rem));
+    padding-block-end: calc(var(--fh-tabbar-size) + var(--ui-space-7, 1.75rem));
   }
 
   .fh-tabbar {
@@ -2601,9 +2584,9 @@
   .fh-du-settings {
     border-block-start: 1px solid var(--fh-hairline);
     display: grid;
-    gap: var(--ui-space-3, 0.75rem);
+    gap: var(--ui-space-4, 1rem);
     margin-block-start: var(--ui-space-2, 0.5rem);
-    padding-block-start: var(--ui-space-3, 0.75rem);
+    padding-block-start: var(--ui-space-4, 1rem);
   }
 
   .fh-du-row {
@@ -2633,7 +2616,7 @@
     & legend {
       float: inline-start;
       font-size: var(--ui-font-size-small, 0.875rem);
-      font-weight: var(--ui-font-weight-bold, 700);
+      font-weight: var(--ui-font-weight-heading, 700);
       padding: 0;
     }
   }
@@ -2647,9 +2630,9 @@
     .fh-home {
       align-items: start;
       display: grid;
-      gap: var(--ui-space-4, 1rem);
+      gap: var(--ui-space-5, 1.25rem);
       grid-template-columns: minmax(0, 1fr) 19rem;
-      padding-inline-end: var(--ui-space-4, 1rem);
+      padding-inline-end: var(--ui-space-5, 1.25rem);
     }
 
     .fh-home-shouts {
@@ -2658,9 +2641,11 @@
       border-radius: var(--ui-radius);
       box-shadow: var(--ui-shadow-surface);
       display: block;
-      inset-block-start: calc(var(--fh-header-size) + var(--ui-space-4, 1rem));
-      margin-block: var(--ui-space-6, 2rem);
-      padding: var(--ui-space-3, 0.75rem);
+      inset-block-start: calc(
+        var(--fh-header-size) + var(--ui-space-5, 1.25rem)
+      );
+      margin-block: var(--ui-space-7, 1.75rem);
+      padding: var(--ui-space-4, 1rem);
       position: sticky;
     }
 
@@ -2682,7 +2667,7 @@
   /* ─── @mention autocomplete (a listbox popover under the field) ─── */
 
   .fh-mention-list {
-    background: var(--ui-surface-elevated);
+    background: var(--ui-surface-raised);
     border: var(--ui-border-width, 2px) solid var(--ui-border-color);
     border-radius: var(--ui-radius);
     box-shadow: var(--ui-shadow-overlay, var(--ui-shadow-control));
@@ -2728,7 +2713,7 @@
   .fh-reveal-stats {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--ui-space-3, 0.75rem);
+    gap: var(--ui-space-4, 1rem);
     justify-content: center;
     list-style: none;
     margin: 0;
@@ -2736,16 +2721,16 @@
   }
 
   .fh-reveal-stats li {
-    background: var(--ui-surface-elevated);
+    background: var(--ui-surface-raised);
     border: var(--ui-border-width, 2px) solid var(--ui-border-color);
     border-radius: var(--ui-radius);
     box-shadow: var(--ui-shadow-control);
-    padding: var(--ui-space-3, 0.75rem) var(--ui-space-4, 1rem);
+    padding: var(--ui-space-4, 1rem) var(--ui-space-5, 1.25rem);
   }
 
   .fh-reveal-stats strong {
     display: block;
-    font-family: var(--ui-font-heading);
+    font-family: var(--ui-font-family-heading);
     font-size: 2rem;
   }
 
@@ -2791,12 +2776,12 @@
     border-radius: var(--ui-radius);
     box-shadow: var(--ui-shadow-control);
     display: flex;
-    gap: var(--ui-space-3, 0.75rem);
-    padding: var(--ui-space-3, 0.75rem) var(--ui-space-4, 1rem);
+    gap: var(--ui-space-4, 1rem);
+    padding: var(--ui-space-4, 1rem) var(--ui-space-5, 1.25rem);
   }
 
   .fh-party-banner {
-    margin: var(--ui-space-3, 0.75rem);
+    margin: var(--ui-space-4, 1rem);
     font-weight: 600;
   }
 
@@ -2814,7 +2799,7 @@
     align-items: center;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--ui-space-3, 0.75rem);
+    gap: var(--ui-space-4, 1rem);
     justify-content: space-between;
   }
 
@@ -2872,7 +2857,7 @@
       display: grid;
       gap: var(--ui-space-2, 0.5rem);
       justify-items: center;
-      padding-block: var(--ui-space-8, 3rem);
+      padding-block: var(--ui-space-12, 3rem);
       text-align: center;
 
       h1 {
@@ -2882,7 +2867,7 @@
 
     .fh-book-post {
       border-block-start: var(--ui-border-width) solid var(--ui-border-color);
-      padding-block: var(--ui-space-4, 1rem);
+      padding-block: var(--ui-space-5, 1.25rem);
     }
 
     .fh-book-meta,
@@ -2894,7 +2879,7 @@
       display: grid;
       gap: var(--ui-space-2, 0.5rem);
       grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-      margin-block: var(--ui-space-3, 0.75rem);
+      margin-block: var(--ui-space-4, 1rem);
 
       img {
         block-size: auto;
@@ -2914,7 +2899,7 @@
     .fh-book-comments {
       font-size: var(--ui-font-size-caption, 0.875rem);
       margin: var(--ui-space-2, 0.5rem) 0 0;
-      padding-inline-start: var(--ui-space-4, 1rem);
+      padding-inline-start: var(--ui-space-5, 1.25rem);
     }
   }
 
@@ -2942,7 +2927,6 @@
     .fh-tabbar,
     .fh-card-tools,
     .fh-print-tools,
-    .fh-skip,
     opui-toaster {
       display: none !important;
     }
@@ -3009,7 +2993,7 @@
     border-radius: var(--ui-button-radius, 999px);
     color: var(--ui-text);
     flex: none;
-    font-family: var(--ui-font-heading);
+    font-family: var(--ui-font-family-heading);
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -3200,7 +3184,7 @@
       align-content: center;
       background: var(--ui-surface-tonal);
       color: var(--ui-text);
-      font-family: var(--ui-font-heading);
+      font-family: var(--ui-font-family-heading);
       font-size: 1.15rem;
       font-weight: 700;
       text-align: center;
@@ -3321,7 +3305,7 @@
   /* The style picker: two cards, each with a tiny picture of its look. */
   .fh-style-choices {
     display: grid;
-    gap: var(--ui-space-3, 0.75rem);
+    gap: var(--ui-space-4, 1rem);
     grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
   }
 
@@ -3416,7 +3400,7 @@
   /* A chat message's sheet: the message, then copy and delete. */
   .fh-message-quote {
     border-inline-start: 4px solid var(--ui-primary);
-    margin: 0 0 var(--ui-space-3, 0.75rem);
+    margin: 0 0 var(--ui-space-4, 1rem);
     max-block-size: 6lh;
     overflow: hidden;
     padding-inline-start: var(--ui-space-2, 0.5rem);
@@ -3455,7 +3439,7 @@
     color: var(--ui-text);
     display: grid;
     gap: var(--ui-space-2, 0.5rem);
-    padding: var(--ui-space-3, 0.75rem);
+    padding: var(--ui-space-4, 1rem);
 
     & h2 {
       font-size: var(--ui-font-size-500, 1.2rem);
@@ -3516,7 +3500,7 @@
 @layer app {
   /* A field and its button: OPUI's form gap is sized for long forms. */
   .fh-tight-form {
-    gap: var(--ui-space-3, 0.75rem);
+    gap: var(--ui-space-4, 1rem);
   }
 
   .fh-invite-passkey {
@@ -3536,7 +3520,7 @@
   /* The landing page's language: small, under the card's one button. */
   .fh-landing-language {
     justify-content: center;
-    padding-block: 0 var(--ui-space-3, 0.75rem);
+    padding-block: 0 var(--ui-space-4, 1rem);
 
     & [aria-pressed="true"] {
       font-weight: 800;
@@ -3550,7 +3534,7 @@
   .fh-members-head {
     align-items: start;
     display: flex;
-    gap: var(--ui-space-3, 0.75rem);
+    gap: var(--ui-space-4, 1rem);
     justify-content: space-between;
   }
 
@@ -3562,7 +3546,7 @@
     box-shadow: var(--ui-shadow-surface);
     display: grid;
     gap: var(--ui-space-2, 0.5rem);
-    padding: var(--ui-space-3, 0.75rem);
+    padding: var(--ui-space-4, 1rem);
 
     & > h2 {
       font-size: var(--ui-font-size-500, 1.125rem);
@@ -3652,7 +3636,7 @@
     border-start-end-radius: var(--ui-radius);
     border-start-start-radius: var(--ui-radius);
     display: grid;
-    font-family: var(--ui-font-heading, inherit);
+    font-family: var(--ui-font-family-heading, inherit);
     font-size: 1.5rem;
     font-weight: 800;
     inline-size: 100%;
@@ -3792,10 +3776,10 @@
   .fh-skeleton-row {
     align-items: center;
     display: grid;
-    gap: var(--ui-space-3, 0.75rem);
+    gap: var(--ui-space-4, 1rem);
     grid-template-columns: 2rem minmax(0, 1fr);
     list-style: none;
-    padding: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
+    padding: var(--ui-space-2, 0.5rem) var(--ui-space-4, 1rem);
   }
 
   .fh-skeleton-face {

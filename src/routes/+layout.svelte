@@ -60,4 +60,4 @@
 
 <!-- One stack for every confirmation toast (see src/lib/client/toast.ts). -->
 <!-- At the bottom, above the tab bar where there is one (app.css). -->
-<Toaster id="fh-toaster" closeLabel={m.close()} />
+<Toaster aria-label={m.toaster_label()} id="fh-toaster" closeLabel={m.close()} />

@@ -304,6 +304,8 @@
   "upload_drop": "eller släpp dem här! De krymps lite innan de laddas upp.",
   "upload_failed_count": "Hoppsan! Foton som inte kunde laddas upp: {count}",
   "upload_too_many": "Oj, högst {max} foton åt gången! {count} fick stanna utanför.",
+  "upload_not_photos": "Bara foton här, tack! {names} fick stanna utanför.",
+  "upload_one_only": "En bild åt gången räcker! Vi tog den första.",
   "upload_done_count": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -388,6 +390,7 @@
   "post_photo_alt": "Foto {n} av {count}",
   "cancel": "Avbryt",
   "close": "Stäng",
+  "toaster_label": "Besked",
   "avatar_removed": "Hejdå, gamla bild! Profilbilden är borttagen.",
   "photo_caption_saved": "Bildtexten är sparad! Snyggt formulerat.",
   "photo_deleted": "Puff! Fotot är borttaget.",

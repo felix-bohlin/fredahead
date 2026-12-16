@@ -11,15 +11,15 @@
  *
  * Rules for this file: tokens only, in @layer theme.custom, and every
  * hue-bearing role derives from --ui-palette-source, so a profile that sets
- * its own source color inside a .ui-palette scope recolors everything. The
+ * its own source color inside a .ui-scope recolors everything. The
  * --fh-* tokens are Fredahead's own (used in app.css); they sit in the same
- * block so they're recomputed in every .ui-palette scope too.
+ * block so they're recomputed in every .ui-scope too.
  */
 @import "@fontsource-variable/fredoka/index.css";
 @import "@fontsource-variable/nunito/index.css";
 
 @layer theme.custom {
-  :where(html, .ui-palette, .ui-contrast-more) {
+  :where(html, .ui-scope, .ui-contrast-more) {
     /* Hot pink: the whole palette, and a profile's own color, start here. */
     --ui-palette-source: oklch(0.66 0.23 355);
     --ui-primary-source: var(--ui-palette-source);
@@ -36,11 +36,11 @@
       oklch(from var(--ui-palette-source) 0.995 0.006 calc(h - 15)),
       oklch(from var(--ui-palette-source) 0.27 0.05 calc(h - 35))
     );
-    --ui-surface-elevated: light-dark(
+    --ui-surface-raised: light-dark(
       oklch(1 0 0),
       oklch(from var(--ui-palette-source) 0.31 0.05 calc(h - 35))
     );
-    --ui-surface-filled: var(--ui-surface-elevated);
+    --ui-surface-filled: var(--ui-surface-raised);
     --ui-surface-tonal: light-dark(
       oklch(from var(--ui-palette-source) 0.9 0.07 h),
       oklch(from var(--ui-palette-source) 0.36 0.08 h)
@@ -91,14 +91,14 @@
       oklch(from var(--ui-palette-source) 0.8 0.15 calc(h + 20)) 22px 44px
     );
 
-    --ui-font-heading:
+    --ui-font-family-heading:
       "Fredoka Variable", "Trebuchet MS", system-ui, sans-serif;
-    --ui-font-body: "Nunito Variable", "Verdana", system-ui, sans-serif;
+    --ui-font-family-body: "Nunito Variable", "Verdana", system-ui, sans-serif;
   }
 
   /*
-   * Profile "vibes" (domain/profile-theme.ts), inside a profile's .ui-palette
-   * scope. Brutalist is the site's own look; soft and glossy restyle the
+   * Profile "vibes" (domain/profile-theme.ts), inside a profile's .ui-scope.
+   * Brutalist is the site's own look; soft and glossy restyle the
    * same tokens.
    */
   :where(.fh-vibe-soft) {

@@ -313,6 +313,8 @@
   "upload_drop": "or drop them here! They get shrunk a bit before uploading.",
   "upload_failed_count": "Whoops! Photos that couldn't be uploaded: {count}",
   "upload_too_many": "Whoa, at most {max} photos at a time! {count} didn't make the cut.",
+  "upload_not_photos": "Photos only, please! {names} didn't make the cut.",
+  "upload_one_only": "One picture at a time is plenty! We took the first one.",
   "upload_done_count": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -397,6 +399,7 @@
   "post_photo_alt": "Photo {n} of {count}",
   "cancel": "Cancel",
   "close": "Close",
+  "toaster_label": "Alerts",
   "avatar_removed": "Bye-bye, old pic! Profile picture removed.",
   "photo_caption_saved": "Caption saved! Nicely put.",
   "photo_deleted": "Poof! Photo deleted.",

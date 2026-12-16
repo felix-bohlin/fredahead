@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import { invalidateAll } from "$app/navigation"
-  import { FileUpload, type FileUploadItem } from "opui-css/svelte"
+  import { FileUpload, toast, type FileUploadItem, type RejectedFile } from "opui-css/svelte"
   import { prepareImage, uploadImage } from "#lib/client/images.ts"
   import { confirmToast } from "#lib/client/toast.ts"
   import { m } from "#lib/paraglide/messages.js"
@@ -23,12 +23,12 @@
     item = null
   }
 
-  async function select([file]: File[]) {
-    if (!file) return
+  async function select([file]: File[], [value]: string[]) {
+    if (!file || !value) return
     clear()
     const current = new AbortController()
     abort = current
-    item = { value: "avatar", label: file.name, state: "queued" }
+    item = { value, label: file.name, state: "queued" }
     let prepared
     try {
       prepared = await prepareImage(file, "avatar")
@@ -60,6 +60,13 @@
     clear()
     confirmToast(m.avatar_saved())
   }
+
+  // The picker only offers pictures, but a drop takes anything, and several at once.
+  function reject(rejected: RejectedFile[]) {
+    const names = rejected.filter((entry) => entry.reason === "accept").map((entry) => entry.file.name)
+    if (names.length) toast.warning(m.upload_not_photos({ names: names.join(", ") }))
+    if (rejected.some((entry) => entry.reason === "multiple")) toast.warning(m.upload_one_only())
+  }
 </script>
 
 <FileUpload
@@ -70,6 +77,7 @@
   progressLabel={m.upload_progress({ name: "{label}" })}
   removeLabel={m.upload_remove({ name: "{label}" })}
   status={item?.state === "error" ? (item.description ?? "") : ""}
-  onselect={(event) => select(event.detail.files)}
+  onadd={(event) => select(event.detail.files, event.detail.values)}
+  onreject={(event) => reject(event.detail.rejected)}
   onremove={clear}
 />

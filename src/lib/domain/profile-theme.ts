@@ -105,7 +105,7 @@ export function themeScope(theme: ProfileTheme | null) {
   if (!theme) return null
   return {
     class: [
-      "ui-palette",
+      "ui-scope",
       `fh-vibe-${theme.vibe}`,
       // Some fonts need their own heading sizes (the pixel font is very wide).
       `fh-font-${theme.font}`,
@@ -113,6 +113,6 @@ export function themeScope(theme: ProfileTheme | null) {
     ]
       .filter(Boolean)
       .join(" "),
-    style: `--ui-palette-source: ${theme.source}; --ui-font-heading: ${THEME_FONTS[theme.font].stack}`,
+    style: `--ui-palette-source: ${theme.source}; --ui-font-family-heading: ${THEME_FONTS[theme.font].stack}`,
   }
 }

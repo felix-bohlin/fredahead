@@ -1,8 +1,8 @@
 # References
 
-Guides: `getting-started.md` (setup, with a section per framework), `theming.md` (colors, scopes, density, spacing, corners, fonts, elevation, motion and contrast) and `customizing.md` (the `theme.custom` layer and component properties).
+Guides: `getting-started.md` (setup, with a section per framework), `theming.md` (colors, scopes, density, spacing, corners, fonts, elevation, motion and contrast) and `customizing.md` (the `theme.custom` layer, the rules of `npx opui-css check` for a theme and component properties).
 
-Each component reference covers HTML, Astro, React, Solid, Svelte and Vue: the parts, props, classes, slots and notes they share, the component properties and theme tokens, then a section per framework with its import line, slots, hydration and an example.
+Each component reference covers HTML, Astro, Nunjucks, React, Solid, Svelte and Vue: the parts, props, classes, slots and notes they share, the accessibility notes and keyboard support, the component properties and theme tokens, then a section per framework with its import line, slots, hydration and an example.
 
 | Component | File | Description |
 | --- | --- | --- |
@@ -10,12 +10,14 @@ Each component reference covers HTML, Astro, React, Solid, Svelte and Vue: the p
 | Anchor | `anchor.md` | Floating content placed next to an element with CSS anchor positioning. |
 | Avatar | `avatar.md` | An image, initials or icon that stands for a person or an entity. |
 | Badge | `badge.md` | A small count or status dot on the corner of another element. |
+| Breadcrumb | `breadcrumb.md` | Shows where the page sits in a hierarchy, with a link to each level above it. |
 | Button | `button.md` | A button for actions, like saving a form, with variants, colors, sizes and icons. |
 | Callout | `callout.md` | A message in the flow of the page, without interrupting the task. |
 | Card | `card.md` | A surface for related content and actions. |
 | Carousel | `carousel.md` | A scrolling list with snap points, buttons and markers. |
 | Checkbox | `checkbox.md` | A box people check for choices submitted with a form, alone or in a group. |
 | Chip | `chip.md` | A compact label or control for filters, tags and choices. |
+| Combobox | `combobox.md` | A text input in a Field with a list of suggestions that narrows as you type, for a value like a name from a long list. |
 | Control group | `control-group.md` | Buttons and fields joined into one control, like a split button or a search field with its button. |
 | Copy | `copy.md` | A button that copies text or a field's value to the clipboard. |
 | Description list | `description-list.md` | A list of terms and their values, like order details or totals. |
@@ -32,6 +34,7 @@ Each component reference covers HTML, Astro, React, Solid, Svelte and Vue: the p
 | Meter | `meter.md` | A bar on the native meter element, for a value in a known range, like disk usage or a poll option's share. |
 | Number field | `number-field.md` | A number input in a Field with step buttons that step the value down and up, for amounts like a quantity. |
 | One-time code | `one-time-code.md` | A one-time password (OTP) field: one input drawn as a box per character, with paste and SMS autofill. |
+| Popover | `popover.md` | A panel that opens on a click and sits next to the button that opened it. |
 | Progress | `progress.md` | A progress bar on the native progress element, for a task that reports how far along it is, or one that doesn't. |
 | Radio | `radio.md` | Radio buttons for picking one option from a few, with sizes, cards and an invalid state. |
 | Range | `range.md` | A slider for picking a number by moving a thumb along a track. |
@@ -60,6 +63,7 @@ Components documented on another component's page:
 | AccordionSummary | `accordion.md` |
 | AnchorContent | `anchor.md` |
 | AvatarGroup | `avatar.md` |
+| BreadcrumbItem | `breadcrumb.md` |
 | CalloutActions | `callout.md` |
 | CalloutContent | `callout.md` |
 | CalloutIcon | `callout.md` |

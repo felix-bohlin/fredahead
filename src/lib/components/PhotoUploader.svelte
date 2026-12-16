@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import { onDestroy } from "svelte"
-  import { FileUpload, toast, type FileUploadItem } from "opui-css/svelte"
+  import { FileUpload, toast, type FileUploadItem, type RejectedFile } from "opui-css/svelte"
   import { prepareImage, uploadImage } from "#lib/client/images.ts"
   import { MAX_POST_PHOTOS } from "#lib/domain/feed.ts"
   import { m } from "#lib/paraglide/messages.js"
@@ -118,20 +118,32 @@
     }
   }
 
-  function select(files: File[]) {
+  /**
+   * `values` are the ones FileUpload's `add` gave the files, so its input
+   * keeps the listed files. Photos shared from another app make their own.
+   */
+  function select(files: File[], values: string[] = []) {
     finished = ""
     const kept = entries.filter((entry) => entry.state !== "error")
+    const picked = files.map((file, i) => ({ file, value: values[i] ?? `f${++counter}` }))
     // The same photo picked twice is added once.
-    const fresh = files.filter(
-      (file, i) => !kept.some((entry) => sameFile(entry.file, file)) && files.findIndex((other) => sameFile(other, file)) === i,
+    const fresh = picked.filter(
+      ({ file }, i) =>
+        !kept.some((entry) => sameFile(entry.file, file)) && picked.findIndex((other) => sameFile(other.file, file)) === i,
     )
     const room = Math.max(0, max - kept.length)
-    for (const file of fresh.slice(0, room)) {
-      entries.push({ value: `f${++counter}`, label: file.name, state: "queued", file, started: false })
+    for (const { file, value } of fresh.slice(0, room)) {
+      entries.push({ value, label: file.name, state: "queued", file, started: false })
     }
     // Say so when some didn't fit, instead of dropping them quietly.
     if (fresh.length > room) toast.warning(m.upload_too_many({ max, count: fresh.length - room }))
     pump()
+  }
+
+  // The picker only offers pictures, but a drop takes anything: say what stayed out.
+  function reject(rejected: RejectedFile[]) {
+    const names = rejected.filter((entry) => entry.reason === "accept").map((entry) => entry.file.name)
+    if (names.length) toast.warning(m.upload_not_photos({ names: names.join(", ") }))
   }
 
   function remove(value: string) {
@@ -169,6 +181,7 @@
   removeLabel={m.upload_remove({ name: "{label}" })}
   {status}
   progressLabel={m.upload_progress({ name: "{label}" })}
-  onselect={(event) => select(event.detail.files)}
+  onadd={(event) => select(event.detail.files, event.detail.values)}
+  onreject={(event) => reject(event.detail.rejected)}
   onremove={(event) => remove(event.detail.value)}
 />

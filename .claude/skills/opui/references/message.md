@@ -3,7 +3,7 @@
 Chat bubbles that group by sender, with attachments, reactions and a typing indicator.
 
 - CSS: `opui-css/css/components/message.css`, `opui-css/css/components/reactions.css` and `opui-css/css/components/avatar.css`.
-- Full docs with every example: [HTML](https://opui.dev/html/components/message.md), [Astro](https://opui.dev/astro/components/message.md), [React](https://opui.dev/react/components/message.md), [Solid](https://opui.dev/solid/components/message.md), [Svelte](https://opui.dev/svelte/components/message.md), [Vue](https://opui.dev/vue/components/message.md).
+- Full docs with every example: [HTML](https://opui.dev/html/components/message.md), [Astro](https://opui.dev/astro/components/message.md), [Nunjucks](https://opui.dev/nunjucks/components/message.md), [React](https://opui.dev/react/components/message.md), [Solid](https://opui.dev/solid/components/message.md), [Svelte](https://opui.dev/svelte/components/message.md), [Vue](https://opui.dev/vue/components/message.md).
 
 ## MessageList
 
@@ -31,12 +31,12 @@ Chat bubbles that group by sender, with attachments, reactions and a typing indi
 
 - `li.ui-message` (root): A message.
 - `.ui-avatar` (slot `start`): The sender's `Avatar`, from the `start` slot, shown on the last message of a run. It takes no `label`: `author` names the message.
-- `.ui-content` (slot `default`): The bubble.
+- `.ui-content` (slot `default`): The bubble. Each paragraph and list item in it takes the direction of its own text, so a message in a script that runs the other way from the page's reads in its own order.
 - `.ui-header` (prop `author`): The sender's name.
 - `.ui-footer` (prop `datetime`, prop `time`): The time, and content such as a read receipt.
 - `.ui-end` (slot `end`): Content after the time, such as a read receipt.
 - `.ui-actions` (slot `actions`): Buttons beside the bubble, such as a round `Button` that opens a horizontal `Menu` of emoji. On a device that can hover, they show while the message is hovered, holds focus or has a popover open.
-- `.ui-bottom` (slot `bottom`): The `Reactions`, whose pills sit over the bottom edge of the bubble.
+- `.ui-bottom` (slot `bottom`): The `Reactions`, whose pills sit over the bottom edge of the bubble. On a device that can hover, a quick reaction nobody has used (`.ui-suggested`) shows with the actions.
 
 ### Props and modifiers
 
@@ -59,9 +59,10 @@ Chat bubbles that group by sender, with attachments, reactions and a typing indi
 ### Props and modifiers
 
 - `@reaction` (Vue): `(event: CustomEvent<ReactionDetail>) => void`. Called when a pill is clicked or an emoji is picked, with the emoji's `value` and the `checked` state asked for in `event.detail`. Nothing changes until you change `items`.
-- `aria-label`: `string`. The accessible name of the group of pills. The Astro, React, Solid and Svelte types require it, or `aria-labelledby`. In Vue it passes through as an attribute.
+- `aria-label` (HTML, Nunjucks and Vue): `string`. The accessible name of the group of pills. Give it one, or `aria-labelledby`.
+- `aria-label` (Astro, React, Solid and Svelte): `string`. The accessible name of the group of pills. The types require it, or `aria-labelledby`.
 - `aria-labelledby`: `string`. The id of the element that names the group of pills, instead of `aria-label`.
-- `items`: `ReactionsItem[]`. The reactions in use, as `{ aria-label, checked, label, value }` objects: the name with the count in `aria-label`, such as `Thumbs up, 2`, the emoji with the count in `label`, and `checked` on the ones you reacted with.
+- `items`: `ReactionsItem[]`. The reactions in use, as `{ aria-label, checked, label, value }` objects: the name with the count in `aria-label`, such as `Thumbs up, 2`, the emoji with the count in `label`, a `value` unique in the list, and `checked` on the ones you reacted with.
 - `name`: `string`. The `name` of the checkboxes.
 - `onreaction` (Svelte): `(event: CustomEvent<ReactionDetail>) => void`. Called when a pill is clicked or an emoji is picked, with the emoji's `value` and the `checked` state asked for in `event.detail`. Nothing changes until you change `items`.
 - `onReaction` (React and Solid): `(event: CustomEvent<ReactionDetail>) => void`. Called when a pill is clicked or an emoji is picked, with the emoji's `value` and the `checked` state asked for in `event.detail`. Nothing changes until you change `items`.
@@ -69,7 +70,7 @@ Chat bubbles that group by sender, with attachments, reactions and a typing indi
 - Quick label (HTML): `[quick-label]`. The name of the quick reaction without a count, such as `Thumbs up`, which `delete()` gives its pill.
 - Quick text (HTML): `[quick-text]`. The emoji of the quick reaction without a count, which `delete()` gives its pill.
 - Quick value (HTML): `[quick-value]`. The `value` of the quick reaction, the one-tap reaction whose pill comes first and stays when `delete()` is called with it.
-- Suggested (HTML): `.ui-toggle-button.ui-suggested`. The pill of the quick reaction while nobody has picked it, which suggests it: a dashed border.
+- Suggested (HTML): `.ui-toggle-button.ui-suggested`. The pill of the quick reaction while nobody has picked it, which suggests it: a dashed border. Under a `Message`, on a device that can hover, it shows with the message's actions.
 
 ### Slots
 
@@ -88,62 +89,81 @@ Chat bubbles that group by sender, with attachments, reactions and a typing indi
 
 - HTML: Put a `.ui-toggle-group` of checkbox `.ui-toggle-button` pills in `<opui-reactions class="ui-reactions">`, with an empty `<span class="ui-sr-only" role="status">` last, and import `opui-css/elements/reactions.js`. Each input takes the emoji's `value` and an `aria-label` with the name and the count, and a `<span aria-hidden="true">` after it shows the emoji and the count. Apply your server's answer with `set()` and `delete()`.
 - Astro: The component loads `opui-css/elements/reactions.js`. A click never checks or unchecks a pill on its own: change `items` when your server answers. `announce(message)` on `event.target` reads a message to screen readers.
+- Nunjucks: The macro renders the element without its script, so load `opui-css/elements/reactions.js` on the page. A click never checks or unchecks a pill on its own: change `items` when your server answers. `announce(message)` on `event.target` reads a message to screen readers.
 - React: The component loads `opui-css/elements/reactions.js` once it mounts, unless the page imports it first. A click never checks or unchecks a pill on its own: change `items` when your server answers. `announce(message)` on `event.target` reads a message to screen readers.
 - Solid, Svelte and Vue: The component imports `opui-css/elements/reactions.js`, so the element runs as soon as the component's code loads. A click never checks or unchecks a pill on its own: change `items` when your server answers. `announce(message)` on `event.target` reads a message to screen readers.
 
-## Component properties
+## Accessibility
+
+- Name the list with `aria-label`. Keep `role="list"` for Safari.
+- Keep every child an `li`: a `div` or `p` in the list breaks it for screen readers, without a sign on screen.
+- Put the time in a `<time datetime>`.
+- Wrap the list of a live conversation in `<div role="log" aria-label="…">` so screen readers announce new messages. The list keeps its items and count.
+- The add reaction button has no visible text, so give it an `aria-label`, and give each emoji in the menu one with its name, such as "Thumbs up". The actions hide with `opacity`, so they stay in the tab order and are read by screen readers.
+- A reaction changes after the server answers, so the change itself isn't read. Pass a sentence to `announce()`, which writes it to the visually hidden `role="status"` region inside `opui-reactions`, in the page's language, for a failure too.
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moves to the buttons in the actions, such as the add reaction button, and then to the reactions. On a device that can hover, the actions show while focus is in the message. An open picker comes right after its button, and from its last emoji focus moves on while it stays open. |
+| `Enter` | On the add reaction button, opens or closes the picker. On an emoji, asks for it with a `reaction` event, closes the picker and returns focus to the button. |
+| `Space` | Asks to check or uncheck the focused reaction with a `reaction` event. It changes when the reply is applied. On a button, works like Enter. |
+| `Esc` | Closes the picker and returns focus to the add reaction button. |
+
+## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.
 
 ### message.css
 
-- `--_actions-opacity`: Opacity of the actions on a device that can hover, while the message isn't hovered, doesn't hold focus and has no popover open. Defaults to `0`; `1` always shows them.
-- `--_avatar-size`: Size of the avatar next to the bubble. Defaults to `--ui-control-size-small`.
-- `--_bg-color`: Background of the bubble. Defaults to `--ui-surface-tonal`, and `--ui-primary` with `.ui-outgoing`.
-- `--_ease`: Easing of the fade of the actions. Defaults to `--ui-ease`.
-- `--_max-inline-size`: Widest bubble. Defaults to `36rem`, or 85% of the list when that is narrower.
-- `--_motion`: Multiplies the typing animation and the fade of the actions. Defaults to `--ui-motion`, `0` under reduced motion.
-- `--_radius`: Radius of the bubble corners. Defaults to `--ui-radius`, larger with `corner-shape: squircle`.
-- `--_text-color`: Text color in the bubble. Defaults to `--ui-text-strong`, and `--ui-on-primary` with `.ui-outgoing`.
-- `--_tight-radius`: Radius of the corners inside a run. Defaults to `--ui-radius-small`.
+- `--_actions-opacity`: Opacity of the actions on a device that can hover, while the message isn't hovered, doesn't hold focus and has no popover open. `1` always shows them. Default: `0`.
+- `--_avatar-size`: Size of the avatar next to the bubble. Default: `--ui-message-avatar-size`, then `--ui-control-size-small`.
+- `--_bg-color`: Background of the bubble. `--ui-primary` with `.ui-outgoing`. Default: `--ui-message-bg-color`, then `--ui-surface-tonal`.
+- `--_ease`: Easing of the fade of the actions. Default: `--ui-ease`.
+- `--_max-inline-size`: Widest bubble, at most 85% of the list. Default: `min(36rem, 85cqi)`.
+- `--_motion`: Multiplies the typing animation and the fade of the actions. `0` under reduced motion. Default: `--ui-motion`.
+- `--_radius`: Radius of the bubble corners, larger with `corner-shape: squircle` when the theme leaves `--ui-message-radius` unset. Default: `--ui-message-radius`, then `--ui-radius`.
+- `--_text-color`: Text color in the bubble. `--ui-on-primary` with `.ui-outgoing`. Default: `--ui-text-strong`.
+- `--_tight-radius`: Radius of the corners inside a run. Default: `--ui-radius-small`.
 
 Outputs: `--_block-end-radius`, `--_block-start-radius`, `--_dot-image`, `--_duration`, `--_font-size` and `--_size`.
 
 ### reactions.css
 
-Outputs: `--_border-color`, `--_divider-gap`, `--_font-size`, `--_selected-bg-color` and `--_size`.
+Outputs: `--_border-color`, `--_divider-gap`, `--_font-size`, `--_gap`, `--_selected-bg-color` and `--_size`.
 
 ### avatar.css
 
-- `--_bg-color`: The background. Defaults to `--ui-primary`. An avatar with an `img` is always transparent.
-- `--_font-size`: The font size of initials. Set by the size classes.
-- `--_icon-size`: The maximum width of an `svg`. Set by `.ui-x-small` and `.ui-small`.
-- `--_margin`: How much avatars in a `.ui-avatar-group` overlap. Set on the group.
-- `--_outline-color`: The ring around each avatar in a `.ui-avatar-group`. Defaults to `--ui-surface`. Set on the group.
-- `--_outline-width`: Width of the ring around each avatar in a `.ui-avatar-group`. Set on the group.
-- `--_outlined-border-color`: The border of `.ui-outlined`. Defaults to `--ui-border-color`.
-- `--_size`: The width and height. Defaults to `--ui-control-size`, set by the size classes.
-- `--_text-color`: The text and icon color. Defaults to `--ui-on-primary`.
-- `--_tonal-bg-color`: The background of `.ui-tonal`. Defaults to `--ui-primary-tonal`, or the palette tint.
-- `--_tonal-text-color`: The text and icon color of `.ui-tonal`. Defaults to `--ui-on-primary-tonal`, or the palette text on the tint.
+- `--_bg-color`: The background. An avatar with an `img` is always transparent. Default: `--ui-avatar-bg-color`, then `--ui-primary`.
+- `--_font-size`: The font size of initials. Set by the size classes. Default: `--ui-avatar-font-size`, then `--ui-font-size-body`.
+- `--_icon-size`: The maximum width of an `svg`. Set by `.ui-x-small` and `.ui-small`. Default: `--ui-icon-size-large`.
+- `--_margin`: How much avatars in a `.ui-avatar-group` overlap. Set on the group. Default: `--ui-space-2`.
+- `--_outline-color`: The ring around each avatar in a `.ui-avatar-group`. Set on the group. Default: `--ui-avatar-border-color`, then `--ui-surface`.
+- `--_outline-width`: Width of the ring around each avatar in a `.ui-avatar-group`. Set on the group. Default: `--ui-border-width-large`.
+- `--_outlined-border-color`: The border of `.ui-outlined`. Default: `--ui-border-color`.
+- `--_size`: The width and height. Set by the size classes, which read `--ui-avatar-size-small` and `--ui-avatar-size-large` first. Default: `--ui-avatar-size`, then `--ui-control-size`.
+- `--_text-color`: The text and icon color. Default: `--ui-avatar-text-color`, then `--ui-on-primary`.
+- `--_tonal-bg-color`: The background of `.ui-tonal`. Default: `--ui-primary-tonal`, then `--ui-palette-tonal`.
+- `--_tonal-text-color`: The text and icon color of `.ui-tonal`. Default: `--ui-on-primary-tonal`, then `--ui-palette-on-tonal`.
 
 ## Theme tokens
 
-The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-button-size-x-small`, `--ui-contrast`, `--ui-control-size-small`, `--ui-duration`, `--ui-ease`, `--ui-focus-border-color`, `--ui-font-size-caption`, `--ui-font-weight-semibold`, `--ui-motion`, `--ui-on-primary`, `--ui-on-selected`, `--ui-primary`, `--ui-radius`, `--ui-radius-round`, `--ui-radius-small`, `--ui-selected`, `--ui-selected-strong`, `--ui-space-1`, `--ui-space-2`, `--ui-space-3`, `--ui-space-7`, `--ui-state-selected-alpha-accent`, `--ui-surface`, `--ui-surface-tonal`, `--ui-text-strong` and `--ui-text-subtle`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-avatar-bg-color`, `--ui-avatar-border-color`, `--ui-avatar-font-size`, `--ui-avatar-font-size-large`, `--ui-avatar-font-size-small`, `--ui-avatar-font-size-x-small`, `--ui-avatar-size`, `--ui-avatar-size-large`, `--ui-avatar-size-small`, `--ui-avatar-size-x-small`, `--ui-avatar-text-color`, `--ui-border-color`, `--ui-border-width`, `--ui-border-width-large`, `--ui-button-size-x-small`, `--ui-contrast`, `--ui-control-border-color-filled`, `--ui-control-size`, `--ui-control-size-large`, `--ui-control-size-small`, `--ui-control-size-x-small`, `--ui-duration`, `--ui-ease`, `--ui-focus-border-color`, `--ui-font-size-body`, `--ui-font-size-caption`, `--ui-font-size-large`, `--ui-font-size-small`, `--ui-font-weight-label`, `--ui-icon-size`, `--ui-icon-size-large`, `--ui-icon-size-small`, `--ui-message-avatar-size`, `--ui-message-bg-color`, `--ui-message-border-width`, `--ui-message-font-size`, `--ui-message-padding-block`, `--ui-message-padding-inline`, `--ui-message-radius`, `--ui-motion`, `--ui-on-primary`, `--ui-on-primary-tonal`, `--ui-on-selected`, `--ui-palette-on-tonal`, `--ui-palette-tonal`, `--ui-primary`, `--ui-primary-tonal`, `--ui-radius`, `--ui-radius-round`, `--ui-radius-small`, `--ui-selected`, `--ui-selected-strong`, `--ui-space-1`, `--ui-space-2`, `--ui-space-4`, `--ui-space-8`, `--ui-state-disabled-opacity`, `--ui-state-selected-alpha-accent`, `--ui-surface`, `--ui-surface-tonal`, `--ui-text-strong` and `--ui-text-subtle`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 
 ### Example: Basics
 
 ```html
-<div aria-label="Chat with Stella" role="log">
-  <ol class="ui-message-list" role="list" aria-label="Messages with Stella">
+<div aria-label="Chat with Ellen" role="log">
+  <ol class="ui-message-list" role="list" aria-label="Messages with Ellen">
     <li class="ui-message">
       <div class="ui-avatar">
-        <span aria-hidden="true">SN</span>
+        <span aria-hidden="true">EN</span>
       </div>
       <div class="ui-content">
-        <p class="ui-header">Stella</p>
+        <p class="ui-header">Ellen</p>
         <p>Heyyy! Did your band notice you changed strings yet?</p>
         <p class="ui-footer">
           <time datetime="2026-10-08T14:02">14:02</time>
@@ -152,10 +172,10 @@ The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-button-size
     </li>
     <li class="ui-message">
       <div class="ui-avatar">
-        <span aria-hidden="true">SN</span>
+        <span aria-hidden="true">EN</span>
       </div>
       <div class="ui-content">
-        <p class="ui-header">Stella</p>
+        <p class="ui-header">Ellen</p>
         <p>Flatwounds, right? So rad.</p>
         <p class="ui-footer">
           <time datetime="2026-10-08T14:03">14:03</time>
@@ -198,14 +218,14 @@ The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-button-size
 import { Avatar, Message, MessageList } from "opui-css/astro"
 ---
 
-<div aria-label="Chat with Stella" role="log">
-  <MessageList aria-label="Messages with Stella">
-    <Message author="Stella" datetime="2026-10-08T14:02" time="14:02">
-      <Avatar slot="start">SN</Avatar>
+<div aria-label="Chat with Ellen" role="log">
+  <MessageList aria-label="Messages with Ellen">
+    <Message author="Ellen" datetime="2026-10-08T14:02" time="14:02">
+      <Avatar slot="start">EN</Avatar>
       <p>Heyyy! Did your band notice you changed strings yet?</p>
     </Message>
-    <Message author="Stella" datetime="2026-10-08T14:03" time="14:03">
-      <Avatar slot="start">SN</Avatar>
+    <Message author="Ellen" datetime="2026-10-08T14:03" time="14:03">
+      <Avatar slot="start">EN</Avatar>
       <p>Flatwounds, right? So rad.</p>
     </Message>
     <Message author="You" datetime="2026-10-08T14:18" outgoing time="14:18">
@@ -216,6 +236,58 @@ import { Avatar, Message, MessageList } from "opui-css/astro"
       <Fragment slot="end">Read</Fragment>
     </Message>
   </MessageList>
+</div>
+```
+
+## Nunjucks
+
+`{% from "opui/index.njk" import Message, MessageList, Reactions %}`
+
+- `Message` named slots: `slots.actions`, `slots.bottom`, `slots.end` and `slots.start`. Pass a string, or markup captured with `{% set %}`.
+
+### Example: Basics
+
+```njk
+{% from "opui/index.njk" import Avatar, Message, MessageList %}
+
+<div aria-label="Chat with Ellen" role="log">
+  {% call MessageList({ "aria-label": "Messages with Ellen" }) %}
+    {% set start %}{% call Avatar() %}EN{% endcall %}{% endset %}
+    {% call Message({
+      author: "Ellen",
+      datetime: "2026-10-08T14:02",
+      slots: { start: start },
+      time: "14:02"
+    }) %}
+      <p>Heyyy! Did your band notice you changed strings yet?</p>
+    {% endcall %}
+    {% set start %}{% call Avatar() %}EN{% endcall %}{% endset %}
+    {% call Message({
+      author: "Ellen",
+      datetime: "2026-10-08T14:03",
+      slots: { start: start },
+      time: "14:03"
+    }) %}
+      <p>Flatwounds, right? So rad.</p>
+    {% endcall %}
+    {% call Message({
+      author: "You",
+      datetime: "2026-10-08T14:18",
+      outgoing: true,
+      time: "14:18"
+    }) %}
+      <p>Nope, not even the drummer. Bummer, but WE know.</p>
+    {% endcall %}
+    {% call Message({
+      author: "You",
+      datetime: "2026-10-08T14:19",
+      outgoing: true,
+      slots: { end: "Read" },
+      time: "14:19"
+    }) %}
+      <p>Can you send me the tab for your slap break?</p>
+    {% endcall %}
+  {% endcall %}
 </div>
 ```
 
@@ -233,20 +305,20 @@ import { Avatar, Message, MessageList } from "opui-css/react"
 
 export default function Basics() {
   return (
-    <div aria-label="Chat with Stella" role="log">
-      <MessageList aria-label="Messages with Stella">
+    <div aria-label="Chat with Ellen" role="log">
+      <MessageList aria-label="Messages with Ellen">
         <Message
-          author="Stella"
+          author="Ellen"
           datetime="2026-10-08T14:02"
-          start={<Avatar>SN</Avatar>}
+          start={<Avatar>EN</Avatar>}
           time="14:02"
         >
           <p>Heyyy! Did your band notice you changed strings yet?</p>
         </Message>
         <Message
-          author="Stella"
+          author="Ellen"
           datetime="2026-10-08T14:03"
-          start={<Avatar>SN</Avatar>}
+          start={<Avatar>EN</Avatar>}
           time="14:03"
         >
           <p>Flatwounds, right? So rad.</p>
@@ -283,20 +355,20 @@ import { Avatar, Message, MessageList } from "opui-css/solid"
 
 export default function Basics() {
   return (
-    <div aria-label="Chat with Stella" role="log">
-      <MessageList aria-label="Messages with Stella">
+    <div aria-label="Chat with Ellen" role="log">
+      <MessageList aria-label="Messages with Ellen">
         <Message
-          author="Stella"
+          author="Ellen"
           datetime="2026-10-08T14:02"
-          start={<Avatar>SN</Avatar>}
+          start={<Avatar>EN</Avatar>}
           time="14:02"
         >
           <p>Heyyy! Did your band notice you changed strings yet?</p>
         </Message>
         <Message
-          author="Stella"
+          author="Ellen"
           datetime="2026-10-08T14:03"
-          start={<Avatar>SN</Avatar>}
+          start={<Avatar>EN</Avatar>}
           time="14:03"
         >
           <p>Flatwounds, right? So rad.</p>
@@ -332,17 +404,17 @@ export default function Basics() {
   import { Avatar, Message, MessageList } from "opui-css/svelte"
 </script>
 
-<div aria-label="Chat with Stella" role="log">
-  <MessageList aria-label="Messages with Stella">
-    <Message author="Stella" datetime="2026-10-08T14:02" time="14:02">
+<div aria-label="Chat with Ellen" role="log">
+  <MessageList aria-label="Messages with Ellen">
+    <Message author="Ellen" datetime="2026-10-08T14:02" time="14:02">
       {#snippet start()}
-        <Avatar>SN</Avatar>
+        <Avatar>EN</Avatar>
       {/snippet}
       <p>Heyyy! Did your band notice you changed strings yet?</p>
     </Message>
-    <Message author="Stella" datetime="2026-10-08T14:03" time="14:03">
+    <Message author="Ellen" datetime="2026-10-08T14:03" time="14:03">
       {#snippet start()}
-        <Avatar>SN</Avatar>
+        <Avatar>EN</Avatar>
       {/snippet}
       <p>Flatwounds, right? So rad.</p>
     </Message>
@@ -371,17 +443,17 @@ import { Avatar, Message, MessageList } from "opui-css/vue"
 </script>
 
 <template>
-  <div aria-label="Chat with Stella" role="log">
-    <MessageList aria-label="Messages with Stella">
-      <Message author="Stella" datetime="2026-10-08T14:02" time="14:02">
+  <div aria-label="Chat with Ellen" role="log">
+    <MessageList aria-label="Messages with Ellen">
+      <Message author="Ellen" datetime="2026-10-08T14:02" time="14:02">
         <template #start>
-          <Avatar>SN</Avatar>
+          <Avatar>EN</Avatar>
         </template>
         <p>Heyyy! Did your band notice you changed strings yet?</p>
       </Message>
-      <Message author="Stella" datetime="2026-10-08T14:03" time="14:03">
+      <Message author="Ellen" datetime="2026-10-08T14:03" time="14:03">
         <template #start>
-          <Avatar>SN</Avatar>
+          <Avatar>EN</Avatar>
         </template>
         <p>Flatwounds, right? So rad.</p>
       </Message>

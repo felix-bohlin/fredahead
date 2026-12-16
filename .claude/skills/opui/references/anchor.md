@@ -3,7 +3,7 @@
 Floating content placed next to an element with CSS anchor positioning.
 
 - CSS: `opui-css/css/components/anchor.css`.
-- Full docs with every example: [HTML](https://opui.dev/html/components/anchor.md), [Astro](https://opui.dev/astro/components/anchor.md), [React](https://opui.dev/react/components/anchor.md), [Solid](https://opui.dev/solid/components/anchor.md), [Svelte](https://opui.dev/svelte/components/anchor.md), [Vue](https://opui.dev/vue/components/anchor.md).
+- Full docs with every example: [HTML](https://opui.dev/html/components/anchor.md), [Astro](https://opui.dev/astro/components/anchor.md), [Nunjucks](https://opui.dev/nunjucks/components/anchor.md), [React](https://opui.dev/react/components/anchor.md), [Solid](https://opui.dev/solid/components/anchor.md), [Svelte](https://opui.dev/svelte/components/anchor.md), [Vue](https://opui.dev/vue/components/anchor.md).
 
 ## Anchor
 
@@ -11,13 +11,12 @@ Floating content placed next to an element with CSS anchor positioning.
 
 - `.ui-anchor` (root): Container element. Scopes the anchor to its content.
 - `& > :first-child`: The content the floating content is anchored to.
-- `.ui-floating` (`AnchorContent`): The floating content. With `trigger="hover"`, it takes the anchor's `id` and `popover="hint"` over its own, so the trigger's `interestfor` always reaches it. In an anchor that always shows it, its own `id` and `popover` stay.
+- `.ui-floating` (`AnchorContent`): The floating content.
 
 ### Props and modifiers
 
-- `id`: `string`. The id of the root. With `trigger="hover"`, the id of `AnchorContent`. Add `interestfor` with the same id to the trigger. Required with `trigger="hover"`.
+- `as`: `"div" | "span"`, default `"div"`. The element to render. Use `"span"` in a paragraph, a button or a label, which only hold inline content, with an `AnchorContent` that is a `"span"` too.
 - `positionArea`: `string`, `--ui-anchor-position-area`, default `"self-start self-end"`. Any valid `position-area` value. Controls where the floating content is placed. The `self-` keywords follow the content's own direction, so the placement mirrors in a right-to-left part of a left-to-right page.
-- `trigger`: `"hover"` (`.ui-floating[popover="hint"]`). Shows the floating content on hover and focus with `popover="hint"`. Without it, the content always shows.
 
 ### Slots
 
@@ -25,32 +24,57 @@ Floating content placed next to an element with CSS anchor positioning.
 
 ### Notes
 
-- HTML: To show on hover, give `.ui-floating` `popover="hint"` and an id. Add `interestfor` with that id to the trigger.
+- React: Unsetting `positionArea` after a render leaves an empty `style` attribute on the root, which React never removes. Nothing on screen changes.
 
-## Component properties
+## AnchorContent
+
+### Parts
+
+- `.ui-floating` (root): The floating content.
+
+### Props and modifiers
+
+- `as`: `"div" | "span"`, default `"div"`. The element to render. Use `"span"` in an `Anchor` that is a `"span"`, with inline content only: a block such as a `Card` ends the paragraph around it.
+- `id`: `string`. The id the trigger's `interestfor` points to. Required with `popover`.
+- `popover`: `"hint"` (`[popover="hint"]`). Shows the content on hover and focus of a trigger with `interestfor`. Without it, the content always shows.
+
+### Slots
+
+- `default`: The floating content, such as a card.
+
+## Accessibility
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moving focus to a trigger with `interestfor` shows the floating content after a short delay. The next Tab moves into it when it holds links or buttons, and it hides once focus leaves both. |
+| `Esc` | Hides the floating content and returns focus to the trigger. In browsers without interest invokers, it stays until the pointer and focus leave the anchor and its content. |
+
+## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.
 
 ### anchor.css
 
-- `--_shift-x`: Horizontal shift of `.ui-floating`. Defaults to `0`.
-- `--_shift-y`: Vertical shift of `.ui-floating`. Defaults to `0`.
+- `--_shift-x`: Horizontal shift of `.ui-floating`. Default: `0`.
+- `--_shift-y`: Vertical shift of `.ui-floating`. Default: `0`.
 
 ## HTML
 
 ### Example: Always visible
 
 ```html
-<span class="ui-anchor" style="--ui-anchor-position-area: inline-end">
-  <button class="ui-button ui-outlined" type="button">Export</button>
-  <span class="ui-floating">
+<div class="ui-anchor" style="--ui-anchor-position-area: inline-end">
+  <button class="ui-button ui-outlined" type="button">Share setlist</button>
+  <div class="ui-floating">
     <div class="ui-card ui-tonal coach-mark">
       <div class="ui-content">
-        <strong>New</strong> Export to PDF and CSV from the same menu.
+        <strong>New</strong> Send a setlist to the whole band at once.
       </div>
     </div>
-  </span>
-</span>
+  </div>
+</div>
 
 <style>
   .coach-mark {
@@ -79,11 +103,11 @@ import {
 ---
 
 <Anchor positionArea="inline-end">
-  <Button variant="outlined">Export</Button>
+  <Button variant="outlined">Share setlist</Button>
   <AnchorContent>
     <Card class="coach-mark" variant="tonal">
       <CardContent>
-        <strong>New</strong> Export to PDF and CSV from the same menu.
+        <strong>New</strong> Send a setlist to the whole band at once.
       </CardContent>
     </Card>
   </AnchorContent>
@@ -98,11 +122,44 @@ import {
 </style>
 ```
 
+## Nunjucks
+
+`{% from "opui/index.njk" import Anchor, AnchorContent %}`
+
+### Example: Always visible
+
+```njk
+{% from "opui/index.njk" import
+  Anchor,
+  AnchorContent,
+  Button,
+  Card,
+  CardContent
+%}
+
+{% call Anchor({ positionArea: "inline-end" }) %}
+  {% call Button({ variant: "outlined" }) %}Share setlist{% endcall %}
+  {% call AnchorContent() %}
+    {% call Card({ class: "coach-mark", variant: "tonal" }) %}
+      {% call CardContent() %}
+        <strong>New</strong> Send a setlist to the whole band at once.
+      {% endcall %}
+    {% endcall %}
+  {% endcall %}
+{% endcall %}
+
+<style>
+  .coach-mark {
+    font-size: var(--ui-font-size-body);
+    margin-inline-start: var(--ui-space-2);
+    max-inline-size: 220px;
+  }
+</style>
+```
+
 ## React
 
 `import { Anchor, AnchorContent } from "opui-css/react"`
-
-- Client components (`"use client"`): `Anchor`.
 
 ### Example: Always visible
 
@@ -119,11 +176,11 @@ export default function AlwaysVisible() {
   return (
     <>
       <Anchor positionArea="inline-end">
-        <Button variant="outlined">Export</Button>
+        <Button variant="outlined">Share setlist</Button>
         <AnchorContent>
           <Card className="coach-mark" variant="tonal">
             <CardContent>
-              <strong>New</strong> Export to PDF and CSV from the same menu.
+              <strong>New</strong> Send a setlist to the whole band at once.
             </CardContent>
           </Card>
         </AnchorContent>
@@ -160,11 +217,11 @@ export default function AlwaysVisible() {
   return (
     <>
       <Anchor positionArea="inline-end">
-        <Button variant="outlined">Export</Button>
+        <Button variant="outlined">Share setlist</Button>
         <AnchorContent>
           <Card class="coach-mark" variant="tonal">
             <CardContent>
-              <strong>New</strong> Export to PDF and CSV from the same menu.
+              <strong>New</strong> Send a setlist to the whole band at once.
             </CardContent>
           </Card>
         </AnchorContent>
@@ -199,11 +256,11 @@ export default function AlwaysVisible() {
 </script>
 
 <Anchor positionArea="inline-end">
-  <Button variant="outlined">Export</Button>
+  <Button variant="outlined">Share setlist</Button>
   <AnchorContent>
     <Card class="coach-mark" variant="tonal">
       <CardContent>
-        <strong>New</strong> Export to PDF and CSV from the same menu.
+        <strong>New</strong> Send a setlist to the whole band at once.
       </CardContent>
     </Card>
   </AnchorContent>
@@ -233,11 +290,11 @@ import { Anchor, AnchorContent, Button, Card, CardContent } from "opui-css/vue"
 
 <template>
   <Anchor positionArea="inline-end">
-    <Button variant="outlined">Export</Button>
+    <Button variant="outlined">Share setlist</Button>
     <AnchorContent>
       <Card class="coach-mark" variant="tonal">
         <CardContent>
-          <strong>New</strong> Export to PDF and CSV from the same menu.
+          <strong>New</strong> Send a setlist to the whole band at once.
         </CardContent>
       </Card>
     </AnchorContent>

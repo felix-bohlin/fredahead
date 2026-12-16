@@ -3,7 +3,7 @@
 A number with its label and its change, like revenue on a dashboard.
 
 - CSS: `opui-css/css/components/stat.css`.
-- Full docs with every example: [HTML](https://opui.dev/html/components/stat.md), [Astro](https://opui.dev/astro/components/stat.md), [React](https://opui.dev/react/components/stat.md), [Solid](https://opui.dev/solid/components/stat.md), [Svelte](https://opui.dev/svelte/components/stat.md), [Vue](https://opui.dev/vue/components/stat.md).
+- Full docs with every example: [HTML](https://opui.dev/html/components/stat.md), [Astro](https://opui.dev/astro/components/stat.md), [Nunjucks](https://opui.dev/nunjucks/components/stat.md), [React](https://opui.dev/react/components/stat.md), [Solid](https://opui.dev/solid/components/stat.md), [Svelte](https://opui.dev/svelte/components/stat.md), [Vue](https://opui.dev/vue/components/stat.md).
 
 ## Stat
 
@@ -11,7 +11,7 @@ A number with its label and its change, like revenue on a dashboard.
 
 - `dl.ui-stat` (root): A `dl` with the label, the value and the description, so a screen reader reads them as one term with its details.
 - `<dt class="ui-label">` (prop `label`, slot `label`): The label.
-- `<dd class="ui-value">` (slot `default`): The value, in tabular numbers.
+- `<dd class="ui-value">` (slot `default`): The value, in tabular numbers. In Chromium, a value that can't wrap shrinks to fit.
 - `<dd class="ui-description">` (prop `description`, slot `description`): The description.
 
 ### Props and modifiers
@@ -24,17 +24,22 @@ A number with its label and its change, like revenue on a dashboard.
 
 - `default`: The value.
 
-## Component properties
+## Accessibility
+
+- Screen readers read the label as a term, and the value and the description as its definitions.
+- The color of a change isn't read, so keep its sign or a word in the text, like `+12.4%`.
+
+## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.
 
 ### stat.css
 
-- `--_value-font-size`: Font size of the value. Defaults to `--ui-font-size-h4`, set by the size classes.
+- `--_value-font-size`: Font size of the value. Set by the size classes. Default: `--ui-font-size-h4`.
 
 ## Theme tokens
 
-The stylesheets read `--ui-font-size-caption`, `--ui-font-size-h3`, `--ui-font-size-h4`, `--ui-font-size-large`, `--ui-font-weight-bold`, `--ui-line-height`, `--ui-line-height-tight`, `--ui-space-1`, `--ui-text` and `--ui-text-strong`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-font-size-caption`, `--ui-font-size-h3`, `--ui-font-size-h4`, `--ui-font-size-h5`, `--ui-font-weight-heading`, `--ui-line-height-compact`, `--ui-line-height-tight`, `--ui-space-1`, `--ui-text` and `--ui-text-strong`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 
@@ -69,6 +74,26 @@ import { Stat } from "opui-css/astro"
     <span class="ui-caption ui-success">+12.4%</span> from last week
   </Fragment>
 </Stat>
+```
+
+## Nunjucks
+
+`{% from "opui/index.njk" import Stat %}`
+
+- `Stat` named slots: `slots.description` and `slots.label`. Pass a string, or markup captured with `{% set %}`.
+
+### Example: Basics
+
+```njk
+{% from "opui/index.njk" import Stat %}
+
+{% set description %}
+  <span class="ui-caption ui-success">+12.4%</span> from last week
+{% endset %}
+{% call Stat({ label: "Visitors", slots: { description: description } }) %}
+  48,210
+  
+{% endcall %}
 ```
 
 ## React

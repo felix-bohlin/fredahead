@@ -247,8 +247,9 @@
 <!-- In an open conversation on a phone the chat has the whole screen (its
      own head has the way back), see app.css. -->
 <div class={["fh-shell", tabbarHidden && page.route.id?.startsWith("/(chat)") && "fh-shell-thread"]}>
-  <!-- Past the header and the menu, straight to the page. -->
-  <a class="fh-skip" href="#fh-content">{m.skip_to_content()}</a>
+  <!-- Past the header and the menu, straight to the page. OPUI's .ui-focusable
+       lays it over the page while it has focus. -->
+  <a class="ui-sr-only ui-focusable" href="#fh-content">{m.skip_to_content()}</a>
   <header class="fh-shell-header ui-layout-row ui-small">
     <a class="fh-brand" href="/"><Mascot class="fh-brand-mascot" />{m.site_name()}</a>
     <MemberCounter count={memberTotal} class="fh-header-counter" />
@@ -498,7 +499,7 @@
       </form>
       <form method="post" action="/logout" class="fh-du-row">
         <MemberCounter count={memberTotal} />
-        <Button type="submit" variant="outlined" size="small"><Icon name="logout" /> {m.log_out()}</Button>
+        <Button type="submit" variant="outlined" size="small"><Icon name="logout" /><span class="ui-text">{m.log_out()}</span></Button>
       </form>
     </div>
   </DrawerContent>

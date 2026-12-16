@@ -6,7 +6,7 @@
   :where(.ui-empty-state) {
     --_border-color: var(--ui-border-color);
     --_icon-size: 2.5rem;
-    --_padding: var(--ui-space-6) var(--ui-space-4);
+    --_padding: var(--ui-space-7) var(--ui-space-5);
 
     align-items: center;
     border: var(--ui-border-width) dashed var(--_border-color);
@@ -19,7 +19,7 @@
 
     &.ui-dense {
       --_icon-size: 1.75rem;
-      --_padding: var(--ui-space-3);
+      --_padding: var(--ui-space-4);
     }
 
     :where(.ui-empty-state-icon) {
@@ -34,7 +34,7 @@
 
     :where(.ui-empty-state-label) {
       font-size: var(--ui-font-size-500, 1.125rem);
-      font-weight: var(--ui-font-weight-semibold, 600);
+      font-weight: var(--ui-font-weight-label, 600);
       margin: 0;
     }
 

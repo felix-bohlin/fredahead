@@ -234,8 +234,8 @@ importers:
         specifier: 5.3.0
         version: 5.3.0
       opui-css:
-        specifier: 6.0.0-rc.7
-        version: 6.0.0-rc.7(parse5@8.1.0)(svelte@5.57.3)
+        specifier: 6.0.0-rc.8
+        version: 6.0.0-rc.8(parse5@8.1.0)(svelte@5.57.3)
     devDependencies:
       '@axe-core/playwright':
         specifier: ^4.14.0
@@ -2367,13 +2367,14 @@ packages:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
 
-  opui-css@6.0.0-rc.7:
-    resolution: {integrity: sha512-VquvHqj5XA9Tu3RcmDADseoGCzHHeEbutAmT+Q5N6r/cdzpmCNNJKUSNLHapcOXcItYoaMd1Tgo3YDN6/TdZ0w==}
-    engines: {node: '>=26.10.0'}
+  opui-css@6.0.0-rc.8:
+    resolution: {integrity: sha512-i5du+Y+4rjx/u/z7YgX2cPOCXqT0GF8eA503eSGJDuNsspNYwhpT19JS6wJNlWwV1T38+1jVQYzXOwXfVcZIUQ==}
+    engines: {node: '>=22.12.0'}
     hasBin: true
     peerDependencies:
       '@solidjs/web': ^2.0.0
       astro: ^7
+      nunjucks: ^3.2.4
       open-props: ^1.7.23
       parse5: ^8.1.0
       react: ^19
@@ -2385,6 +2386,8 @@ packages:
       '@solidjs/web':
         optional: true
       astro:
+        optional: true
+      nunjucks:
         optional: true
       open-props:
         optional: true
@@ -4191,7 +4194,7 @@ snapshots:
 
   obug@3.0.0: {}
 
-  opui-css@6.0.0-rc.7(parse5@8.1.0)(svelte@5.57.3):
+  opui-css@6.0.0-rc.8(parse5@8.1.0)(svelte@5.57.3):
     optionalDependencies:
       parse5: 8.1.0
       svelte: 5.57.3
