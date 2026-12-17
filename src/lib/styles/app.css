@@ -1092,10 +1092,28 @@
     }
   }
 
-  /* The messages popover (an OPUI Popover): the list, or one conversation read in place. */
+  /* The messages popover: the list, or one conversation read in place. An
+     OPUI Popover with no padding of its own around a transparent Card, which
+     fills it, so the card's header and actions stay put while the list or
+     the thread between them scrolls. */
   .fh-pm-menu {
-    --_min-inline-size: 24rem;
     --_max-block-size: min(36rem, 75dvb);
+    --_padding: 0;
+    --ui-card-gap: 0;
+    --ui-card-padding: var(--ui-space-3, 0.75rem);
+    --ui-card-title-font-size: var(--ui-font-size-h6);
+
+    flex-direction: column;
+    min-inline-size: min(24rem, 100dvi - 2 * var(--_offset));
+
+    &:popover-open {
+      display: flex;
+    }
+
+    & > .fh-pm-card {
+      flex: 1 1 auto;
+      min-block-size: 0;
+    }
 
     & a[data-unread] {
       background: var(--ui-surface-tonal);
@@ -1239,13 +1257,17 @@
   }
 
   .fh-pm-thread {
-    flex: 1;
+    flex: 1 1 auto;
     min-block-size: 6rem;
+    overflow-block: auto;
+    overscroll-behavior: contain;
+    padding-block: var(--ui-space-3, 0.75rem);
   }
 
   .fh-pm-foot {
+    align-items: center;
     border-block-start: var(--ui-border-width, 2px) solid var(--ui-border-color);
-    padding-block-start: var(--ui-space-2, 0.5rem);
+    padding-block: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
   }
 
   /* Laid out like a comment field (.fh-comment-form), the whole footer row. */

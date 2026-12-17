@@ -1,17 +1,25 @@
 <!--
-  The header's messages popover (OPUI's Popover, backported from
-  felix-bohlin/ui#445). Two views in one panel: the newest conversations, and
-  one of them opened right here (the latest messages and a quick reply).
-  Back returns to the list; "All messages" goes to /messages. Without
-  JavaScript the rows are plain links to the thread pages.
+  The header's messages popover: an OPUI Popover with a transparent Card in
+  it for the header, content and actions. Two views in one panel: the newest
+  conversations, and one of them opened right here (the latest messages and a
+  quick reply). It's a non-modal dialog named by its heading, which follows
+  the view. Back returns to the list; "All messages" goes to /messages.
+  Without JavaScript the rows are plain links to the thread pages.
 -->
 <script lang="ts">
-  import { Button, Field, List, ListItem, Message, MessageList } from "opui-css/svelte"
-  import Popover from "#lib/opui-next/components/Popover/Popover.svelte"
-  import PopoverContent from "#lib/opui-next/components/Popover/PopoverContent.svelte"
-  import PopoverFooter from "#lib/opui-next/components/Popover/PopoverFooter.svelte"
-  import PopoverHeader from "#lib/opui-next/components/Popover/PopoverHeader.svelte"
-  import PopoverTitle from "#lib/opui-next/components/Popover/PopoverTitle.svelte"
+  import {
+    Button,
+    Card,
+    CardActions,
+    CardContent,
+    CardHeader,
+    Field,
+    List,
+    ListItem,
+    Message,
+    MessageList,
+    Popover,
+  } from "opui-css/svelte"
   import { tick } from "svelte"
   import { enterSends, hrefOf, keyOf, nameOf, rowLine } from "#lib/client/chat.svelte.ts"
   import { pulse } from "#lib/client/pulse.svelte.ts"
@@ -42,6 +50,7 @@
   let sending = $state(false)
   let sendProblem = $state<string | null>(null)
   const replyId = $derived(`${id}-reply`)
+  const titleId = $derived(`${id}-title`)
 
   async function loadList() {
     if (status !== "ready") status = "loading"
@@ -177,118 +186,122 @@
 </script>
 
 
-<Popover {id} align="end" closeOnNavigate class="fh-pm-menu" tabindex={-1} {ontoggle} {onclick}>
-  {#if open}
-    <PopoverHeader class="fh-pm-head">
-      <Button class="fh-pm-back" type="button" size="small" variant="transparent" onclick={back}>
-        <span aria-hidden="true">←</span><span class="ui-text">{m.messages_peek_back()}</span>
-      </Button>
-      <PopoverTitle class="fh-pm-title">
-        {#if peek}
-          <UserAvatar name={peek.title} size="small" avatarKey={peek.avatarKey} />
-          <span>{peek.title}</span>
-        {:else}
-          <span>{m.messages_title()}</span>
-        {/if}
-      </PopoverTitle>
-    </PopoverHeader>
+<Popover {id} align="end" role="dialog" aria-labelledby={titleId} class="fh-pm-menu" tabindex={-1} {ontoggle} {onclick}>
+  <Card variant="transparent" class="fh-pm-card">
+    {#if open}
+      <CardHeader as="div" class="fh-pm-head">
+        <Button class="fh-pm-back" type="button" size="small" variant="transparent" onclick={back}>
+          <span aria-hidden="true">←</span><span class="ui-text">{m.messages_peek_back()}</span>
+        </Button>
+        <hgroup>
+          <h2 id={titleId} class="fh-pm-title">
+            {#if peek}
+              <UserAvatar name={peek.title} size="small" avatarKey={peek.avatarKey} />
+              <span>{peek.title}</span>
+            {:else}
+              <span>{m.messages_title()}</span>
+            {/if}
+          </h2>
+        </hgroup>
+      </CardHeader>
 
-    {#if peekStatus === "ready" && peek}
-      <PopoverContent class="fh-pm-thread">
-        {#if peek.messages.length}
-          <MessageList direct={peek.href.startsWith("/messages/")} aria-label={m.thread_title({ name: peek.title })}>
-            {#each peek.messages as message, i (message.id)}
-              {@const previous = peek.messages[i - 1]}
-              <Message
-                outgoing={message.fromMe}
-                newAuthor={!previous || previous.fromMe !== message.fromMe || previous.author !== message.author}
-                author={message.fromMe ? m.thread_you() : (message.author ?? m.former_member())}
-                datetime={new Date(message.createdAt).toISOString()}
-                time={time(message.createdAt)}
-              >
-                <RichText text={message.body} />
-              </Message>
-            {/each}
-          </MessageList>
-        {:else}
-          <p class="fh-muted">{m.thread_empty()}</p>
-        {/if}
-      </PopoverContent>
+      {#if peekStatus === "ready" && peek}
+        <CardContent class="fh-pm-thread">
+          {#if peek.messages.length}
+            <MessageList direct={peek.href.startsWith("/messages/")} aria-label={m.thread_title({ name: peek.title })}>
+              {#each peek.messages as message, i (message.id)}
+                {@const previous = peek.messages[i - 1]}
+                <Message
+                  outgoing={message.fromMe}
+                  newAuthor={!previous || previous.fromMe !== message.fromMe || previous.author !== message.author}
+                  author={message.fromMe ? m.thread_you() : (message.author ?? m.former_member())}
+                  datetime={new Date(message.createdAt).toISOString()}
+                  time={time(message.createdAt)}
+                >
+                  <RichText text={message.body} />
+                </Message>
+              {/each}
+            </MessageList>
+          {:else}
+            <p class="fh-muted">{m.thread_empty()}</p>
+          {/if}
+        </CardContent>
 
-      <PopoverFooter class="fh-pm-foot">
-        {#if peek.canSend}
-          <form class="ui-form fh-comment-form fh-pm-reply" onsubmit={send}>
-            <!-- Send inside the field's end part; the hidden label names the field alone. -->
-            <Field for={replyId} label={m.thread_label({ name: peek.title })} hideLabel endText={sendProblem ?? undefined}>
-              <textarea
-                id={replyId}
-                placeholder={m.thread_label({ name: peek.title })}
-                name="body"
-                maxlength={MESSAGE_MAX}
-                rows={1}
-                required
-                bind:value={draft}
-                aria-invalid={sendProblem ? "true" : undefined}
-                aria-describedby={describedBy(replyId, { "end-text": sendProblem })}
-                onkeydown={enterSends}
-              ></textarea>
-              {#snippet end()}
-                <Button type="submit" variant="filled" color="primary" round disabled={sending} aria-label={m.thread_send()} title={m.thread_send()}>
-                  <Icon name="send" />
-                </Button>
+        <CardActions class="fh-pm-foot">
+          {#if peek.canSend}
+            <form class="ui-form fh-comment-form fh-pm-reply" onsubmit={send}>
+              <!-- Send inside the field's end part; the hidden label names the field alone. -->
+              <Field for={replyId} label={m.thread_label({ name: peek.title })} hideLabel endText={sendProblem ?? undefined}>
+                <textarea
+                  id={replyId}
+                  placeholder={m.thread_label({ name: peek.title })}
+                  name="body"
+                  maxlength={MESSAGE_MAX}
+                  rows={1}
+                  required
+                  bind:value={draft}
+                  aria-invalid={sendProblem ? "true" : undefined}
+                  aria-describedby={describedBy(replyId, { "end-text": sendProblem })}
+                  onkeydown={enterSends}
+                ></textarea>
+                {#snippet end()}
+                  <Button type="submit" variant="filled" color="primary" round disabled={sending} aria-label={m.thread_send()} title={m.thread_send()}>
+                    <Icon name="send" />
+                  </Button>
+                {/snippet}
+              </Field>
+            </form>
+          {/if}
+          <Button href={peek.href} size="small" variant="transparent">{m.messages_peek_full()} →</Button>
+        </CardActions>
+      {:else if peekStatus === "failed"}
+        <CardContent><p class="fh-error">{m.messages_peek_failed()}</p></CardContent>
+      {:else}
+        <CardContent><SkeletonRows /></CardContent>
+      {/if}
+    {:else}
+      <CardHeader>
+        <h2 id={titleId}>{m.messages_title()}</h2>
+      </CardHeader>
+      {#if status === "ready" && items.length}
+        <!-- Straight in the card, not in CardContent: rows run edge to edge. -->
+        <List variant="transparent" class="fh-pm-list">
+          {#each items as item (keyOf(item))}
+            <ListItem
+              href={hrefOf(item)}
+              data-key={keyOf(item)}
+              data-unread={item.unread ? "" : undefined}
+              onclick={(event: MouseEvent) => onrowclick(event, item)}
+              label={nameOf(item)}
+              description={rowLine(item)}
+              data-typing={item.typing ? "" : undefined}
+            >
+              {#snippet start()}
+                {#if item.type === "group"}
+                  <GroupFaces name={nameOf(item)} faces={item.faces} />
+                {:else}
+                  <UserAvatar name={nameOf(item)} size="small" avatarKey={item.other.avatarKey} />
+                {/if}
               {/snippet}
-            </Field>
-          </form>
-        {/if}
-        <Button href={peek.href} size="small" variant="transparent">{m.messages_peek_full()} →</Button>
-      </PopoverFooter>
-    {:else if peekStatus === "failed"}
-      <PopoverContent><p class="fh-error">{m.messages_peek_failed()}</p></PopoverContent>
-    {:else}
-      <PopoverContent><SkeletonRows /></PopoverContent>
+              {#snippet end()}
+                <span class="fh-muted"><RelativeTime time={item.updatedAt} {now} /></span>
+                {#if item.unreadCount}
+                  <span class="fh-count"><span aria-hidden="true">{item.unreadCount > 9 ? "9+" : item.unreadCount}</span><span class="ui-sr-only">{m.nav_unread({ count: item.unreadCount })}</span></span>
+                {:else if item.unread}<span class="fh-dot"><span class="ui-sr-only">{m.messages_unread()}</span></span>{/if}
+              {/snippet}
+            </ListItem>
+          {/each}
+        </List>
+      {:else if status === "ready"}
+        <CardContent><p class="fh-muted">{m.messages_empty()}</p></CardContent>
+      {:else if status === "failed"}
+        <CardContent><p class="fh-error">{m.messages_peek_failed()}</p></CardContent>
+      {:else}
+        <CardContent><SkeletonRows /></CardContent>
+      {/if}
+      <CardActions class="fh-pm-foot">
+        <Button href="/messages" size="small" variant="transparent">{m.messages_see_all()} →</Button>
+      </CardActions>
     {/if}
-  {:else}
-    <PopoverHeader>
-      <PopoverTitle>{m.messages_title()}</PopoverTitle>
-    </PopoverHeader>
-    {#if status === "ready" && items.length}
-      <!-- Straight in the popover, not in PopoverContent: rows run edge to edge. -->
-      <List variant="transparent" class="fh-pm-list">
-        {#each items as item (keyOf(item))}
-          <ListItem
-            href={hrefOf(item)}
-            data-key={keyOf(item)}
-            data-unread={item.unread ? "" : undefined}
-            onclick={(event: MouseEvent) => onrowclick(event, item)}
-            label={nameOf(item)}
-            description={rowLine(item)}
-            data-typing={item.typing ? "" : undefined}
-          >
-            {#snippet start()}
-              {#if item.type === "group"}
-                <GroupFaces name={nameOf(item)} faces={item.faces} />
-              {:else}
-                <UserAvatar name={nameOf(item)} size="small" avatarKey={item.other.avatarKey} />
-              {/if}
-            {/snippet}
-            {#snippet end()}
-              <span class="fh-muted"><RelativeTime time={item.updatedAt} {now} /></span>
-              {#if item.unreadCount}
-                <span class="fh-count"><span aria-hidden="true">{item.unreadCount > 9 ? "9+" : item.unreadCount}</span><span class="ui-sr-only">{m.nav_unread({ count: item.unreadCount })}</span></span>
-              {:else if item.unread}<span class="fh-dot"><span class="ui-sr-only">{m.messages_unread()}</span></span>{/if}
-            {/snippet}
-          </ListItem>
-        {/each}
-      </List>
-    {:else if status === "ready"}
-      <PopoverContent><p class="fh-muted">{m.messages_empty()}</p></PopoverContent>
-    {:else if status === "failed"}
-      <PopoverContent><p class="fh-error">{m.messages_peek_failed()}</p></PopoverContent>
-    {:else}
-      <PopoverContent><SkeletonRows /></PopoverContent>
-    {/if}
-    <PopoverFooter class="fh-pm-foot">
-      <Button href="/messages" size="small" variant="transparent">{m.messages_see_all()} →</Button>
-    </PopoverFooter>
-  {/if}
+  </Card>
 </Popover>
